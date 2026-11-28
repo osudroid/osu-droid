@@ -31,6 +31,11 @@ public class OnlineScoring {
 
     private Job loginJob, profileAssetsJob;
 
+    /**
+     * Whether the running profile asset job updates both panels.
+     */
+    private boolean profileAssetsForBoth = false;
+
     public static OnlineScoring getInstance() {
         if (instance == null)
             instance = new OnlineScoring();
@@ -196,13 +201,17 @@ public class OnlineScoring {
         });
     }
 
-    public void loadProfileAssets(final boolean both) {
+    public synchronized void loadProfileAssets(final boolean both) {
         if (!OnlineManager.getInstance().isStayOnline()) return;
         final String avatarUrl = OnlineManager.getInstance().getAvatarURL();
         final String profileBannerUrl = OnlineManager.getInstance().getProfileBannerURL();
         if ((avatarUrl == null || avatarUrl.isEmpty())
                 && (profileBannerUrl == null || profileBannerUrl.isEmpty()))
             return;
+
+        // A job that replaces one for both panels must update both, or the first panel keeps no avatar.
+        final boolean updateBoth = both || (profileAssetsJob != null && profileAssetsJob.isActive() && profileAssetsForBoth);
+        profileAssetsForBoth = updateBoth;
 
         if (profileAssetsJob != null) {
             profileAssetsJob.cancel(new CancellationException("Profile asset loading cancelled"));
@@ -219,7 +228,7 @@ public class OnlineScoring {
                 JobKt.ensureActive(scope.getCoroutineContext());
 
                 Execution.updateThread(() -> {
-                    if (both)
+                    if (updateBoth)
                         updatePanelProfiles();
                     else if (secondPanel != null)
                         secondPanel.setProfile(avatarLoaded ? avatarUrl : null);
