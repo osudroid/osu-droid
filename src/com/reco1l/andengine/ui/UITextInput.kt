@@ -17,6 +17,7 @@ import com.reco1l.andengine.*
 import com.reco1l.andengine.component.UIComponent
 import com.reco1l.andengine.shape.*
 import com.reco1l.andengine.text.*
+import com.reco1l.andengine.text.UIText.Companion.safeGetLetter
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
 import org.andengine.input.touch.*
@@ -94,7 +95,7 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
     private var targetSelectionBoxWidth = 0f
     private var targetCursorPosition = 0f
 
-    private var cursorPositions = intArrayOf(0)
+    private var cursorPositions = floatArrayOf(0f)
 
     // Use a hidden EditText to properly handle soft keyboard input (e.g., UTF-16 characters, selection and clipboard operations).
     private val internalEditText = AppCompatEditText(UIEngine.current.context).apply {
@@ -247,7 +248,7 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
         selectionBox.x = caret.x
 
         if (caret.isVisible) {
-            targetCursorPosition = cursorPositions.getOrNull(internalEditText.selectionEnd)?.toFloat() ?: (textEntity.x + textEntity.width)
+            targetCursorPosition = cursorPositions.getOrNull(internalEditText.selectionEnd) ?: (textEntity.x + textEntity.width)
             caret.y = textEntity.y
             caret.height = textEntity.height
 
@@ -262,8 +263,8 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
             elapsedTimeSec += deltaTimeSec
 
             if (internalEditText.selectionStart != internalEditText.selectionEnd) {
-                val startX = cursorPositions.getOrNull(internalEditText.selectionStart)?.toFloat() ?: 0f
-                val endX = cursorPositions.getOrNull(internalEditText.selectionEnd)?.toFloat() ?: 0f
+                val startX = cursorPositions.getOrNull(internalEditText.selectionStart) ?: 0f
+                val endX = cursorPositions.getOrNull(internalEditText.selectionEnd) ?: 0f
 
                 selectionBox.origin = if (startX >= endX) Anchor.CenterLeft else Anchor.CenterRight
                 selectionBox.height = textEntity.height
@@ -288,8 +289,12 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
                 var position = 0
 
                 for (i in cursorPositions.indices) {
-                    val letterX = cursorPositions[i].toFloat()
-                    val newDistance = abs(letterX - x)
+                    // Skip positions inside surrogate pairs.
+                    if (i in 1 until value.length && value[i].isLowSurrogate() && value[i - 1].isHighSurrogate()) {
+                        continue
+                    }
+
+                    val newDistance = abs(cursorPositions[i] - x)
 
                     if (newDistance < distance || i == 0) {
                         distance = newDistance
@@ -298,7 +303,7 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
                 }
 
                 mainThread {
-                    internalEditText.setSelection(position)
+                    internalEditText.setSelection(position.coerceAtMost(internalEditText.text?.length ?: 0))
                 }
             }
         }
@@ -308,33 +313,13 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
 
     override fun onProcessValue(value: String): String {
 
-        val codePointCount = value.codePointCount(0, value.length)
-        cursorPositions = IntArray(codePointCount + 1) { cursorIndex ->
-
-            // First position is always the beginning of the line.
-            if (cursorIndex <= 0) {
-                return@IntArray 0
-            }
-
-            var totalAdvance = 0
-            var stringIndex = 0
-            var codePointIndex = 0
-
-            // Iterate through code points until the cursor position is reached.
-            while (codePointIndex < cursorIndex && stringIndex < value.length) {
-                val codePoint = value.codePointAt(stringIndex)
-                val charCount = Character.charCount(codePoint)
-
-                // Extract the complete character as a string, including surrogate pairs.
-                val characterString = value.substring(stringIndex, stringIndex + charCount)
-                totalAdvance += (font?.getLetter(characterString[0])?.mAdvance ?: 0f).toInt()
-
-                stringIndex += charCount
-                codePointIndex++
-            }
-
-            totalAdvance
+        // Indexed by UTF-16 char, like the EditText selection.
+        val font = font
+        val positions = FloatArray(value.length + 1)
+        for (i in value.indices) {
+            positions[i + 1] = positions[i] + (font?.safeGetLetter(value[i])?.mAdvance ?: 0f)
         }
+        cursorPositions = positions
 
         return super.onProcessValue(value)
     }
