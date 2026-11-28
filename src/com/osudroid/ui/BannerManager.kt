@@ -14,6 +14,7 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager
 import java.io.File
+import java.io.IOException
 
 object BannerManager {
 
@@ -46,13 +47,20 @@ object BannerManager {
                         WebRequest(imageLink).use { imageRequest ->
 
                             val bannerFile = File(bannersFolder, "${i}.png")
-                            bannerFile.createNewFile()
+                            // Downloaded next to the file and renamed over it, so a texture that is reloaded
+                            // from the banner of an earlier call never reads a half written file.
+                            val partFile = File(bannersFolder, "${i}.png.part")
 
                             imageRequest.execute()
                             imageRequest.responseBody.byteStream().use { input ->
-                                bannerFile.outputStream().use { output ->
+                                partFile.outputStream().use { output ->
                                     input.copyTo(output)
                                 }
+                            }
+
+                            if (!partFile.renameTo(bannerFile)) {
+                                partFile.delete()
+                                throw IOException("Cannot replace ${bannerFile.name}")
                             }
 
                             ResourceManager.getInstance().loadHighQualityFile("banner@${i}", bannerFile)

@@ -909,11 +909,13 @@ class MainMenuV2 : UIScene() {
     fun loadBannerSprite() {
         if (!Config.isStayOnline()) return
 
-        val sprite = BannerManager.loadBannerSprite() ?: return
-        sprite.setPosition(Config.getRES_WIDTH().toFloat(), Config.getRES_HEIGHT().toFloat())
-        sprite.origin = Anchor.BottomRight
+        async {
+            val sprite = BannerManager.loadBannerSprite() ?: return@async
+            sprite.setPosition(Config.getRES_WIDTH().toFloat(), Config.getRES_HEIGHT().toFloat())
+            sprite.origin = Anchor.BottomRight
 
-        attachChild(sprite)
+            updateThread { attachChild(sprite) }
+        }
     }
 
     /**
