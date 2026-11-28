@@ -364,14 +364,14 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
             }
 
         init {
-            orientation = Orientation.Vertical
+            orientation = Orientation.Horizontal
             spacing = 8f
 
             container {
                 width = 32f
                 height = 32f
-                anchor = Anchor.TopCenter
-                origin = Anchor.TopCenter
+                anchor = Anchor.CenterLeft
+                origin = Anchor.CenterLeft
 
                 +spinner
                 +doneCircle
@@ -380,8 +380,8 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
             text {
                 font = ResourceManager.getInstance().getFont("smallFont")
                 text = name
-                anchor = Anchor.TopCenter
-                origin = Anchor.TopCenter
+                anchor = Anchor.CenterLeft
+                origin = Anchor.CenterLeft
                 applyTheme = { color = it.accentColor * 0.9f }
             }
         }
