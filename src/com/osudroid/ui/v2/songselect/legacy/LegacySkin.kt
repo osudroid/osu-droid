@@ -1,8 +1,11 @@
 package com.osudroid.ui.v2.songselect.legacy
 
+import com.reco1l.andengine.component.UIComponent
+import com.reco1l.andengine.component.forEach
 import com.reco1l.andengine.theme.Colors
 import com.reco1l.andengine.ui.Theme
 import com.reco1l.framework.Color4
+import org.andengine.entity.IEntity
 import org.andengine.opengl.texture.region.TextureRegion
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.ResourceManager
@@ -17,6 +20,26 @@ import ru.nsu.ccfit.zuev.skins.OsuSkin
  * otherwise.
  */
 internal object LegacySkin {
+
+    private const val PREFERENCE = "songSelectLegacySkin"
+
+    private val DEFAULT_SET_COLOR = Color4(240, 150, 0)
+    private val DEFAULT_DIFFICULTY_COLOR = Color4(25, 25, 240)
+
+    /**
+     * The images of the buttons, the first frame stands for an animation.
+     */
+    private val BUTTON_TEXTURES = arrayOf(
+        "menu-back", "menu-back-0",
+        "selection-mods", "selection-mods-over",
+        "selection-options", "selection-options-over",
+        "selection-random", "selection-random-over",
+    )
+
+    // Index of the first button image in the state, see refresh().
+    private const val BUTTON_TEXTURES_START = 8
+    private val STATE_SIZE = BUTTON_TEXTURES_START + BUTTON_TEXTURES.size
+
 
     /**
      * Whether the legacy look is used, see [refresh].
@@ -61,27 +84,52 @@ internal object LegacySkin {
         get() = if (isEnabled) ResourceManager.getInstance().getTexture("menu-button-background") else null
 
     /**
-     * Counts up whenever [refresh] finds the setting, the image or a color changed. Whatever is drawn with them
+     * Counts up whenever [refresh] finds the setting, an image or a color changed. Whatever is drawn with them
      * compares it with the version it was drawn for.
      */
     var version = 0
         private set
 
-    private var state: List<Any?> = emptyList()
+    private val state = arrayOfNulls<Any>(STATE_SIZE)
+    private val current = arrayOfNulls<Any>(STATE_SIZE)
 
 
     /**
-     * Reads the setting and the skin again, they may have been changed while the song select was not shown.
+     * Reads the setting and the skin again, called on every frame since a skin loads in the background.
      */
     fun refresh() {
         isEnabled = Config.getBoolean(PREFERENCE, false)
 
-        val current = listOf(isEnabled, itemBackground, setColor, difficultyColor, selectedDifficultyColor, textColor, selectedTextColor)
+        current[0] = isEnabled
+        current[1] = itemBackground
+        current[2] = setColor
+        current[3] = difficultyColor
+        current[4] = selectedDifficultyColor
+        current[5] = textColor
+        current[6] = selectedTextColor
 
-        if (current != state) {
-            state = current
+        val resources = ResourceManager.getInstance()
+        current[7] = resources.getFrameCount("menu-back")
+
+        for (i in BUTTON_TEXTURES.indices) {
+            current[BUTTON_TEXTURES_START + i] = resources.getTextureIfLoaded(BUTTON_TEXTURES[i])
+        }
+
+        if (!current.contentEquals(state)) {
+            current.copyInto(state)
             version++
         }
+    }
+
+    /**
+     * Applies the theme again to [entity] and all of its children.
+     */
+    fun reapplyColors(entity: IEntity) {
+        if (entity is UIComponent) {
+            entity.onThemeChanged(Theme.current)
+        }
+
+        entity.forEach { reapplyColors(it) }
     }
 
     /**
@@ -94,11 +142,5 @@ internal object LegacySkin {
     }
 
     private fun skinColor(name: String): Color4? = OsuSkin.get().getColor(name, null)
-
-
-    private const val PREFERENCE = "songSelectLegacySkin"
-
-    private val DEFAULT_SET_COLOR = Color4(240, 150, 0)
-    private val DEFAULT_DIFFICULTY_COLOR = Color4(25, 25, 240)
 
 }

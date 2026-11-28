@@ -125,7 +125,7 @@ class BeatmapSetPanel(val beatmapCarrousel: BeatmapCarrousel) : RecyclableCompon
 
 
     override var applyTheme: ThemeApplier = { theme ->
-        buttonBorder.color = LegacySkin.setColor.copy(alpha = 0.3f)
+        buttonBorder.color = if (isExpanded) LegacySkin.setColor else LegacySkin.setColor.copy(alpha = 0.3f)
         // Matches the former 60 % black overlay drawn over a 50 % background box.
         coverBackground.color = (theme.accentColor * 0.1f * 0.25f).copy(alpha = 0.8f)
     }
@@ -317,8 +317,7 @@ class BeatmapSetPanel(val beatmapCarrousel: BeatmapCarrousel) : RecyclableCompon
             // Tinted again below.
             coverBrightness = -1f
 
-            titleText.onThemeChanged(Theme.current)
-            artistText.onThemeChanged(Theme.current)
+            LegacySkin.reapplyColors(this)
         }
 
         // Covers are loaded and unloaded asynchronously by the carousel.

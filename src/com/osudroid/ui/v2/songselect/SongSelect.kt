@@ -82,6 +82,11 @@ object SongSelect : UIScene() {
     private val legacyRandomButton = LegacySkinButton("selection-random", "RandomButton", imageScale = 1.5f)
 
     /**
+     * The [LegacySkin.version] the buttons are shown for.
+     */
+    private var legacyVersion = -1
+
+    /**
      * Scrolls back to the selected beatmap, only shown while it is out of sight.
      */
     private val jumpButton = UIButton().apply {
@@ -701,7 +706,32 @@ object SongSelect : UIScene() {
         backgroundSprite.colorTo(BACKGROUND_BRIGHTNESS, BACKGROUND_BRIGHTNESS, BACKGROUND_BRIGHTNESS, BACKGROUND_FADE_DURATION, Easing.OutQuint)
     }
 
+    /**
+     * Shows the buttons of the theme or the ones of the skin, whichever the [LegacySkin] asks for at the moment.
+     */
+    private fun updateLegacyButtons() {
+        LegacySkin.refresh()
+
+        if (legacyVersion == LegacySkin.version) {
+            return
+        }
+        legacyVersion = LegacySkin.version
+
+        backButton.isVisible = !legacyBackButton.show(LegacySkin.isEnabled)
+        modsButton.isVisible = !legacyModsButton.show(LegacySkin.isEnabled)
+        optionsButton.isVisible = !legacyOptionsButton.show(LegacySkin.isEnabled)
+        randomButton.isVisible = !legacyRandomButton.show(LegacySkin.isEnabled)
+
+        // The legacy song menu had its buttons side by side in the corner of the screen.
+        val isLegacyRow = legacyBackButton.isVisible && legacyModsButton.isVisible
+            && legacyOptionsButton.isVisible && legacyRandomButton.isVisible
+        buttons.padding = if (isLegacyRow) Vec4.Zero else BUTTONS_PADDING
+        buttons.spacing = if (isLegacyRow) 0f else BUTTONS_SPACING
+    }
+
     override fun onManagedUpdate(pSecondsElapsed: Float) {
+        updateLegacyButtons()
+
         // Holding the random button walks back through the previous selections, once per second.
         if (::randomButton.isInitialized && (randomButton.isPressed || legacyRandomButton.isPressed)) {
             randomHoldTime += pSecondsElapsed
@@ -759,19 +789,6 @@ object SongSelect : UIScene() {
 
     override fun onAttached() {
         super.onAttached()
-
-        // The setting and the skin may have been changed while the scene was not shown.
-        LegacySkin.refresh()
-        backButton.isVisible = !legacyBackButton.show(LegacySkin.isEnabled)
-        modsButton.isVisible = !legacyModsButton.show(LegacySkin.isEnabled)
-        optionsButton.isVisible = !legacyOptionsButton.show(LegacySkin.isEnabled)
-        randomButton.isVisible = !legacyRandomButton.show(LegacySkin.isEnabled)
-
-        // The legacy song menu had its buttons side by side in the corner of the screen.
-        val isLegacyRow = legacyBackButton.isVisible && legacyModsButton.isVisible
-            && legacyOptionsButton.isVisible && legacyRandomButton.isVisible
-        buttons.padding = if (isLegacyRow) Vec4.Zero else BUTTONS_PADDING
-        buttons.spacing = if (isLegacyRow) 0f else BUTTONS_SPACING
 
         // A score may have been set while the scene was not shown, e.g. when coming back from gameplay.
         leaderboard.onBeatmapSelected(selectedBeatmap)

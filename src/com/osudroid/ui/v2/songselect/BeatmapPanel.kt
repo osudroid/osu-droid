@@ -53,7 +53,6 @@ open class BeatmapPanel : UIClickableContainer() {
 
     private val selectionIndicator: UIContainer
     private lateinit var versionText: UIText
-    private lateinit var mappedByText: UIText
     private lateinit var creatorText: UIText
     private lateinit var starRatingBadge: StarRatingBadge
     private lateinit var difficultyStars: DifficultyStars
@@ -107,7 +106,7 @@ open class BeatmapPanel : UIClickableContainer() {
 
     override var applyTheme: ThemeApplier = {
         backgroundSelection = -1f
-        borderBox.color = LegacySkin.difficultyColor.copy(alpha = 0.3f)
+        borderBox.color = if (isExpanded) LegacySkin.selectedDifficultyColor else LegacySkin.difficultyColor.copy(alpha = 0.3f)
     }
 
 
@@ -175,7 +174,7 @@ open class BeatmapPanel : UIClickableContainer() {
                     applyTheme = { color = textColor(it) }
                 }
 
-                mappedByText = text {
+                text {
                     text = "mapped by"
                     font = ResourceManager.getInstance().getFont("torusBold")
                     applyTheme = { color = textColor(it) * 0.6f }
@@ -244,6 +243,7 @@ open class BeatmapPanel : UIClickableContainer() {
             return
         }
 
+        val isSkinChanged = legacyVersion != LegacySkin.version
         legacyVersion = LegacySkin.version
         legacySelection = isExpanded
         isLegacy = LegacySkin.isEnabled
@@ -254,8 +254,10 @@ open class BeatmapPanel : UIClickableContainer() {
         backgroundBox.isVisible = !isLegacy
         backgroundSelection = -1f
 
-        for (text in arrayOf(versionText, mappedByText, creatorText)) {
-            text.onThemeChanged(Theme.current)
+        if (isSkinChanged) {
+            LegacySkin.reapplyColors(this)
+        } else {
+            forEach { LegacySkin.reapplyColors(it) }
         }
     }
 
