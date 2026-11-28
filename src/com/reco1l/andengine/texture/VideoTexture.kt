@@ -68,7 +68,7 @@ class VideoTexture(val source: String) : Texture(
 
         // ExoPlayer's builder is thread-safe, but subsequent API calls are not.
         // ExoPlayer enforces that they run on its designated looper (main thread here).
-        player = ExoPlayer.Builder(context)
+        player = ExoPlayer.Builder(context, DefaultRenderersFactory(context).setEnableDecoderFallback(true))
             .setLooper(Looper.getMainLooper())
             .build()
 
