@@ -341,6 +341,8 @@ object ModMenu : UIScene() {
         cancelCalculationJob()
 
         val selectedBeatmap = GlobalManager.getInstance().selectedBeatmap ?: return
+        // The scene may change before the calculation is done.
+        val isOnSongSelect = isSongSelectActive
 
         calculationJob = async scope@{
 
@@ -359,7 +361,7 @@ object ModMenu : UIScene() {
             val songMenu = GlobalManager.getInstance().songMenu
 
             if (beatmap == null) {
-                if (isSongSelectActive) {
+                if (isOnSongSelect) {
                     SongSelect.setStarRatingDisplay(0.0)
                 } else {
                     songMenu.setStarsDisplay(0f)
@@ -408,7 +410,7 @@ object ModMenu : UIScene() {
 
             starRatingBadge.rating = attributes.starRating
 
-            if (isSongSelectActive) {
+            if (isOnSongSelect) {
                 SongSelect.setDifficultyStatistics(selectedBeatmap)
                 SongSelect.setStarRatingDisplay(attributes.starRating)
             } else {

@@ -926,7 +926,8 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
 
     @SuppressLint("SimpleDateFormat")
     public synchronized void changeDimensionInfo(BeatmapInfo beatmapInfo) {
-        if (beatmapInfo == null) {
+        // Not loaded while the library was empty.
+        if (beatmapInfo == null || beatmapDifficultyText == null) {
             return;
         }
 
@@ -1601,6 +1602,10 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
     }
 
     public void setStarsDisplay(float star) {
+        if (beatmapDifficultyText == null) {
+            return;
+        }
+
         String str = beatmapDifficultyText.getText().toString();
         String[] strs = str.split("Stars: ");
         if (strs.length == 2) {
