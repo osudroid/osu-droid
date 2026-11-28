@@ -3,9 +3,11 @@ package org.andengine.graphics.view
 import android.os.Debug
 import android.os.Process
 import android.view.Surface
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
+import org.andengine.BuildConfig
 import org.andengine.graphics.debug.RenderStats
 import org.andengine.util.debug.Debug as EngineDebug
 
@@ -19,6 +21,8 @@ import org.andengine.util.debug.Debug as EngineDebug
  * Exceptions thrown by the backend or the renderer are not caught: they end the thread and reach its
  * uncaught exception handler.
  *
+ * @param presentedFrameTracker Told about every surface and every swap, on this thread, so that it can track which
+ * frames reach the display. It may outlive the thread and be handed to the next one once this one has ended.
  * @param vsyncWaiterFactory Creates the waiter used while [FramePacing.choreographerPacingEnabled] is set,
  * on the first frame that needs it.
  */
@@ -26,6 +30,7 @@ class RenderThread(
     private val backend: SurfaceBackend,
     private val renderer: FrameRenderer,
     private val pacing: FramePacing,
+    private val presentedFrameTracker: PresentedFrameTracker?,
     private val vsyncWaiterFactory: () -> VsyncWaiter = { VsyncWaiter() }
 ) : Thread(THREAD_NAME) {
 
@@ -74,6 +79,12 @@ class RenderThread(
     private var acknowledgedSizeGeneration = 0
     private var presentationTimeSet = false
     private var vsyncWaiter: VsyncWaiter? = null
+    // The number of frames counted towards FramePacing.debugFrameDelayInterval.
+    private var debugFrameDelayCounter = 0
+    // Receives the presented frame stats that are logged once per second in debug builds.
+    private val presentedFrameStats = PresentedFrameStats()
+    // The time of the last presented frame stats check, in the System.nanoTime() time base.
+    private var lastPresentedFrameLogNanos = 0L
     // Redraw callbacks to run once the current frame is done, or at once if no frame can be drawn.
     private var frameRedraws = ArrayList<Runnable>(2)
     // Swapped with frameRedraws while its callbacks run, so each is taken out before it runs and none can run twice.
@@ -313,6 +324,7 @@ class RenderThread(
             reportSize = true
             presentationTimeSet = false
             pacing.markSurfaceRecreated()
+            presentedFrameTracker?.onSurfaceCreated()
         }
 
         if (!backend.makeCurrent()) {
@@ -352,6 +364,9 @@ class RenderThread(
         // present(). Reported as 0 when the platform cannot measure it.
         val workEnd = Debug.threadCpuTimeNanos()
         val workNanos = if (workStart < 0L || workEnd < workStart) 0L else workEnd - workStart
+
+        // Right before present(): the tracker asks for the id of the frame that the swap submits.
+        trackPresentedFrames()
 
         when (backend.present()) {
             PresentResult.OK -> {
@@ -394,6 +409,50 @@ class RenderThread(
         renderer.onFrameSwapped()
 
         return true
+    }
+
+    /**
+     * Applies the debug frame delay, lets the tracker note the swap that follows, and logs the tracking stats once
+     * per second in debug builds.
+     */
+    private fun trackPresentedFrames() {
+        val delayInterval = pacing.debugFrameDelayInterval
+
+        if (delayInterval > 0 && ++debugFrameDelayCounter % delayInterval == 0) {
+            sleep(pacing.debugFrameDelayMillis.toLong())
+        }
+
+        val tracker = presentedFrameTracker ?: return
+
+        tracker.onBeforeSwap()
+
+        if (!BuildConfig.DEBUG) {
+            return
+        }
+
+        val now = System.nanoTime()
+
+        if (now - lastPresentedFrameLogNanos < PRESENTED_FRAME_LOG_INTERVAL_NANOS) {
+            return
+        }
+
+        lastPresentedFrameLogNanos = now
+
+        val stats = presentedFrameStats
+        tracker.drainStatsInto(stats)
+
+        // Nothing is swapped while tracking is off, so there is nothing to log.
+        if (stats.swapped == 0) {
+            return
+        }
+
+        EngineDebug.d(
+            String.format(
+                Locale.ROOT,
+                "PresentedFrames: swapped=%d presented=%d dropped=%d unknown=%d available=%b",
+                stats.swapped, stats.presented, stats.dropped, stats.unknown, tracker.isAvailable
+            )
+        )
     }
 
     /**
@@ -497,6 +556,8 @@ class RenderThread(
 
     private fun releaseSurface() {
         if (backend.hasSurface) {
+            // Tracking must stop before the surface it works on is destroyed.
+            presentedFrameTracker?.onSurfaceDestroyed()
             backend.destroySurface()
         }
     }
@@ -512,5 +573,7 @@ class RenderThread(
         const val THREAD_NAME = "EngineRender"
 
         private const val ACKNOWLEDGEMENT_TIMEOUT_MILLIS = 2000L
+
+        private const val PRESENTED_FRAME_LOG_INTERVAL_NANOS = 1_000_000_000L
     }
 }

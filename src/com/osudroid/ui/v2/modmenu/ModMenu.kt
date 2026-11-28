@@ -81,6 +81,8 @@ object ModMenu : UIScene() {
     private val starRatingBadge: StarRatingBadge
     private val scoreMultiplierBadge: StatisticsBadge
 
+    // Can be canceled outside the update thread.
+    @Volatile
     private var calculationJob: Job? = null
 
 
@@ -345,6 +347,15 @@ object ModMenu : UIScene() {
         val isOnSongSelect = isSongSelectActive
 
         calculationJob = async scope@{
+            val job = coroutineContext.job
+
+            // Discards results of a calculation that has been canceled or replaced by the time the update thread
+            // applies them.
+            fun applyResults(block: () -> Unit) = updateThread {
+                if (calculationJob === job) {
+                    block()
+                }
+            }
 
             val difficultyAlgorithm = Config.getDifficultyAlgorithm()
             val gameMode = if (difficultyAlgorithm == droid) GameMode.Droid else GameMode.Standard
@@ -361,10 +372,13 @@ object ModMenu : UIScene() {
             val songMenu = GlobalManager.getInstance().songMenu
 
             if (beatmap == null) {
-                if (isOnSongSelect) {
-                    SongSelect.setStarRatingDisplay(0.0)
-                } else {
-                    songMenu.setStarsDisplay(0f)
+                ensureActive()
+                applyResults {
+                    if (isOnSongSelect) {
+                        SongSelect.setStarRatingDisplay(0.0)
+                    } else {
+                        songMenu.setStarsDisplay(0f)
+                    }
                 }
                 return@scope
             }
@@ -375,11 +389,6 @@ object ModMenu : UIScene() {
                 DatabaseManager.beatmapInfoTable.update(newInfo)
             }
 
-            // This is needed to give the mod a reference to the beatmap's default difficulty values.
-            enabledMods.ofType<ModDifficultyAdjust>()?.setDefaultDifficulty(beatmap.difficulty)
-
-            customizationMenu.updateComponents()
-
             // Copy the mods to avoid concurrent modification
             val mods = enabledMods.deepCopy().values
             val difficulty = beatmap.difficulty.clone()
@@ -389,7 +398,12 @@ object ModMenu : UIScene() {
 
             ensureActive()
 
-            updateThread {
+            applyResults {
+                // This is needed to give the mod a reference to the beatmap's default difficulty values.
+                enabledMods.ofType<ModDifficultyAdjust>()?.setDefaultDifficulty(beatmap.difficulty)
+
+                customizationMenu.updateComponents()
+
                 arBadge.updateValue(selectedBeatmap.approachRate, difficulty.ar)
                 odBadge.updateValue(selectedBeatmap.overallDifficulty, difficulty.od)
                 csBadge.updateValue(selectedBeatmap.circleSize, difficulty.difficultyCS)
@@ -408,14 +422,16 @@ object ModMenu : UIScene() {
 
             ensureActive()
 
-            starRatingBadge.rating = attributes.starRating
+            applyResults {
+                starRatingBadge.rating = attributes.starRating
 
-            if (isOnSongSelect) {
-                SongSelect.setDifficultyStatistics(selectedBeatmap)
-                SongSelect.setStarRatingDisplay(attributes.starRating)
-            } else {
-                songMenu.changeDimensionInfo(selectedBeatmap)
-                songMenu.setStarsDisplay(attributes.starRating.toFloat())
+                if (isOnSongSelect) {
+                    SongSelect.setDifficultyStatistics(selectedBeatmap)
+                    SongSelect.setStarRatingDisplay(attributes.starRating)
+                } else {
+                    songMenu.changeDimensionInfo(selectedBeatmap)
+                    songMenu.setStarsDisplay(attributes.starRating.toFloat())
+                }
             }
         }
     }

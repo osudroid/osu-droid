@@ -24,7 +24,7 @@ import org.andengine.util.debug.Debug
 
 /**
  * Shows the frames of an [Engine], drawn on a [RenderThread] that runs while the view is attached to a window.
- * Every method is called from the UI thread.
+ * Every method is called from the UI thread, except those that say they may be called from any thread.
  */
 open class RenderSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
 
@@ -48,6 +48,30 @@ open class RenderSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
     /** See [FramePacing.choreographerPacingEnabled]. */
     fun setChoreographerPacingEnabled(enabled: Boolean) {
         framePacing.choreographerPacingEnabled = enabled
+    }
+
+    /** Tracks which frames of the render thread reach the display; kept across the threads started for this view. */
+    val presentedFrameTracker = PresentedFrameTracker(NativeFrameTimestampSource(), LongSupplier { System.nanoTime() })
+
+    /**
+     * Sets whether the frames that reach the display are tracked. May be called from any thread; the render thread
+     * applies the change on its next frame.
+     */
+    fun setPresentedFrameTrackingEnabled(enabled: Boolean) {
+        presentedFrameTracker.setEnabled(enabled)
+    }
+
+    /**
+     * Makes presented frame tracking start over, which also retries after tracking gave up. May be called from any
+     * thread; the render thread applies it on its next frame.
+     */
+    fun resetPresentedFrameTracking() {
+        presentedFrameTracker.reset()
+    }
+
+    /** See [FramePacing.setDebugFrameDelay]. For debug builds only. May be called from any thread. */
+    fun setDebugFrameDelay(everyNthFrame: Int, delayMillis: Int) {
+        framePacing.setDebugFrameDelay(everyNthFrame, delayMillis)
     }
 
     private var engine: Engine? = null
@@ -121,6 +145,8 @@ open class RenderSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
             ).also { this.configChooser = it }
 
         setOnTouchListener(engine)
+        // Before the render thread starts, which reads it without synchronization.
+        engine.setPresentedFrameTracker(presentedFrameTracker)
         this.engine = engine
         renderer = GlesEngineRenderer(engine, configChooser, rendererListener)
 
@@ -237,7 +263,7 @@ open class RenderSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
             exitingRenderThread = null
         }
 
-        val thread = RenderThread(EglSurfaceBackend(configChooser!!), renderer!!, framePacing)
+        val thread = RenderThread(EglSurfaceBackend(configChooser!!), renderer!!, framePacing, presentedFrameTracker)
         thread.frameWorkListener = performanceHints
         renderThread = thread
         thread.start()

@@ -5,6 +5,7 @@ import com.osudroid.testing.disposeTestFontAndMasks
 import com.osudroid.testing.installTestFontAndMasks
 import com.osudroid.testing.endOpenPass
 import com.rian.andengine.timing.ManualClock
+import com.rian.andengine.timing.PresentedFrameClock
 import com.rian.andengine.timing.ThrottledFrameClock
 import org.andengine.graphics.text.Font
 import org.andengine.graphics.shape.ShapeMasks
@@ -26,6 +27,7 @@ class FPSCounterRenderTimeTest {
     private lateinit var masks: ShapeMasks
     private lateinit var source: ManualClock
     private lateinit var clock: ThrottledFrameClock
+    private lateinit var presentedClock: PresentedFrameClock
     private lateinit var counter: FPSCounter
     private var wasShowingFps = true
 
@@ -43,9 +45,19 @@ class FPSCounterRenderTimeTest {
         source = ManualClock().apply { isRunning = true }
         clock = ThrottledFrameClock().apply { throttling = false }
         clock.changeSource(source)
-        counter = FPSCounter({ clock }, FPSCounter.RefreshRateSource { 60f }, showRenderTime = true)
-        counter.updateClock(clock)
+        presentedClock = PresentedFrameClock()
+        counter = createCounter(showRenderTime = true)
     }
+
+    // Neither a UIEngine nor a MainActivity exists here: the presented clock is never fed, and requests to track
+    // presented frames go nowhere.
+    private fun createCounter(showRenderTime: Boolean) = FPSCounter(
+        { clock },
+        FPSCounter.RefreshRateSource { 60f },
+        showRenderTime,
+        { presentedClock },
+        FPSCounter.PresentedFrameTracking { }
+    ).also { it.updateClock(clock) }
 
     @After
     fun tearDown() {
@@ -83,8 +95,7 @@ class FPSCounterRenderTimeTest {
 
     @Test
     fun renderTime_hidden_showsOnlyFrameTimeAndFps() {
-        counter = FPSCounter({ clock }, FPSCounter.RefreshRateSource { 60f }, showRenderTime = false)
-        counter.updateClock(clock)
+        counter = createCounter(showRenderTime = false)
         RenderTiming.lastWorkNanos = 9_000_000L
 
         runFrames(200)

@@ -9,7 +9,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.8.0'
+        classpath 'com.android.tools.build:gradle:8.13.2'
         classpath 'com.google.gms:google-services:4.4.2'
         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.3'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
@@ -58,12 +58,12 @@ apply plugin: 'androidx.room'
 
 android {
     namespace = 'ru.nsu.ccfit.zuev.osuplus'
-    compileSdk = 34
-    ndkVersion = '30.0.14904198'
+    compileSdk = 36
+    ndkVersion = '30.0.16248370'
 
     defaultConfig {
         minSdkVersion 24
-        targetSdkVersion 34
+        targetSdkVersion 29
         versionCode getReleaseVersionCode()
         versionName getReleaseVersionName()
         multiDexEnabled = true
@@ -231,7 +231,6 @@ dependencies {
 
     // Video playback
     implementation "androidx.media3:media3-exoplayer:1.4.1"
-    implementation files('libs/media3-decoder-ffmpeg.aar')
 
     // Room
     implementation "androidx.room:room-runtime:$room_version"
@@ -240,5 +239,3 @@ dependencies {
     implementation "androidx.room:room-ktx:$room_version"
     testImplementation "androidx.room:room-testing:$room_version"
 }
-
-apply from: '16kb-alignment.gradle'

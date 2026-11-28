@@ -31,7 +31,7 @@ class RenderThreadTest {
     fun setUp() {
         surfaceTexture = SurfaceTexture(0)
         window = Surface(surfaceTexture)
-        thread = RenderThread(backend, renderer, pacing) { throw AssertionError("vsync pacing is off") }
+        thread = RenderThread(backend, renderer, pacing, null) { throw AssertionError("vsync pacing is off") }
     }
 
     @After
@@ -306,7 +306,7 @@ class RenderThreadTest {
         assertPresentationTimeIsNow(0)
 
         val source = ImmediateVsyncSource()
-        thread = RenderThread(backend, renderer, pacing) { VsyncWaiter(source, timeoutMillis = 100) }
+        thread = RenderThread(backend, renderer, pacing, null) { VsyncWaiter(source, timeoutMillis = 100) }
         showWindow()
         pacing.choreographerPacingEnabled = true
         // Once the second wait has a vsync to wait for, a frame paced to it is still stamped with the time it ends.
@@ -316,7 +316,7 @@ class RenderThreadTest {
 
     @Test
     fun choreographerPacing_reportsSwapAfterVsyncWait() {
-        thread = RenderThread(backend, renderer, pacing) { VsyncWaiter(LoggingVsyncSource(log), timeoutMillis = 100) }
+        thread = RenderThread(backend, renderer, pacing, null) { VsyncWaiter(LoggingVsyncSource(log), timeoutMillis = 100) }
         showWindow()
         pacing.choreographerPacingEnabled = true
         runFrame()
@@ -472,7 +472,7 @@ class RenderThreadTest {
         backend.presentDelayMillis = 1
         val source = ImmediateVsyncSource()
         var created = 0
-        thread = RenderThread(backend, renderer, pacing) {
+        thread = RenderThread(backend, renderer, pacing, null) {
             created++
             VsyncWaiter(source, timeoutMillis = 100)
         }
