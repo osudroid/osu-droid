@@ -92,6 +92,23 @@ class PixelSourceUploadTest {
     }
 
     @Test
+    fun sourceWithoutBitmap_isSkippedAndItsRegionCleared() {
+        val atlas = Atlas(null)
+        atlas.addTextureAtlasSource(object : BaseTextureAtlasSource(0, 0, 3, 2), IBitmapTextureAtlasSource {
+            override fun onLoadBitmap(pBitmapConfig: Bitmap.Config): Bitmap? = null
+            override fun deepCopy() = this
+        }, 5, 7)
+
+        atlas.write()
+
+        assertEquals(
+            listOf("glTexSubImage2D(${GLES20.GL_TEXTURE_2D},0,5,7,3,2,${GLES20.GL_RGBA},${GLES20.GL_UNSIGNED_BYTE},buf)"),
+            gl.subImageCalls()
+        )
+        assertArrayEquals(ByteArray(3 * 2 * 4), gl.texSubImage2DBytes.single())
+    }
+
+    @Test
     fun pixelSource_uploadsWithoutConversion() {
         val listener = RecordingListener()
         val atlas = Atlas(listener)

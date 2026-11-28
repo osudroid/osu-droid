@@ -19,6 +19,7 @@ import com.reco1l.andengine.component.innerWidth
 import com.reco1l.andengine.container.UIContainer
 import com.reco1l.andengine.shape.*
 import com.reco1l.andengine.text.*
+import com.reco1l.andengine.text.UIText.Companion.safeGetLetter
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
 import org.andengine.input.touch.*
@@ -96,7 +97,7 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
     private var targetSelectionBoxWidth = 0f
     private var targetCursorPosition = 0f
 
-    private var cursorPositions = intArrayOf(0)
+    private var cursorPositions = floatArrayOf(0f)
 
     /**
      * Horizontal text scroll, see [updateTextScroll].
@@ -129,7 +130,7 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
      * The width of the entered text, without padding.
      */
     val textWidth: Float
-        get() = cursorPositions.lastOrNull()?.toFloat() ?: 0f
+        get() = cursorPositions.lastOrNull() ?: 0f
 
     /**
      * Hides the outline while the input is neither focused nor holds text.
@@ -272,7 +273,10 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
                 }
 
                 requestFocus()
-                setText(this@UITextInput.value, TextView.BufferType.EDITABLE)
+                if (text?.toString() != this@UITextInput.value) {
+                    setText(this@UITextInput.value, TextView.BufferType.EDITABLE)
+                    setSelection(this@UITextInput.value.length)
+                }
 
                 post {
                     inputMethodManager.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
@@ -324,7 +328,7 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
 
         // The cursor position first, the scroll depends on it and the caret on the scroll.
         if (caret.isVisible) {
-            targetCursorPosition = cursorPositions.getOrNull(internalEditText.selectionEnd)?.toFloat() ?: textWidth
+            targetCursorPosition = cursorPositions.getOrNull(internalEditText.selectionEnd) ?: textWidth
         }
         updateTextScroll()
 
@@ -352,8 +356,8 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
             elapsedTimeSec += deltaTimeSec
 
             if (internalEditText.selectionStart != internalEditText.selectionEnd) {
-                val startX = cursorPositions.getOrNull(internalEditText.selectionStart)?.toFloat() ?: 0f
-                val endX = cursorPositions.getOrNull(internalEditText.selectionEnd)?.toFloat() ?: 0f
+                val startX = cursorPositions.getOrNull(internalEditText.selectionStart) ?: 0f
+                val endX = cursorPositions.getOrNull(internalEditText.selectionEnd) ?: 0f
 
                 selectionBox.origin = if (startX >= endX) Anchor.CenterLeft else Anchor.CenterRight
                 selectionBox.height = textEntity.height
@@ -369,6 +373,9 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
     override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
         pressTextX = localX - padding.left + textScrollOffset
 
+        // Touches stay bound to this entity, so they can be outside of it.
+        val isInside = localX in 0f..width && localY in 0f..height
+
         when {
             event.isActionDown -> {
                 pressStartTime = System.currentTimeMillis()
@@ -378,6 +385,8 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
             event.isActionMove -> {
                 if (isSelecting) {
                     updateSelection(getPositionAt(pressTextX))
+                } else if (!isInside) {
+                    pressStartTime = -1L
                 }
             }
 
@@ -386,11 +395,14 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
 
                 if (isSelecting) {
                     isSelecting = false
-                } else if (!isFocused) {
+                } else if (isInside && !isFocused) {
                     focus()
-                } else {
+                } else if (isInside) {
+                    // The keyboard may have been closed with the back button.
+                    setKeyboardVisibility(true)
+
                     val position = getPositionAt(pressTextX)
-                    mainThread { internalEditText.setSelection(position) }
+                    mainThread { internalEditText.setSelection(position.coerceAtMost(internalEditText.text?.length ?: 0)) }
                 }
             }
         }
@@ -401,11 +413,17 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
      * Returns the cursor position closest to [x], relative to the start of the text.
      */
     private fun getPositionAt(x: Float): Int {
+        val value = value
         var distance = 0f
         var position = 0
 
         for (i in cursorPositions.indices) {
-            val newDistance = abs(cursorPositions[i].toFloat() - x)
+            // Skip positions inside surrogate pairs.
+            if (i in 1 until value.length && value[i].isLowSurrogate() && value[i - 1].isHighSurrogate()) {
+                continue
+            }
+
+            val newDistance = abs(cursorPositions[i] - x)
 
             if (newDistance < distance || i == 0) {
                 distance = newDistance
@@ -450,33 +468,13 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
 
     override fun onProcessValue(value: String): String {
 
-        val codePointCount = value.codePointCount(0, value.length)
-        cursorPositions = IntArray(codePointCount + 1) { cursorIndex ->
-
-            // First position is always the beginning of the line.
-            if (cursorIndex <= 0) {
-                return@IntArray 0
-            }
-
-            var totalAdvance = 0
-            var stringIndex = 0
-            var codePointIndex = 0
-
-            // Iterate through code points until the cursor position is reached.
-            while (codePointIndex < cursorIndex && stringIndex < value.length) {
-                val codePoint = value.codePointAt(stringIndex)
-                val charCount = Character.charCount(codePoint)
-
-                // Extract the complete character as a string, including surrogate pairs.
-                val characterString = value.substring(stringIndex, stringIndex + charCount)
-                totalAdvance += (font?.getLetter(characterString[0])?.mAdvance ?: 0f).toInt()
-
-                stringIndex += charCount
-                codePointIndex++
-            }
-
-            totalAdvance
+        // Indexed by UTF-16 char, like the EditText selection.
+        val font = font
+        val positions = FloatArray(value.length + 1)
+        for (i in value.indices) {
+            positions[i + 1] = positions[i] + (font?.safeGetLetter(value[i])?.mAdvance ?: 0f)
         }
+        cursorPositions = positions
 
         return super.onProcessValue(value)
     }

@@ -207,7 +207,7 @@ class UIEngine(val context: Activity, options: EngineOptions) : Engine(options),
     }
 
     /**
-     * Checks whether a [TouchEvent] is outside the bounds of [focusedEntity] and blurs [focusedEntity] if so.
+     * Checks whether a [TouchEvent] starts outside the bounds of [focusedEntity] and blurs [focusedEntity] if so.
      *
      * @param event The [TouchEvent] to check against the [focusedEntity]'s bounds.
      * @return `true` if [focusedEntity] exists and was blurred, `false` otherwise.
@@ -215,7 +215,8 @@ class UIEngine(val context: Activity, options: EngineOptions) : Engine(options),
     private fun checkFocusedEntityBounds(event: TouchEvent): Boolean {
         val focusedEntity = focusedEntity
 
-        if (focusedEntity != null) {
+        // Only a new touch blurs.
+        if (focusedEntity != null && event.isActionDown) {
             val (left, top) = focusedEntity.convertLocalToSceneCoordinates(0f, 0f)
             val (right, bottom) = focusedEntity.convertLocalToSceneCoordinates(focusedEntity.width, focusedEntity.height)
 

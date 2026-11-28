@@ -15,6 +15,7 @@ import org.andengine.opengl.texture.atlas.bitmap.source.EmptyBitmapTextureAtlasS
 import org.andengine.opengl.texture.atlas.bitmap.source.IBitmapTextureAtlasSource;
 import org.andengine.opengl.texture.atlas.source.ITextureAtlasSource;
 import org.andengine.opengl.texture.bitmap.BitmapTextureFormat;
+import org.andengine.util.debug.Debug;
 import org.andengine.util.exception.NullBitmapException;
 import org.andengine.util.math.MathUtils;
 
@@ -271,10 +272,12 @@ public class BitmapTextureAtlas extends TextureAtlas<IBitmapTextureAtlasSource> 
 					textureStateListener.onTextureAtlasSourceLoaded(this, bitmapTextureAtlasSource);
 				}
 			} catch (final NullBitmapException e) {
+				GlesTextures.clearRegion(bitmapTextureAtlasSource.getTextureX(), bitmapTextureAtlasSource.getTextureY(), bitmapTextureAtlasSource.getTextureWidth(), bitmapTextureAtlasSource.getTextureHeight(), pixelFormat);
 				if(textureStateListener != null) {
 					textureStateListener.onTextureAtlasSourceLoadExeption(this, bitmapTextureAtlasSource, e);
 				} else {
-					throw e;
+					/* E.g. the file was deleted before a reload. */
+					Debug.w(e.getMessage());
 				}
 			}
 		}

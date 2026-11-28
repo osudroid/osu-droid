@@ -3,6 +3,7 @@ package org.andengine.graphics.gles
 import android.graphics.Bitmap
 import android.opengl.GLES20
 import android.opengl.GLUtils
+import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.andengine.opengl.texture.PixelFormat
 import org.andengine.opengl.util.GLHelper
@@ -109,6 +110,18 @@ object GlesTextures {
             GLES20.GL_TEXTURE_2D, 0, x, y, bitmap.width, bitmap.height,
             pixelFormat.getGLFormat(), pixelFormat.getGLType(), pixels
         )
+    }
+
+    /** Fills the given region of the bound texture with zeros. */
+    @JvmStatic
+    fun clearRegion(x: Int, y: Int, width: Int, height: Int, pixelFormat: PixelFormat) {
+        if (width <= 0 || height <= 0) return
+        val zeros = ByteBuffer.allocateDirect(width * height * pixelFormat.getBitsPerPixel() / 8)
+        unpackAlignment(1)
+        GlesBackend.gl.glTexSubImage2D(
+            GLES20.GL_TEXTURE_2D, 0, x, y, width, height, pixelFormat.getGLFormat(), pixelFormat.getGLType(), zeros
+        )
+        unpackAlignment(UNPACK_ALIGNMENT_DEFAULT)
     }
 
     /** Uploads [bitmap] as the whole bound texture, with the alpha channel premultiplied. */

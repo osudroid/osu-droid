@@ -43,9 +43,21 @@ public class OnlineFileOperator {
             Request request = builder.build();
             try (Response response = OnlineManager.client.newCall(request).execute()) {
                 if (response.isSuccessful() && response.body() != null) {
-                    BufferedSink sink = Okio.buffer(Okio.sink(file));
-                    sink.writeAll(response.body().source());
-                    sink.close();
+                    // Downloaded next to the file and renamed over it, so the file is never seen half written
+                    // (e.g. by a texture that is reloaded from it meanwhile).
+                    File partFile = new File(filename + ".part");
+
+                    try (BufferedSink sink = Okio.buffer(Okio.sink(partFile))) {
+                        sink.writeAll(response.body().source());
+                    } catch (final IOException e) {
+                        partFile.delete();
+                        throw e;
+                    }
+
+                    if (!partFile.renameTo(file)) {
+                        partFile.delete();
+                        throw new IOException("Cannot replace " + file.getName());
+                    }
                 }
             }
 
