@@ -1,4 +1,3 @@
-# osu!droid ONLY
 cmake_minimum_required(VERSION 3.18.1)
 
 project(osudroid_ffmpeg_video CXX)
@@ -10,7 +9,7 @@ foreach (ffmpeg_lib avutil avcodec avformat swscale)
             IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/../prebuilt/lib/${ANDROID_ABI}/lib${ffmpeg_lib}.so)
 endforeach ()
 
-add_library(osudroid_ffmpeg_video SHARED ffmpeg_video_player.cpp)
+add_library(osudroid_ffmpeg_video SHARED ffmpeg_video_player.cpp yv12.cpp)
 
 set_target_properties(osudroid_ffmpeg_video PROPERTIES
         CXX_STANDARD 17

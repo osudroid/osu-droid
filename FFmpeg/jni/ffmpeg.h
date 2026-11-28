@@ -1,10 +1,9 @@
-// osu!droid ONLY
 #pragma once
 
 // The only place FFmpeg headers are included. They have no C++ guards of their own.
 //
-// FFmpeg macros that expand to C compound literals (av_err2str, AV_TIME_BASE_Q, (AVRational){...}) do not compile as
-// C++. Use av_strerror into a buffer, av_get_time_base_q() and av_make_q() instead.
+// FFmpeg macros that expand to C compound literals (av_err2str, AV_TIME_BASE_Q, (AVRational){...}) do
+// not compile as C++. Use av_strerror into a buffer, av_get_time_base_q() and av_make_q() instead.
 extern "C" {
 #include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
