@@ -39,6 +39,7 @@ import com.osudroid.data.DatabaseManager;
 import com.osudroid.ui.v2.game.SliderTickSprite;
 import com.osudroid.ui.v2.hud.elements.HUDLeaderboard;
 import com.osudroid.ui.v2.modmenu.ModIcon;
+import com.osudroid.ui.v2.modmenu.ModMenu;
 import com.osudroid.utils.Execution;
 import com.reco1l.andengine.Cameras;
 import com.reco1l.andengine.UIEngine;
@@ -1019,6 +1020,9 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         isHUDEditorMode = isHUDEditor;
         startedFromHUDEditor = isHUDEditor;
         resetPlayfieldSizeScale();
+
+        // The mod menu may still be calculating, for example when a multiplayer match starts while it is open.
+        ModMenu.INSTANCE.cancelCalculationJob();
 
         scene = new GameUIScene();
         bgScene = new UIScene();
