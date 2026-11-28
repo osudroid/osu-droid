@@ -256,9 +256,10 @@ class MainMenuV2 : UIScene() {
             attachChild(it)
         }
 
+        val debugSuffix = if (BuildConfig.DEBUG) "-debug" else ""
         val versionText = UIText().apply {
             font = ResourceManager.getInstance().getFont("smallFont")
-            text = "osu!droid-GLES-${BuildConfig.VERSION_NAME}"
+            text = "osu!droid-GLES$debugSuffix-${BuildConfig.VERSION_NAME}"
             color = Color4.White
             inheritAncestorsColor = false
             x = 20f
