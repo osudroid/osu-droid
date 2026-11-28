@@ -116,6 +116,16 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
     private var isSelecting = false
 
     /**
+     * Whether the current press drags the cursor.
+     */
+    private var isDraggingCursor = false
+
+    /**
+     * The x position where the current press started.
+     */
+    private var pressStartX = 0f
+
+    /**
      * The x position of the current press, relative to the start of the text.
      */
     private var pressTextX = 0f
@@ -379,12 +389,20 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
         when {
             event.isActionDown -> {
                 pressStartTime = System.currentTimeMillis()
+                pressStartX = localX
                 isSelecting = false
+                isDraggingCursor = false
             }
 
             event.isActionMove -> {
                 if (isSelecting) {
                     updateSelection(getPositionAt(pressTextX))
+                } else if (isFocused && (isDraggingCursor || abs(localX - pressStartX) > CURSOR_DRAG_THRESHOLD)) {
+                    isDraggingCursor = true
+                    pressStartTime = -1L
+
+                    val position = getPositionAt(pressTextX)
+                    mainThread { internalEditText.setSelection(position.coerceAtMost(internalEditText.text?.length ?: 0)) }
                 } else if (!isInside) {
                     pressStartTime = -1L
                 }
@@ -395,6 +413,8 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
 
                 if (isSelecting) {
                     isSelecting = false
+                } else if (isDraggingCursor) {
+                    isDraggingCursor = false
                 } else if (isInside && !isFocused) {
                     focus()
                 } else if (isInside) {
@@ -535,6 +555,11 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
          * How long a press has to last to select the word under it, the same as the long press of buttons.
          */
         private const val LONG_PRESS_DURATION = 500L
+
+        /**
+         * How far a press has to move before it drags the cursor.
+         */
+        private const val CURSOR_DRAG_THRESHOLD = 10f
     }
 
 }
