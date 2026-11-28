@@ -225,7 +225,10 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
                 }
 
                 requestFocus()
-                setText(this@UITextInput.value, TextView.BufferType.EDITABLE)
+                if (text?.toString() != this@UITextInput.value) {
+                    setText(this@UITextInput.value, TextView.BufferType.EDITABLE)
+                    setSelection(this@UITextInput.value.length)
+                }
 
                 post {
                     inputMethodManager.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
@@ -282,6 +285,9 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
             if (!isFocused) {
                 focus()
             } else {
+                // The keyboard may have been closed with the back button.
+                setKeyboardVisibility(true)
+
                 val x = localX - padding.left
 
                 // Find the closest letter position to the touch
