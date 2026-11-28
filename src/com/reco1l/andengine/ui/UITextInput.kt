@@ -281,7 +281,10 @@ open class UITextInput(initialValue: String) : UIControl<String>(initialValue), 
     }
 
     override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-        if (event.isActionUp) {
+        // Touches stay bound to this entity, so they can be outside of it.
+        val isInside = localX in 0f..width && localY in 0f..height
+
+        if (event.isActionUp && isInside) {
             if (!isFocused) {
                 focus()
             } else {
