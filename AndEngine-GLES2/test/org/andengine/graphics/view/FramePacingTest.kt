@@ -14,6 +14,8 @@ class FramePacingTest {
         assertTrue(pacing.vsyncEnabled)
         assertFalse(pacing.presentationTimeEnabled)
         assertFalse(pacing.choreographerPacingEnabled)
+        assertEquals(0, pacing.debugFrameDelayInterval)
+        assertEquals(0, pacing.debugFrameDelayMillis)
         assertEquals(1, pacing.takeSwapIntervalChange())
         assertEquals(-1, pacing.takeSwapIntervalChange())
     }
@@ -38,5 +40,25 @@ class FramePacingTest {
 
         assertEquals(0, pacing.takeSwapIntervalChange())
         assertEquals(-1, pacing.takeSwapIntervalChange())
+    }
+
+    @Test
+    fun framePacing_debugFrameDelay_storesIntervalAndDuration() {
+        val pacing = FramePacing()
+
+        pacing.setDebugFrameDelay(30, 12)
+
+        assertEquals(30, pacing.debugFrameDelayInterval)
+        assertEquals(12, pacing.debugFrameDelayMillis)
+    }
+
+    @Test
+    fun framePacing_debugFrameDelay_treatsNegativeDurationAsZero() {
+        val pacing = FramePacing()
+
+        pacing.setDebugFrameDelay(30, -5)
+
+        assertEquals(30, pacing.debugFrameDelayInterval)
+        assertEquals(0, pacing.debugFrameDelayMillis)
     }
 }

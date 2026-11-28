@@ -46,6 +46,7 @@ import com.edlplan.ui.ActivityOverlay;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.osudroid.BuildSettings;
+import com.osudroid.FrameLimiterConfiguration;
 import com.osudroid.FrameLimiterMode;
 import com.osudroid.beatmaplisting.BeatmapLink;
 import com.osudroid.beatmaplisting.BeatmapListing;
@@ -137,6 +138,12 @@ public class MainActivity extends BaseGameActivity implements
     private Display display;
     private DisplayManager.DisplayListener displayListener;
     private float currentRefreshRate = 60;
+
+    /**
+     * The frame limiter mode that was last applied to the render surface, or <code>null</code> if none was yet.
+     */
+    private FrameLimiterMode appliedFrameLimiterMode;
+
     private float maxRefreshRate = 60;
     private int maxRefreshRateModeId = 0;
     private MessageDialog multiWindowAlert;
@@ -537,6 +544,14 @@ public class MainActivity extends BaseGameActivity implements
         this.mRenderSurfaceView = new RenderSurfaceView(this);
         this.mRenderSurfaceView.getHolder().setFormat(PixelFormat.RGB_888);
         this.mRenderSurfaceView.setRenderer(this.mEngine, this);
+
+        if (BuildConfig.DEBUG && BuildSettings.DEBUG_FRAME_DELAY_INTERVAL > 0) {
+            this.mRenderSurfaceView.setDebugFrameDelay(
+                BuildSettings.DEBUG_FRAME_DELAY_INTERVAL,
+                BuildSettings.DEBUG_FRAME_DELAY_MS
+            );
+        }
+
         applyFrameLimiterSetting(Config.getFrameLimiter());
 
         RelativeLayout mainLayout = new RelativeLayout(this);
@@ -1402,27 +1417,45 @@ public class MainActivity extends BaseGameActivity implements
     }
 
     /**
+     * Sets whether the render surface measures when frames are presented.
+     * <p>
+     * This method is thread-safe.
+     */
+    public void setPresentedFrameTrackingEnabled(boolean enabled) {
+        if (mRenderSurfaceView != null) {
+            mRenderSurfaceView.setPresentedFrameTrackingEnabled(enabled);
+        }
+    }
+
+    /**
      * Applies a frame limiter setting to the render surface and the update clock.
      *
-     * @param frameLimiter A value returned by {@link Config#getFrameLimiter()}.
+     * @param mode The frame limiter mode to apply.
      */
-    public void applyFrameLimiterSetting(int frameLimiter) {
-        FrameLimiterMode mode = FrameLimiterMode.of(frameLimiter, currentRefreshRate);
+    public void applyFrameLimiterSetting(FrameLimiterMode mode) {
+        FrameLimiterConfiguration configuration = FrameLimiterConfiguration.of(mode, currentRefreshRate);
 
         if (mRenderSurfaceView != null) {
-            mRenderSurfaceView.setVSyncEnabled(mode.getVsync());
-            mRenderSurfaceView.setPresentationTimeEnabled(mode.getPresentationTime());
-            mRenderSurfaceView.setChoreographerPacingEnabled(mode.getChoreographerPacing());
-            mRenderSurfaceView.setTargetFrameRate(mode.getFrameRate());
-            mRenderSurfaceView.setPerformanceHintsEnabled(mode.getPerformanceHints());
+            mRenderSurfaceView.setVSyncEnabled(configuration.getVsync());
+            mRenderSurfaceView.setPresentationTimeEnabled(configuration.getPresentationTime());
+            mRenderSurfaceView.setChoreographerPacingEnabled(configuration.getChoreographerPacing());
+            mRenderSurfaceView.setTargetFrameRate(configuration.getFrameRate());
+            mRenderSurfaceView.setPerformanceHintsEnabled(configuration.getPerformanceHints());
+
+            // Only a change of mode invalidates the measurements, not a refresh rate change that re-applies the same one.
+            if (appliedFrameLimiterMode != null && appliedFrameLimiterMode != mode) {
+                mRenderSurfaceView.resetPresentedFrameTracking();
+            }
+
+            appliedFrameLimiterMode = mode;
         }
 
         if (mEngine != null) {
-            mEngine.setReleaseUpdateAfterSwap(mode.getReleaseUpdateAfterSwap());
+            mEngine.setReleaseUpdateAfterSwap(configuration.getReleaseUpdateAfterSwap());
         }
 
         if (mEngine instanceof UIEngine uiEngine) {
-            float maximumUpdateHz = mode.getMaximumUpdateHz();
+            float maximumUpdateHz = configuration.getMaximumUpdateHz();
 
             // The clock is read on the update thread, so change it there.
             uiEngine.runOnUpdateThread(() -> uiEngine.getClock().setMaximumUpdateHz(maximumUpdateHz));

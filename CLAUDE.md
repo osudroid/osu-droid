@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew lint
 ```
 
-Requires **Java 17** and **Android NDK 30.0.14904198**. The project has three Gradle modules: the main app, `:AndEngine-GLES2` (modified AndEngine running on an OpenGL ES 3.2 context), and `:LibBASS` (native audio). Tests live under `tests/test/kotlin/` (not the standard `src/test/`).
+Requires **Java 17**, **Android NDK 30.0.16248370** and **CMake 4.1.2**. The project has three Gradle modules: the main app, `:AndEngine-GLES2` (modified AndEngine running on an OpenGL ES 3.2 context), and `:LibBASS` (native audio). Tests live under `tests/test/kotlin/` (not the standard `src/test/`).
 
 ## Architecture Overview
 

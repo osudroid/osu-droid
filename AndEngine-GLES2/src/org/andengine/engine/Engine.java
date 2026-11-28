@@ -23,6 +23,8 @@ import org.andengine.graphics.batch.QuadBatcher;
 import org.andengine.graphics.debug.RenderStats;
 import org.andengine.graphics.gles.GlesLegacyRestorers;
 import org.andengine.graphics.offscreen.OffscreenRenderer;
+import org.andengine.graphics.view.PresentedFrameBatch;
+import org.andengine.graphics.view.PresentedFrameTracker;
 import org.andengine.input.sensor.SensorDelay;
 import org.andengine.input.sensor.acceleration.AccelerationData;
 import org.andengine.input.sensor.acceleration.AccelerationSensorOptions;
@@ -42,6 +44,7 @@ import org.andengine.graphics.text.FontFactory;
 import org.andengine.graphics.text.FontManager;
 import org.andengine.opengl.texture.TextureManager;
 import org.andengine.opengl.texture.atlas.bitmap.BitmapTextureAtlasTextureRegionFactory;
+import org.andengine.util.annotation.GLThread;
 import org.andengine.util.debug.Debug;
 import org.andengine.util.time.TimeConstants;
 
@@ -113,6 +116,18 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 	 * happens under {@link #mEngineLock}.
 	 */
 	private boolean mUpdateReleasePending;
+
+	// BEGIN osu!droid modified - presented frame tracking
+	/**
+	 * The tracker whose presented frames are handed to {@link #onPresentedFrames(PresentedFrameBatch)}.
+	 * <p>
+	 * Set before the GL thread starts drawing.
+	 */
+	private PresentedFrameTracker mPresentedFrameTracker;
+
+	@GLThread
+	private final PresentedFrameBatch mPresentedFrameBatch = new PresentedFrameBatch();
+	// END osu!droid modified
 
 	private final UpdateThread mUpdateThread;
 	private final RunnableHandler mUpdateThreadRunnableHandler = new RunnableHandler();
@@ -704,6 +719,12 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 			// and by then, the next tick may have overwritten mLastUpdateWorkNanos.
 			this.mFrameUpdateWorkNanos = this.mLastUpdateWorkNanos;
 			// END osu!droid modified
+			// BEGIN osu!droid modified - presented frame tracking
+			if (this.mPresentedFrameTracker != null) {
+				this.mPresentedFrameTracker.drainInto(this.mPresentedFrameBatch);
+				this.onPresentedFrames(this.mPresentedFrameBatch);
+			}
+			// END osu!droid modified
 			this.mUpdateReleasePending = false;
 			final boolean releaseAfterSwap = this.mReleaseUpdateAfterSwap;
 			RenderStats.beginDraw();
@@ -730,6 +751,24 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 			engineLock.unlock();
 		}
 	}
+
+	// BEGIN osu!droid modified - presented frame tracking
+	/**
+	 * Sets the tracker whose presented frames are handed to {@link #onPresentedFrames(PresentedFrameBatch)}.
+	 */
+	public void setPresentedFrameTracker(final PresentedFrameTracker pTracker) {
+		this.mPresentedFrameTracker = pTracker;
+	}
+
+	/**
+	 * Called with the frames presented since the previous draw phase, while the update thread is held back.
+	 * <p>
+	 * Only called during the draw phase, and only if a tracker was set.
+	 */
+	@GLThread
+	protected void onPresentedFrames(final PresentedFrameBatch pBatch) {
+	}
+	// END osu!droid modified
 
 	/**
 	 * Tells the {@link Engine} that the frame it just drew was swapped. Releases the update if

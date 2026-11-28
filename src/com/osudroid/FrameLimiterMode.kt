@@ -1,64 +1,70 @@
 package com.osudroid
 
-import ru.nsu.ccfit.zuev.osu.Config
-import kotlin.math.min
+import androidx.annotation.StringRes
+import ru.nsu.ccfit.zuev.osuplus.R
 
 /**
- * How the render surface, the engine and the update clock are configured for a frame limiter setting.
+ * How rendering is paced.
  */
-data class FrameLimiterMode(
-    /** Whether buffer swaps wait for the display's vertical sync. */
-    val vsync: Boolean,
-    /** Whether every frame carries an explicit presentation time. */
-    val presentationTime: Boolean,
-    /** Whether a Choreographer callback paces the render loop instead of the swap interval. */
-    val choreographerPacing: Boolean,
-    /** Whether the next update only starts once the frame has been swapped. */
-    val releaseUpdateAfterSwap: Boolean,
-    /** The update rate cap of the update clock. */
-    val maximumUpdateHz: Float,
-    /** The rate the render loop runs at. */
-    val frameRate: Float,
-    /** Whether the work of each frame is reported to the system's performance hint manager. */
-    val performanceHints: Boolean
+enum class FrameLimiterMode(
+    /**
+     * The value stored in preferences.
+     */
+    @JvmField
+    val value: Int,
+
+    /**
+     * The name shown in settings.
+     */
+    @JvmField
+    @field:StringRes
+    val nameResId: Int
 ) {
+    /**
+     * Rendering is paced by the display's vertical sync.
+     */
+    VSync(1, R.string.opt_frame_limiter_vsync),
+
+    /**
+     * Like [VSync], but each frame starts as late as possible, trading throughput for lower input-to-display latency.
+     */
+    VSyncLowLatency(-1, R.string.opt_frame_limiter_vsync_low_latency),
+
+    /**
+     * Vertical sync is off and updates are capped at 2x the display's refresh rate.
+     */
+    RefreshRate2x(2, R.string.opt_frame_limiter_refresh_rate_2x),
+
+    /**
+     * Vertical sync is off and updates are capped at 4x the display's refresh rate.
+     */
+    RefreshRate4x(4, R.string.opt_frame_limiter_refresh_rate_4x),
+
+    /**
+     * Vertical sync is off and updates are capped at 8x the display's refresh rate.
+     */
+    RefreshRate8x(8, R.string.opt_frame_limiter_refresh_rate_8x),
+
+    /**
+     * Vertical sync is off and updates are only capped by the update clock's limit.
+     */
+    Unlimited(0, R.string.opt_frame_limiter_unlimited);
+
+    /**
+     * Whether the display's vertical sync paces rendering.
+     */
+    val isVSync get() = this == VSync || this == VSyncLowLatency
+
+    /**
+     * The multiple of the refresh rate that updates are capped at, or 0 if the refresh rate does not cap them.
+     */
+    val refreshRateMultiple get() = if (value > 1) value else 0
+
     companion object {
         /**
-         * The maximum limit of the update rate, regardless of the frame limiter setting.
-         */
-        const val MAXIMUM_UPDATE_HZ = 1000f
-
-        /**
-         * The mode for a frame limiter setting.
-         *
-         * @param frameLimiter A value returned by [Config.getFrameLimiter].
-         * @param refreshRate The current refresh rate of the display, which the refresh rate multiples scale with.
+         * Parses a stored value, falling back to [VSync] for anything unknown.
          */
         @JvmStatic
-        fun of(frameLimiter: Int, refreshRate: Float): FrameLimiterMode {
-            val isLowLatency = frameLimiter == Config.FRAME_LIMITER_VSYNC_LOW_LATENCY
-            val isVsync = isLowLatency || frameLimiter == Config.FRAME_LIMITER_VSYNC
-
-            // With vertical sync on, the display paces the loop and the hard limit is never reached. Without it,
-            // the clock is the only thing pacing the loop.
-            val maximumUpdateHz =
-                if (isVsync || frameLimiter == Config.FRAME_LIMITER_UNLIMITED) MAXIMUM_UPDATE_HZ
-                else min(refreshRate * frameLimiter, MAXIMUM_UPDATE_HZ)
-
-            return FrameLimiterMode(
-                vsync = isVsync,
-                // Every mode but plain vertical sync gives each frame a presentation time.
-                presentationTime = frameLimiter != Config.FRAME_LIMITER_VSYNC,
-                choreographerPacing = isLowLatency,
-                // The next update only starts after the vsync wait, so it samples input as late as possible.
-                releaseUpdateAfterSwap = isLowLatency,
-                maximumUpdateHz = maximumUpdateHz,
-                frameRate = if (isVsync) refreshRate else maximumUpdateHz,
-                // Performance hints let the system lower the CPU clocks until the work of a frame nearly fills its
-                // period. Low latency VSync wants each frame done as soon as possible after the vertical sync
-                // instead, so it is left to the default CPU clock policy.
-                performanceHints = !isLowLatency
-            )
-        }
+        fun parse(value: String?) = entries.find { it.value.toString() == value } ?: VSync
     }
 }

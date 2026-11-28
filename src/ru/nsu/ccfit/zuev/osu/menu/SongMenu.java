@@ -926,7 +926,9 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
 
     @SuppressLint("SimpleDateFormat")
     public synchronized void changeDimensionInfo(BeatmapInfo beatmapInfo) {
-        if (beatmapInfo == null) {
+        // The texts do not exist until the menu has been loaded with a non-empty beatmap library.
+        // This can be called before that, as the mod menu is also accessible from multiplayer.
+        if (beatmapInfo == null || beatmapDifficultyText == null) {
             return;
         }
 
@@ -1601,6 +1603,10 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
     }
 
     public void setStarsDisplay(float star) {
+        if (beatmapDifficultyText == null) {
+            return;
+        }
+
         String str = beatmapDifficultyText.getText().toString();
         String[] strs = str.split("Stars: ");
         if (strs.length == 2) {

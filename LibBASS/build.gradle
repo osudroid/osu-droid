@@ -1,13 +1,13 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdk = 34
-    ndkVersion = '30.0.14904198'
+    compileSdk = 36
+    ndkVersion = '30.0.16248370'
 
     defaultConfig {
         minSdkVersion 21
         //noinspection ExpiredTargetSdkVersion
-        targetSdkVersion 34
+        targetSdkVersion 29
     }
 
     buildTypes {

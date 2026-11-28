@@ -8,12 +8,14 @@ import com.reco1l.andengine.UIEngine
 import com.reco1l.andengine.shape.UIBox
 import com.reco1l.andengine.text.UIText
 import com.reco1l.framework.math.Vec4
+import com.rian.andengine.timing.PresentedFrameClock
 import com.rian.andengine.timing.ThrottledFrameClock
 import java.util.Formatter
 import java.util.Locale
 import kotlin.math.min
 import kotlin.math.roundToInt
 import org.andengine.graphics.view.RenderTiming
+import org.andengine.util.annotation.UpdateThread
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osuplus.BuildConfig
@@ -24,15 +26,29 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager.getInstance as getGlobal
  *
  * @param clockSource Provides the update clock.
  * @param refreshRateSource Provides the display refresh rate.
+ * @param presentedClockSource Provides the clock that measures presented frames. Must return the same clock every time.
+ * @param presentedFrameTracking Turns the measurement of presented frames on and off.
  */
 class FPSCounter @JvmOverloads constructor(
     private val clockSource: () -> ThrottledFrameClock = { UIEngine.current.clock },
     private val refreshRateSource: RefreshRateSource = RefreshRateSource { getGlobal().mainActivity.refreshRate },
     /** Whether the render thread time ("R") is shown; a developer aid, so only in debug builds by default. */
-    private val showRenderTime: Boolean = BuildConfig.DEBUG
+    private val showRenderTime: Boolean = BuildConfig.DEBUG,
+    private val presentedClockSource: () -> PresentedFrameClock = { UIEngine.current.presentedClock },
+    private val presentedFrameTracking: PresentedFrameTracking =
+        PresentedFrameTracking { getGlobal().mainActivity.setPresentedFrameTrackingEnabled(it) }
 ) : UIText() {
     private val updateClock
         get() = clockSource()
+
+    private val presentedClock
+        get() = presentedClockSource()
+
+    @UpdateThread
+    private var isTrackingPresentedFrames = false
+
+    @UpdateThread
+    private var wasUsingPresentedClock = false
 
     //region Counting logic
 
@@ -56,7 +72,6 @@ class FPSCounter @JvmOverloads constructor(
 
     private var aimFPS = 0f
 
-    private val spikeTime = 0.02f
     private val dampTime = 0.1f
 
     private val stringBuilder = StringBuilder(24)
@@ -104,6 +119,8 @@ class FPSCounter @JvmOverloads constructor(
     override fun onManagedUpdate(deltaTimeSec: Float) {
         isVisible = Config.isShowFPS()
 
+        updatePresentedFrameTracking()
+
         if (isVisible) {
             if (!wasVisible) {
                 requestDisplay()
@@ -134,7 +151,19 @@ class FPSCounter @JvmOverloads constructor(
         }
     }
 
+    private fun updatePresentedFrameTracking() {
+        val shouldTrack = isVisible && Config.getFrameLimiter().isVSync
+
+        if (shouldTrack != isTrackingPresentedFrames) {
+            isTrackingPresentedFrames = shouldTrack
+            presentedFrameTracking.setEnabled(shouldTrack)
+        }
+    }
+
     private fun updateFPS() {
+        // The presented clock's window must cover exactly one update, whichever clock is displayed.
+        presentedClock.processFrame()
+
         val elapsedUpdateFrameTime = updateClock.elapsedFrameTime
 
         // If the game goes into a suspended state (i.e., debugger attached), we want to ignore really long periods of
@@ -143,10 +172,25 @@ class FPSCounter @JvmOverloads constructor(
             return
         }
 
+        val fpsClock = if (
+            FPSCounterRules.usesPresentedClock(
+                isTrackingPresentedFrames,
+                presentedClock.isAvailable,
+                presentedClock.framesPerSecond
+            )
+        ) presentedClock else updateClock
+
+        val isPresentedClockUsed = fpsClock === presentedClock
+        val hasSourceChanged = isPresentedClockUsed != wasUsingPresentedClock
+
+        wasUsingPresentedClock = isPresentedClockUsed
+
         // Handle the case where the window has become inactive (we want to show the FPS as it is changing, even if it
         // is not an outlier).
-        val aimRatesChanged = updateAimFPS()
-        val hasUpdateSpike = displayedFrameTime < spikeTime && elapsedUpdateFrameTime > spikeTime
+        val aimRatesChanged = updateAimFPS() or hasSourceChanged
+        val hasUpdateSpike = FPSCounterRules.isFrameTimeSpike(displayedFrameTime, elapsedUpdateFrameTime)
+        val hasFpsSpike = isPresentedClockUsed &&
+            FPSCounterRules.isFpsSpike(displayedFpsCount, presentedClock.longestFrameTime)
 
         displayedFrameTime = Interpolation.dampContinuously(
             displayedFrameTime,
@@ -162,21 +206,22 @@ class FPSCounter @JvmOverloads constructor(
             elapsedUpdateFrameTime
         )
 
-        displayedFpsCount = if (hasUpdateSpike) {
-            // Show spike time using raw elapsed value, to account for `framesPerSecond` being so averaged spike frames
-            // do not show.
-            1f / elapsedUpdateFrameTime
-        } else {
-            Interpolation.dampContinuously(
+        displayedFpsCount = when {
+            // Show spike time using the raw longest gap, to account for `framesPerSecond` being so averaged spike
+            // frames do not show.
+            hasFpsSpike -> 1f / presentedClock.longestFrameTime
+            !isPresentedClockUsed && hasUpdateSpike -> 1f / elapsedUpdateFrameTime
+            else -> Interpolation.dampContinuously(
                 displayedFpsCount,
-                updateClock.framesPerSecond,
+                fpsClock.framesPerSecond,
                 dampTime,
                 updateClock.timeInfo.elapsed
             )
         }
 
         // Force update if we are below the target by a certain threshold.
-        val hasSignificantChanges = aimRatesChanged || hasUpdateSpike || displayedFpsCount < aimFPS * 0.6f
+        val hasSignificantChanges = aimRatesChanged || hasUpdateSpike || hasFpsSpike ||
+            FPSCounterRules.isBelowTarget(displayedFpsCount, displayedFrameTime, aimFPS)
 
         if (hasSignificantChanges) {
             requestDisplay()
@@ -288,6 +333,7 @@ class FPSCounter @JvmOverloads constructor(
         isDisplayed = false
         timeSinceLastSignificantChange = 0f
         wasVisible = false
+        wasUsingPresentedClock = false
     }
 
     //endregion
@@ -297,6 +343,13 @@ class FPSCounter @JvmOverloads constructor(
      */
     fun interface RefreshRateSource {
         fun get(): Float
+    }
+
+    /**
+     * Turns the measurement of presented frames on and off.
+     */
+    fun interface PresentedFrameTracking {
+        fun setEnabled(enabled: Boolean)
     }
 
     private companion object {
