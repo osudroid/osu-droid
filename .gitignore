@@ -50,3 +50,6 @@ release.jks
 .claude/cache/
 .claude/worktrees/
 CLAUDE.local.md
+
+# FFmpeg build tree
+FFmpeg/.ffmpeg-build/
