@@ -659,11 +659,10 @@ abstract class UIComponent : Entity(0f, 0f),
         drawAlpha = alpha
     }
 
-    override fun onManagedDraw(drawContext: DrawContext, camera: Camera) {
+    override fun onDraw(drawContext: DrawContext, camera: Camera) {
 
-        val isCulled = isCulled(camera)
-
-        if (!isVisible || isCulled) {
+        // Entity.onDraw skips onManagedDraw for invisible entities.
+        if (!isVisible || isCulled(camera)) {
             // We're going to still handle invalidations flags even if the entity is not visible
             // because some of them like size-related flags might change the parent's layout.
             onHandleInvalidations()
@@ -675,6 +674,11 @@ abstract class UIComponent : Entity(0f, 0f),
             }
             return
         }
+
+        onManagedDraw(drawContext, camera)
+    }
+
+    override fun onManagedDraw(drawContext: DrawContext, camera: Camera) {
 
         if (clipToBounds) {
             // Entity coordinates in screen's space.
