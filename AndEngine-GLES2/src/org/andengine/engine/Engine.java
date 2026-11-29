@@ -48,6 +48,7 @@ import org.andengine.util.annotation.GLThread;
 import org.andengine.util.debug.Debug;
 import org.andengine.util.time.TimeConstants;
 
+import android.Manifest;
 import android.content.Context;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -64,6 +65,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.View.OnTouchListener;
 import android.view.WindowManager;
+
+import androidx.annotation.RequiresPermission;
 
 /**
  * (c) 2010 Nicolas Gramlich
@@ -820,6 +823,7 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 		return this.mVibrator != null;
 	}
 
+	@RequiresPermission(Manifest.permission.VIBRATE)
 	public void vibrate(final long pMilliseconds) throws IllegalStateException {
 		if(this.mVibrator != null) {
 			this.mVibrator.vibrate(pMilliseconds);
@@ -828,6 +832,7 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 		}
 	}
 
+	@RequiresPermission(Manifest.permission.VIBRATE)
 	public void vibrate(final long[] pPattern, final int pRepeat) throws IllegalStateException {
 		if(this.mVibrator != null) {
 			this.mVibrator.vibrate(pPattern, pRepeat);
@@ -836,6 +841,7 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 		}
 	}
 
+	@RequiresPermission(anyOf = {Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION})
 	public void enableLocationSensor(final Context pContext, final ILocationListener pLocationListener, final LocationSensorOptions pLocationSensorOptions) {
 		this.mLocationListener = pLocationListener;
 

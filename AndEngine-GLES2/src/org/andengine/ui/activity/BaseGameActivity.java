@@ -23,6 +23,7 @@ import org.andengine.util.ActivityUtils;
 import org.andengine.util.Constants;
 import org.andengine.util.debug.Debug;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.media.AudioManager;
@@ -31,6 +32,8 @@ import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.view.Gravity;
 import android.widget.FrameLayout.LayoutParams;
+
+import androidx.annotation.RequiresPermission;
 
 /**
  * (c) 2010 Nicolas Gramlich
@@ -385,7 +388,7 @@ public abstract class BaseGameActivity extends BaseActivity implements IGameInte
 			ActivityUtils.keepScreenOn(this);
 		} else {
 			final PowerManager pm = (PowerManager) this.getSystemService(Context.POWER_SERVICE);
-			this.mWakeLock = pm.newWakeLock(pWakeLockOptions.getFlag() | PowerManager.ON_AFTER_RELEASE, Constants.DEBUGTAG);
+			this.mWakeLock = pm.newWakeLock(pWakeLockOptions.getFlag() | PowerManager.ON_AFTER_RELEASE, Constants.DEBUGTAG + ":WakeLock");
 			try {
 				this.mWakeLock.acquire();
 			} catch (final SecurityException pSecurityException) {
@@ -442,6 +445,7 @@ public abstract class BaseGameActivity extends BaseActivity implements IGameInte
 	/**
 	 * @see {@link Engine#enableLocationSensor(Context, ILocationListener, LocationSensorOptions)}
 	 */
+	@RequiresPermission(anyOf = {Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION})
 	protected void enableLocationSensor(final ILocationListener pLocationListener, final LocationSensorOptions pLocationSensorOptions) {
 		this.mEngine.enableLocationSensor(this, pLocationListener, pLocationSensorOptions);
 	}

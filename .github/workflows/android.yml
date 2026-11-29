@@ -35,7 +35,7 @@ jobs:
       uses: ./.github/actions/setup-java-gradle
 
     - name: Run tests
-      run: ./gradlew testDebugUnitTest
+      run: ./gradlew testGlesDebugUnitTest testDebugUnitTest
 
     - name: Upload test results
       if: ${{ always() }}
