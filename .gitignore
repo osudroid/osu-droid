@@ -41,6 +41,7 @@ proguard_logs/
 
 # clangd compilation database (machine-specific absolute paths)
 AndEngine/jni/compile_commands.json
+FFmpeg/jni/compile_commands.json
 
 release.jks
 
@@ -50,3 +51,6 @@ release.jks
 .claude/cache/
 .claude/worktrees/
 CLAUDE.local.md
+
+# FFmpeg build tree
+FFmpeg/.ffmpeg-build/
