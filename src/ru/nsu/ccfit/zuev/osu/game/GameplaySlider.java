@@ -786,42 +786,53 @@ public class GameplaySlider extends GameObject {
             return;
         }
 
-        if (autoPlay || replayObjectData != null) {
-            trackingCursorId = 0;
-            isTracking = true;
-        } else {
-            if (trackingCursorId != -1) {
-                // If the slider is being tracked, we only want to check if the tracking cursor is still tracking it.
-                var trackingCursor = listener.getCursor(trackingCursorId);
-                var latestEvent = trackingCursor.getLatestEvent();
-
-                if (latestEvent != null && !latestEvent.isActionUp()) {
-                    isTracking = isCursorTracking(position, latestEvent);
-                } else {
-                    trackingCursorId = -1;
-                    isTracking = false;
-                }
-            }
-
-            if (trackingCursorId == -1) {
-                // Check if any cursor is tracking the slider.
-                for (int i = 0, count = listener.getCursorsCount(); i < count; i++) {
-                    var cursor = listener.getCursor(i);
-                    var latestEvent = cursor.getLatestEvent();
-
-                    if (latestEvent != null && isCursorTracking(position, latestEvent)) {
-                        trackingCursorId = i;
-                        isTracking = true;
-                        break;
-                    }
-                }
-            }
-        }
-
+        updateTrackingCursor(position, false);
         updateFollowCircleTrackingState();
     }
 
-    private boolean isCursorTracking(PointF trackingPosition, CursorEvent cursorEvent) {
+    /**
+     * Updates the tracking state and tracking cursor without updating the follow circle.
+     *
+     * @param position The position of the slider ball.
+     * @param useExpandedFollowArea Whether cursors that are not yet tracking may begin tracking anywhere within
+     *                              the expanded follow area rather than only within the slider ball.
+     */
+    private void updateTrackingCursor(PointF position, boolean useExpandedFollowArea) {
+        if (autoPlay || replayObjectData != null) {
+            trackingCursorId = 0;
+            isTracking = true;
+            return;
+        }
+
+        if (trackingCursorId != -1) {
+            // If the slider is being tracked, we only want to check if the tracking cursor is still tracking it.
+            var trackingCursor = listener.getCursor(trackingCursorId);
+            var latestEvent = trackingCursor.getLatestEvent();
+
+            if (latestEvent != null && !latestEvent.isActionUp()) {
+                isTracking = isCursorTracking(position, latestEvent, useExpandedFollowArea || isTracking());
+            } else {
+                trackingCursorId = -1;
+                isTracking = false;
+            }
+        }
+
+        if (trackingCursorId == -1) {
+            // Check if any cursor is tracking the slider.
+            for (int i = 0, count = listener.getCursorsCount(); i < count; i++) {
+                var cursor = listener.getCursor(i);
+                var latestEvent = cursor.getLatestEvent();
+
+                if (latestEvent != null && isCursorTracking(position, latestEvent, useExpandedFollowArea || isTracking())) {
+                    trackingCursorId = i;
+                    isTracking = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean isCursorTracking(PointF trackingPosition, CursorEvent cursorEvent, boolean useExpandedFollowArea) {
         if (cursorEvent.isActionUp()) {
             return false;
         }
@@ -830,7 +841,7 @@ public class GameplaySlider extends GameObject {
             return true;
         }
 
-        float trackingDistanceThresholdSquared = getTrackingDistanceThresholdSquared(isTracking());
+        float trackingDistanceThresholdSquared = getTrackingDistanceThresholdSquared(useExpandedFollowArea);
         return Utils.squaredDistance(trackingPosition, cursorEvent.position) <= trackingDistanceThresholdSquared;
     }
 
@@ -1173,7 +1184,7 @@ public class GameplaySlider extends GameObject {
         float distanceTrackingThresholdSquared = getTrackingDistanceThresholdSquared(true);
 
         // Check whether the cursor is within the follow area.
-        updateTracking(ballPos);
+        updateTrackingCursor(ballPos, headWasHit);
 
         double currentTime = getGameplayPassedTimeMilliseconds();
         boolean allTicksInRange = false;
@@ -1256,6 +1267,17 @@ public class GameplaySlider extends GameObject {
         // getGameplayPassedTimeMilliseconds() and percentage reflect the actual playback position
         // rather than an inflated value that would trigger premature span finishes or tick judgements.
         elapsedSpanTime = listener.getElapsedTime() - hitTime - completedSpanCount * spanDuration;
+
+        // If all ticks were hit so far, enable tracking the full extent.
+        // If any ticks were missed, assume tracking would've broken at some point, and should only activate if the
+        // cursor is within the slider ball.
+        if (isTracking() && !allTicksInRange && replayObjectData == null) {
+            trackingCursorId = -1;
+            isTracking = false;
+            updateTrackingCursor(ballPos, false);
+        }
+
+        updateFollowCircleTrackingState();
 
         if (beatmapSlider.getSpanCount() - completedSpanCount > 1) {
             if (sliderHeadLateMissFadeModifier != null) {

@@ -8,7 +8,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import com.osudroid.testing.Page
 import com.osudroid.testing.RecordingGl
-import com.osudroid.testing.silentPlayer
+import com.osudroid.testing.silentVideoBackend
 import com.osudroid.ui.v2.menu.main.KiaiCatJamSprite
 import com.reco1l.andengine.Anchor
 import com.reco1l.andengine.container.UIContainer
@@ -108,7 +108,7 @@ class UISpriteBatchingTest {
 
     @Test
     fun nonBatchableSprites_useBufferPath() {
-        val video = UIVideoSprite(VideoTexture("video.mp4", silentPlayer()), TextureManager())
+        val video = UIVideoSprite(VideoTexture("video.mp4") { silentVideoBackend() }, TextureManager())
         assertFalse(video.isBatchable)
         assertFalse(KiaiCatJamSprite(emptyArray()).isBatchable)
 

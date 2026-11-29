@@ -2,7 +2,6 @@ package com.reco1l.andengine.sprite
 
 import android.os.Handler
 import android.os.Looper
-import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.util.UnstableApi
 import androidx.annotation.OptIn
 import com.osudroid.utils.updateThread
@@ -120,29 +119,29 @@ class UIVideoSprite(
 
     fun release() {
         // Unloading the texture triggers unloadFromHardware, which posts a single ordered block
-        // to the main handler: setVideoSurface(null) --> surface teardown --> player.release().
+        // to the main handler: backend.setSurface(null) --> surface teardown --> backend.release().
         textureManager.unloadTexture(texture)
     }
 
     fun play() {
-        mainHandler.post { texture.player.play() }
+        mainHandler.post { texture.play() }
     }
 
     fun pause() {
-        mainHandler.post { texture.player.pause() }
+        mainHandler.post { texture.pause() }
     }
 
     fun seekTo(ms: Int) {
-        mainHandler.post { texture.player.seekTo(ms.toLong()) }
+        mainHandler.post { texture.seekTo(ms.toLong()) }
     }
 
     fun setPlaybackSpeed(speed: Float) {
-        mainHandler.post { texture.player.playbackParameters = PlaybackParameters(speed) }
+        mainHandler.post { texture.setPlaybackSpeed(speed) }
     }
 
     override fun finalize() {
         // Guard against a partially-constructed object: if VideoTexture's init threw,
-        // texture.player is null at the bytecode level despite Kotlin's non-null type.
+        // texture is null at the bytecode level despite Kotlin's non-null type.
         try {
             release()
         } catch (_: Throwable) {}
