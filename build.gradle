@@ -197,6 +197,7 @@ android {
 dependencies {
     implementation project(':AndEngine-GLES2')
     implementation project(':LibBASS')
+    implementation project(':FFmpeg')
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.1'
@@ -230,7 +231,7 @@ dependencies {
     }
 
     // Video playback
-    implementation "androidx.media3:media3-exoplayer:1.4.1"
+    implementation "androidx.media3:media3-exoplayer:1.11.1"
 
     // Room
     implementation "androidx.room:room-runtime:$room_version"

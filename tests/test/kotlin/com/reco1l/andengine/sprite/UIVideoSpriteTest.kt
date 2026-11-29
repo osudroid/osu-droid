@@ -5,7 +5,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import com.osudroid.testing.IDENTITY
 import com.osudroid.testing.RecordingGl
-import com.osudroid.testing.silentPlayer
+import com.osudroid.testing.silentVideoBackend
 import com.reco1l.andengine.texture.VideoTexture
 import java.nio.ByteOrder
 import org.andengine.engine.camera.Camera
@@ -37,7 +37,7 @@ class UIVideoSpriteTest {
      * A video texture without a decoder: [latch] records itself in the GL call log and hands out
      * [matrix] as the transform of the latched frame.
      */
-    private inner class FakeVideo(id: Int, private val matrix: FloatArray) : VideoTexture("video.mp4", silentPlayer()) {
+    private inner class FakeVideo(id: Int, private val matrix: FloatArray) : VideoTexture("video.mp4", { silentVideoBackend() }) {
         var latches = 0
 
         init {

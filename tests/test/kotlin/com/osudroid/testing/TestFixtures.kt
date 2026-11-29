@@ -2,10 +2,10 @@ package com.osudroid.testing
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import androidx.media3.exoplayer.ExoPlayer
+import android.view.Surface
+import com.reco1l.andengine.texture.VideoBackend
 import java.io.File
 import java.io.FileOutputStream
-import java.lang.reflect.Proxy
 import java.nio.ByteBuffer
 import org.andengine.graphics.gles.GlesGraphicsDevice
 import org.andengine.graphics.shape.ShapeBatching
@@ -100,11 +100,22 @@ fun disposeTestFontAndMasks(font: Font, masks: ShapeMasks) {
     FontManager.setRasterScale(1f)
 }
 
-/** A player that ignores every call; nothing is played. */
-fun silentPlayer(): ExoPlayer =
-    Proxy.newProxyInstance(ExoPlayer::class.java.classLoader, arrayOf(ExoPlayer::class.java)) { _, method, _ ->
-        defaultValue(method.returnType)
-    } as ExoPlayer
+/** A video backend that ignores every call; nothing is played. */
+fun silentVideoBackend(): VideoBackend = object : VideoBackend {
+    override val currentPositionMs = 0L
+
+    override fun setSurface(surface: Surface?) {}
+
+    override fun play() {}
+
+    override fun pause() {}
+
+    override fun seekTo(positionMs: Long) {}
+
+    override fun setSpeed(speed: Float) {}
+
+    override fun release() {}
+}
 
 /** Writes a [width] x [height] PNG filled with the straight color ([r], [g], [b], [a]) to [file]. */
 fun writePng(file: File, width: Int, height: Int, r: Int, g: Int, b: Int, a: Int): File {

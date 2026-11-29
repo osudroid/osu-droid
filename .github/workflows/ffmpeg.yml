@@ -1,0 +1,99 @@
+name: FFmpeg
+
+on:
+  push:
+    branches: [ master ]
+    paths: [ FFmpeg/scripts/**, .github/workflows/ffmpeg.yml ]
+  pull_request:
+    branches: [ master ]
+    paths: [ FFmpeg/scripts/**, .github/workflows/ffmpeg.yml ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build FFmpeg (${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [ armeabi-v7a, arm64-v8a, x86, x86_64 ]
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Install NDK
+      run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370" > /dev/null'
+
+    - name: Install nasm
+      run: sudo apt-get update && sudo apt-get install -y nasm
+
+    - name: Build FFmpeg
+      run: ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/30.0.16248370" bash FFmpeg/scripts/build-ffmpeg.sh "${{ matrix.abi }}"
+
+    - name: Keep avconfig.h for comparison
+      run: cp "FFmpeg/.ffmpeg-build/${{ matrix.abi }}/install/include/libavutil/avconfig.h" "FFmpeg/prebuilt/avconfig-${{ matrix.abi }}.h"
+
+    - name: Upload build output
+      uses: actions/upload-artifact@v7
+      with:
+        name: ffmpeg-${{ matrix.abi }}
+        # Contains lib/<abi>, avconfig-<abi>.h and, for arm64-v8a only, include/.
+        path: FFmpeg/prebuilt
+        if-no-files-found: error
+
+  combine:
+    name: Combine prebuilt libraries
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download build outputs
+      uses: actions/download-artifact@v8
+      with:
+        pattern: ffmpeg-*
+        path: artifacts
+
+    - name: Verify headers match across ABIs
+      run: |
+        set -euo pipefail
+        # x86 is built with --disable-asm, which legitimately flips AV_HAVE_FAST_UNALIGNED.
+        for abi in armeabi-v7a x86 x86_64; do
+          cmp <(grep -v AV_HAVE_FAST_UNALIGNED artifacts/ffmpeg-arm64-v8a/avconfig-arm64-v8a.h) <(grep -v AV_HAVE_FAST_UNALIGNED "artifacts/ffmpeg-$abi/avconfig-$abi.h")
+        done
+
+    - name: Assemble prebuilt layout
+      run: |
+        set -euo pipefail
+        mkdir -p prebuilt/lib
+        # arm64-v8a is the canonical source of the shared headers (matches build-ffmpeg.sh).
+        cp -r artifacts/ffmpeg-arm64-v8a/include prebuilt/include
+        for abi in armeabi-v7a arm64-v8a x86 x86_64; do
+          cp -r "artifacts/ffmpeg-$abi/lib/$abi" "prebuilt/lib/$abi"
+        done
+
+    - name: Write size summary
+      run: |
+        {
+          echo "| ABI | libavutil | libavcodec | libavformat | libswscale | Total |"
+          echo "|---|---|---|---|---|---|"
+          for abi in armeabi-v7a arm64-v8a x86 x86_64; do
+            row="| $abi |"
+            total=0
+            for lib in libavutil libavcodec libavformat libswscale; do
+              size=$(wc -c < "prebuilt/lib/$abi/$lib.so")
+              total=$((total + size))
+              row="$row $size |"
+            done
+            echo "$row $total |"
+          done
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload combined prebuilt
+      uses: actions/upload-artifact@v7
+      with:
+        name: ffmpeg-prebuilt
+        path: prebuilt
+        if-no-files-found: error

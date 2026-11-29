@@ -3,7 +3,6 @@ package com.reco1l.andengine.texture
 import org.andengine.graphics.gles.GlesBackend
 import org.andengine.graphics.gles.GlesTextures
 import android.graphics.*
-import android.net.Uri
 import android.opengl.*
 import android.opengl.GLES20.GL_CLAMP_TO_EDGE
 import android.opengl.GLES20.GL_LINEAR
@@ -12,22 +11,35 @@ import android.util.Log
 import android.view.*
 import android.os.Looper
 import android.os.Handler
-import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.*
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.osudroid.ffmpeg.FfmpegVideoPlayer
+import com.rian.andengine.timing.StopwatchClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.andengine.opengl.texture.*
 import org.andengine.opengl.texture.PixelFormat
 import ru.nsu.ccfit.zuev.osu.GlobalManager
-import java.io.*
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * A texture fed by [player] through a `SurfaceTexture`: its hardware id is a `GL_TEXTURE_EXTERNAL_OES`
- * texture, drawn through an external program of the GL core (see `BatchTexture.externalOf`).
- * Open, with the player injectable, so tests can stub the frame latch.
+ * A texture that plays a muted video through a `SurfaceTexture`: its hardware id is a `GL_TEXTURE_EXTERNAL_OES`
+ * texture, drawn through an external program of the GL core (see `BatchTexture.externalOf`). ExoPlayer plays it
+ * first; if ExoPlayer cannot show it, an FFmpeg player takes over.
+ *
+ * [play], [pause], [seekTo] and [setPlaybackSpeed] must be called from the main looper.
+ *
+ * Open, with the first backend injectable, so tests can stub the player and the frame latch.
+ *
+ * @param createBackend Creates the backend that plays the video first. It reports to the given listener.
  */
 @UnstableApi
-open class VideoTexture(val source: String, val player: ExoPlayer) : Texture(
+open class VideoTexture(
+    val source: String,
+    createBackend: (VideoBackendListener) -> VideoBackend
+) : Texture(
     null,
     PixelFormat.UNDEFINED,
     TextureOptions(
@@ -69,6 +81,9 @@ open class VideoTexture(val source: String, val player: ExoPlayer) : Texture(
         private set
 
     private var surfaceTexture: SurfaceTexture? = null
+
+    // Written on the GL thread, read on the main looper by the FFmpeg backend that takes over.
+    @Volatile
     private var surface: Surface? = null
 
     // ST transform matrix provided by SurfaceTexture — applied to the UV coordinates to
@@ -77,29 +92,159 @@ open class VideoTexture(val source: String, val player: ExoPlayer) : Texture(
         android.opengl.Matrix.setIdentityM(it, 0)
     }
 
-    constructor(source: String) : this(source, createPlayer())
+    /**
+     * Set when the texture is unloaded for good. It is read on the main looper by the FFmpeg open that can be in
+     * flight.
+     */
+    @Volatile
+    private var isReleased = false
+
+    // The members below are only accessed on the main looper.
+    private var activeBackend: VideoBackend? = null
+    private var hasFallenBack = false
+    private var isPlaying = false
+    private var speed = 1f
+
+    /**
+     * The logical position of the video while the FFmpeg player is opening and no backend is active.
+     *
+     * Commands that arrive in that window update it, so the backend starts at the right position once it is ready.
+     */
+    private val fallbackPositionClock = StopwatchClock()
+
+    private val backendListener = object : VideoBackendListener {
+        override fun onVideoSizeKnown(width: Int, height: Int) = handleVideoSize(width, height)
+
+        override fun onFallbackNeeded(reason: VideoFallbackReason, detail: String) =
+            fallBackToFfmpeg(reason, detail)
+    }
+
+    constructor(source: String) : this(source, { listener ->
+        ExoPlayerVideoBackend(GlobalManager.getInstance().mainActivity.applicationContext, source, listener)
+    })
 
     init {
-        mainHandler.post {
-            player.volume = 0f
-            player.repeatMode = Player.REPEAT_MODE_OFF
-            player.addListener(object : Player.Listener {
-                override fun onVideoSizeChanged(videoSize: VideoSize) {
-                    if (videoSize.width == 0 || videoSize.height == 0) {
-                        return
-                    }
+        val backend = createBackend(backendListener)
 
-                    videoWidth = videoSize.width
-                    videoHeight = videoSize.height
-                    onReadyRef.getAndSet(null)?.run()
-                }
+        mainHandler.post { activeBackend = backend }
+    }
 
-                override fun onPlayerError(error: PlaybackException) {
-                    Log.e("VideoTexture", "ExoPlayer error occurred", error)
-                }
-            })
-            player.setMediaItem(MediaItem.fromUri(Uri.fromFile(File(source))))
-            player.prepare()
+    fun play() {
+        isPlaying = true
+        activeBackend?.play() ?: fallbackPositionClock.start()
+    }
+
+    fun pause() {
+        isPlaying = false
+        activeBackend?.pause() ?: fallbackPositionClock.stop()
+    }
+
+    fun seekTo(positionMs: Long) {
+        activeBackend?.seekTo(positionMs) ?: fallbackPositionClock.seek(positionMs / 1000f)
+    }
+
+    fun setPlaybackSpeed(speed: Float) {
+        this.speed = speed
+        activeBackend?.setSpeed(speed) ?: run { fallbackPositionClock.rate = speed }
+    }
+
+    private fun handleVideoSize(width: Int, height: Int) {
+        if (width == 0 || height == 0) {
+            return
+        }
+
+        videoWidth = width
+        videoHeight = height
+        onReadyRef.getAndSet(null)?.run()
+    }
+
+    private fun fallBackToFfmpeg(reason: VideoFallbackReason, detail: String) {
+        if (hasFallenBack || isReleased) {
+            return
+        }
+
+        hasFallenBack = true
+
+        Log.i(LOG_TAG, "Falling back to FFmpeg: reason=$reason, detail=$detail")
+
+        val exoBackend = activeBackend
+
+        activeBackend = null
+
+        // The clock may have been left running from before a backend existed.
+        fallbackPositionClock.stop()
+        fallbackPositionClock.seek((exoBackend?.currentPositionMs ?: 0L) / 1000f)
+        fallbackPositionClock.rate = speed
+
+        if (isPlaying) {
+            fallbackPositionClock.start()
+        }
+
+        try {
+            exoBackend?.setSurface(null)
+        } catch (_: Exception) {}
+
+        exoBackend?.release()
+
+        // The open is a blocking native call, so it cannot be canceled. A texture released in the
+        // meantime releases the opened player in completeFallback instead.
+        ffmpegOpenScope.launch {
+            // Reading isAvailable loads the native libraries, which must not happen on the main looper.
+            if (!FfmpegVideoPlayer.isAvailable) {
+                Log.w(LOG_TAG, "FFmpeg is unavailable, the video will not be shown: reason=$reason")
+                return@launch
+            }
+
+            val player = try {
+                FfmpegVideoPlayer.open(source)
+            } catch (e: Throwable) {
+                Log.e(LOG_TAG, "FFmpeg failed to open the video: ${e.javaClass.simpleName}")
+                null
+            }
+
+            mainHandler.post { completeFallback(player, reason) }
+        }
+    }
+
+    private fun completeFallback(player: FfmpegVideoPlayer?, reason: VideoFallbackReason) {
+        if (player == null) {
+            Log.w(LOG_TAG, "FFmpeg cannot open the video: reason=$reason")
+            return
+        }
+
+        // The texture can be unloaded while the open is in flight. The teardown block only knows about the
+        // backend that was active, so a player that finished opening afterward is released here.
+        if (isReleased) {
+            player.release()
+            return
+        }
+
+        val backend = FfmpegVideoBackend(player)
+
+        activeBackend = backend
+
+        backend.setSpeed(speed)
+        backend.seekTo((fallbackPositionClock.currentTime * 1000).toLong())
+        fallbackPositionClock.stop()
+
+        surface?.let { backend.setSurface(it) }
+
+        if (isPlaying) {
+            backend.play()
+        }
+
+        handleVideoSize(backend.videoWidth, backend.videoHeight)
+
+        Log.i(
+            LOG_TAG,
+            "Video fallback to FFmpeg: reason=$reason, container=${backend.containerName}, codec=${backend.codecName}"
+        )
+
+        // A breadcrumb failure must never break playback.
+        runCatching {
+            FirebaseCrashlytics.getInstance().log(
+                "Video fallback to FFmpeg: reason=$reason, container=${backend.containerName}, codec=${backend.codecName}"
+            )
         }
     }
 
@@ -127,7 +272,7 @@ open class VideoTexture(val source: String, val player: ExoPlayer) : Texture(
     /**
      * Called by [TextureManager.onReload] after context loss.
      * We must release the old [Surface] and [SurfaceTexture] here because [loadToHardware] will create
-     * fresh ones; leaving the old ones alive leaks their native resources. The player is kept.
+     * fresh ones; leaving the old ones alive leaks their native resources. The backend is kept.
      */
     override fun setNotLoadedToHardware() {
         releaseSurfaces()
@@ -140,25 +285,32 @@ open class VideoTexture(val source: String, val player: ExoPlayer) : Texture(
         surface = null
         surfaceTexture = null
 
-        postDetachAndRelease(s, st, releasePlayer = false)
+        postDetachAndRelease(s, st, releaseBackend = false)
     }
 
-    // The decoder may still be writing to the old Surface, so it is detached from the player first, on the
-    // player's thread, and only then released (the Surface wraps the SurfaceTexture, so it goes first).
+    // The decoder may still be writing to the old Surface, so it is detached from the backend first, on the
+    // main looper, and only then released (the Surface wraps the SurfaceTexture, so it goes first).
     // Releasing it while still attached abandons the decoder's output and the player stops with an error.
-    // The player goes last, after the surface it was writing to is fully torn down.
-    private fun postDetachAndRelease(s: Surface?, st: SurfaceTexture?, releasePlayer: Boolean) {
+    // The backend goes last, after the surface it was writing to is fully torn down.
+    private fun postDetachAndRelease(s: Surface?, st: SurfaceTexture?, releaseBackend: Boolean) {
         mainHandler.post {
+            val backend = activeBackend
+
+            if (releaseBackend) {
+                activeBackend = null
+            }
+
             try {
-                player.setVideoSurface(null)
+                backend?.setSurface(null)
             } catch (_: Exception) {
-                // The player may already be released.
+                // The backend may already be released.
             }
 
             s?.release()
             st?.release()
-            if (releasePlayer) {
-                player.release()
+
+            if (releaseBackend) {
+                backend?.release()
             }
         }
     }
@@ -172,22 +324,26 @@ open class VideoTexture(val source: String, val player: ExoPlayer) : Texture(
         // OES external textures must be bound to the OES target, with the filters they require.
         GlesTextures.setUpExternal(mHardwareTextureID)
 
-        surfaceTexture = SurfaceTexture(mHardwareTextureID)
+        val st = SurfaceTexture(mHardwareTextureID)
+
+        surfaceTexture = st
 
         // SurfaceTexture must be created on the GL thread (tied to the GL texture ID),
-        // but setVideoSurface must be called on ExoPlayer's main-thread looper.
+        // but the backend must be called on the main-thread looper.
         // The Surface is stored as a field — releasing it immediately would free the native
-        // window before ExoPlayer's playback thread has a chance to configure MediaCodec against it.
-        surface = Surface(surfaceTexture)
+        // window before the backend's playback thread has a chance to configure its decoder against it.
+        val s = Surface(st)
 
-        mainHandler.post { player.setVideoSurface(surface) }
+        surface = s
+
+        mainHandler.post { activeBackend?.setSurface(s) }
 
         mUpdateOnHardwareNeeded = false
     }
 
     /**
      * A reload on a live context (e.g. returning to gameplay) keeps the SurfaceTexture: its frames come
-     * from the player and stay valid. Going through [unloadFromHardware] would release the player.
+     * from the backend and stay valid. Going through [unloadFromHardware] would release the backend.
      */
     override fun reloadToHardware() {
         if (isLoadedToHardware) {
@@ -202,21 +358,23 @@ open class VideoTexture(val source: String, val player: ExoPlayer) : Texture(
         val st = surfaceTexture
         val s = surface
 
+        isReleased = true
         surfaceTexture = null
         surface = null
 
-        postDetachAndRelease(s, st, releasePlayer = true)
+        postDetachAndRelease(s, st, releaseBackend = true)
 
         super.unloadFromHardware()
     }
 
     /**
      * Called by [TextureManager] when it drops this texture without [unloadFromHardware]: the context was lost
-     * while it waited to be unloaded, or it is released before its upload. The player is released here. The
+     * while it waited to be unloaded, or it is released before its upload. The backend is released here. The
      * surfaces, if any, are already detached and released by [setNotLoadedToHardware].
      */
     override fun onDroppedWithoutUnload() {
-        postDetachAndRelease(null, null, releasePlayer = true)
+        isReleased = true
+        postDetachAndRelease(null, null, releaseBackend = true)
     }
 
     /** Binds the OES texture. Call [latch] first to update the frame and ST matrix. */
@@ -230,16 +388,10 @@ open class VideoTexture(val source: String, val player: ExoPlayer) : Texture(
     override fun getHeight() = videoHeight
 
     companion object {
+        private const val LOG_TAG = "VideoTexture"
+
         private val mainHandler = Handler(Looper.getMainLooper())
 
-        private fun createPlayer(): ExoPlayer {
-            val context = GlobalManager.getInstance().mainActivity.applicationContext
-
-            // ExoPlayer's builder is thread-safe, but subsequent API calls are not.
-            // ExoPlayer enforces that they run on its designated looper (main thread here).
-            return ExoPlayer.Builder(context)
-                .setLooper(Looper.getMainLooper())
-                .build()
-        }
+        private val ffmpegOpenScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }
