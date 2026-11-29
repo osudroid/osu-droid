@@ -41,15 +41,18 @@ bool copyFrameToYv12(const AVFrame& frame, ANativeWindow_Buffer& buffer) {
     const int chromaStride = alignTo(yStride / 2, 16);
 
     const int width = std::min(frame.width, buffer.width);
-    const int height = std::min(frame.height, buffer.height);
+
+    // Android lays out YV12 for an even height, with c_size = c_stride * height / 2.
+    // An odd frame drops its last row, so nothing is written past that layout.
+    const int height = std::min(frame.height & ~1, buffer.height & ~1);
 
     const int chromaWidth = std::min({(frame.width + 1) / 2, (buffer.width + 1) / 2, chromaStride});
-    const int chromaHeight = std::min((frame.height + 1) / 2, (buffer.height + 1) / 2);
+    const int chromaHeight = height / 2;
 
     // YV12: Y, then V, then U.
     uint8_t* yPlane = destination;
     uint8_t* vPlane = yPlane + static_cast<ptrdiff_t>(yStride) * buffer.height;
-    uint8_t* uPlane = vPlane + static_cast<ptrdiff_t>(chromaStride) * ((buffer.height + 1) / 2);
+    uint8_t* uPlane = vPlane + static_cast<ptrdiff_t>(chromaStride) * (buffer.height / 2);
 
     copyPlane(frame.data[0], frame.linesize[0], yPlane, yStride, width, height);
     copyPlane(frame.data[2], frame.linesize[2], vPlane, chromaStride, chromaWidth, chromaHeight);

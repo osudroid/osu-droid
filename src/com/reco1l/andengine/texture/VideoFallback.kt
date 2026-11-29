@@ -1,6 +1,8 @@
 package com.reco1l.andengine.texture
 
+import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 
 /**
  * The reason a video cannot be shown by ExoPlayer and needs another player.
@@ -42,3 +44,19 @@ fun decideVideoFallback(
 
     else -> null
 }
+
+/**
+ * What the tracks of a media say about its video.
+ */
+internal data class VideoTrackStatus(val hasVideoTrack: Boolean, val isVideoTrackSupported: Boolean)
+
+/**
+ * Reads the video status of [tracks].
+ *
+ * A video track that exceeds the device capabilities counts as supported, because ExoPlayer still
+ * selects and plays it by default.
+ */
+internal fun evaluateVideoTracks(tracks: Tracks) = VideoTrackStatus(
+    hasVideoTrack = tracks.containsType(C.TRACK_TYPE_VIDEO),
+    isVideoTrackSupported = tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)
+)

@@ -147,6 +147,8 @@ class VideoTexture(val source: String) : Texture(
 
         activeBackend = null
 
+        // The clock may have been left running from before a backend existed.
+        fallbackPositionClock.stop()
         fallbackPositionClock.seek((exoBackend?.currentPositionMs ?: 0L) / 1000f)
         fallbackPositionClock.rate = speed
 
@@ -160,14 +162,15 @@ class VideoTexture(val source: String) : Texture(
 
         exoBackend?.release()
 
-        if (!FfmpegVideoPlayer.isAvailable) {
-            Log.w(LOG_TAG, "FFmpeg is unavailable, the video will not be shown: reason=$reason")
-            return
-        }
-
         // The open is a blocking native call, so it cannot be canceled. A texture released in the
         // meantime releases the opened player in completeFallback instead.
         ffmpegOpenScope.launch {
+            // Reading isAvailable loads the native libraries, which must not happen on the main looper.
+            if (!FfmpegVideoPlayer.isAvailable) {
+                Log.w(LOG_TAG, "FFmpeg is unavailable, the video will not be shown: reason=$reason")
+                return@launch
+            }
+
             val player = try {
                 FfmpegVideoPlayer.open(source)
             } catch (e: Throwable) {
@@ -207,6 +210,11 @@ class VideoTexture(val source: String) : Texture(
         }
 
         handleVideoSize(backend.videoWidth, backend.videoHeight)
+
+        Log.i(
+            LOG_TAG,
+            "Video fallback to FFmpeg: reason=$reason, container=${backend.containerName}, codec=${backend.codecName}"
+        )
 
         // A breadcrumb failure must never break playback.
         runCatching {

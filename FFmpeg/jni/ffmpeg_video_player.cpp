@@ -36,6 +36,10 @@ constexpr int64_t FALLBACK_FRAME_DURATION_US = 33333;
 // Longest single timed wait. Clock updates wake the thread anyway, this only bounds a stale deadline.
 constexpr int64_t MAX_WAIT_US = 1000000;
 
+// After this many consecutive demuxer read errors, or window render failures, the player stops decoding and waits for
+// a seek (or a new window), like it does at the end of the file.
+constexpr int MAX_CONSECUTIVE_ERRORS = 32;
+
 // Logs a reason and the FFmpeg error message. Does not log the path of the opened file.
 void logError(const char* pReason, int pErrorCode) {
     char message[AV_ERROR_MAX_STRING_SIZE] = {};
@@ -64,7 +68,7 @@ int64_t steadyNowNs() {
 // The player object. Fields are grouped by which threads touch them:
 //
 // - Immutable after start(): format, codec, videoStreamIndex, containerName, codecName.
-// - Guarded by mutex (any thread): released, failed, rendering, window, windowGeneration, renderedGeneration, clock, seekPending, seekTargetUs, and the frameShown/showNext/lastRender trio written after a render.
+// - Guarded by mutex (any thread): released, failed, rendering, window, windowGeneration, renderedGeneration, renderStopped, renderStoppedGeneration, clock, seekPending, seekTargetUs, and the frameShown/showNext/lastRender trio written after a render.
 // - Decode thread only (no lock needed): everything under "Decode thread state", and the packet/frame/sws members.
 struct Player {
     std::mutex mutex;
@@ -90,6 +94,8 @@ struct Player {
 
     bool released = false;
     bool failed = false;
+    bool renderStopped = false;            // Rendering kept failing. Decoding resumes on a new window or a seek.
+    uint64_t renderStoppedGeneration = 0;  // The window generation the last failing render used.
     bool rendering = false;
     uint64_t windowGeneration = 0;    // Incremented whenever the window is replaced.
     uint64_t renderedGeneration = 0;  // The generation the on-screen content was last drawn to.
@@ -111,6 +117,11 @@ struct Player {
     int configuredWidth = 0;
     int configuredHeight = 0;
     bool swsFailureLogged = false;
+    int consecutiveReadErrors = 0;
+    int consecutiveRenderFailures = 0;
+    bool readErrorLogged = false;
+    bool decodeErrorLogged = false;
+    bool renderErrorLogged = false;
 
     Player() = default;
     Player(const Player&) = delete;
@@ -181,7 +192,7 @@ struct Player {
     }
 
 private:
-    void fail(const char* pReason, int pErrorCode) {
+    void fail(const char* pReason, const int pErrorCode) {
         logError(pReason, pErrorCode);
 
         std::lock_guard<std::mutex> lock(mutex);
@@ -205,6 +216,7 @@ private:
         if (seekPending) return true;
         if (!window) return false;
         if (hasLastFrame && windowGeneration != renderedGeneration) return true;
+        if (renderStopped) return windowGeneration != renderStoppedGeneration;
         if (isEof) return false;
         if (!clock.isPlaying && frameShown) return false;
         return true;
@@ -243,6 +255,13 @@ private:
                 } else if (hasLastFrame && windowGeneration != renderedGeneration) {
                     redraw = true;
                 }
+
+                // A new window gets a fresh chance to render.
+                if (renderStopped && windowGeneration != renderStoppedGeneration) {
+                    renderStopped = false;
+                    consecutiveRenderFailures = 0;
+                    renderErrorLogged = false;
+                }
             }
 
             if (doSeek) {
@@ -278,7 +297,14 @@ private:
             std::lock_guard<std::mutex> lock(mutex);
             showNext = true;
             frameShown = false;
+            renderStopped = false;
         }
+
+        consecutiveReadErrors = 0;
+        consecutiveRenderFailures = 0;
+        readErrorLogged = false;
+        decodeErrorLogged = false;
+        renderErrorLogged = false;
 
         hasLastFrame = false;
         hasLastPts = false;
@@ -287,19 +313,41 @@ private:
         discardBeforeUs = clampedUs;
     }
 
+    // Logs the first error of a run only, so a damaged file cannot flood the log.
+    static void logFirstError(bool& pLogged, const char* pReason, const int pErrorCode) {
+        if (!pLogged) {
+            pLogged = true;
+            logError(pReason, pErrorCode);
+        }
+    }
+
+    // Everything but running out of memory loses a single frame, so decoding goes on.
+    static bool isFatalDecodeError(int pErrorCode) {
+        return pErrorCode == AVERROR(ENOMEM);
+    }
+
     void decodeStep() {
         const int received = avcodec_receive_frame(codec.get(), frame.get());
 
         if (received == 0) {
+            consecutiveReadErrors = 0;
+            decodeErrorLogged = false;
             present();
             av_frame_unref(frame.get());
         } else if (received == AVERROR(EAGAIN)) {
             feedDecoder();
         } else if (received == AVERROR_EOF) {
             isEof = true;
-        } else {
+        } else if (isFatalDecodeError(received)) {
             fail("Decode error", received);
+        } else {
+            logFirstError(decodeErrorLogged, "Decode error, skipping", received);
         }
+    }
+
+    void beginDrain() {
+        avcodec_send_packet(codec.get(), nullptr);
+        isDraining = true;
     }
 
     void feedDecoder() {
@@ -312,23 +360,39 @@ private:
         const int result = av_read_frame(format.get(), packet.get());
 
         if (result == AVERROR_EOF) {
-            avcodec_send_packet(codec.get(), nullptr);
-            isDraining = true;
+            beginDrain();
             return;
         }
 
         if (result < 0) {
-            fail("Read error", result);
+            logFirstError(readErrorLogged, "Read error, skipping", result);
+
+            if (++consecutiveReadErrors >= MAX_CONSECUTIVE_ERRORS) {
+                // Treat as EOF.
+                // Drain the decoder, then the last frame stays on screen.
+                logError("Too many read errors, stopping", result);
+                beginDrain();
+            }
+
             return;
         }
+
+        consecutiveReadErrors = 0;
+        readErrorLogged = false;
 
         if (packet->stream_index == videoStreamIndex) {
             const int sent = avcodec_send_packet(codec.get(), packet.get());
 
-            // EAGAIN cannot happen as frames are drained first. Corrupt packets are skipped.
-            if (sent < 0 && sent != AVERROR(EAGAIN) && sent != AVERROR_INVALIDDATA) {
+            // EAGAIN cannot happen as frames are drained first. Any other error loses the packet.
+            if (sent < 0 && sent != AVERROR(EAGAIN)) {
                 av_packet_unref(packet.get());
-                fail("Decoder rejected packet", sent);
+
+                if (isFatalDecodeError(sent)) {
+                    fail("Decoder rejected packet", sent);
+                } else {
+                    logFirstError(decodeErrorLogged, "Decoder rejected packet, skipping", sent);
+                }
+
                 return;
             }
         }
@@ -409,8 +473,17 @@ private:
         }
 
         if (render(*frame)) {
+            consecutiveRenderFailures = 0;
+            renderErrorLogged = false;
+
             av_frame_unref(lastFrame.get());
             hasLastFrame = av_frame_ref(lastFrame.get(), frame.get()) == 0;
+        } else if (++consecutiveRenderFailures >= MAX_CONSECUTIVE_ERRORS) {
+            __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "Rendering keeps failing, waiting for a new window");
+
+            std::lock_guard<std::mutex> lock(mutex);
+            renderStopped = true;
+            renderStoppedGeneration = renderedGeneration;
         }
     }
 
@@ -453,11 +526,27 @@ private:
         return success;
     }
 
+    // Logs the first failure of a run only. A successful render starts a new run.
+    void logRenderError(const char* pReason) {
+        if (!renderErrorLogged) {
+            renderErrorLogged = true;
+            __android_log_print(ANDROID_LOG_WARN, LOG_TAG, "%s", pReason);
+        }
+    }
+
     bool draw(const AVFrame& pFrame, ANativeWindow* pWindow, uint64_t pGeneration) {
+        // YV12 buffers are laid out for an even height, so an odd video drops its last row.
+        const int bufferHeight = pFrame.height & ~1;
+
+        if (bufferHeight <= 0) {
+            logRenderError("Video is too small to show");
+            return false;
+        }
+
         if (configuredGeneration != pGeneration || configuredWidth != pFrame.width ||
             configuredHeight != pFrame.height) {
-            if (ANativeWindow_setBuffersGeometry(pWindow, pFrame.width, pFrame.height, WINDOW_FORMAT_YV12) != 0) {
-                __android_log_print(ANDROID_LOG_WARN, LOG_TAG, "Cannot set buffer geometry");
+            if (ANativeWindow_setBuffersGeometry(pWindow, pFrame.width, bufferHeight, WINDOW_FORMAT_YV12) != 0) {
+                logRenderError("Cannot set buffer geometry");
                 return false;
             }
 
@@ -477,6 +566,7 @@ private:
         if (ANativeWindow_lock(pWindow, &buffer, nullptr) != 0) {
             // The window may be gone. Force the geometry to be set again on the next attempt.
             configuredGeneration = 0;
+            logRenderError("Cannot lock the window");
             return false;
         }
 
@@ -484,7 +574,7 @@ private:
         if (buffer.format == WINDOW_FORMAT_YV12) {
             copied = ffmpeg::copyFrameToYv12(*source, buffer);
         } else {
-            __android_log_print(ANDROID_LOG_WARN, LOG_TAG, "Unexpected window buffer format");
+            logRenderError("Unexpected window buffer format");
         }
 
         ANativeWindow_unlockAndPost(pWindow);
@@ -631,25 +721,27 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*, void*) {
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_osudroid_ffmpeg_FfmpegVideoPlayer_nativeOpen(JNIEnv* pEnv, jclass, jstring pPath) {
+Java_com_osudroid_ffmpeg_FfmpegVideoPlayer_nativeOpen(JNIEnv* pEnv, jclass, jbyteArray pPath) {
     if (pPath == nullptr) {
         return 0;
     }
 
-    const char* path = pEnv->GetStringUTFChars(pPath, nullptr);
-    if (path == nullptr) {
-        return 0;
-    }
+    // The path arrives as real UTF-8 bytes. JNI strings use modified UTF-8, which cannot name every file.
+    const jsize length = pEnv->GetArrayLength(pPath);
 
     Player* player = nullptr;
 
     try {
-        player = openPlayer(path);
+        // std::string keeps its own terminator behind c_str(), so the bytes need none.
+        std::string path(static_cast<size_t>(length), '\0');
+        pEnv->GetByteArrayRegion(pPath, 0, length, reinterpret_cast<jbyte*>(&path[0]));
+
+        if (!pEnv->ExceptionCheck()) {
+            player = openPlayer(path.c_str());
+        }
     } catch (const std::exception&) {
         __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "Exception while opening");
     }
-
-    pEnv->ReleaseStringUTFChars(pPath, path);
 
     return reinterpret_cast<jlong>(player);
 }

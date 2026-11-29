@@ -77,11 +77,12 @@ class ExoPlayerVideoBackend(
     }
 
     private fun evaluateTracks(tracks: Tracks) {
+        val status = evaluateVideoTracks(tracks)
+
         val reason = decideVideoFallback(
             player.playbackState,
-            tracks.containsType(C.TRACK_TYPE_VIDEO),
-            // Tracks that exceed capabilities are still selected and played by default, so they are not a fallback.
-            tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)
+            status.hasVideoTrack,
+            status.isVideoTrackSupported
         ) ?: return
 
         val format = tracks.groups

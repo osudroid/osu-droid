@@ -101,15 +101,14 @@ class FfmpegVideoPlayer private constructor(private var handle: Long) {
                 return null
             }
 
-            val handle = nativeOpen(path)
+            // Real UTF-8, because the JNI string encoding cannot represent every character in a file name.
+            val handle = nativeOpen(path.toByteArray(Charsets.UTF_8))
 
             return if (handle != 0L) FfmpegVideoPlayer(handle) else null
         }
 
-        // These are static methods of FfmpegVideoPlayer, bound to Java_com_osudroid_ffmpeg_FfmpegVideoPlayer_native*.
-
         @JvmStatic
-        private external fun nativeOpen(path: String): Long
+        private external fun nativeOpen(path: ByteArray): Long
 
         @JvmStatic
         private external fun nativeGetWidth(handle: Long): Int
