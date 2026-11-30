@@ -3,6 +3,7 @@ package ru.nsu.ccfit.zuev.osu.online;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Base64;
 
 import com.google.firebase.analytics.FirebaseAnalytics;
@@ -13,6 +14,8 @@ import com.osudroid.data.BeatmapInfo;
 import com.osudroid.online.AttestationDiagnostics;
 import com.osudroid.online.AttestationState;
 import com.osudroid.online.HardwareAttestationManager;
+import com.osudroid.online.LoginRetryAction;
+import com.osudroid.online.LoginRetryBudget;
 
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -58,6 +61,11 @@ public class OnlineManager {
 
     private static OnlineManager instance = null;
     private String failMessage = "";
+
+    /**
+     * The third line of the last refused response, which may be a login retry hint, or {@code null} if there was none.
+     */
+    private String failHint = null;
 
     private boolean stayOnline = true;
     private String ssid = "";
@@ -145,6 +153,7 @@ public class OnlineManager {
 
     private ArrayList<String> handleResponse(ArrayList<String> response) {
         failMessage = "";
+        failHint = null;
 
         //TODO debug code
 		/*Debug.i("Received " + response.size() + " lines");
@@ -165,6 +174,9 @@ public class OnlineManager {
                 failMessage = response.get(1);
             } else
                 failMessage = "Unknown server error";
+            if (response.size() >= 3) {
+                failHint = response.get(2);
+            }
             Debug.i("Received fail: " + failMessage);
             return null;
         }
@@ -190,14 +202,18 @@ public class OnlineManager {
             return false;
         }
 
-        boolean canRetry = true;
+        var retryBudget = new LoginRetryBudget(SystemClock.elapsedRealtime());
+        // Whether the last refusal asked for this login to go on with a key that is not attested.
+        boolean hintedFallback = false;
 
         while (true) {
-            if (!prepareAttestationForLogin()) {
+            // A fallback key a refusal asked for must not be replaced by a new attested key.
+            if (!hintedFallback && !prepareAttestationForLogin()) {
                 return false;
             }
 
             PostBuilder post = createLoginPost();
+            post.addParam("attestationAttempt", String.valueOf(retryBudget.startAttempt(SystemClock.elapsedRealtime())));
             var fallbackError = AttestationState.getFallbackError();
 
             if (fallbackError != null) {
@@ -230,14 +246,27 @@ public class OnlineManager {
             ArrayList<String> response = sendRequest(post, endpoint + "login.php");
 
             if (response == null) {
-                // Only retry on challenge expiry once.
-                if (failMessage.equals("CHALLENGE_EXPIRED") && canRetry) {
-                    AttestationState.clearSession();
-                    canRetry = false;
-                    continue;
+                var retry = retryBudget.decideNext(failHint, failMessage, SystemClock.elapsedRealtime());
+
+                if (retry == null) {
+                    return false;
                 }
 
-                return false;
+                try {
+                    Thread.sleep(retry.getDelayMs());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+
+                AttestationState.clearSession();
+                hintedFallback = retry.getAction() == LoginRetryAction.Fallback;
+
+                if (hintedFallback && !useFallbackKey(AttestationDiagnostics.describeFailure("login", failMessage))) {
+                    return false;
+                }
+
+                continue;
             }
 
             if (response.size() < 2) {
