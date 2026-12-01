@@ -838,7 +838,6 @@ abstract class UIComponent : Entity(0f, 0f),
 
 
         doDraw(drawContext, camera)
-
         onDrawChildren(drawContext, camera)
 
         foreground?.setSize(width, height)
@@ -853,15 +852,12 @@ abstract class UIComponent : Entity(0f, 0f),
     }
 
     /**
-     * Draws the children of this component. Override to customize which children are drawn and how.
+     * Draws the children, called with the transformations of this entity applied.
      */
     protected open fun onDrawChildren(drawContext: DrawContext, camera: Camera) {
-        val children = mChildren
-        if (children != null) {
-            val childCount = children.size
-            for (i in 0 until childCount) {
-                children.get(i)?.onDraw(drawContext, camera)
-            }
+        val children = mChildren ?: return
+        for (i in 0 until children.size) {
+            children[i]?.onDraw(drawContext, camera)
         }
     }
 
