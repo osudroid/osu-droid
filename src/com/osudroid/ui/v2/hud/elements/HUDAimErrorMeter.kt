@@ -259,15 +259,12 @@ class HUDAimErrorMeter : HUDElement() {
 
     //region Indicator update & draw
 
-    override fun onManagedDraw(drawContext: DrawContext, camera: Camera) {
+    override fun onDrawChildren(drawContext: DrawContext, camera: Camera) {
         // averageMarker is hidden for this pass and re-drawn manually below (after the hit indicators) so
         // it always renders on top of them.
         averageMarker.isVisible = false
-        super.onManagedDraw(drawContext, camera)
+        super.onDrawChildren(drawContext, camera)
         averageMarker.isVisible = true
-
-        drawContext.pushModelViewGLMatrix()
-        onApplyTransformations(drawContext)
 
         activeIndicators.forEach {
             markerBar.x = it.x
@@ -283,8 +280,6 @@ class HUDAimErrorMeter : HUDElement() {
         }
 
         averageMarker.onDraw(drawContext, camera)
-
-        drawContext.popModelViewGLMatrix()
     }
 
     override fun onManagedUpdate(deltaTimeSec: Float) {

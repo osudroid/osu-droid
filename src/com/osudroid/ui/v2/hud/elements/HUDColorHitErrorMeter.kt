@@ -52,22 +52,15 @@ class HUDColorHitErrorMeter : HUDHitErrorMeter() {
         indicators.forEach { it.alpha = 0f }
     }
 
-    override fun onManagedDraw(drawContext: DrawContext, pCamera: Camera) {
-        super.onManagedDraw(drawContext, pCamera)
-
-        // After super.onManagedDraw() the matrix has been popped; re-push our translation
-        // so that indicatorBox draws in this element's local coordinate space.
-        drawContext.pushModelViewGLMatrix()
-        drawContext.translateModelViewGLMatrixf(absoluteX, absoluteY, 0f)
+    override fun onDrawChildren(drawContext: DrawContext, camera: Camera) {
+        super.onDrawChildren(drawContext, camera)
 
         indicators.forEach {
             indicatorBox.x = INDICATOR_SPACING + it.index * (INDICATOR_SIZE + INDICATOR_SPACING)
             indicatorBox.color = it.color
             indicatorBox.alpha = it.alpha
-            indicatorBox.onDraw(drawContext, pCamera)
+            indicatorBox.onDraw(drawContext, camera)
         }
-
-        drawContext.popModelViewGLMatrix()
     }
 
     private data class Indicator(val index: Int, var alpha: Float, var color: Color4)

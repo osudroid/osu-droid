@@ -765,15 +765,7 @@ abstract class UIComponent : Entity(0f, 0f),
 
 
         doDraw(drawContext, camera)
-
-        // Draw children
-        val children = mChildren
-        if (children != null) {
-            val childCount = children.size
-            for (i in 0 until childCount) {
-                children.get(i)?.onDraw(drawContext, camera)
-            }
-        }
+        onDrawChildren(drawContext, camera)
 
         foreground?.setSize(width, height)
         foreground?.onDraw(drawContext, camera)
@@ -784,6 +776,16 @@ abstract class UIComponent : Entity(0f, 0f),
         }
 
         drawContext.popModelViewGLMatrix()
+    }
+
+    /**
+     * Draws the children, called with the transformations of this entity applied.
+     */
+    protected open fun onDrawChildren(drawContext: DrawContext, camera: Camera) {
+        val children = mChildren ?: return
+        for (i in 0 until children.size) {
+            children[i]?.onDraw(drawContext, camera)
+        }
     }
 
     open fun beginDraw(drawContext: DrawContext) {
