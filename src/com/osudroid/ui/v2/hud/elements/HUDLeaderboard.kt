@@ -42,7 +42,12 @@ class HUDLeaderboard : HUDElement() {
         super.onManagedUpdate(deltaTimeSec)
 
         if (!Multiplayer.isMultiplayer) {
-            val items = GlobalManager.getInstance().songMenu.board
+            var items: List<ScoreBoardItem>? = GlobalManager.getInstance().songMenu.board
+
+            // The scores are only loaded once the song menu was opened.
+            if (items == null && GlobalManager.getInstance().gameScene.startedFromHUDEditor) {
+                items = emptyList()
+            }
 
             // We consider that if it's in replay mode the length should be the same, in case it's not then the
             // length should be +1 greater (because of the new score).
