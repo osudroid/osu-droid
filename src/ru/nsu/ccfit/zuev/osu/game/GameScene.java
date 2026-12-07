@@ -1791,8 +1791,14 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                 var latestEvent = cursor.getLatestEvent();
 
                 if (replaying && latestEvent != null) {
-                    sprite.setPosition(latestEvent.position.x, latestEvent.position.y);
-                    sprite.setShowing(!hideReplayCursor && !latestEvent.isActionUp());
+                    boolean isUp = latestEvent.isActionUp();
+
+                    // A replay does not store where a cursor was lifted.
+                    if (!isUp) {
+                        sprite.setPosition(latestEvent.position.x, latestEvent.position.y);
+                    }
+
+                    sprite.setShowing(!hideReplayCursor && !isUp);
                 }
 
                 if (cursor.getLatestDownEvent() != null) {
