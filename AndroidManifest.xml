@@ -109,7 +109,7 @@
         <activity
             android:name="ru.nsu.ccfit.zuev.osu.MainActivity"
             android:theme="@style/AppTheme"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode|fontScale|locale|layoutDirection"
             android:launchMode="singleInstance"
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustPan"
