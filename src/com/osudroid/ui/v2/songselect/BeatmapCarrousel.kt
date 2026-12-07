@@ -116,6 +116,14 @@ class BeatmapCarrousel : UIRecyclerContainer<BeatmapSetModel, BeatmapSetPanel>()
      * Whether to automatically scroll to the selected panel.
      */
     var autoScrollToSelectedPanel = false
+        set(value) {
+            field = value
+
+            // A running fling would carry the carousel past the panel.
+            if (value) {
+                stopScroll()
+            }
+        }
 
 
     init {
