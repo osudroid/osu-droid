@@ -37,6 +37,9 @@ public class PauseMenu implements IOnMenuItemClickListener {
     private boolean itemSelected;
     private float initialSelectX, initialSelectY;
 
+    // The menu is only removed on its next update.
+    private boolean closed;
+
     public PauseMenu(final Engine engine, final GameScene game, final boolean fail) {
         this.game = game;
         this.fail = fail;
@@ -123,7 +126,7 @@ public class PauseMenu implements IOnMenuItemClickListener {
     public boolean onMenuItemClicked(final MenuScene pMenuScene,
                                      final IMenuItem pMenuItem, final float pMenuItemLocalX,
                                      final float pMenuItemLocalY) {
-        if (!itemSelected) {
+        if (!itemSelected || closed) {
             return false;
         }
 
@@ -148,6 +151,7 @@ public class PauseMenu implements IOnMenuItemClickListener {
                 return true;
 
             case ITEM_BACK:
+                closed = true;
                 GlobalManager.getInstance().getScoring().setReplayID(-1);
                 playSnd = ResourceManager.getInstance().getSound("menuback");
                 if (playSnd != null) {
@@ -157,6 +161,7 @@ public class PauseMenu implements IOnMenuItemClickListener {
                 return true;
 
             case ITEM_RETRY:
+                closed = true;
                 ResourceManager.getInstance().getSound("failsound").stop();
                 playSnd = ResourceManager.getInstance().getSound("menuhit");
                 if (playSnd != null) {
