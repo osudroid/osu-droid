@@ -639,7 +639,10 @@ class SettingsFragment : SettingsFragment() {
             )
 
             setOnPreferenceChangeListener { _, newValue ->
-                val locale = LocaleListCompat.forLanguageTags(newValue as String)
+                // An empty list follows the system language.
+                val locale =
+                    if (newValue == "system") LocaleListCompat.getEmptyLocaleList()
+                    else LocaleListCompat.forLanguageTags(newValue as String)
                 AppCompatDelegate.setApplicationLocales(locale)
 
                 val intent = Intent(context, MainActivity::class.java)
