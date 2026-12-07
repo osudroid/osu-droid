@@ -163,10 +163,12 @@ public class MainActivity extends BaseGameActivity implements
     private static final Object LOAD_LOCK = new Object();
 
     static {
-        // Once per process, before the engine creates its first GL context. Later changes through
-        // the debug broadcast survive an activity recreation.
+        // Once per process, before the engine creates its first GL context.
         GlesDebugOptions.debugOutput = BuildConfig.DEBUG;
     }
+
+    /** Set once an instance of this activity started the game in this process. */
+    private static boolean gameStartedInProcess;
 
     private final AtomicReference<BeatmapLink> pendingBeatmapLink = new AtomicReference<>();
     private volatile boolean startupFinished;
@@ -181,6 +183,8 @@ public class MainActivity extends BaseGameActivity implements
             return new EngineOptions(false, ScreenOrientation.LANDSCAPE_SENSOR,
                     new RatioResolutionPolicy(1, 1), stubCamera);
         }
+        gameStartedInProcess = true;
+
         analytics = FirebaseAnalytics.getInstance(this);
         crashlytics = FirebaseCrashlytics.getInstance();
 
@@ -773,6 +777,14 @@ public class MainActivity extends BaseGameActivity implements
 
     @Override
     protected void onCreate(Bundle pSavedInstanceState) {
+        if (gameStartedInProcess) {
+            // Singleton scenes still hold resources of the previous instance's engine, so start in a new process.
+            // A setting changed right before may not be written yet.
+            PreferenceManager.getDefaultSharedPreferences(this).edit().commit();
+            startActivity(Intent.makeRestartActivityTask(getComponentName()));
+            android.os.Process.killProcess(android.os.Process.myPid());
+        }
+
         // Some components may already start using this class when onCreate is called. An example
         // is when the game is restoring after being killed by system due to low system memory.
         GlobalManager.getInstance().setMainActivity(this);
