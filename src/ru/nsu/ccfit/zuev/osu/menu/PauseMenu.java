@@ -30,6 +30,9 @@ public class PauseMenu implements IOnAreaTouchListener {
     private boolean itemSelected;
     private float   initialSelectX, initialSelectY;
 
+    // The menu is only removed on its next update.
+    private boolean closed;
+
     private Sprite btnSaveReplay;
     private Sprite btnContinue;
     private final Sprite btnRetry;
@@ -150,6 +153,10 @@ public class PauseMenu implements IOnAreaTouchListener {
     }
 
     private void handleClick(final Sprite btn) {
+        if (closed) {
+            return;
+        }
+
         BassSoundProvider playSnd;
 
         if (btn == btnSaveReplay) {
@@ -166,12 +173,14 @@ public class PauseMenu implements IOnAreaTouchListener {
             game.resume();
 
         } else if (btn == btnBack) {
+            closed = true;
             GlobalManager.getInstance().getScoring().setReplayID(-1);
             playSnd = ResourceManager.getInstance().getSound("menuback");
             if (playSnd != null) playSnd.play();
             game.quit();
 
         } else if (btn == btnRetry) {
+            closed = true;
             ResourceManager.getInstance().getSound("failsound").stop();
             playSnd = ResourceManager.getInstance().getSound("menuhit");
             if (playSnd != null) playSnd.play();
