@@ -86,11 +86,16 @@ class FakeSurfaceBackend(private val log: CallLog) : SurfaceBackend {
         return makeCurrentResults.poll() ?: true
     }
 
+    /** Runs at the end of [present]. */
+    @Volatile
+    var onPresented: Runnable? = null
+
     override fun present(): PresentResult {
         log.add("present")
         if (presentDelayMillis > 0) {
             Thread.sleep(presentDelayMillis)
         }
+        onPresented?.run()
         return presentResults.poll() ?: PresentResult.OK
     }
 
@@ -116,12 +121,10 @@ class RecordingFrameRenderer(private val log: CallLog) : FrameRenderer {
     @Volatile
     var onSwapped: Runnable? = null
 
-    /** The size of the last frame presented, as reported by [onSurfaceChanged]. */
+    /** The size reported by the latest [onSurfaceChanged]. */
     @Volatile
-    var presentedSize = ""
-
-    @Volatile
-    private var size = ""
+    var size = ""
+        private set
 
     override fun onContextCreated() {
         log.add("onContextCreated")
@@ -138,7 +141,6 @@ class RecordingFrameRenderer(private val log: CallLog) : FrameRenderer {
 
     override fun onFrameSwapped() {
         log.add("onFrameSwapped")
-        presentedSize = size
         onSwapped?.run()
     }
 }

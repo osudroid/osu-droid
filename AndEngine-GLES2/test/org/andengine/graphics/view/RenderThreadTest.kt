@@ -502,11 +502,15 @@ class RenderThreadTest {
         thread.start()
         assertTrue(firstFrame.await(2, TimeUnit.SECONDS))
 
+        // The swap callback only runs after the caller is released.
+        val presentedSize = AtomicReference("")
+        backend.onPresented = Runnable { presentedSize.set(renderer.size) }
+
         val start = System.nanoTime()
         thread.surfaceChanged(1280, 720)
         val elapsedMillis = (System.nanoTime() - start) / 1_000_000L
 
-        assertEquals("1280x720", renderer.presentedSize)
+        assertEquals("1280x720", presentedSize.get())
         assertTrue(elapsedMillis < 2000)
     }
 
