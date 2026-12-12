@@ -132,15 +132,13 @@ fun resolveDefaultTextures(
 ): List<Pair<String, TextureResolution>> =
     gfxAssetFileNames.mapNotNull { resolveGfxAsset(it, availableFiles, animatableFilenames, isDefaultSkin) }
 
-/**
- * Resolves "scorebar-kidanger"/"scorebar-kidanger2", applied *after* [resolveDefaultTextures] (whose
- * OPTIONAL_TEXTURES handling already loads/unloads both individually). This only produces an
- * override when the skin folder provides a dedicated "scorebar-kidanger" file: if
- * "scorebar-kidanger2" isn't separately provided, it reuses the "scorebar-kidanger" file for both -
- * matching `loadCustomSkin`'s behavior exactly. Produces nothing if the skin provides neither.
- */
+/** The danger markers have no default asset, so a skin without them has to unload them. */
 fun resolveKidangerTextures(availableFiles: Map<String, File>): List<Pair<String, TextureResolution>> {
-    val kidangerFile = availableFiles["scorebar-kidanger"] ?: return emptyList()
+    val kidangerFile = availableFiles["scorebar-kidanger"]
+        ?: return listOf(
+            "scorebar-kidanger" to TextureResolution.Unload,
+            "scorebar-kidanger2" to TextureResolution.Unload,
+        )
     val kidanger2File = availableFiles["scorebar-kidanger2"] ?: kidangerFile
 
     return listOf(
