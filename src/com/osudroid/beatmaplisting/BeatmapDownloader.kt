@@ -12,6 +12,7 @@ import com.osudroid.utils.async
 import net.lingala.zip4j.ZipFile
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
+import ru.nsu.ccfit.zuev.osu.LibraryManager
 import ru.nsu.ccfit.zuev.osu.ToastLogger
 import ru.nsu.ccfit.zuev.osu.helper.FileUtils
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
@@ -100,7 +101,10 @@ object BeatmapDownloader : IFileRequestObserver {
                     return
                 }
 
-                GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
+                // Force the import, as the scan otherwise skips a directory that is already
+                // imported, which would leave an updated beatmap set out of the database.
+                LibraryManager.scanDirectory(listOf(currentFilename))
+                LibraryManager.loadLibrary()
             }
         } catch (e: IOException) {
             ToastLogger.showText("Import failed:" + e.message, true)
