@@ -13,16 +13,9 @@ import org.andengine.graphics.text.GlyphSlot
 
 /**
  * Small R8 coverage masks for UI shapes (solid area, rounded corners, ring corners), kept in the
- * [GlyphAtlas] so shapes draw with the same batch and vertex format as glyphs. Sizes are in
- * physical pixels; converting from virtual units is the caller's job. GL thread only.
- *
- * The first request for a mask rasterizes it on the CPU, allocates a slot and uploads it; later
- * requests return the same slot. After a context loss all known masks are uploaded again into their
- * existing slots (restore phase [RestorePhase.Legacy], i.e. after the atlas textures exist again).
- *
- * The atlas writes a one texel zero border around every image, so a UV on the content edge blends
- * with transparent texels under linear filtering. For the [solid] area use [centerU] / [centerV],
- * which point into the middle of the 4x4 coverage-255 area and never touch the border.
+ * [GlyphAtlas] so shapes draw with the same batch and vertex format as glyphs. A mask is rasterized
+ * and uploaded on its first request and uploaded again after a context loss. Sizes are in physical
+ * pixels. GL thread only.
  */
 class ShapeMasks(private val atlas: GlyphAtlas) : GlesRestorable {
 

@@ -90,16 +90,10 @@ class MainMenuV2 : UIScene() {
     private var musicStarted = false
 
     // Flash
-    /**
-     * Wall-clock beat accumulator, mirrors old MainScene's beatPassTime.
-     * Advances every frame and fires an idle beat when no music is playing,
-     * so the logo keeps pulsing at the current BPM (default 60 BPM / 1000 ms).
-     */
+    /** The time within the current beat in ms. Without music it keeps running and fires idle beats. */
     private var beatPassTime = 0f
 
-    /**
-     * state only needs the previous beat index now; animation handled by entity modifiers.
-     */
+    /** The index of the previous beat. */
     private var prevBeat = -1
 
     private val starFountain: StarFountain
@@ -170,9 +164,7 @@ class MainMenuV2 : UIScene() {
         addSnowfallWithPeriod(this, context)
         addFireworksWithPeriod(this, context)
 
-        // Clip container: its left edge = logo's right edge, so anything to the left
-        // of the logo is scissored clipped and never rendered no animation tricks needed.
-        // Attached BEFORE the logo so logo remains on top for touch priority.
+        // Clips the buttons so that nothing shows left of the logo. Attached before it, the logo stays on top.
         buttonClipContainer = UIContainer().also { c ->
             c.clipToBounds = true
             c.x = w / 2f  // will be repositioned in openMenu()
@@ -438,9 +430,7 @@ class MainMenuV2 : UIScene() {
     override fun onManagedUpdate(deltaTimeSec: Float) {
         super.onManagedUpdate(deltaTimeSec)
 
-        // During the exit animation let entity modifiers (position/alpha) keep running
-        // via super, but skip all game/music logic to prevent music from restarting,
-        // kiai from cancelling animations, background crossfades, etc.
+        // During the exit animation only the modifiers run, the music and kiai logic would interfere.
         if (isOnExitAnim) return
 
         val songService = GlobalManager.getInstance().songService ?: return
@@ -485,10 +475,7 @@ class MainMenuV2 : UIScene() {
 
             kiaiActive = nowKiai
 
-            // Only drive the fountain while music is actively playing — songPos deltas
-            // are used to track burst duration and the loop-sound retrigger window, so a
-            // frozen position (paused/stopped) would leave emission and loop audio running
-            // indefinitely.
+            // The fountain times its bursts by the song position, which stands still without playback.
             if (songService.status == Status.PLAYING) {
                 starFountain.update(songPos)
             } else if (starFountain.isActive) {
@@ -518,8 +505,7 @@ class MainMenuV2 : UIScene() {
                         logo.onBeat()
                     }
                 } else {
-                    // No music / paused, advance wall-clock accumulator at the current BPM
-                    // (defaults to 1000 ms = 60 BPM), exactly as old MainScene did.
+                    // Without music the beat time advances by itself at the current BPM.
                     beatPassTime += deltaTimeSec * 1000f
                     if (beatPassTime >= bpmLength) {
                         beatPassTime %= bpmLength
@@ -642,10 +628,7 @@ class MainMenuV2 : UIScene() {
         val logoX = compLeft + Logo.LOGO_SIZE / 2f
         val menuX = compLeft + Logo.LOGO_SIZE - overlapPx
 
-        // Clip container starts at menuX.
-        // Buttons themselves are at x=0 relative to container.
-        // The logo (rendered on top) covers the overlap region,
-        // preserving the layered look while guaranteeing nothing renders left of menuX.
+        // The container clips at menuX, the logo on top covers the part of the buttons under it.
         buttonClipContainer.x = menuX
 
         // Use RENDERED heights (native × scale) for gap/spacing.
@@ -828,9 +811,7 @@ class MainMenuV2 : UIScene() {
         beatmapInfo = info
         GlobalManager.getInstance().selectedBeatmap = info
 
-        // Load the background immediately reloadTimingPoints() is async and
-        // may silently fail. gating the background
-        // on it means a parse error leaves a blank/stale background forever.
+        // The background does not wait for the timing points, which load in the background and can fail.
         if (info.audioPath != lastBgAudioPath) {
             lastBgAudioPath = info.audioPath
             crossfadeBackground(info)
@@ -919,11 +900,7 @@ class MainMenuV2 : UIScene() {
         }
     }
 
-    /**
-     * One-time online setup: loads the online config, initialises OnlineManager,
-     * creates the panel and kicks off login. Called once from MainActivity after
-     * the scene is created (mirrors old MainScene.createOnlinePanel).
-     */
+    /** Loads the online config, creates the online panel and starts the login. */
     fun initOnlinePanel() {
         Config.loadOnlineConfig(GlobalManager.getInstance().mainActivity)
         OnlineManager.getInstance().init()
@@ -1009,9 +986,7 @@ class MainMenuV2 : UIScene() {
         sideFlashes.fadeOut()
         starFountain.stop()
 
-        // Re-raise the black overlay to the top of the draw stack so it covers
-        // any elements that were dynamically attached after it (e.g. online panel,
-        // banner), then fade it in over 3 seconds
+        // Moved to the top again, the online panel and the banner were attached after it.
         updateThread {
             fadeInOverlay.detachSelf()
             attachChild(fadeInOverlay)
@@ -1026,12 +1001,7 @@ class MainMenuV2 : UIScene() {
 
         GlobalManager.getInstance().songService?.stop()
 
-        // Finish after the 3-second fade completes.
-        // killOnDestroy = true ensures onDestroy() calls Process.killProcess(), fully
-        // clearing all static singletons (ResourceManager, GlobalManager, UIEngine, etc.).
-        // Without this, the process stays alive and on the next launch from the task switcher
-        // the new Engine's FontManager is unaware of fonts still held in ResourceManager
-        // (registered against the old Engine), causing black fonts and black icon squares.
+        // Killing the process after the fade keeps singletons with fonts of the old engine out of the next launch.
         Handler(Looper.getMainLooper()).postDelayed({
             val activity = GlobalManager.getInstance().mainActivity
             activity.killOnDestroy = true

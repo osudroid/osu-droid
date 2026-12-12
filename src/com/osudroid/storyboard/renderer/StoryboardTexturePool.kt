@@ -128,7 +128,7 @@ class StoryboardTexturePool @JvmOverloads constructor(
 
     /**
      * Resolves the file of a texture. Some old storyboards do not include a file extension, in
-     * which case the supported image extensions are tried, as in osu!lazer.
+     * which case the supported image extensions are tried.
      */
     private fun resolve(name: String): File {
         val file = File(directory, name)

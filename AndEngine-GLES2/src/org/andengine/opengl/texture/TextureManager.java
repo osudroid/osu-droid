@@ -148,17 +148,9 @@ public class TextureManager {
 	}
 
 	/**
-	 * Uploads every loaded texture again while the GL context stays alive (e.g. after a skin
-	 * change). Unlike {@link #onReload()}, which is for a lost context, the old texture names are
-	 * deleted by {@link #updateTextures()} before the upload, and textures already queued
-	 * for unloading stay queued.
-	 * <p>
-	 * An atlas whose pixels can be prepared in the background keeps its old texture loaded and drawn
-	 * until the new pixels are ready; they are then uploaded into a new texture name within the upload
-	 * budget of a frame. Everything else is reloaded in the next frame. A request while a
-	 * reload is still being prepared restarts that preparation (the cancelled one stops at its next
-	 * source, or is skipped if it has not started yet), so the reload always shows the sources'
-	 * content at the time of the latest request.
+	 * Uploads every loaded texture again while the GL context stays alive, such as after a skin change.
+	 * An atlas whose pixels can be prepared in the background keeps its old texture drawn until the new
+	 * pixels are ready. A request during such a preparation restarts it.
 	 */
 	public synchronized void reloadLoadedTextures() {
 		this.mReloading = true;

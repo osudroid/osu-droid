@@ -12,11 +12,8 @@ import ru.nsu.ccfit.zuev.osu.Config
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * A named cache of loaded fonts, safe to read and write from any thread. See [TextureStore]'s
- * documentation for why this matters.
- *
- * Fonts draw into the shared glyph atlas, which never reuses freed space, so loading a font with the
- * parameters of the one already stored under the same name returns that font instead of a new one.
+ * A named cache of loaded fonts, safe to use from any thread. Loading a font with the parameters of the one
+ * stored under the same name returns that font, since the glyph atlas never reuses freed space.
  */
 class FontStore {
 
@@ -30,7 +27,7 @@ class FontStore {
         val stroke: Boolean,
     )
 
-    // Set via init(), mirroring ResourceManager.Init() - see TextureStore's equivalent for why.
+    // Set in init(), the store is created before an Engine and a Context exist.
     private lateinit var fontManager: FontManager
     private lateinit var assets: AssetManager
 

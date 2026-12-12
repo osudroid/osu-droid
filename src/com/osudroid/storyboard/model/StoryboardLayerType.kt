@@ -27,7 +27,7 @@ enum class StoryboardLayerType {
 
     /**
      * Holds the elements of layers that are not part of the storyboard specification. Rendered
-     * above the [Foreground] layer, as in osu!lazer.
+     * above the [Foreground] layer.
      */
     Custom,
 

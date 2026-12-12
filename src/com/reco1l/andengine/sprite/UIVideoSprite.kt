@@ -49,9 +49,7 @@ class UIVideoSprite(
             }
         }
 
-        // SurfaceTexture/OES textures have their V axis inverted relative to UISprite's UV
-        // convention — flip it so the video appears right-side up regardless of whether the
-        // device's ST matrix also applies a V-flip (both cases work out correctly).
+        // The V axis of a SurfaceTexture is inverted relative to the texture coordinates of a sprite.
         flippedVertical = true
     }
 
@@ -106,10 +104,8 @@ class UIVideoSprite(
                 textureRegion?.setTextureHeight(h)
                 setSize(w, h)
 
-                // applyBackground's centering formula assumes that the scale is applied around the
-                // center of the entity. The scale center of a UIComponent is relative to its size
-                // rather than in pixels, so passing half of the video size here would move the
-                // video far off the screen.
+                // The background is scaled around its center. The scale center of a UIComponent is relative
+                // to its size, not in pixels.
                 setScaleCenter(0.5f, 0.5f)
 
                 mainHandler.post(callback)

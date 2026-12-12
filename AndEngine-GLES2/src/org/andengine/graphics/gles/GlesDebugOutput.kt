@@ -5,18 +5,11 @@ import android.os.SystemClock
 import android.util.Log
 
 /**
- * Routes `GL_DEBUG_OUTPUT` messages of the current context to logcat (tag [TAG]). High and medium
- * severity messages are logged as warnings, low severity as debug; notifications are dropped.
+ * Routes `GL_DEBUG_OUTPUT` messages of the current context to logcat (tag [TAG]).
  *
- * The Android Java bindings declare [GLES32.glDebugMessageCallback] and several
- * `glGetDebugMessageLog` overloads, but some of their JNI stubs only throw
- * `UnsupportedOperationException("not yet implemented")` (seen for the callback and the `byte[]`
- * overload on Android 10 and 14). [install] probes them in order; with a polling path, [poll]
- * (called once per frame by `GlesEngineRenderer`) drains the context's debug message log. When no path
- * works but [GlesDebugOptions.debugOutput] is set, [poll] falls back to `glGetError` instead and
- * logs each distinct error code as a warning, at most once per [ERROR_LOG_INTERVAL_MS] per code.
- *
- * GL thread only.
+ * Some JNI stubs of the Android bindings only throw "not yet implemented", so [install] probes the
+ * callback and the message log in order. When none works but [GlesDebugOptions.debugOutput] is set,
+ * [poll] checks `glGetError` instead. GL thread only.
  */
 object GlesDebugOutput {
 

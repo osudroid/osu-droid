@@ -18,10 +18,7 @@ import ru.nsu.ccfit.zuev.audio.BassSoundProvider
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
-/**
- * Lazer-style star fountain, two particle emitters (left + right) that fire a sweeping arc
- * of stars on kiai onset.
- */
+/** Two particle emitters at the left and right that fire an arc of stars when kiai starts. */
 class StarFountain(private val screenWidth: Float, private val screenHeight: Float) {
 
     // Rebuilds the particle systems whenever the skin changes, see rebuildSystems().

@@ -53,15 +53,10 @@ public interface ITexture {
 	public void reloadToHardware() throws IOException;
 
 	/**
-	 * Called when the {@link TextureManager} drops this texture without {@link #unloadFromHardware()}: by
-	 * {@link TextureManager#onReload()} for a texture that was queued for unloading when the GL context was
-	 * lost (its texture names went with the old context), and by {@link TextureManager#unloadTexture(ITexture)}
-	 * for a texture still waiting for its upload. Release the resources {@link #unloadFromHardware()} would have
-	 * released apart from GL here. Must not make GL calls. The texture is not loaded to hardware.
-	 * <p>
-	 * A dropped texture is finished: it is not managed any more and must not be passed to
-	 * {@link TextureManager#loadTexture(ITexture)} again, since implementations may release resources here
-	 * that cannot be recreated.
+	 * Called when the {@link TextureManager} drops this texture without {@link #unloadFromHardware()}:
+	 * the GL context was lost while it waited to be unloaded, or it is unloaded before its upload.
+	 * Release what {@link #unloadFromHardware()} would have released apart from GL, without GL calls.
+	 * A dropped texture must not be loaded again.
 	 */
 	public default void onDroppedWithoutUnload() {
 	}

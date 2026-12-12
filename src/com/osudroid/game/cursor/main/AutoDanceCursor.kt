@@ -7,14 +7,7 @@ import ru.nsu.ccfit.zuev.osu.game.GameplaySpinner
 import ru.nsu.ccfit.zuev.osu.game.cursor.main.AutoCursor
 import kotlin.math.*
 
-/**
- * An [AutoCursor] variant that sweeps arcing ("dance") paths between hit objects
- * instead of moving in straight lines.
- *
- * Between every two consecutive hit objects the cursor traces a half-circle arc that
- * alternates to the left and right with each new target, producing the characteristic
- * "dance" appearance.
- */
+/** An [AutoCursor] that moves between hit objects on half-circle arcs, alternating left and right. */
 class AutoDanceCursor : AutoCursor() {
 
     // move state
@@ -38,13 +31,7 @@ class AutoDanceCursor : AutoCursor() {
     /** Whether we are currently interpolating a dance move. */
     private var isDancing = false
 
-    /**
-     * Captures the move parameters and resets the dance interpolation so that
-     * [update] can compute arc positions each frame.
-     *
-     * The parent's `moveTo()` animation is intentionally bypassed here;
-     * we set the cursor position manually every frame instead.
-     */
+    /** Stores the move for [update], which positions the cursor each frame instead of the parent's animation. */
     override fun moveToObject(obj: GameObject?, secPassed: Float, listener: GameObjectListener) {
         if (obj == null || currentObjectId == obj.id) {
             return
@@ -130,11 +117,7 @@ class AutoDanceCursor : AutoCursor() {
     }
 
     companion object {
-        /**
-         * Minimum half-distance (screen pixels) between the current and target hit object
-         * positions before the arc effect is applied. Below this threshold the cursor just
-         * travels in a straight line (avoids tiny loops for overlapping notes).
-         */
+        /** The half distance between two objects below which the cursor moves straight, to avoid tiny loops. */
         private const val MIN_DANCE_DISTANCE = 20f
     }
 }

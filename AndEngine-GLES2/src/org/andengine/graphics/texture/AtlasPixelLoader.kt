@@ -5,18 +5,12 @@ import org.andengine.opengl.texture.atlas.bitmap.source.IBitmapTextureAtlasSourc
 import org.andengine.util.debug.Debug
 
 /**
- * The pixels of all sources of a [BitmapTextureAtlas], loaded on a background thread so the GL thread
- * only has to upload them. Created on the GL thread with a snapshot of the atlas' sources and their
- * positions; [run] loads them on the worker. The GL thread then [take]s the result once, or the
- * loader is [cancel]led and its pixels dropped.
+ * Loads the pixels of all sources of a [BitmapTextureAtlas] on a background thread, so the GL thread
+ * only has to upload them. It is created on the GL thread with a snapshot of the sources, [run]
+ * loads them on the worker and the GL thread [take]s the result once.
  *
- * Each source is asked for the atlas' variant ([premultiplied] or straight bytes). A source whose
- * [RawPixelSource.onLoadPixels] returned `null` keeps a `null` entry: the upload uses its
- * bitmap path, as it would without a loader; so does an entry of the other variant. If any source throws, the
- * loader [isFailed] and the atlas loads on the synchronous path instead.
- *
- * Thread-safe: the state and the pixels are guarded by this object's monitor; the snapshot is never
- * modified after construction.
+ * A source without pixels of the atlas' variant keeps a `null` entry and takes the bitmap path. If
+ * a source throws, the loader [isFailed] and the atlas loads on the synchronous path. Thread-safe.
  */
 class AtlasPixelLoader @JvmOverloads constructor(
     sources: List<RawPixelSource>,

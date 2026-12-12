@@ -90,7 +90,7 @@ internal class StoryboardEventsParser(private val storyboard: Storyboard) {
                 var frameDelay = parts[7].toDouble()
 
                 if (formatVersion < 6) {
-                    // This is random as hell but taken straight from osu!stable (via lazer).
+                    // Taken straight from osu!stable.
                     frameDelay = Math.round(0.015 * frameDelay) * 1.186 * (1000 / 60.0)
                 }
 
@@ -146,8 +146,7 @@ internal class StoryboardEventsParser(private val storyboard: Storyboard) {
                 // commands are not mistaken for commands of the element itself.
                 val type = StoryboardTriggerType.parse(parts[1]) ?: StoryboardTriggerType.Unsupported
 
-                // The trigger window times are optional; a trigger without them can activate at
-                // any point in time (matching osu!lazer).
+                // The trigger window times are optional, a trigger without them can activate at any time.
                 val trigger = StoryboardTrigger(
                     type,
                     parts.getOrNull(2)?.toDoubleOrNull()?.plus(timeOffset) ?: -Double.MAX_VALUE,
@@ -296,10 +295,7 @@ internal class StoryboardEventsParser(private val storyboard: Storyboard) {
         return groups
     }
 
-    /**
-     * Parses a layer name. Unknown layers are rendered above the Foreground layer, as in
-     * osu!lazer.
-     */
+    /** Parses a layer name. Unknown layers are rendered above the Foreground layer. */
     private fun parseLayer(value: String) =
         StoryboardLayerType.parse(value.trim()) ?: StoryboardLayerType.Custom
 

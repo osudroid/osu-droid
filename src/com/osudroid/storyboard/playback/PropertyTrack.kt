@@ -6,14 +6,12 @@ import com.osudroid.storyboard.model.commands.CommandTimeline
 import com.reco1l.framework.interpolate
 
 /**
- * The commands of one property of a sprite in flat arrays, evaluated with a cursor instead of a
- * search: playback mostly moves forward, so the command in effect is found by stepping on from the
- * one of the previous evaluation. Between commands, and after a command ended, the value stays the
- * same until the next command starts; that span is remembered, so a property that is not being
+ * The commands of one property of a sprite in flat arrays. Playback mostly moves forward, so the
+ * command in effect is found by stepping on from the one of the previous evaluation instead of a
+ * search. The span in which the value stays the same is remembered, so a property that is not being
  * animated costs a single comparison per evaluation.
  *
- * The result equals evaluating the [CommandTimeline] the track was built from: the command in
- * effect is the last one that started at or before the time, interpolated by its eased progress.
+ * The result equals evaluating the [CommandTimeline] the track was built from.
  */
 abstract class PropertyTrack(timeline: CommandTimeline<*>) {
 

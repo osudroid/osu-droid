@@ -24,11 +24,7 @@ class GlesEngineRenderer @JvmOverloads constructor(
     override fun onContextCreated() {
         synchronized(DRAW_LOCK) {
             val renderOptions = engine.engineOptions.renderOptions
-            // New context: detect capabilities, start with an empty state cache and replay the
-            // resource registry (shader programs, AndEngine managers and the app's restorers).
-            // Must run before GlesBackend.resetDrawState(), which sets its defaults through that new cache.
-            // This also happens for the very first context, so the managers reload and the engine
-            // reports one lagging frame (Engine.mIsLagging) right after startup; harmless.
+            // Has to run before GlesBackend.resetDrawState(), which sets its defaults through the new state cache.
             GlesBackend.onContextCreated(glFactory())
             if (BuildConfig.DEBUG) {
                 Debug.d(

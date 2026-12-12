@@ -12,22 +12,12 @@ import org.andengine.graphics.batch.SharedMeshProgram
 import org.andengine.opengl.texture.region.TextureRegion
 
 /**
- * A sprite that renders a catjam animation frame clipped to a circle.
- *
- * Draws through a [MeshProgram] whose fragment shader fades out fragments outside a circular
- * radius in normalized quad space (0 to 1, the `vLocal` coordinate). No mask texture is needed:
- * the circle is computed mathematically in the fragment shader.
- *
- * The sprite should be sized to match the logo exactly (same width/height) so that
- * the UV-space circle radius of 0.5 coincides with the logo's circle boundary.
+ * A catjam animation frame clipped to a circle by the fragment shader. Size it like the logo so that the
+ * circle matches the logo's edge.
  */
 class KiaiCatJamSprite(val frames: Array<TextureRegion>) : UISprite() {
 
-    /**
-     * Circle clip radius in normalized quad-UV space [0..1].
-     * 0.5 means the circle fills the full quad (touching all four sides at the midpoints).
-     * Reduce slightly (e.g. 0.48) to add extra inset margin.
-     */
+    /** The radius of the clip circle in quad space, 0.5 fills the whole quad. */
     var clipRadius: Float = 0.5f
 
     // Draws with its own circle-clipping program, never through the quad batch.
@@ -41,9 +31,7 @@ class KiaiCatJamSprite(val frames: Array<TextureRegion>) : UISprite() {
 
     override fun onTextureRegionChanged() {
         textureRegion ?: return
-        // The program always outputs premultiplied alpha (rgb * a, a),
-        // so PreMultiply blending must be used unconditionally regardless of
-        // whether the underlying texture was uploaded as premultiplied.
+        // The program outputs premultiplied alpha.
         blendMode = BlendMode.Premultiplied
         uvBuffer.update(this)
         requestBufferUpdate()
@@ -71,10 +59,7 @@ class KiaiCatJamSprite(val frames: Array<TextureRegion>) : UISprite() {
 
         private const val RADIUS = "uRadius"
 
-        // uRadius: circle radius in quad space (0.5 fills the whole quad). A small smooth edge
-        // avoids aliasing at the circle rim. The atlas is uploaded with premultiplied alpha, so the
-        // sampled rgb already includes its alpha; only the clip and the sprite alpha are applied to
-        // rgb, while alpha tracks the full coverage and opacity product.
+        // The texture is premultiplied, so rgb only takes the clip and the sprite alpha.
         private const val FRAGMENT_SHADER = """#version 300 es
 precision mediump float;
 uniform sampler2D uTexture;

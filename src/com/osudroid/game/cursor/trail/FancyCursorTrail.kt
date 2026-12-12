@@ -9,13 +9,7 @@ import org.andengine.graphics.DrawContext
 import kotlin.math.cos
 import kotlin.math.hypot
 
-/**
- * A ribbon-style cursor trail that renders a rainbow-colored triangle-strip path.
- *
- * Each trail control-point is added when the cursor moves ≥ 5 units, then fades
- * out over ~0.5 s. The ribbon is drawn with additive blending and per-vertex
- * rainbow colors through the engine [MeshRenderer].
- */
+/** A cursor trail drawn as a rainbow ribbon with additive blending. */
 class FancyCursorTrail : UIComponent() {
 
     /** Half-width of the ribbon at its newest (widest) point, in screen pixels. */

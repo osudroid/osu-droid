@@ -43,9 +43,7 @@ class StoryboardParser @JvmOverloads constructor(
     fun parse(): Storyboard? {
         val storyboard = Storyboard()
 
-        // The .osu is parsed first and the .osb second, so that the .osb's elements render above
-        // the .osu's elements within each layer. This matches osu!lazer, which prepends the
-        // beatmap stream to the storyboard stream when decoding.
+        // The .osu is parsed first so that the elements of the .osb render above its elements within each layer.
         parseFile(osuFile, storyboard)
         FileUtils.listFiles(osuFile.parentFile, ".osb").firstOrNull()?.let { parseFile(it, storyboard) }
 
@@ -77,7 +75,7 @@ class StoryboardParser @JvmOverloads constructor(
                     continue
                 }
 
-                // Trailing comments are stripped, as in osu!lazer.
+                // A line may end with a comment.
                 val commentIndex = line.indexOf("//")
 
                 if (commentIndex > 0) {
@@ -169,11 +167,8 @@ class StoryboardParser @JvmOverloads constructor(
 
         var result = line
 
-        // Variables may expand to text containing further variables, so substitution is repeated
-        // a bounded number of times (matching osu!lazer's single-pass behavior, extended to allow
-        // a few levels of nesting). This must NOT loop until the string stabilizes: a
-        // self-referencing definition (e.g. `$a=x$a`) would then never terminate, since each pass
-        // makes the string longer while still containing a `$`.
+        // A variable may expand to further variables. The passes are bounded, as a definition that
+        // refers to itself, such as `$a=x$a`, never stabilizes.
         repeat(MAX_VARIABLE_SUBSTITUTION_PASSES) {
             if ('$' !in result) {
                 return result

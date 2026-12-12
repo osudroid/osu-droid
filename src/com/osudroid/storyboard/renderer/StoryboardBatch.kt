@@ -14,16 +14,11 @@ import org.andengine.opengl.texture.region.TextureRegion
  * Builds the quads of a storyboard and hands them to the engine's [QuadBatcher], which draws
  * consecutive quads of one texture and blend mode with a single draw call.
  *
- * Storyboard textures are uploaded with straight (non-premultiplied) alpha
- * ([org.andengine.opengl.texture.TextureOptions.BILINEAR] has `mPreMultiplyAlpha = false`), so
- * vertex colors are straight as well and normal blending uses `(SRC_ALPHA,
- * ONE_MINUS_SRC_ALPHA)` while additive blending uses `(SRC_ALPHA, ONE)`, matching osu!stable.
- * Getting this wrong burns glow textures (colored white with the shape in the alpha channel) into
- * solid rectangles.
+ * Storyboard textures have straight alpha, so the vertex colors are straight as well and the alpha
+ * is applied by the blend function. Premultiplied blending would turn glow textures into solid
+ * rectangles.
  *
- * Quad corners are in component space; the batcher transforms them by the model-view matrix
- * captured in [begin] and draws them with the projection set there. Colors are packed to bytes
- * and therefore clamped to `[0, 1]`.
+ * Quad corners are in component space. Colors are packed to bytes and therefore clamped to `[0, 1]`.
  */
 class StoryboardBatch {
     private val modelView = FloatArray(16)
@@ -35,12 +30,9 @@ class StoryboardBatch {
     private var spaceScale = 1f
 
     /**
-     * Begins a batch. Must be called from the draw thread before any quads are added: captures the
-     * current model-view matrix and sets the projection of the [QuadBatcher].
-     *
-     * There is no matching end: the quads stay pending in the [QuadBatcher], so that following
-     * quads of the same texture and blend mode can share their draw call; the batcher draws them
-     * before anyone else changes GL state.
+     * Begins a batch on the draw thread: captures the model-view matrix and sets the projection of
+     * the [QuadBatcher]. There is no matching end, the quads stay pending so that following quads of
+     * the same texture and blend mode can share their draw call.
      *
      * @param drawContext The current [DrawContext].
      */
@@ -142,16 +134,6 @@ class StoryboardBatch {
     /**
      * Adds an axis-aligned quad to the batch, used for the background and dim overlays. The
      * coordinates are in component space (unaffected by [setSpace]).
-     *
-     * @param region The texture region to draw.
-     * @param left The left of the quad.
-     * @param top The top of the quad.
-     * @param right The right of the quad.
-     * @param bottom The bottom of the quad.
-     * @param red The red component.
-     * @param green The green component.
-     * @param blue The blue component.
-     * @param alpha The alpha component.
      */
     fun drawQuad(
         region: TextureRegion,

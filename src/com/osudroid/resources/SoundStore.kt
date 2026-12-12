@@ -6,16 +6,12 @@ import ru.nsu.ccfit.zuev.audio.BassSoundProvider
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * A named cache of loaded sounds, safe to read and write from any thread. See [TextureStore]'s
- * documentation for why this matters - the same background-thread-writes-while-update-thread-reads
- * hazard applied to `ResourceManager`'s original `sounds`/`customSounds` `HashMap`s.
- *
- * One [SoundStore] instance is one flat cache; the default-skin/beatmap-skin layering is composed
- * by the caller out of two instances, not built into this class.
+ * A named cache of loaded sounds, safe to use from any thread. The caller layers the default and the
+ * beatmap skin with two instances.
  */
 class SoundStore {
 
-    // Set via init(), mirroring ResourceManager.Init() - see TextureStore's equivalent for why.
+    // Set in init(), the store is created before a Context exists.
     private lateinit var context: Context
 
     private val sounds = ConcurrentHashMap<String, BassSoundProvider>()
@@ -45,9 +41,8 @@ class SoundStore {
     //endregion
 
     /**
-     * Loads a sound either from an external file (falling back to the bundled sfx asset of the same
-     * short filename on failure) or from the app's bundled assets, registers it under [resname], and
-     * returns it. Returns `null` on failure - matching `ResourceManager.loadSound`'s original contract.
+     * Loads a sound from a file or the bundled assets and stores it under [resname]. A file that cannot be
+     * loaded falls back to the bundled sound of the same name. Returns `null` on failure.
      */
     fun load(resname: String, file: String, external: Boolean): BassSoundProvider? {
         val snd = BassSoundProvider()

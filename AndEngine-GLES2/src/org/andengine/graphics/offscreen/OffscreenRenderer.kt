@@ -10,15 +10,11 @@ import org.andengine.graphics.gles.GlesRestorable
 import org.andengine.graphics.gles.RestorePhase
 
 /**
- * Draws into offscreen textures at the start of a frame, before the scene.
+ * Draws into offscreen textures at the start of a frame, before the scene: switching the
+ * framebuffer while the screen is half drawn makes tile-based GPUs store the screen and load it
+ * back. Entities [request] a [Job] and only draw their texture while the scene is drawn.
  *
- * Switching to another framebuffer while the screen is half drawn makes tile-based GPUs store the
- * screen and load it back afterwards. Entities that keep their look in a texture therefore
- * [request] a [Job], and the engine runs all requested jobs once at the start of the next drawn
- * frame ([runPending]), before anything is drawn to the screen. While the scene is drawn the
- * entities only draw their textures.
- *
- * Offscreen content is lost with the GL context: [contentGeneration] changes then, and content
+ * Offscreen content is lost with the GL context. [contentGeneration] changes then, and content
  * drawn under an older generation must be drawn again.
  */
 object OffscreenRenderer {

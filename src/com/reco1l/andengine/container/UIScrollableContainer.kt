@@ -380,11 +380,8 @@ open class UIScrollableContainer : UIContainer() {
             }
         }
 
-        // Push the parent GL state, apply this container's own transform (which internally
-        // uses absoluteX/absoluteY — the correct render position), then read back the resulting
-        // model-view matrix to obtain the container's 4 corners in scene space.
-        // This is more accurate than convertLocalToSceneCoordinates, which uses raw mX/mY and
-        // misses parent padding, anchor, and origin offsets.
+        // The corners are taken from the model-view matrix, which includes the padding, anchor and origin
+        // offsets that convertLocalToSceneCoordinates misses.
         drawContext.pushModelViewGLMatrix()
         onApplyTransformations(drawContext)
 

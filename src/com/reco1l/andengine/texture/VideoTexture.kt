@@ -270,9 +270,8 @@ open class VideoTexture(
     }
 
     /**
-     * Called by [TextureManager.onReload] after context loss.
-     * We must release the old [Surface] and [SurfaceTexture] here because [loadToHardware] will create
-     * fresh ones; leaving the old ones alive leaks their native resources. The backend is kept.
+     * After a context loss [loadToHardware] creates new surfaces, so the old ones are released here. The
+     * backend is kept.
      */
     override fun setNotLoadedToHardware() {
         releaseSurfaces()
@@ -316,8 +315,7 @@ open class VideoTexture(
     }
 
     override fun loadToHardware() {
-        // Release any lingering Surface and SurfaceTexture (safety net — normally cleared by
-        // setNotLoadedToHardware, but guard against direct loadToHardware calls too).
+        // A load can also come without setNotLoadedToHardware() before it.
         releaseSurfaces()
 
         mHardwareTextureID = GlesTextures.generate()

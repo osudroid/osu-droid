@@ -5,16 +5,11 @@ import android.util.Log
 import org.andengine.graphics.gles.GlesGraphicsDevice
 
 /**
- * Lightweight per-frame render counters for profiling the GL layer.
+ * Per-frame render counters for profiling the GL layer. The counting methods do nothing while
+ * [enabled] is `false`, so the call sites can stay in release builds.
  *
- * All counting methods are no-ops while [enabled] is `false`, so the call sites can stay
- * in release builds. Counters are written by the GL thread only, except [onUpdate], which
- * is written by the update thread. The engine runs update and draw in lockstep under
- * `EngineLock`, so the GL thread always sees the value of the update that ran right before.
- *
- * Every [WINDOW_MS] the values of the frames in that window are averaged into [summary]
- * and handed to [listener] (on the GL thread). Every second window is also logged to
- * logcat with the tag [TAG].
+ * Every [WINDOW_MS] the frames of that window are averaged into [summary] and handed to [listener]
+ * on the GL thread. The counters are written on the GL thread, except [onUpdate].
  */
 object RenderStats {
 
