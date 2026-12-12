@@ -32,6 +32,11 @@ public class SkinLayout {
     }
 
     public void apply(@NonNull UISprite sprite, UISprite previousSprite) {
+        apply(sprite, previousSprite, 0);
+    }
+
+    /** @param bottomInset The height to keep free at the bottom of the screen. */
+    public void apply(@NonNull UISprite sprite, UISprite previousSprite, float bottomInset) {
         if (scale != -1) {
             sprite.setScale(scale);
         }
@@ -47,14 +52,14 @@ public class SkinLayout {
         // different origins yet. To work around this, we need to flip the position in the Y axis.
         // TODO: When ExtendedSprite supports touch area properly, this should be changed to use bottom-left origin
         float x = xPosition;
-        float y = Config.getRES_HEIGHT() - sprite.getHeightScaled() - yPosition;
+        float y = Config.getRES_HEIGHT() - sprite.getHeightScaled() - yPosition - bottomInset;
 
         if (Float.isNaN(x)) {
             x = previousSprite != null ? previousSprite.getX() + previousSprite.getWidthScaled() : 0;
         }
 
         if (Float.isNaN(y)) {
-            y = Config.getRES_HEIGHT() - sprite.getHeightScaled();
+            y = Config.getRES_HEIGHT() - sprite.getHeightScaled() - bottomInset;
         }
 
         sprite.setPosition(x, y);

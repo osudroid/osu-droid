@@ -648,28 +648,28 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         var isNewLayout = OsuSkin.get().isUseNewLayout();
 
         if (isNewLayout && layoutBackButton != null) {
-            layoutBackButton.apply(backButton);
+            layoutBackButton.apply(backButton, null, paddingBottom);
         } else {
             backButton.setPosition(0, Config.getRES_HEIGHT() - backButton.getHeightScaled() - paddingBottom);
         }
 
         if (modSelection != null) {
             if (isNewLayout && layoutMods != null) {
-                layoutMods.apply(modSelection, backButton);
+                layoutMods.apply(modSelection, backButton, paddingBottom);
             } else {
                 modSelection.setPosition(backButton.getX() + backButton.getWidthScaled(), Config.getRES_HEIGHT() - modSelection.getHeightScaled() - paddingBottom);
             }
         }
 
         if (isNewLayout && layoutOptions != null) {
-            layoutOptions.apply(optionSelection, modSelection != null ? modSelection : backButton);
+            layoutOptions.apply(optionSelection, modSelection != null ? modSelection : backButton, paddingBottom);
         } else {
             var prevButton = modSelection != null ? modSelection : backButton;
             optionSelection.setPosition(prevButton.getX() + prevButton.getWidthScaled(), Config.getRES_HEIGHT() - optionSelection.getHeightScaled() - paddingBottom);
         }
 
         if (isNewLayout && layoutRandom != null) {
-            layoutRandom.apply(randomMap, optionSelection);
+            layoutRandom.apply(randomMap, optionSelection, paddingBottom);
         } else {
             randomMap.setPosition(optionSelection.getX() + optionSelection.getWidthScaled(), Config.getRES_HEIGHT() - randomMap.getHeightScaled() - paddingBottom);
         }
