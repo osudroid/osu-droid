@@ -58,10 +58,7 @@ public class ResourceManager {
 
     private final static ResourceManager mgr = new ResourceManager();
 
-    // These caches are written from background loading threads (e.g. beatmap skin loading during
-    // gameplay start, see BeatmapSkinManager) while being read concurrently from the update/GL thread
-    // during rendering - the stores are ConcurrentHashMap-backed internally specifically to stay safe
-    // under that access pattern.
+    // Skins load on background threads while the update and render threads read, so the stores are thread safe.
     private final FontStore fontStore = new FontStore();
     private final SoundStore soundStore = new SoundStore();
     private final SoundStore customSoundStore = new SoundStore();
@@ -273,14 +270,7 @@ public class ResourceManager {
         textureStore.markAbsent("lighting");
     }
 
-    /**
-     * Applies a {@link TextureResolution} produced by {@link SkinFileCatalog#resolveDefaultTextures},
-     * {@link SkinFileCatalog#resolveKidangerTextures}, or {@link SkinFileCatalog#resolveComboburstTextures}.
-     * Only the {@link TextureResolution.FromDefaultAsset} branch parses a frame index - matching
-     * {@code loadCustomSkin}'s original behavior, where a custom skin file never triggered
-     * {@code parseFrameIndex} in this part of the loading sequence (only the animatable pass did,
-     * see {@link #applyAnimatableTextureResolution}).
-     */
+    /** Applies the resolution of a regular texture. Only a default asset gets its frame index parsed. */
     private void applyTextureResolution(String name, TextureResolution resolution) {
         if (resolution instanceof TextureResolution.FromFile) {
             loadTexture(name, ((TextureResolution.FromFile) resolution).getFile().getPath(), true);
@@ -292,11 +282,7 @@ public class ResourceManager {
         }
     }
 
-    /**
-     * Applies a {@link TextureResolution} produced by {@link SkinFileCatalog#resolveAnimatableTextures}.
-     * Unlike {@link #applyTextureResolution}, the {@link TextureResolution.FromFile} branch parses a
-     * frame index here - matching {@code loadCustomSkin}'s original animatable-texture pass.
-     */
+    /** Applies the resolution of an animatable texture frame. A skin file gets its frame index parsed. */
     private void applyAnimatableTextureResolution(String name, TextureResolution resolution) {
         if (resolution instanceof TextureResolution.FromFile) {
             loadTexture(name, ((TextureResolution.FromFile) resolution).getFile().getPath(), true);
@@ -378,12 +364,7 @@ public class ResourceManager {
 
     public TextureRegion loadBackground(final String file) {
         if (textureStore.containsKey("::background")) {
-            // Deliberately not textureStore.unload(name) here, which would also remove the map
-            // entry - the original code only unloads the GL texture at this point and leaves the
-            // (now stale, about to be overwritten below) region in the map, since getTexture/
-            // getTextureIfLoaded("::background") is read externally (GameScene, ScoringScene,
-            // GameLoaderScene, RoomScene, LobbyScene) and must keep seeing *something* until this
-            // method's own textureStore.put(...) calls below replace it.
+            // Only the texture is unloaded. Scenes still read the entry until it is replaced below.
             TextureRegion previous = Objects.requireNonNull(textureStore.get("::background"));
             // The fallback may be an atlas region (small menu-background) whose page other images share.
             if (!textureStore.isAtlasRegion(previous)) {

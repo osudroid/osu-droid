@@ -303,11 +303,7 @@ public class AppException extends Exception implements Thread.UncaughtExceptionH
         return null;
     }
 
-    /**
-     * Shows devices whose GPU/driver cannot create the minimum
-     * required OpenGL ES context, instead of the generic raw stacktrace crash dialog: this is
-     * a hardware limitation.
-     */
+    /** Shown instead of the stack trace when the device cannot create the required OpenGL ES context. */
     private void showUnsupportedGLESDialog(final Context context, final GLESVersionUnsupportedException ex) {
         final String diagnostics =
                 "Device: " + ex.getDevice() + "\n" +

@@ -11,29 +11,14 @@ import org.andengine.graphics.gles.GlesGraphicsDevice
 
 /**
  * A program of its own for [MeshRenderer.drawProgram]: the caller supplies the fragment shader, the
- * engine the standard vertex shader [VERTEX_SHADER], the vertex upload and the GL state.
+ * engine the vertex shader [VERTEX_SHADER], the vertex upload and the GL state.
  *
- * The fragment shader is complete GLSL (`#version 300 es` first) and may read:
- * - `in vec2 vTexCoord`, the texture coordinate of the vertex,
- * - `in vec2 vLocal`, the local coordinate of the vertex (0..1 across a quad, as the caller gives it),
- * - `in vec4 vColor`, the draw color (straight alpha, as passed to the draw),
- * - `uniform sampler2D uTexture` on unit 0, or with [external] `uniform samplerExternalOES uTexture`;
- *   an external shader must also declare `#extension GL_OES_EGL_image_external_essl3 : require`,
- * and writes `out vec4 fragColor`.
+ * The fragment shader may read `vTexCoord`, `vLocal` (0..1 across a quad), `vColor` and `uTexture`,
+ * which is a `samplerExternalOES` with [external], and writes `fragColor`. [uniforms] names its own
+ * uniforms, each declared exactly once, outside comments, as `float`, `vec2`, `vec3` or `vec4`.
  *
- * [uniforms] names the caller's own uniforms. Each must be declared exactly once in the fragment
- * shader, outside comments, as `float`, `vec2`, `vec3` or `vec4` (a precision qualifier is allowed);
- * the declared type decides how many components are sent. Values are stored by [set] without
- * allocating and sent before every draw, so they need to be set only when they change. Uniforms of
- * other types are not supported.
- *
- * The GL program is created at the first draw and restores itself after a context loss (uniform
- * locations are looked up again, the stored values are sent again at the next draw). GL thread only.
- *
- * Lifetime: once created, the GL program is held by the engine's GL resource registry (so that it
- * can be restored after a context loss) until [releaseResources]. A [MeshProgram] is meant to be
- * long-lived and shared: keep one per shader (e.g. in a companion object), never one per entity or
- * per draw, or the registry keeps every one of them.
+ * Keep one per shader, never one per entity or draw: the engine holds the GL program until
+ * [releaseResources]. GL thread only.
  */
 class MeshProgram(
     val label: String,

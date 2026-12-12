@@ -55,18 +55,7 @@ class UIGradientBox(
         requestBufferUpdate()
     }
 
-    /**
-     * Stores 4 vertices in GL_TRIANGLE_STRIP order.
-     * Each vertex is 6 floats: (x, y, r, g, b, a).
-     *
-     * Layout (STRIDE = 24 bytes):
-     *   offset  0 : X  (float)
-     *   offset  4 : Y  (float)
-     *   offset  8 : R  (float, always 1)
-     *   offset 12 : G  (float, always 1)
-     *   offset 16 : B  (float, always 1)
-     *   offset 20 : A  (float, gradient weight × drawAlpha)
-     */
+    /** 4 vertices in triangle strip order, each as x, y, r, g, b, a. */
     inner class GradientVBO : Buffer(
         capacity = 4 * VERTEX_FLOATS
     ) {

@@ -16,21 +16,13 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * A named cache of loaded textures plus their animation frame counts, safe to read and write from
- * any thread. Historically (in `ResourceManager`) this was a plain `HashMap` written from
- * background skin-loading threads (see `BeatmapSkinManager`) while the update/GL thread read it
- * concurrently during rendering - corrupting under that access pattern. Backed by
- * [ConcurrentHashMap] here instead, so every operation below is safe regardless of calling thread.
- *
- * One [TextureStore] instance is one flat cache; the default-skin/user-skin/beatmap-skin layering
- * ([BeatmapSkinManager]'s override behavior) is composed by the caller out of two instances, not
- * built into this class.
+ * A named cache of loaded textures and their animation frame counts, safe to use from any thread: skins
+ * load on background threads while the update and render threads read. The caller layers the default,
+ * user and beatmap skin with two instances.
  */
 class TextureStore {
 
-    // Set via init(), mirroring ResourceManager.Init() - not constructor parameters, so that
-    // bookkeeping-only tests can construct a store without needing a real Engine/Context (those
-    // fields are only touched by the GL-touching load methods below).
+    // Set in init() so that tests can create a store without an Engine or a Context.
     private lateinit var textureManager: TextureManager
     private lateinit var context: Context
     private var atlasPages: TextureAtlasPages? = null
@@ -52,13 +44,7 @@ class TextureStore {
         this.atlasPages = atlasPages
     }
 
-    /**
-     * Sentinel standing in for a `null` cache entry - e.g. the "lighting" texture, which
-     * `ResourceManager.loadSkin` intentionally marks as "checked, absent" to suppress repeated
-     * lazy-load attempts. [ConcurrentHashMap] forbids real `null` values, so this is substituted
-     * internally and translated back to `null` by [get]/[getOrNull], preserving the exact external
-     * contract callers (e.g. `GameScene`'s `getTexture("lighting") != null` check) rely on.
-     */
+    /** Stands in for `null`, which a [ConcurrentHashMap] cannot hold, for a name that has no texture. */
     private val absentTexture: TextureRegion = BlankTextureRegion()
 
     /**
@@ -74,22 +60,12 @@ class TextureStore {
 
     fun containsKey(name: String): Boolean = textures.containsKey(name)
 
-    /**
-     * Unconditionally sets [name] to [region] - a `null` region is stored as [markAbsent] would,
-     * matching the original `Map<String, TextureRegion>.put(name, someNullableGet())` pass-through
-     * pattern `ResourceManager.loadBackground` relies on (its "::background" fallback stores
-     * whatever `get("menu-background")` returned, including `null` if that itself was never loaded).
-     */
+    /** Stores [region] under [name]. A `null` region marks the name as absent. */
     fun put(name: String, region: TextureRegion?) {
         textures[name] = region ?: absentTexture
     }
 
-    /**
-     * Marks [name] as checked-and-absent: [containsKey] becomes true, [get] keeps returning `null`.
-     * Unlike [put], does not override an already-present region (matching the `if
-     * (!textures.containsKey("lighting")) textures.put("lighting", null)` guard every original call
-     * site used this for).
-     */
+    /** Marks [name] as checked and absent, unless a region is stored: [containsKey] is true, [get] is `null`. */
     fun markAbsent(name: String) {
         textures.putIfAbsent(name, absentTexture)
     }
@@ -100,7 +76,7 @@ class TextureStore {
 
     fun getFrameCount(name: String): Int = frameCounts[name] ?: -1
 
-    /** Mirrors `ResourceManager.parseFrameIndex`'s "only grow, never shrink" update rule. */
+    /** Raises the frame count of [name] to [atLeast], it never shrinks. */
     fun growFrameCount(name: String, atLeast: Int) {
         frameCounts.merge(name, atLeast) { existing, candidate -> maxOf(existing, candidate) }
     }
@@ -134,11 +110,9 @@ class TextureStore {
     //region GL-touching loads
 
     /**
-     * Loads a texture either from an external file (with `@2x` HD-variant fallback when the exact
-     * path doesn't exist) or from the app's bundled assets, registers it under [resname], and
-     * returns it. Returns `null` on decode failure, or a [BlankTextureRegion] when an external file
-     * (and its `@2x` variant) doesn't exist at all - matching `ResourceManager.loadTexture`'s
-     * original, slightly inconsistent failure contract exactly (callers historically rely on both).
+     * Loads a texture from a file or the bundled assets and stores it under [resname]. A missing file falls
+     * back to its `@2x` variant. Returns `null` if the image cannot be decoded and a [BlankTextureRegion]
+     * if it does not exist.
      */
     fun load(resname: String, file: String, external: Boolean, opt: TextureOptions = TextureOptions.BILINEAR): TextureRegion? {
         val region: TextureRegion
@@ -227,10 +201,8 @@ class TextureStore {
     }
 
     /**
-     * Stores [region] under [name] like a load does. The region previously stored there is released
-     * (its texture unloaded, or its atlas page reference dropped) unless another name still maps to it -
-     * otherwise every reload under the same name, e.g. on a skin change, would keep the old texture
-     * or atlas page alive forever.
+     * Stores [region] under [name] and releases the region stored there before, unless another name still
+     * maps to it. Otherwise every reload, such as a skin change, would leak the old texture.
      */
     fun replace(name: String, region: TextureRegion) {
         highQualityAssetFiles.remove(name)

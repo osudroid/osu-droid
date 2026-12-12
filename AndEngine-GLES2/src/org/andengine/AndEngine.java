@@ -51,9 +51,7 @@ public class AndEngine {
 	}
 
 	private static void checkCodePathSupport() {
-		// osu!droid: System.loadLibrary("andengine") was here behind an isAndroidVersionOrLower(FROYO)
-		// guard. minSdk is 24 so the guard is always false, and libandengine.so was removed from the
-		// APK when dead JNI workarounds were cleaned up (Issues 7+8). Nothing to do.
+		// osu!droid: the native library that was loaded here for old Android versions is gone.
 	}
 
 	private static void checkOpenGLSupport() throws DeviceNotSupportedException {

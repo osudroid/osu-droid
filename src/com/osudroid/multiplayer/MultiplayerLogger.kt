@@ -30,13 +30,9 @@ class MultiplayerLogger : AutoCloseable {
         timeZone = TimeZone.getTimeZone("GMT+0")
     }
 
-    /**
-     * Initializes the logger by creating the log file and writing the initial log entry.
-     * Any previously open writer is flushed and closed first to avoid file-descriptor leaks.
-     */
+    /** Creates the log file and writes the first entry. A writer that is still open is closed first. */
     fun init() {
-        // Flush and close any previous writer so we don't leak OS file descriptors
-        // (e.g. on Activity re-creation caused by a permission redirect).
+        // The activity can be created again while the previous writer is still open.
         try { writer?.flush(); writer?.close() } catch (_: Exception) {}
 
         isClosed = false

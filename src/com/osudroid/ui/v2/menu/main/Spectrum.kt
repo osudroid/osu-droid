@@ -10,15 +10,8 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager
 import kotlin.math.*
 
 /**
- * Audio-reactive spectrum visualizer
- *
- * Quality levels (set via Settings → Graphics → Spectrum visualizer):
- *  - "full" : 3 rounds × 120 bars, FFT every 50 ms  — full visual fidelity.
- *  - "low"  : 1 round  × 120 bars, FFT every 100 ms — ~66 % less geometry, half the FFT reads.
- *  - "off"  : the component is hidden.
- *
- * Every frame, each bar above the dead zone is added to the quad batch as one rotated rectangle.
- * The spectrum always blends additively, which the batch supports, so it owns no buffer.
+ * The audio spectrum around the logo. The quality setting picks three rounds of bars ("full"), one ("low")
+ * or hides it ("off"). The bars go into the quad batch, so it owns no buffer.
  */
 class Spectrum : UIBufferedComponent<IBuffer>(batchesShape = true) {
 

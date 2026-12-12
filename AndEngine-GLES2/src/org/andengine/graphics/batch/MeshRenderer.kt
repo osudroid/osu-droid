@@ -24,24 +24,11 @@ import org.andengine.graphics.gles.GlesRenderContext
 import org.andengine.graphics.gles.GlesStateCache
 
 /**
- * Draws colored triangle/line meshes, untextured or with one texture (slider bodies, trails,
- * storyboard shapes), or with a [MeshProgram] of the caller (see [drawProgram]), in one draw call
- * each. A mesh is given as 2D positions (or positions with a color or a gradient weight per
- * vertex), is transformed on the CPU by a 2D matrix, uploaded with [GpuBuffer.replace] and drawn
- * with its own program; the vertex shader only applies the projection passed to [draw]. Gradient
- * meshes (see [drawGradient]) also get their depth from the vertex.
+ * Draws colored triangle and line meshes in one draw call each: untextured, with one texture or
+ * with a [MeshProgram] of the caller. The positions are transformed on the CPU by a 2D matrix.
  *
- * Every draw first flushes the [QuadBatcher], so the order on screen stays the order of the calls.
- * The depth test, depth function and depth mask come from the pipeline (see the `depthTest` and
- * `depthWrite` parameters), so depth-masked meshes need no GL calls from the caller.
- *
- * The draw leaves the GL state as it found it, depth test, depth function, depth mask, blend,
- * program and bindings included, so code after it that relies on the state it set up before keeps
- * working. A caller that wants the depth test off afterwards must disable it itself.
- *
- * The staging memory and the vertex buffer grow (to the next power of two) only when a mesh needs
- * more room, they are never created per frame. GPU resources are created at the first draw and
- * restore themselves after a context loss. GL thread only.
+ * Every draw first flushes the [QuadBatcher], so the order on screen stays the order of the calls,
+ * and leaves the GL state as it found it. GL thread only.
  */
 object MeshRenderer {
 
@@ -358,17 +345,10 @@ void main() {
     }
 
     /**
-     * Like [draw], but [vertices] holds (x, y, t) floats per vertex from [offset] on, a weight t
-     * per vertex. The weight is interpolated across the triangles and every pixel gets the color
-     * mixed from [fromColor] to [toColor] (straight-alpha RGBA, 4 values each) as the weight goes
-     * from [colorStart] to [colorEnd]; outside that range the nearer color is kept. The mix is
-     * linear, as given, without a color space conversion. A range smaller than the weights of the
-     * vertices lets the color ramp over only a part of the mesh.
-     *
-     * The depth of a vertex is mixed from [fromDepth] (at t = 0) to [toDepth] (at t = 1, t clamped
-     * to 0..1), in normalized device coordinates (-1 nearest, 1 farthest), instead of coming from
-     * the projection. With a depth test, the parts of the mesh nearer to t = 1 win where it overlaps
-     * itself; drawn with [BlendMode.Opaque] every pixel then holds the nearest fragment.
+     * Like [draw], but [vertices] holds (x, y, t) floats per vertex from [offset] on. Every pixel gets
+     * the color mixed from [fromColor] to [toColor] (straight-alpha RGBA) as the weight t goes from
+     * [colorStart] to [colorEnd]. The depth of a vertex is mixed from [fromDepth] at t = 0 to
+     * [toDepth] at t = 1, in normalized device coordinates, instead of coming from the projection.
      */
     @JvmStatic
     fun drawGradient(
@@ -472,13 +452,9 @@ void main() {
 
     /**
      * Draws [vertexCount] vertices as [primitive] with the caller's [program]. [vertices] holds
-     * (x, y, u, v, lx, ly) floats per vertex from [offset] on: the position, transformed by the 2D
-     * part of [matrix] as in [draw], the texture coordinate (`vTexCoord`) and the local coordinate
-     * (`vLocal`, passed through as given). Every vertex gets the ABGR packed color [rgba] as
-     * `vColor` (a vertex attribute, like [drawTextured]). [texture] is bound on unit 0: a 2D
-     * texture for a plain program, an external view ([BatchTexture.externalOf]) for an external
-     * one. The stored uniforms of [program] are sent after its pipeline is set. No depth test, no
-     * depth write. A legacy texture that is not on the GPU draws nothing.
+     * (x, y, u, v, lx, ly) floats per vertex from [offset] on: the position, transformed as in
+     * [draw], the texture coordinate and the local coordinate. [texture] is bound on unit 0, for an
+     * external program it is the view of [BatchTexture.externalOf]. No depth test, no depth write.
      */
     @JvmStatic
     fun drawProgram(

@@ -7,16 +7,11 @@ import com.osudroid.storyboard.model.StoryboardSample
 import com.osudroid.storyboard.model.commands.StoryboardTriggerType
 
 /**
- * Drives the playback of a [Storyboard].
+ * Drives the playback of a [Storyboard]. The state of a sprite depends on the time alone, so seeking
+ * works in both directions. Only trigger activations are stateful, they are reset on a backward seek.
  *
- * Playback is deterministic: [update] evaluates the state of every active sprite at the given
- * time, and seeking in either direction is supported. Trigger activations are the only stateful
- * part and are reset when a backward seek is detected.
- *
- * To keep per-frame costs proportional to the number of *currently visible* sprites rather than
- * the total sprite count (heavy storyboards contain tens of thousands of elements), each layer
- * maintains an active window: sprites sorted by display start time are swept in as time advances
- * and pruned once their end time passes. Backward seeks rebuild the window from scratch.
+ * Each layer keeps a window of its active sprites, so the cost per frame follows the number of
+ * visible sprites and not the total, which reaches tens of thousands in heavy storyboards.
  */
 class StoryboardPlayback(
     /**
@@ -115,10 +110,8 @@ class StoryboardPlayback(
         layerStates[layer]?.active ?: emptyList()
 
     /**
-     * Advances the playback time and updates the active sprite windows without evaluating sprite
-     * states. This is cheap and safe to call from the update thread every tick - the actual
-     * (expensive) state evaluation happens per drawn sprite in the renderer, so that heavy
-     * storyboards can never stall the gameplay clock.
+     * Advances the playback time and the active sprite windows. The sprite states are evaluated
+     * while drawing, so a heavy storyboard cannot stall the update thread.
      *
      * @param time The time in milliseconds.
      */
@@ -172,9 +165,8 @@ class StoryboardPlayback(
     }
 
     /**
-     * Advances the playback time and evaluates the state of all active sprites on visible
-     * layers. Prefer [setTime] plus per-sprite evaluation during drawing in production - this is
-     * primarily a convenience for tests.
+     * Advances the playback time and evaluates the state of all active sprites on visible layers.
+     * Meant for tests, the renderer calls [setTime] and evaluates the sprites while drawing.
      *
      * @param time The time in milliseconds.
      */
@@ -207,11 +199,8 @@ class StoryboardPlayback(
 
     /**
      * Notifies this playback that the hit samples of a single hit object were played, activating
-     * matching hit sound triggers whose window contains the given time.
-     *
-     * The full set of samples played for the hit object must be passed together, since a trigger
-     * (e.g. `HitSoundNormalSoftClap`) can require a bank on the normal sample and a different bank
-     * on an addition sample at the same time.
+     * matching hit sound triggers whose window contains the given time. The samples are matched as
+     * a set, so all of them have to be passed together.
      *
      * @param samples The samples played for a single hit object.
      * @param time The time the samples were played at, in milliseconds.

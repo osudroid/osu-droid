@@ -21,11 +21,8 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
 /**
- * Collapsible now-playing panel, top-right.
- *
- * Collapsed → header only: song title + thin read-only progress strip.
- * Expanded  → header + full interactive slider + time labels + prev/play/next.
- *
+ * The now-playing panel at the top right. Collapsed it shows the title and the progress, expanded also
+ * the seek bar and the controls.
  */
 class MusicPlayerPanel : UILinearContainer() {
 
@@ -46,9 +43,7 @@ class MusicPlayerPanel : UILinearContainer() {
     private var lastTitle = ""
     private var lastStatus: Status? = null
 
-    // Cached last-rendered seconds to avoid per-frame string allocations when the
-    // displayed time hasn't actually changed (formatTime result is the same for every
-    // ms within the same second).
+    // The seconds shown last, the time texts are only rebuilt when they change.
     private var lastPosSec = -1
     private var lastLenSec = -1
     private var lastSeekSec = -1

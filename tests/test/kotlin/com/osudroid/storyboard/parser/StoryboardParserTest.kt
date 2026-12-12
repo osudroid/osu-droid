@@ -28,8 +28,7 @@ class StoryboardParserTest {
         Assert.assertEquals("bg.jpg", storyboard.backgroundFilename)
         Assert.assertTrue(storyboard.usesBackgroundImage())
 
-        // The .osb elements are merged after the .osu elements within the Background layer, so
-        // they render on top (matching osu!lazer's decode order).
+        // The .osb elements are merged after the .osu elements within the Background layer, so they render on top.
         val background = storyboard.layers[StoryboardLayerType.Background]!!
         Assert.assertEquals(2, background.size)
         Assert.assertEquals("bg.jpg", background[0].filePath)
@@ -205,7 +204,7 @@ class StoryboardParserTest {
         Assert.assertEquals(10000.0, triggers[0].triggerEndTime, 0.0)
 
         // A single sample set immediately followed by an addition name describes that addition's
-        // bank, not the normal sample's bank (matching stable/lazer trigger name parsing).
+        // bank, not the normal sample's bank.
         val softWhistle = triggers[1].type as StoryboardTriggerType.HitSound
         Assert.assertNull(softWhistle.sampleBank)
         Assert.assertEquals(SampleBank.Soft, softWhistle.additionsSampleBank)

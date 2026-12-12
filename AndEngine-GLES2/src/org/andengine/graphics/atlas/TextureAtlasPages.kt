@@ -13,23 +13,14 @@ import org.andengine.opengl.texture.region.TiledTextureRegion
 
 /**
  * Packs small images into shared [BitmapTextureAtlas] pages so that sprites using them share one
- * texture.
+ * texture. Images are only accepted between [beginSession] and [endSession]; a page is never filled
+ * after it was handed to the [TextureManager].
  *
- * Images are only accepted between [beginSession] and [endSession]. Within a session, an image goes
- * onto the open page with the same [TextureOptions] if it has room; otherwise that page is closed and
- * handed to the [TextureManager] right away (so its decoded images do not wait in memory for the end
- * of the session) and a new page is opened. The outermost [endSession] hands over the pages still
- * open. A page is never filled after it was handed over, so it is never uploaded while being filled;
- * later sessions open new pages instead of re-uploading it.
+ * Every region holds a reference on its page, [release] drops it and unloads the page with its last
+ * region. Thread-safe.
  *
- * Every region holds a reference on its page; [release] drops it and unloads the page once no region
- * is left. All methods are thread-safe (loading usually runs on background threads while the GL
- * thread renders).
- *
- * With [allowRotation], an image that does not fit upright on the open page is tried turned by 90°
- * before a new page is opened; its region is then [TextureRegion.isRotated]. Only entities that honour
- * rotated regions (such as [org.andengine.entity.sprite.Sprite]) draw those correctly, so it is off by
- * default.
+ * @param allowRotation Lets an image that does not fit upright be turned by 90°. Only some entities,
+ * such as [org.andengine.entity.sprite.Sprite], draw such a region correctly.
  */
 class TextureAtlasPages @JvmOverloads constructor(
     private val textureManager: TextureManager,

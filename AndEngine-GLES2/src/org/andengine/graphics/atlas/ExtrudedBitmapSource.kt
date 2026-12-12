@@ -7,17 +7,12 @@ import org.andengine.opengl.texture.atlas.bitmap.source.IBitmapTextureAtlasSourc
 import org.andengine.opengl.texture.atlas.source.BaseTextureAtlasSource
 
 /**
- * Wraps [source] for an atlas page: reports the size including [padding] on every side and loads a
- * bitmap whose border repeats the outermost pixels of the original, so linear filtering at the
- * region edge never samples a neighbouring image. The texture position of this source is the
- * padded corner; the image content starts [padding] pixels further in.
+ * Wraps [source] for an atlas page: the image gets a border of [padding] pixels that repeats its
+ * outermost pixels, so linear filtering at the region edge never samples a neighbouring image. The
+ * texture position of this source is the padded corner.
  *
- * On an RGBA page a pixel source is delivered as bytes with the border extruded ([onLoadPixels]);
- * any other source keeps the bitmap path ([onLoadBitmap]). The source holds no state between loads.
- *
- * With [rotated], the image is turned 90° clockwise on the page (its width and height swap), the way a
- * rotated [org.andengine.opengl.texture.region.TextureRegion] expects it. Rotated images always take
- * the bitmap path.
+ * With [rotated], the image is turned 90° clockwise on the page, the way a rotated
+ * [org.andengine.opengl.texture.region.TextureRegion] expects it.
  */
 class ExtrudedBitmapSource @JvmOverloads constructor(
     val source: IBitmapTextureAtlasSource,

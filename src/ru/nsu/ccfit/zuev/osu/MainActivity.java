@@ -176,9 +176,7 @@ public class MainActivity extends BaseGameActivity implements
     @Override
     public EngineOptions onCreateEngineOptions() {
         if (!checkPermissions()) {
-            // Activity is finishing (redirected to PermissionActivity).
-            // Return a minimal valid EngineOptions so BaseGameActivity does not NPE
-            // before the Activity is destroyed — the engine will be torn down with the Activity.
+            // The activity is finishing, but BaseGameActivity still needs valid options.
             Camera stubCamera = new SmoothCamera(0, 0, 1, 1, 0, 0, 1);
             return new EngineOptions(false, ScreenOrientation.LANDSCAPE_SENSOR,
                     new RatioResolutionPolicy(1, 1), stubCamera);
@@ -345,20 +343,13 @@ public class MainActivity extends BaseGameActivity implements
         ResourceManager.getInstance().loadSound("welcome", "sfx/welcome.ogg", false);
         ResourceManager.getInstance().loadSound("welcome_piano", "sfx/welcome_piano.ogg", false);
 
-        // Fonts must be loaded before SplashScene.initialize() so that the Text entities
-        // it creates get valid Font references bound to the current engine.
-        // These are moved up from their original position later in this method; do NOT load
-        // them a second time below.
+        // The texts of the splash scene need these fonts.
         ResourceManager.getInstance().loadFont("font", null, 28, Color.WHITE);
         ResourceManager.getInstance().loadFont("smallFont", null, 21, Color.WHITE);
         ResourceManager.getInstance().loadFont("xs", null, 16, Color.WHITE);
         ResourceManager.getInstance().loadStrokeFont("strokeFont", null, 36, Color.BLACK, Color.WHITE);
 
-        // Re-initialize SplashScene so its Sprite/Text children are bound to the current
-        // engine's VBO manager, TextureManager, and FontManager.  On the very first launch
-        // this just creates the entities for the first time (the SplashScene constructor no
-        // longer does so).  On subsequent launches within the same process this safely
-        // replaces stale GL references with fresh ones.
+        // Created on every start so that the entities belong to the current engine.
         SplashScene.INSTANCE.initialize();
 
         // Setting the scene as fast as we can
@@ -402,8 +393,7 @@ public class MainActivity extends BaseGameActivity implements
         }
         // ResourceManager.getInstance().loadHighQualityAsset("exit", "exit.png");
         ResourceManager.getInstance().loadSound("heartbeat", "sfx/heartbeat.ogg", false);
-        // Note: fonts ("font", "smallFont", "xs", "strokeFont") are loaded earlier in this
-        // method, before SplashScene.initialize(), so they are NOT reloaded here.
+        // The fonts are already loaded above, the splash scene needs them.
     }
 
     @Override
@@ -477,10 +467,6 @@ public class MainActivity extends BaseGameActivity implements
                         Thread.currentThread().interrupt();
                     }
 
-                    // IMPORTANT: RunnableHandler processes queued runnable's in REVERSE (LIFO) order.
-                    // Never enqueue a bare setScene() and a follow-up action as two separate
-                    // Execution.updateThread() calls, the follow-up would run first (LIFO) and then
-                    // setScene would overwrite whatever scene the follow-up set.
                     if (!BuildSettings.DEBUG_PLAYGROUND) {
                         if (willReplay) {
                             final String replayFile = fileToAdd;
@@ -930,9 +916,7 @@ public class MainActivity extends BaseGameActivity implements
             return;
         }
 
-        // onNewIntent is only called on an ALREADY-RUNNING instance (warm start / foreground open).
-        // The game is fully initialized here, so we can dispatch watchReplay directly without
-        // going through the cold-start loadBeatmapLibrary → willReplay path.
+        // The game is already running here, so the file is handled right away.
         final String scheme = data.getScheme();
 
         if (ContentResolver.SCHEME_FILE.equals(scheme)) {
@@ -948,10 +932,8 @@ public class MainActivity extends BaseGameActivity implements
     }
 
     /**
-     * Dispatches an already-resolved local file path coming from an external intent (warm-start
-     * path, i.e. onNewIntent). A replay is watched immediately via MainMenuV2, bypassing the
-     * slower cold-start loadBeatmapLibrary → willReplay path. Beatmap/skin archives still need
-     * that general library-reload flow (extraction, library rescan), so they're routed there.
+     * Handles a file that was opened while the game is running. A replay is watched right away, a beatmap
+     * or skin archive goes through the library reload.
      */
     private void dispatchIncomingFile(final String path) {
         final String lower = new File(path).getName().toLowerCase();
@@ -1049,8 +1031,7 @@ public class MainActivity extends BaseGameActivity implements
         super.onResume();
         activityVisible = true;
 
-        // Cancel any previously scheduled flush task before scheduling a new one.
-        // Without this, every resume stacks another periodic task that can no longer be cancelled.
+        // Otherwise every resume would stack another periodic task.
         if (logFlushFuture != null && !logFlushFuture.isCancelled()) {
             logFlushFuture.cancel(false);
         }
@@ -1137,17 +1118,12 @@ public class MainActivity extends BaseGameActivity implements
             debugGlReceiver = null;
         }
 
-        // Safety net: if the Activity is destroyed while the user is still in a room (e.g.
-        // swiped away from the task switcher, or system-killed), teardownSession() may never
-        // have been called. Disconnect the socket here so the server knows the client is gone.
-        // This is a no-op when the socket is already null (normal exit path).
+        // The activity can be destroyed while still in a room, such as when the task is swiped away.
         RoomAPI.INSTANCE.disconnect();
 
         Multiplayer.flushLog();
 
-        // displayListener is only assigned when permissions are already granted.
-        // Guard against null to avoid a NullPointerException on the very first launch
-        // where the activity is finished before the listener is ever set up.
+        // Only set once the permissions are granted.
         var listener = displayListener;
 
         if (listener != null) {
@@ -1156,13 +1132,8 @@ public class MainActivity extends BaseGameActivity implements
         AccessibilityDetector.unregister(this);
 
         if (killOnDestroy) {
-            // The user explicitly exited via the Main Menu.  The full lifecycle has now run:
-            // Firebase Analytics and Crashlytics have had a chance to flush/close their
-            // sessions, SongService has been unbound, and SharedPreferences writes have been
-            // committed.  Killing the process here ensures that all static singletons
-            // (SplashScene.INSTANCE, ResourceManager, UIEngine.current, etc.) are fully reset
-            // on the next launch, preventing stale GL resource references (black fonts,
-            // broken textures) if the user re-launches from the task switcher.
+            // The lifecycle has run by now. Killing the process keeps singletons that hold resources of this
+            // engine out of the next launch.
             android.os.Process.killProcess(android.os.Process.myPid());
         }
 

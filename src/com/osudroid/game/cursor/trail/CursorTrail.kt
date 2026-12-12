@@ -60,21 +60,14 @@ class CursorTrail(
         isIgnoreUpdate = true
     }
 
-    /**
-     * Enables or disables spawning new trail parts, without touching parts that already exist.
-     * they keep fading out on their own. Mirrors the previous particle systems
-     * `setParticlesSpawnEnabled`, which let the trail taper off naturally when the cursor is
-     * hidden instead of cutting it off abruptly.
-     */
+    /** Whether new trail parts are spawned. Existing parts keep fading out. */
     fun setSpawningEnabled(enabled: Boolean) {
         spawningEnabled = enabled
     }
 
     /**
-     * Called whenever the cursors position is updated. Potentially multiple times per rendered
-     * frame, see the high frequency raw pointer sampling path in `GameScene`. Position tracking
-     * always happens regardless of [setSpawningEnabled], so re-enabling spawning doesn't produce a
-     * single long "catch up" part connecting stale and current positions.
+     * Takes the new cursor position, possibly several times per frame. It is tracked while spawning is off
+     * too, so that turning it on again does not join the old position to the new one.
      */
     fun addPosition(x: Float, y: Float) {
         currentX = x
@@ -124,11 +117,7 @@ class CursorTrail(
         }
     }
 
-    /**
-     * Advances the fade clock and, for the disjoint style, spawns new parts on a fixed real time
-     * interval. Called unconditionally every frame (regardless of whether the cursor is currently
-     * shown) so already-spawned parts keep fading out in real time instead of freezing.
-     */
+    /** Advances the fade, also while the cursor is hidden, and spawns the parts of the disjoint style on a timer. */
     fun update(secondsElapsed: Float) {
         elapsedMs += secondsElapsed * 1000f
 

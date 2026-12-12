@@ -14,10 +14,10 @@ import kotlin.math.min
 /**
  * A [StoryboardElement] compiled for playback.
  *
- * Loops are unrolled into flat, per-property command timelines at construction time, so that the
- * state of the sprite at any point in time can be resolved deterministically with binary searches.
- * This makes seeking in both directions trivial. Triggers are the only stateful part - their
- * activations are tracked in [activations] and reset by [StoryboardPlayback] on backward seeks.
+ * Loops are unrolled into flat command tracks per property at construction time, so the state of the
+ * sprite depends on the time alone and seeking works in both directions. Triggers are the only
+ * stateful part: their activations are tracked in [activations] and reset by [StoryboardPlayback] on
+ * backward seeks.
  */
 class PlayableSprite(
     /**
@@ -136,8 +136,7 @@ class PlayableSprite(
         ownEndTime = timelines.endTime
         hasOwnCommands = ownStartTime <= ownEndTime
 
-        // If the sprite starts out invisible, it is displayed from the first alpha command that
-        // makes it visible, as in osu!lazer.
+        // If the sprite starts out invisible, it is displayed from the first alpha command that makes it visible.
         var displayStart = ownStartTime
 
         if (timelines.alpha.startValue == 0f) {
@@ -238,7 +237,7 @@ class PlayableSprite(
         applyActivations(time)
 
         // In stable, alpha values exceeding 1 wrap around and make the sprite disappear.
-        // Storyboarders exploit this for flicker effects, so it is reproduced here (as in lazer).
+        // Storyboarders exploit this for flicker effects, so it is reproduced here.
         if (alpha > 1f) {
             alpha %= 1f
         }
@@ -302,8 +301,7 @@ class PlayableSprite(
             return 0
         }
 
-        // Playback starts at the earliest command of the animation rather than at the time it
-        // becomes visible, matching osu!lazer.
+        // Playback starts at the earliest command of the animation rather than at the time it becomes visible.
         val startTime = if (hasOwnCommands) ownStartTime else displayStartTime
         val frame = ((time - startTime) / animation.frameDelay).toInt()
 
@@ -428,9 +426,8 @@ class PlayableSprite(
                     continue
                 }
 
-                // Guard against pathological storyboards whose unrolled loops would exhaust
-                // memory. Excess iterations are dropped with a warning.
-                // A loop without a duration plays back once, as in osu!lazer.
+                // The unrolled loops of a pathological storyboard would exhaust the memory, so excess
+                // iterations are dropped. A loop without a duration plays back once.
                 val totalIterations = if (loop.iterationDuration > 0) loop.totalIterations else 1
                 val iterations = min(totalIterations, MAX_UNROLLED_COMMANDS / commandsPerIteration)
 

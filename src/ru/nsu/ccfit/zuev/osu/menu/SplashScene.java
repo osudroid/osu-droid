@@ -34,26 +34,16 @@ public class SplashScene implements IUpdateHandler {
 
     public SplashScene() {
         scene = new Scene();
-        // GL-bound entities (Sprite, Text) are NOT created here because this constructor
-        // runs as a Java static field initializer at class-load time, before any engine or
-        // ResourceManager is set up.  Call initialize() explicitly once resources are ready.
-        // The update handler is also intentionally NOT registered here for the same reason —
-        // initialze() registers it once GL entities are in place.
+        // The entities are created in initialize(), this runs at class load before the engine exists.
     }
 
     /**
-     * Creates (or recreates) all GL-bound child entities using the current engine and
-     * ResourceManager.  Must be called after ResourceManager.Init() and the initial font/
-     * texture loads, and before the scene is set on the engine.
-     *
-     * Calling this more than once (e.g. on Activity re-creation within the same process)
-     * safely detaches stale entities and rebuilds them against the live engine resources,
-     * preventing black fonts and broken textures caused by stale GL references.
+     * Creates the entities for the current engine, replacing those of a previous one. Call it after the
+     * fonts and textures are loaded and before the scene is set.
      */
     public void initialize() {
         scene.detachChildren();
-        // Guard against double-registration: unregister before (re-)registering so that
-        // calling initialize() multiple times never installs duplicate update handlers.
+        // initialize() can run more than once.
         scene.unregisterUpdateHandler(this);
         mStarting = true;
         initializeLoading();

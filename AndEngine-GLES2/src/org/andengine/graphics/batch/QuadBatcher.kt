@@ -24,37 +24,11 @@ import org.andengine.graphics.text.GlyphArray
 import org.andengine.graphics.text.GlyphSlot
 
 /**
- * Collects textured, colored quads and draws them with as few draw calls as possible. Sprites (a
- * 2D texture) and glyphs (a layer of a [GlyphArray]) share one program and one vertex format, so
- * quads that share blend mode, sprite texture and glyph array go out in one indexed draw of up to
- * [MAX_QUADS] quads, sprites and glyphs in any mix. Corners are transformed on the CPU, so quads
- * with different model-view matrices still share a draw; the vertex shader only applies the
- * projection set with [setProjection].
+ * Collects textured, colored quads and draws them with as few draw calls as possible: quads of one
+ * blend mode, sprite texture and glyph array share a draw, whatever their model-view matrix.
  *
- * The pending quads are drawn ("flushed") when a sprite needs another 2D texture or a glyph another
- * array than the pending quads use, the blend mode or the projection changes, the batch is full, or
- * [flush] is called; switching between sprites and glyphs alone does not flush. So that the order
- * on screen stays the order of the calls, they are also flushed before anyone else changes GL state
- * through the [org.andengine.graphics.gles.GlesStateCache] (see [GlesStateCache.beforeExternalChange]),
- * and every other draw call must [flush] first. Such a flush leaves the state as it found it, so
- * the code that interrupted the batch draws with the state it set up.
- *
- * While a clip rectangle is set ([setClip]), every quad is cut to it on the CPU: one wholly outside
- * is dropped, an axis-aligned one that crosses an edge is shrunk to the clip with its texture
- * coordinates and corner colors interpolated, so quads in different clips still share a draw.
- * Only a quad that is turned (not axis-aligned) and crosses an edge is drawn with the GL scissor
- * set to the clip; such quads form batches of their own per clip rectangle. Quads without a
- * scissor of their own are drawn with the scissor test off, so a change of the GL scissor flushes
- * only quads that use it (see [GlesStateCache.beforeScissorChange]).
- *
- * The sprite texture is bound on slot [SPRITE_UNIT], the glyph array on [GLYPH_UNIT]; after every
- * draw [SPRITE_UNIT] is the active unit again, as legacy code expects.
- *
- * A flush draws into whatever framebuffer and viewport are current (see
- * [org.andengine.graphics.RenderContext.beginInlinePass]), so it can be interleaved with legacy drawing;
- * the scissor state it found is set again after its draw.
- * GPU resources are created at the first flush and restore themselves after a context loss.
- * GL thread only.
+ * The pending quads are drawn ("flushed") before anyone else changes GL state, so the order on
+ * screen stays the order of the calls. Every other draw call must [flush] first. GL thread only.
  */
 object QuadBatcher {
 

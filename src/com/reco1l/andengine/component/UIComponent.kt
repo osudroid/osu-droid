@@ -610,9 +610,8 @@ abstract class UIComponent : Entity(0f, 0f),
     }
 
     /**
-     * Draw-time color components. Computed each frame from the entity's own color multiplied
-     * by ancestor colors. These are intentionally NOT written back to mColor so the entity's
-     * base color stays clean and animatable modifiers keep working correctly.
+     * The color this entity is drawn with: its own color multiplied by the colors of its ancestors. Kept
+     * apart from the color of the entity, which modifiers animate.
      */
     @JvmField var drawRed   = 1f
     @JvmField var drawGreen = 1f
@@ -650,9 +649,7 @@ abstract class UIComponent : Entity(0f, 0f),
             parent = parent.parent
         }
 
-        // Store composed draw-time color WITHOUT permanently modifying mColor.
-        // Calling setColor() every frame would corrupt animated entities (e.g. a
-        // child inside a fading container would have alpha = parentAlpha^N → 0).
+        // Written to the entity's own color, the ancestor colors would be multiplied into it again every frame.
         drawRed   = red
         drawGreen = green
         drawBlue  = blue

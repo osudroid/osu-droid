@@ -57,11 +57,7 @@ class Logo(
     /** Extra scale injected on kiai start — decays back to 0. */
     private var kiaiPulse = 0f
 
-    /**
-     * Extra scale injected on each beat when FFT energy is not available
-     * (e.g. music is paused or stopped).  Decays in [update] the same way
-     * [kiaiPulse] does.  Set via [pulseBeat].
-     */
+    /** The extra scale of a beat while there is no FFT energy, such as with paused music. Decays in [update]. */
     private var beatPulse = 0f
     private var catJamAlpha = 0f
     private var holdStartMs = -1L

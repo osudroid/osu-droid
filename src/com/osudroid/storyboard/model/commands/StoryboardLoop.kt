@@ -5,7 +5,7 @@ package com.osudroid.storyboard.model.commands
  *
  * The command times of this group are relative to [loopStartTime]. Every command repeats with a
  * period of [iterationDuration], which spans from the start of the earliest command to the end of
- * the latest command of the group, as in osu!lazer.
+ * the latest command of the group.
  */
 class StoryboardLoop(
     /**

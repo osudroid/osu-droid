@@ -62,15 +62,9 @@ sealed class StoryboardTriggerType {
         val customSampleBank: Int
     ) : StoryboardTriggerType() {
         /**
-         * Determines whether the full set of hit samples played for a single hit object matches
-         * this trigger, mirroring osu!lazer's `HitSampleTriggerDefinition.Matches`.
-         *
-         * The normal sample (`hitnormal`) is checked against [sampleBank]; every other (addition)
-         * sample is checked against [addition] and [additionsSampleBank]. Both a bank and an
-         * addition name may need to be satisfied by *different* played samples (e.g.
-         * `HitSoundNormalSoftClap` requires a `hitnormal` sample on the `Normal` bank AND a
-         * `hitclap` sample on the `Soft` bank), so the whole set must be evaluated together rather
-         * than sample-by-sample.
+         * Determines whether the hit samples played for a single hit object match this trigger. The
+         * bank and the addition may be satisfied by different samples, so the samples are checked as
+         * a set.
          *
          * @param samples The samples played for a single hit object.
          */
@@ -127,7 +121,7 @@ sealed class StoryboardTriggerType {
                 return HitObjectHit
             }
 
-            // Hit sound trigger names are matched case-insensitively, as in osu!lazer.
+            // Hit sound trigger names are matched case-insensitively.
             if (!value.startsWith(HIT_SOUND_PREFIX, ignoreCase = true)) {
                 return null
             }
@@ -170,10 +164,8 @@ sealed class StoryboardTriggerType {
                 else -> return null
             }
 
-            // A single sample set token immediately followed by an addition name describes that
-            // addition's bank rather than the normal sample's bank (e.g. `HitSoundSoftClap` means
-            // "a clap on the Soft bank", not "a clap with the normal sample on the Soft bank").
-            // This matches stable's and lazer's trigger name parsing.
+            // A single sample set followed by an addition names the bank of the addition, such as
+            // `HitSoundSoftClap` for a clap on the Soft bank. This matches osu!stable.
             val bank1IsAddition = bank1Present && !bank2Present && addition != null
 
             val sampleBank = if (bank1IsAddition) bank2 else bank1

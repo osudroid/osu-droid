@@ -84,14 +84,10 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 	private static final int UPDATEHANDLERS_CAPACITY_DEFAULT = 8;
 	private static final int DRAWHANDLERS_CAPACITY_DEFAULT = 4;
 
-	// BEGIN osu!droid modified - zero-latency touch: skip UI-thread sleep by default (matches old GLES1 engine behavior)
+	// BEGIN osu!droid modified
 	/**
-	 * How long (ms) to sleep the UI thread after each touch event.
-	 * Default is 0 (no sleep) for minimum input latency.
-	 * Matches the old AndEngine GLES1 behavior.
-	 * <p>
-	 * Marked {@code volatile} because it may be mutated from any thread (e.g. settings UI)
-	 * and read by the UI thread inside {@link #onTouch}.
+	 * How long to sleep the UI thread after each touch event, in milliseconds. 0 for the lowest input
+	 * latency. Volatile, since other threads set it while the UI thread reads it.
 	 */
 	public static volatile int INPUT_PAUSE_DURATION = 0;
 	// END osu!droid modified

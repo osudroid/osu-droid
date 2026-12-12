@@ -26,16 +26,12 @@ import ru.nsu.ccfit.zuev.osu.game.GameHelper
 import ru.nsu.ccfit.zuev.osu.helper.FileUtils
 
 /**
- * Renders a beatmap's storyboard.
+ * Renders the storyboard of a beatmap: the background and all layers up to `Foreground`, followed
+ * by the background dim. It is meant to be attached below all gameplay elements, the `Overlay`
+ * layer is rendered by [overlayComponent] above them.
  *
- * This component renders the storyboard background and all layers up to the `Foreground` layer
- * (and custom layers above it), followed by the background dim, and is meant to be attached below
- * all gameplay elements. The `Overlay` layer is rendered by [overlayComponent], which is meant to be
- * attached above gameplay elements.
- *
- * All sprites are streamed through a shared [StoryboardBatch], with the storyboard's 640x480
- * coordinate space mapped to a centered letterbox that fills the screen height (or width,
- * whichever is limiting). Sprites outside of that area are not cropped.
+ * The 640x480 storyboard space is centered and fills the screen height or width, whichever is
+ * limiting. Sprites outside of that area are not cropped.
  */
 class StoryboardComponent : UIComponent() {
     /**
@@ -185,12 +181,9 @@ class StoryboardComponent : UIComponent() {
     }
 
     /**
-     * Advances the storyboard playback to the given time. Seeking in both directions is
-     * supported.
-     *
-     * This only updates the active sprite windows; the (expensive) per-sprite state evaluation
-     * happens while drawing, so heavy storyboards slow down rendering at worst but can never
-     * stall the update thread and with it the gameplay clock.
+     * Advances the storyboard playback to the given time. Seeking in both directions is supported.
+     * The sprite states are evaluated while drawing, so a heavy storyboard cannot stall the update
+     * thread.
      *
      * @param timeMs The gameplay time in milliseconds.
      */
@@ -284,9 +277,7 @@ class StoryboardComponent : UIComponent() {
         val offsetX = (screenWidth - STORYBOARD_WIDTH * scale) / 2
         val offsetY = (screenHeight - STORYBOARD_HEIGHT * scale) / 2
 
-        // Note: unlike lazer, the storyboard is intentionally NOT masked to its 4:3/16:9 box.
-        // osu!stable and the previous osu-droid renderer never cropped storyboards, and sprites
-        // outside the box are expected to be visible on wide screens.
+        // The storyboard is not masked to its box, sprites outside of it are expected to show on wide screens.
         batch.setSpace(offsetX, offsetY, scale)
 
         for (layer in layers) {

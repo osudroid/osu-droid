@@ -9,17 +9,8 @@ import com.reco1l.framework.Color4
 import ru.nsu.ccfit.zuev.skins.OsuSkin
 
 /**
- * Behavior matches lazer Flashes:
- *  - Outside kiai:  both sides flash together on the measure downbeat
- *  - During kiai:   left on even beats, right on odd beats (alternating)
- *  - Color:         skin's first combo color (skips white/black), fallback = blue
- *  - Alpha:         amplitude-driven from FFT energy
- *  - Animation:     65 ms fade-in → beat-length Easing.In fade-out
- *
- * Usage:
- * 1. Create:   `val sideFlashes = SideFlashes(w, h)`
- * 2. Attach:   `sideFlashes.attachTo(scene)`
- * 3. Per beat: `sideFlashes.onNewBeat(beat, kiaiActive, bpmMs, fft, timeSignature)`
+ * Flashes at the screen sides on the beat: both on the downbeat, during kiai alternating left and right.
+ * The color is the skin's first combo color, the alpha follows the FFT energy.
  */
 class SideFlashes(screenWidth: Float) {
 

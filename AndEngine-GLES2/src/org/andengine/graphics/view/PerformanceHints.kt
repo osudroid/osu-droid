@@ -10,15 +10,12 @@ import org.andengine.util.debug.Debug
 
 /**
  * Reports the work of each frame to the system's performance hint manager, so that it can raise the clocks of the
- * render and update threads before frames miss their deadline instead of after. Does nothing below API 31 or when
- * the system declines a session. A session whose calls fail is dropped, so hints can never stop rendering.
+ * render and update threads before frames miss their deadline. Does nothing below API 31 or without a session.
  *
- * The reported work is the render thread's CPU time plus the CPU time of the update tick the frame was drawn
- * for. The session covers both threads, and they never run at the same time: the draw waits for its update and the
- * next update waits for the draw, so a frame takes the time of both. CPU time is used rather than wall time, since
- * sleeping or waiting for the GPU or the display is not work the CPU clocks can shorten.
+ * The reported work is the CPU time of the render thread plus that of the update tick the frame was drawn for:
+ * the two never run at the same time, and waiting is not work the CPU clocks can shorten.
  *
- * [setTargetFrameRate] and [enabled] may be used from any thread; every other method is called on the render thread.
+ * Render thread only, except [setTargetFrameRate] and [enabled].
  *
  * @param updateThreadId The thread id of the update thread, or 0 while it is not known yet.
  * @param updateNanos The CPU time of the update tick the reported frame was drawn for, in nanoseconds, or 0 if

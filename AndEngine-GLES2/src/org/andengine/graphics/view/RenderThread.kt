@@ -13,13 +13,8 @@ import org.andengine.util.debug.Debug as EngineDebug
 
 /**
  * Renders frames continuously on its own thread and drives the lifecycle of the backend's context and surface.
- *
- * The window callbacks and [onPause]/[onResume] are called from the UI thread. The context is kept across
- * pauses, only the surface is released. [FrameRenderer.onContextCreated] is called for every new context and
- * [FrameRenderer.onSurfaceChanged] after every new surface and every size change.
- *
- * Exceptions thrown by the backend or the renderer are not caught: they end the thread and reach its
- * uncaught exception handler.
+ * The window callbacks and [onPause]/[onResume] come from the UI thread. The context is kept across pauses, only
+ * the surface is released. Exceptions thrown by the backend or the renderer are not caught, they end the thread.
  *
  * @param presentedFrameTracker Told about every surface and every swap, on this thread, so that it can track which
  * frames reach the display. It may outlive the thread and be handed to the next one once this one has ended.
