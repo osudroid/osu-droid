@@ -2,16 +2,26 @@ package com.edlplan.ui.fragment;
 
 import android.annotation.TargetApi;
 import android.animation.Animator;
+import android.content.Intent;
 
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.view.InflateException;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.edlplan.framework.easing.Easing;
+import com.edlplan.ui.ActivityOverlay;
 import com.edlplan.ui.BaseAnimationListener;
 import com.edlplan.ui.EasingHelper;
 
@@ -34,6 +44,18 @@ public class WebViewFragment extends BaseFragment {
     @Override
     protected int getLayoutID() {
         return R.layout.webview_fragment;
+    }
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        try {
+            return super.onCreateView(inflater, container, savedInstanceState);
+        } catch (InflateException e) {
+            // The system web view can be missing or in the middle of an update.
+            ActivityOverlay.INSTANCE.dismissOverlay(this);
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            return null;
+        }
     }
 
     @Override
