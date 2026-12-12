@@ -144,7 +144,9 @@ open class UISprite(textureRegion: TextureRegion? = null) : UIBufferedComponent<
     }
 
     override fun onDrawBuffer(gl: GL10) {
-        textureRegion?.onApply(gl)
+        // Without a texture the quad would be drawn with the one bound last.
+        val textureRegion = textureRegion ?: return
+        textureRegion.onApply(gl)
         super.onDrawBuffer(gl)
     }
 
