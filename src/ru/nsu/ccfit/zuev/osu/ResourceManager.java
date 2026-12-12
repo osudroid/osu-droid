@@ -308,6 +308,9 @@ public class ResourceManager {
             if (availableFiles.containsKey("scorebar-kidanger")) {
                 loadTexture("scorebar-kidanger", Objects.requireNonNull(availableFiles.get("scorebar-kidanger")).getPath(), true);
                 loadTexture("scorebar-kidanger2", Objects.requireNonNull(availableFiles.get(availableFiles.containsKey("scorebar-kidanger2") ? "scorebar-kidanger2" : "scorebar-kidanger")).getPath(), true);
+            } else {
+                unloadTexture("scorebar-kidanger");
+                unloadTexture("scorebar-kidanger2");
             }
 
             if (availableFiles.containsKey("comboburst")) {
