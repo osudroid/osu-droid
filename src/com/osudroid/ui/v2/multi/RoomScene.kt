@@ -1008,6 +1008,16 @@ class RoomScene(
     override fun onRoomBeatmapChange(beatmap: RoomBeatmap?) = applyRoomBeatmap(beatmap, restartMusicPreview = true)
 
     /**
+     * Looks for the room's beatmap again if the player is missing it, such as after they have imported it.
+     */
+    fun onBeatmapLibraryChange() {
+        // A pending beatmap change looks up the new beatmap itself once it arrives.
+        if (Multiplayer.player?.status == PlayerStatus.MissingBeatmap && !isWaitingForBeatmapChange.get()) {
+            onRoomBeatmapChange(room.beatmap)
+        }
+    }
+
+    /**
      * Applies the room's beatmap and previews it.
      *
      * @param beatmap The room's beatmap.

@@ -831,6 +831,12 @@ public class MainActivity extends BaseGameActivity implements
             Execution.async(() -> {
                 loadBeatmapLibrary();
 
+                var roomScene = Multiplayer.roomScene;
+
+                if (roomScene != null) {
+                    roomScene.onBeatmapLibraryChange();
+                }
+
                 if (willReplay && fileToAdd != null) {
                     final String replayFile = fileToAdd;
 
