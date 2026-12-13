@@ -259,6 +259,10 @@ object RoomAPI {
     // Server-to-client events
 
     private fun createInitialConnectionListener(expectedSocket: Socket) = Listener {
+        // Read before the socket is checked. Giving up on a reconnection closes the socket before it clears the flag, so
+        // a connection that reads it as cleared finds its socket discarded, rather than joining the room anew.
+        val isReconnecting = Multiplayer.isReconnecting
+
         if (socket !== expectedSocket) {
             return@Listener
         }
@@ -307,7 +311,6 @@ object RoomAPI {
             }
 
             val recovery = json.toMultiplayerRecoveryPayload(localPlayer.status)
-            val isReconnecting = Multiplayer.isReconnecting
 
             expectedSocket.apply {
                 on(MultiplayerServerEvent.BeatmapChanged.eventName, beatmapChanged)
