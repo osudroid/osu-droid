@@ -95,7 +95,7 @@ object BeatmapDownloader : IFileRequestObserver {
                     return
                 }
 
-                if (!FileUtils.extractZip(file.path, Config.getBeatmapPath())) {
+                if (!FileUtils.extractBeatmapset(file.path, Config.getBeatmapPath())) {
                     mainThread(fragment::dismiss)
                     ToastLogger.showText("Import failed, failed to extract ZIP file.", true)
                     return
@@ -103,7 +103,7 @@ object BeatmapDownloader : IFileRequestObserver {
 
                 // Force the import, as the scan otherwise skips a directory that is already
                 // imported, which would leave an updated beatmap set out of the database.
-                LibraryManager.scanDirectory(listOf(currentFilename))
+                LibraryManager.scanDirectory(listOf(FileUtils.getBeatmapsetFolderName(currentFilename)))
                 LibraryManager.loadLibrary()
             }
         } catch (e: IOException) {

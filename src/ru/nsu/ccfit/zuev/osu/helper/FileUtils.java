@@ -53,16 +53,23 @@ public class FileUtils {
     }
 
     /**
-     * Extracts a beatmapset archive into {@code targetPath}, stripping a trailing {@code " [no video]"} suffix
-     * (case-insensitive) from the destination folder name so that a no-video download and its video counterpart
-     * land in the same folder.
+     * Returns the folder a beatmapset archive with this name (without extension) belongs in.
+     * <p>
+     * A trailing {@code " [no video]"} suffix (case-insensitive) is stripped so that a no-video
+     * download and its video counterpart land in the same folder.
+     */
+    public static String getBeatmapsetFolderName(final String archiveName) {
+        return archiveName.replaceAll("(?i) \\[no video]$", "");
+    }
+
+    /**
+     * Extracts a beatmapset archive into the folder of {@code targetPath} named by
+     * {@link #getBeatmapsetFolderName}.
      */
     public static boolean extractBeatmapset(final String sourcePath, final String targetPath) {
         final File file = new File(sourcePath);
         final String sourceFileName = file.getName();
-        final String folderName = sourceFileName
-                .substring(0, sourceFileName.length() - 4)
-                .replaceAll("(?i) \\[no video]$", "");
+        final String folderName = getBeatmapsetFolderName(sourceFileName.substring(0, sourceFileName.length() - 4));
 
         return extractZip(file, sourceFileName, targetPath, folderName);
     }
