@@ -14,7 +14,6 @@ import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.LibraryManager
 import ru.nsu.ccfit.zuev.osu.ToastLogger
-import ru.nsu.ccfit.zuev.osu.helper.FileUtils
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import java.io.IOException
 
@@ -95,7 +94,7 @@ object BeatmapDownloader : IFileRequestObserver {
                     return
                 }
 
-                if (!FileUtils.extractBeatmapset(file.path, Config.getBeatmapPath())) {
+                if (!BeatmapArchiveImporter.extract(file, Config.getBeatmapPath())) {
                     mainThread(fragment::dismiss)
                     ToastLogger.showText("Import failed, failed to extract ZIP file.", true)
                     return
@@ -103,7 +102,7 @@ object BeatmapDownloader : IFileRequestObserver {
 
                 // Force the import, as the scan otherwise skips a directory that is already
                 // imported, which would leave an updated beatmap set out of the database.
-                LibraryManager.scanDirectory(listOf(FileUtils.getBeatmapsetFolderName(currentFilename)))
+                LibraryManager.scanDirectory(listOf(BeatmapArchiveImporter.getFolderName(file)))
                 LibraryManager.loadLibrary()
             }
         } catch (e: IOException) {

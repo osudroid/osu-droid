@@ -49,33 +49,12 @@ public class FileUtils {
         final String sourceFileName = file.getName();
         final String folderName = sourceFileName.substring(0, sourceFileName.length() - 4);
 
-        return extractZip(file, sourceFileName, targetPath, folderName);
+        return extractZip(file, targetPath, folderName);
     }
 
-    /**
-     * Returns the folder a beatmapset archive with this name (without extension) belongs in.
-     * <p>
-     * A trailing {@code " [no video]"} suffix (case-insensitive) is stripped so that a no-video
-     * download and its video counterpart land in the same folder.
-     */
-    public static String getBeatmapsetFolderName(final String archiveName) {
-        return archiveName.replaceAll("(?i) \\[no video]$", "");
-    }
-
-    /**
-     * Extracts a beatmapset archive into the folder of {@code targetPath} named by
-     * {@link #getBeatmapsetFolderName}.
-     */
-    public static boolean extractBeatmapset(final String sourcePath, final String targetPath) {
-        final File file = new File(sourcePath);
+    public static boolean extractZip(final File file, final String targetPath, final String folderName) {
         final String sourceFileName = file.getName();
-        final String folderName = getBeatmapsetFolderName(sourceFileName.substring(0, sourceFileName.length() - 4));
 
-        return extractZip(file, sourceFileName, targetPath, folderName);
-    }
-
-    private static boolean extractZip(final File file, final String sourceFileName,
-                                      final String targetPath, final String folderName) {
         // Check if we can use SD card for storage
         if (!canUseSD()) {
             return false;
