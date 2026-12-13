@@ -74,6 +74,18 @@ class MultiplayerReconciliationTest {
     }
 
     @Test
+    fun `skips the intro after joining a start that was missed`() {
+        assertEquals(
+            listOf(StartImmediately, ApplySkip, ReleaseStatusLock),
+            reconcile(MultiplayerMatchPhase.Loading(4), playing(4, progress(allLoaded = true, allSkipped = true)), true)
+        )
+        assertEquals(
+            listOf(StartImmediately, ReleaseStatusLock),
+            reconcile(MultiplayerMatchPhase.Loading(4), playing(4, progress(allLoaded = true)), true)
+        )
+    }
+
+    @Test
     fun `playing the active round applies skip only if every player skipped`() {
         assertEquals(
             listOf(ApplySkip, ReleaseStatusLock),

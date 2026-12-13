@@ -51,6 +51,50 @@ class MultiplayerMatchSessionTest {
     }
 
     @Test
+    fun `a skip held while playing is taken once`() {
+        session.tryEnterLoading(2)
+        session.enterPlaying()
+        session.holdSkip()
+
+        assertTrue(session.takeHeldSkip())
+        assertFalse(session.takeHeldSkip())
+    }
+
+    @Test
+    fun `holdSkip is a no-op outside playing`() {
+        session.holdSkip()
+        session.tryEnterLoading(2)
+        session.holdSkip()
+        session.enterPlaying()
+
+        assertFalse(session.takeHeldSkip())
+    }
+
+    @Test
+    fun `a held skip does not outlive its round`() {
+        val endings = listOf<MultiplayerMatchSession.() -> Unit>(
+            { enterResults() },
+            { enterRoom() },
+            { leaveRound() },
+            { reset() },
+            { tryEnterLoading(3); enterPlaying() },
+            // Another room can reuse the round ID.
+            { reset(); tryEnterLoading(2); enterPlaying() }
+        )
+
+        endings.forEachIndexed { index, end ->
+            session.reset()
+            session.tryEnterLoading(2)
+            session.enterPlaying()
+            session.holdSkip()
+
+            session.end()
+
+            assertFalse("ending $index", session.takeHeldSkip())
+        }
+    }
+
+    @Test
     fun `enterResults is a no-op outside playing`() {
         session.enterResults()
         assertEquals(MultiplayerMatchPhase.InRoom(null), session.phase)

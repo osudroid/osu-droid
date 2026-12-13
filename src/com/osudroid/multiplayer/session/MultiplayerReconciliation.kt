@@ -75,9 +75,18 @@ internal fun reconcile(phase: MultiplayerMatchPhase, snapshot: MultiplayerRecove
             is MultiplayerMatchPhase.InRoom -> listOf(MultiplayerReconcileAction.InvalidateStatus)
             is MultiplayerMatchPhase.Results -> listOf(MultiplayerReconcileAction.ReleaseStatusLock)
 
-            is MultiplayerMatchPhase.Loading ->
-                if (round.allLoaded) listOf(MultiplayerReconcileAction.StartImmediately, MultiplayerReconcileAction.ReleaseStatusLock)
-                else listOf(MultiplayerReconcileAction.ReleaseStatusLock)
+            is MultiplayerMatchPhase.Loading -> buildList {
+                if (round.allLoaded) {
+                    add(MultiplayerReconcileAction.StartImmediately)
+
+                    // Every player may have skipped the intro too while the player was reconnecting.
+                    if (round.allSkipped) {
+                        add(MultiplayerReconcileAction.ApplySkip)
+                    }
+                }
+
+                add(MultiplayerReconcileAction.ReleaseStatusLock)
+            }
 
             is MultiplayerMatchPhase.Playing ->
                 if (round.allSkipped) listOf(MultiplayerReconcileAction.ApplySkip, MultiplayerReconcileAction.ReleaseStatusLock)

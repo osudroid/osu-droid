@@ -1262,6 +1262,8 @@ class RoomScene(
 
         updateThread {
             if (GlobalManager.getInstance().engine.scene != GlobalManager.getInstance().gameScene.scene) {
+                // The beatmap has not started yet, e.g. the loading screen is still up, so skip once it does.
+                Multiplayer.session.holdSkip()
                 return@updateThread
             }
 
