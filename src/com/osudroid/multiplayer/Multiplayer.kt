@@ -2,11 +2,15 @@ package com.osudroid.multiplayer
 
 import android.net.*
 import android.util.Log
+import com.osudroid.multiplayer.api.MultiplayerClientEvent
 import com.osudroid.multiplayer.api.RoomAPI
 import com.osudroid.multiplayer.api.data.Room
 import com.osudroid.multiplayer.api.data.RoomPlayer
+import com.osudroid.multiplayer.session.MultiplayerMatchPhase
 import com.osudroid.multiplayer.session.MultiplayerMatchSession
 import com.osudroid.multiplayer.session.MultiplayerOutbox
+import com.osudroid.multiplayer.session.MultiplayerReconnectAttempts
+import com.osudroid.multiplayer.session.shouldAbandonReconnection
 import com.osudroid.ui.v2.hud.elements.HUDLeaderboard
 import com.osudroid.ui.v2.multi.*
 import com.osudroid.utils.async
@@ -19,6 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import ru.nsu.ccfit.zuev.osu.GlobalManager
@@ -103,8 +108,7 @@ object Multiplayer {
      */
     private var reconnectionJob: Job? = null
 
-    @Volatile
-    private var attemptCount = 0
+    private val reconnectAttempts = MultiplayerReconnectAttempts()
 
     @Volatile
     private var reconnectionStartTimeMS = 0L
@@ -113,12 +117,21 @@ object Multiplayer {
     private var lastAttemptResponseTimeMS = 0L
 
     @Volatile
-    private var isWaitingAttemptResponse = false
-
-    @Volatile
     private var attemptStartTimeMS = 0L
 
-    private val abandonReconnectionLock = Any()
+    /**
+     * Guards every change of [isReconnecting] and [hasGivenUp], and the starting and stopping of the reconnection loop.
+     *
+     * The update thread takes this lock while it holds the monitor that posting to it needs, so nothing that can block,
+     * on that thread or on another monitor, may be called while holding it.
+     */
+    private val reconnectionLock = Any()
+
+    /**
+     * Whether the last reconnection was given up on. No other one starts until the room is left.
+     */
+    @Volatile
+    private var hasGivenUp = false
 
     //region Connection
 
@@ -265,86 +278,153 @@ object Multiplayer {
      * Cancels any active reconnection coroutine state. Should be called when leaving the room.
      */
     fun cancelReconnection() {
-        isReconnecting = false
+        synchronized(reconnectionLock) {
+            isReconnecting = false
+            hasGivenUp = false
 
-        reconnectionScope?.cancel()
-        reconnectionScope = null
-        reconnectionJob = null
+            reconnectionScope?.cancel()
+            reconnectionScope = null
+            reconnectionJob = null
+        }
     }
+
+    /**
+     * Whether a map is being loaded or played.
+     */
+    private val isMapInProgress
+        get() = session.phase.let { it is MultiplayerMatchPhase.Loading || it is MultiplayerMatchPhase.Playing }
+
+    /**
+     * Whether the current reconnection ran out of attempts or time.
+     */
+    private fun isReconnectionExhausted() = shouldAbandonReconnection(
+        failedAttempts = reconnectAttempts.failedCount,
+        elapsedMs = System.currentTimeMillis() - reconnectionStartTimeMS,
+        isMapInProgress = isMapInProgress,
+        isScoreWaiting = MultiplayerClientEvent.ScoreSubmission in session.outbox.unacknowledged
+    )
 
     /**
      * Permanently gives up on reconnecting: cancels the reconnection loop, shows the error toast, and navigates back to
      * the lobby (unless gameplay is currently active, in which case the navigation is deferred to the game-end flow).
      *
-     * If a second caller races in after the first has already set [isReconnecting] to `false`, it is a no-op.
-     * This ensures the two independent exit paths (30-second absolute timeout in the coroutine loop and the max-attempt
-     * guard in [onReconnectAttempt]) cannot both execute the toast + `back()` sequence.
+     * Only the first caller gives up, so that the independent exit paths (the limits checked in the coroutine loop and in
+     * [onReconnectAttempt], and the server turning an attempt away) cannot both execute the toast + `back()` sequence.
      */
-    private fun abandonReconnection() {
-        synchronized(abandonReconnectionLock) {
-            if (!isReconnecting) {
+    internal fun abandonReconnection() {
+        synchronized(reconnectionLock) {
+            if (!isReconnecting || hasGivenUp) {
+                return
+            }
+
+            hasGivenUp = true
+
+            reconnectionJob?.cancel()
+            reconnectionJob = null
+        }
+
+        // Drop the last attempt's socket, so that a connection it completes after giving
+        // up is not taken for a new join of the room, which would discard the events still
+        // waiting to be delivered. isReconnecting stays true until then for the same reason.
+        RoomAPI.disconnect()
+
+        synchronized(reconnectionLock) {
+            // The room was left in the meantime.
+            if (!hasGivenUp) {
                 return
             }
 
             isReconnecting = false
+        }
 
-            reconnectionJob?.cancel()
-            reconnectionJob = null
+        // Release UI await-locks so the room scene is interactive after the error toast,
+        // even when navigation is deferred because a game session is still active.
+        roomScene?.apply {
+            isWaitingForBeatmapChange.set(false)
+            isWaitingForStatusChange.set(false)
+            isWaitingForModsChange.set(false)
+        }
 
-            // Drop the last attempt's socket, so that a connection it completes after giving
-            // up is not taken for a new join of the room, which would discard the events still
-            // waiting to be delivered.
-            RoomAPI.disconnect()
+        ToastLogger.showText(
+            "The connection to server has been lost, please check your internet connection.",
+            true
+        )
 
-            // Release UI await-locks so the room scene is interactive after the error toast,
-            // even when navigation is deferred because a game session is still active.
-            roomScene?.apply {
-                isWaitingForBeatmapChange.set(false)
-                isWaitingForStatusChange.set(false)
-                isWaitingForModsChange.set(false)
-            }
-
-            ToastLogger.showText(
-                "The connection to server has been lost, please check your internet connection.",
-                true
-            )
-
-            // Do not interrupt an active game session; the teardown will happen naturally
-            // when the player finishes (or abandons) the game.
-            val gameScene = GlobalManager.getInstance().gameScene
-            if (gameScene == null || GlobalManager.getInstance().engine.scene != gameScene.scene) {
-                updateThread { roomScene?.back() }
-            }
+        // Do not interrupt an active game session; the teardown will happen naturally
+        // when the player finishes (or abandons) the game.
+        val gameScene = GlobalManager.getInstance().gameScene
+        if (gameScene == null || GlobalManager.getInstance().engine.scene != gameScene.scene) {
+            updateThread { roomScene?.back() }
         }
     }
 
-    fun onReconnectAttempt(success: Boolean) {
-
-        lastAttemptResponseTimeMS = System.currentTimeMillis()
+    /**
+     * Records the outcome of a reconnection attempt.
+     *
+     * @param success Whether the attempt restored the session.
+     * @return `true` if the session is restored. A success is refused if the reconnection was given up on, as the
+     * connection it restored is being closed.
+     */
+    fun onReconnectAttempt(success: Boolean): Boolean {
 
         if (success) {
-            isReconnecting = false
+            synchronized(reconnectionLock) {
+                if (hasGivenUp) {
+                    return false
+                }
+
+                lastAttemptResponseTimeMS = System.currentTimeMillis()
+                isReconnecting = false
+                reconnectAttempts.succeed()
+            }
 
             roomScene?.chat?.onSystemChatMessage("Connection was successfully restored.", "#459FFF")
-        } else if (attemptCount < 5) {
-            attemptCount++
-
-            roomScene?.chat?.onSystemChatMessage("Failed to reconnect, trying again in 5 seconds...", "#FFBFBF")
-        } else {
-            // Max attempts reached — delegate to the shared exit path.
-            abandonReconnection()
+            return true
         }
 
-        isWaitingAttemptResponse = false
+        if (!isReconnecting || hasGivenUp || !reconnectAttempts.isPending) {
+            return false
+        }
+
+        // Set before the attempt stops being pending, so that the loop waits out the cooldown before the next one.
+        lastAttemptResponseTimeMS = System.currentTimeMillis()
+
+        // An attempt can fail more than once, e.g. it times out and its socket reports an error afterwards.
+        if (!reconnectAttempts.fail()) {
+            return false
+        }
+
+        if (isReconnectionExhausted()) {
+            abandonReconnection()
+        } else if (reconnectAttempts.shouldReportFailure(isMapInProgress)) {
+            roomScene?.chat?.onSystemChatMessage("Failed to reconnect, trying again in 5 seconds...", "#FFBFBF")
+        }
+
+        return false
     }
 
     fun onReconnect() {
-        if (isReconnecting) {
-            log("WARNING: onReconnect() called while already trying to reconnect.")
-            return
-        }
-        isReconnecting = true
+        // Called from both the socket and the update thread, and only one of them may start a loop.
+        val isStarted = synchronized(reconnectionLock) {
+            val canStart = !isReconnecting && !hasGivenUp
 
+            if (canStart) {
+                isReconnecting = true
+                startReconnectionLoop()
+            }
+
+            canStart
+        }
+
+        if (!isStarted) {
+            log("WARNING: onReconnect() ignored, already trying to reconnect or given up.")
+        }
+    }
+
+    /**
+     * Starts the loop that reconnects to the room. Must be called with [reconnectionLock] held.
+     */
+    private fun startReconnectionLoop() {
         // Cancel any leftover job from a previous session and create a fresh scope with an
         // explicit SupervisorJob so the scope itself can be canceled if needed.
         reconnectionJob?.cancel()
@@ -353,7 +433,7 @@ object Multiplayer {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         reconnectionScope = scope
 
-        attemptCount = 0
+        reconnectAttempts.reset()
         reconnectionStartTimeMS = System.currentTimeMillis()
         lastAttemptResponseTimeMS = 0L
 
@@ -362,16 +442,22 @@ object Multiplayer {
             while (isReconnecting) {
                 val currentTime = System.currentTimeMillis()
 
-                // Absolute timeout exceeded — delegate to the shared exit path.
-                if (currentTime - reconnectionStartTimeMS >= 30000) {
+                // There is no limit during a map, so the limits count from the end of it.
+                if (isMapInProgress) {
+                    reconnectionStartTimeMS = currentTime
+                    reconnectAttempts.resetCount()
+                }
+
+                // Out of attempts or time — delegate to the shared exit path.
+                if (isReconnectionExhausted()) {
                     abandonReconnection()
                     return@launch
                 }
 
                 // Still waiting for the server to respond to the last attempt.
                 // If 8 seconds pass with no response (connect_error, disconnect, or initialConnection), treat it as a
-                // failure so the loop can retry rather than burning the entire 30s window on one unresponsive socket.
-                if (isWaitingAttemptResponse) {
+                // failure so the loop can retry rather than burning the entire window on one unresponsive socket.
+                if (reconnectAttempts.isPending) {
                     if (currentTime - attemptStartTimeMS >= 8000) {
                         onReconnectAttempt(false)
                     } else {
@@ -396,6 +482,9 @@ object Multiplayer {
                     return@launch
                 }
 
+                // Pending before connecting, as the socket can report its outcome before connectToRoom returns.
+                reconnectAttempts.start()
+
                 try {
                     RoomAPI.connectToRoom(
                         roomId = room.id,
@@ -406,7 +495,6 @@ object Multiplayer {
                         lastChatId = session.lastChatId,
                     )
 
-                    isWaitingAttemptResponse = true
                     attemptStartTimeMS = System.currentTimeMillis()
                 } catch (e: Exception) {
                     log(e)
@@ -415,6 +503,14 @@ object Multiplayer {
                     onReconnectAttempt(false)
                 }
 
+                // Given up on or left while connecting, possibly before there was a new socket to close.
+                if (!isActive) {
+                    RoomAPI.disconnect()
+                    return@launch
+                }
+
+                // Always yield after each iteration to avoid busy-spinning.
+                delay(250.milliseconds)
             }
         }
     }

@@ -48,6 +48,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.osudroid.BuildSettings;
 import com.osudroid.FrameLimiterConfiguration;
 import com.osudroid.FrameLimiterMode;
+import com.osudroid.beatmaplisting.BeatmapArchiveImporter;
 import com.osudroid.beatmaplisting.BeatmapLink;
 import com.osudroid.beatmaplisting.BeatmapListing;
 import com.osudroid.beatmaps.BeatmapCache;
@@ -581,9 +582,8 @@ public class MainActivity extends BaseGameActivity implements
                         StringTable.get(R.string.library_importing),
                         false);
 
-                FileUtils.extractBeatmapset(fileToAdd, Config.getBeatmapPath());
-                forceImportedBeatmaps.add(file.getName().substring(0, file.getName().length() - 4)
-                        .replaceAll("(?i) \\[no video]$", ""));
+                BeatmapArchiveImporter.extract(file, Config.getBeatmapPath());
+                forceImportedBeatmaps.add(BeatmapArchiveImporter.getFolderName(file));
                 // LibraryManager.INSTANCE.sort();
                 fileToAdd = null;
             } else if (file.getName().toLowerCase().endsWith(".osk")) {
@@ -615,8 +615,7 @@ public class MainActivity extends BaseGameActivity implements
                     try (var zip = new ZipFile(file)) {
                         if (zip.isValidZipFile()) {
                             beatmaps.add(file.getPath());
-                            forceImportedBeatmaps.add(file.getName().substring(0, file.getName().length() - 4)
-                                    .replaceAll("(?i) \\[no video]$", ""));
+                            forceImportedBeatmaps.add(BeatmapArchiveImporter.getFolderName(file));
                         }
                     } catch (IOException ignored) {
                     }
@@ -632,8 +631,7 @@ public class MainActivity extends BaseGameActivity implements
                     try (var zip = new ZipFile(file)) {
                         if (zip.isValidZipFile()) {
                             beatmaps.add(file.getPath());
-                            forceImportedBeatmaps.add(file.getName().substring(0, file.getName().length() - 4)
-                                    .replaceAll("(?i) \\[no video]$", ""));
+                            forceImportedBeatmaps.add(BeatmapArchiveImporter.getFolderName(file));
                         }
                     } catch (IOException ignored) {
                     }
@@ -647,7 +645,7 @@ public class MainActivity extends BaseGameActivity implements
                         R.string.library_importing_several,
                         beatmaps.size()), false);
                 for (final String beatmap : beatmaps) {
-                    FileUtils.extractBeatmapset(beatmap, Config.getBeatmapPath());
+                    BeatmapArchiveImporter.extract(new File(beatmap), Config.getBeatmapPath());
                 }
                 // Config.setDELETE_OSZ(deleteOsz);
 
@@ -951,7 +949,15 @@ public class MainActivity extends BaseGameActivity implements
             }
         } else if (lower.endsWith(".osz") || lower.endsWith(".osk")) {
             fileToAdd = path;
-            Execution.async(this::loadBeatmapLibrary);
+            Execution.async(() -> {
+                loadBeatmapLibrary();
+
+                var roomScene = Multiplayer.roomScene;
+
+                if (roomScene != null) {
+                    roomScene.onBeatmapLibraryChange();
+                }
+            });
         }
     }
 
