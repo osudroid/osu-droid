@@ -18,9 +18,11 @@ import com.osudroid.multiplayer.api.data.RoomPlayer
 import com.osudroid.multiplayer.api.data.RoomTeam
 import com.osudroid.multiplayer.api.data.TeamMode
 import com.osudroid.multiplayer.api.data.WinCondition
+import com.osudroid.multiplayer.session.MultiplayerDisconnectAction
 import com.osudroid.multiplayer.session.MultiplayerReconcileAction
 import com.osudroid.multiplayer.session.MultiplayerRecoveryPayload
 import com.osudroid.multiplayer.session.MultiplayerUndeliveredReason
+import com.osudroid.multiplayer.session.decideDisconnectAction
 import com.osudroid.ui.v1.SettingsFragment
 import com.osudroid.ui.v2.BeatmapInfoLayout
 import com.osudroid.ui.v2.GameLoaderScene
@@ -838,8 +840,8 @@ class RoomScene(
         updateInformation()
         updatePlayerList()
 
-        // Not Multiplayer.isReconnecting, as the reconnection may have been given up on since the session was restored.
-        // Skipping the reconciliation would leave events held during the disconnection unsent.
+        // Not Multiplayer.isReconnecting, as a later attempt may have restored the session after an earlier one already
+        // ended the reconnection. Skipping the reconciliation would leave events held during the disconnection unsent.
         if (isReconnection) {
             // The host or free mods settings may have changed while disconnected.
             ModMenu.updateModButtonVisibility()
@@ -849,8 +851,18 @@ class RoomScene(
             // over on every reconnection.
             applyRoomBeatmap(room.beatmap, restartMusicPreview = false)
 
-            // Ends the reconnection, which the status changes made by the actions below wait for.
-            Multiplayer.onReconnectAttempt(true)
+            val wasStillReconnecting = Multiplayer.isReconnecting
+
+            // Ends the reconnection, which the status changes made by the actions below wait for. Nothing is left to
+            // reconcile if it was given up on, as the connection is being closed.
+            if (!Multiplayer.onReconnectAttempt(true)) {
+                return
+            }
+
+            // A connection that dropped again before this ran was only counted as a failed attempt, so start over.
+            if (wasStillReconnecting && !RoomAPI.transport.isReady) {
+                Multiplayer.onReconnect()
+            }
 
             // Events that are still relevant are resent before this returns, so they reach the server ahead of anything
             // the actions send.
@@ -918,26 +930,31 @@ class RoomScene(
 
     override fun onRoomDisconnect(reason: String?, byUser: Boolean) {
 
-        if (!byUser) {
-            // Setting await locks to avoid player emitting events that will be ignored.
-            isWaitingForBeatmapChange.set(true)
-            isWaitingForStatusChange.set(true)
-            isWaitingForModsChange.set(true)
+        val action = decideDisconnectAction(reason, byUser, Multiplayer.isReconnecting)
 
-            if (Multiplayer.isReconnecting) {
-                // A reconnection-attempt socket dropped before receiving initialConnection.
-                // Fail the current attempt so the loop retries immediately rather than staying
-                // stuck in the isWaitingAttemptResponse polling branch until the 30s timeout.
-                Multiplayer.onReconnectAttempt(false)
-            } else {
-                chat.onSystemChatMessage(StringTable.get(R.string.multiplayer_room_reconnecting), "#FFBFBF")
-                Multiplayer.onReconnect()
-            }
-
+        if (action == MultiplayerDisconnectAction.LeaveRoom) {
+            updateThread { back() }
             return
         }
 
-        updateThread { back() }
+        // Setting await locks to avoid player emitting events that will be ignored.
+        isWaitingForBeatmapChange.set(true)
+        isWaitingForStatusChange.set(true)
+        isWaitingForModsChange.set(true)
+
+        when (action) {
+            // A reconnection-attempt socket dropped before receiving initialConnection.
+            // Fail the current attempt so the loop retries rather than waiting for the attempt to time out.
+            MultiplayerDisconnectAction.FailAttempt -> Multiplayer.onReconnectAttempt(false)
+
+            // Gives up without pulling the player out of a game in progress, and releases the await locks.
+            MultiplayerDisconnectAction.Abandon -> Multiplayer.abandonReconnection()
+
+            else -> {
+                chat.onSystemChatMessage(StringTable.get(R.string.multiplayer_room_reconnecting), "#FFBFBF")
+                Multiplayer.onReconnect()
+            }
+        }
     }
 
     override fun onEventNotDelivered(event: MultiplayerClientEvent, reason: MultiplayerUndeliveredReason) {
@@ -1006,6 +1023,16 @@ class RoomScene(
     }
 
     override fun onRoomBeatmapChange(beatmap: RoomBeatmap?) = applyRoomBeatmap(beatmap, restartMusicPreview = true)
+
+    /**
+     * Looks for the room's beatmap again if the player is missing it, such as after they have imported it.
+     */
+    fun onBeatmapLibraryChange() {
+        // A pending beatmap change looks up the new beatmap itself once it arrives.
+        if (Multiplayer.player?.status == PlayerStatus.MissingBeatmap && !isWaitingForBeatmapChange.get()) {
+            onRoomBeatmapChange(room.beatmap)
+        }
+    }
 
     /**
      * Applies the room's beatmap and previews it.
@@ -1235,6 +1262,8 @@ class RoomScene(
 
         updateThread {
             if (GlobalManager.getInstance().engine.scene != GlobalManager.getInstance().gameScene.scene) {
+                // The beatmap has not started yet, e.g. the loading screen is still up, so skip once it does.
+                Multiplayer.session.holdSkip()
                 return@updateThread
             }
 
