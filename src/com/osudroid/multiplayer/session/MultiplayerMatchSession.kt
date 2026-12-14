@@ -14,6 +14,11 @@ class MultiplayerMatchSession(val outbox: MultiplayerOutbox) {
     private val lock = Any()
 
     /**
+     * The ID of the round whose skip is held until its map starts, if any.
+     */
+    private var heldSkipRoundId: Int? = null
+
+    /**
      * The current [MultiplayerMatchPhase].
      */
     @Volatile
@@ -101,6 +106,37 @@ class MultiplayerMatchSession(val outbox: MultiplayerOutbox) {
             phase = MultiplayerMatchPhase.InRoom(phase.roundId)
 
             return wasPlaying
+        }
+    }
+
+    /**
+     * Holds a skip of the round being played, to be applied once its beatmap starts.
+     *
+     * This does nothing unless the session is playing a round, and the skip is forgotten
+     * when the round ends.
+     */
+    fun holdSkip() {
+        synchronized(lock) {
+            val current = phase
+
+            if (current is MultiplayerMatchPhase.Playing) {
+                heldSkipRoundId = current.roundId
+            }
+        }
+    }
+
+    /**
+     * Takes the held skip.
+     *
+     * @return `true` if a skip was held for the round being played, which is then no longer held.
+     */
+    fun takeHeldSkip(): Boolean {
+        synchronized(lock) {
+            val current = phase
+            val isHeld = current is MultiplayerMatchPhase.Playing && current.roundId == heldSkipRoundId
+            heldSkipRoundId = null
+
+            return isHeld
         }
     }
 
@@ -232,6 +268,7 @@ class MultiplayerMatchSession(val outbox: MultiplayerOutbox) {
         synchronized(lock) {
             phase = MultiplayerMatchPhase.InRoom(null)
             lastChatId = null
+            heldSkipRoundId = null
         }
 
         outbox.clear()
