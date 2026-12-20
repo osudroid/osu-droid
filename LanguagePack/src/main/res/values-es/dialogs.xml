@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="dialog_exit_yes">Si</string>
+    <string name="dialog_exit_no">No</string>
+    <string name="dialog_exit_message">¿Estas seguro que quieres salir del juego?</string>
+
+    <string name="dialog_visit_osu_website">¿Deseas visitar la página oficial de osu!?</string>
+    <string name="dialog_visit_osudroid_profile_page">¿Deseas visitar tu perfil?</string>
+    <string name="dialog_visit_osudroid_website">¿Deseas visitar la página oficial de osu!droid?</string>
+
+    <string name="hudEditor_modal_title">Editor de interfaz</string>
+    <string name="hudEditor_modal_save">Salir y guardar cambios</string>
+    <string name="hudEditor_modal_discard">Descartar cambios</string>
+    <string name="hudEditor_modal_reset">Dejar por defecto</string>
+    <string name="hudEditor_modal_cancel">Cancelar</string>
+
+    <string name="hudEditor_back_for_menu">Presione atras para mostrar el editor de interfaz...</string>
+    <string name="hudEditor_saving">Guardando cambios...</string>
+    <string name="hudEditor_saved">Cambios guardados!</string>
+    <string name="hudEditor_discarded">Cambios descartados!</string>
+    <string name="hudEditor_reset">Interfaz puesta por defecto!</string>
+
+    <string name="config_backup_info_success">Se exportó el archivo de configuración</string>
+    <string name="config_backup_info_fail">No se pudo exportar el archivo de configuración</string>
+    <string name="config_backup_restore_info_success">Se importó el archivo de configuración</string>
+    <string name="config_backup_restore_info_fail">No se pudo importar el archivo de configuración</string>
+
+    <string name="multi_mode_window_alert_title">Multi-window Mode</string>
+    <string name="multi_mode_window_alert_message">osu!droid does not support multi-window mode. Please switch back to single-window mode to continue playing.</string>
+
+
+</resources>

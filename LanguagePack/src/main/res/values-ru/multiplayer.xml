@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+<!-- Details -->
+    <string name="mp_room_category_details">Свойства</string>
+
+    <string name="mp_room_name_title">Название комнаты</string>
+    <string name="mp_room_name_summary">Измените название комнаты</string>
+
+    <string name="mp_room_password_title">Пароль комнаты</string>
+    <string name="mp_room_password_summary">Установите пароль для входа в комнату. Если пусто, комната будет публичной.</string>
+
+    <string name="mp_room_max_players_title">Максимум игроков</string>
+    <string name="mp_room_max_players_summary">Ограничьте количество игроков, которые могут зайти в комнату</string>
+
+    <!-- Variables -->
+    <string name="mp_room_category_variables">Настройки</string>
+
+    <string name="mp_room_free_mods_title">Свободный выбор модов</string>
+    <string name="mp_room_free_mods_summary">Разрешить игрокам свободно выбирать моды, кроме влияющих на скорость карты</string>
+
+    <string name="mp_room_versus_mode_title">Режим игры</string>
+    <string name="mp_room_versus_mode_summary">Измените режим игры в комнате.</string>
+    <string-array name="mp_team_versus_names">
+        <item>Head to Head</item>
+        <item>Team vs Team</item>
+    </string-array>
+    <string-array name="mp_team_versus_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="mp_room_win_condition_title">Условие победы</string>
+    <string name="mp_room_win_condition_summary">Измените условие победы в комнате.</string>
+    <string-array name="mp_win_condition_names">
+        <item>Score V1</item>
+        <item>Точность</item>
+        <item>Комбо</item>
+        <item>Score V2</item>
+    </string-array>
+    <string-array name="mp_win_condition_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
+    <!-- Share -->
+    <string name="mp_room_category_share">Поделиться</string>
+
+    <string name="mp_room_link_title">Получить ссылку-приглашение</string>
+    <string name="mp_room_link_summary">Скопировать ссылку-приглашение в буфер обмена</string>
+
+
+<!-- Multiplayer Player Settings -->
+    <!-- Team -->
+    <string name="mp_room_category_teams">Команда</string>
+
+    <string name="mp_room_category_teams_title">Команда</string>
+    <string name="mp_room_category_teams_summary">Смените свою команду.</string>
+    <string-array name="mp_team_names">
+        <item>Красная</item>
+        <item>Синяя</item>
+    </string-array>
+    <string-array name="mp_team_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <!-- In Game -->
+    <string name="mp_room_category_in_game">В игре</string>
+
+    <string name="mp_room_enable_score_submission_title">Отправка рекордов на сервер</string>
+    <!-- это надо поменять -->
+    <string name="mp_room_enable_score_submission_summary">Отправлять рекорд на сервер после прохождения карты, если вы не проиграли</string>
+
+    <string name="mp_room_nightcore_title">Использовать NightCore</string>
+    <string name="mp_room_nightcore_summary">Использовать NightCore вместо DoubleTime</string>
+
+    <string name="mp_room_category_lobby">Lobby</string>
+
+    <string name="mp_room_prefer_mod_acronym_title">Использовать акронимы модов вместо иконок</string>
+    <string name="mp_room_prefer_mod_acronym_summary">Заменить иконки модов на карточках игроков акронимами модов</string>
+
+<!-- Multiplayer Lobby -->
+    <string name="multiplayer_lobby_back">Назад</string>
+    <string name="multiplayer_lobby_create_room">Создать комнату</string>
+    <string name="multiplayer_lobby_create_room_accept">Создать</string>
+    <string name="multiplayer_lobby_create_room_cancel">Отменить</string>
+    <string name="multiplayer_lobby_create_room_name_default">%s\'s room</string>
+    <string name="multiplayer_lobby_refresh">Обновить</string>
+    <string name="multiplayer_lobby_no_rooms">Нет доступных комнат. Создайте первую!</string>
+    <string name="multiplayer_lobby_no_results">Не удалось найти комнаты по вашему запросу.</string>
+    <string name="multiplayer_lobby_fetch_error_toast">Не удалось найти комнаты: %s</string>
+    <string name="multiplayer_lobby_fetch_error">Не удалось найти комнаты</string>
+    <string name="multiplayer_lobby_room_name">Название комнаты</string>
+    <string name="multiplayer_lobby_room_password">Пароль комнаты</string>
+    <string name="multiplayer_lobby_room_capacity">Размер комнаты</string>
+    <string name="multiplayer_lobby_join_room">Присоединиться к комнате</string>
+    <string name="multiplayer_lobby_join_room_accept">Присоединиться</string>
+    <string name="multiplayer_lobby_join_room_cancel">Отменить</string>
+    <string name="multiplayer_room_head_to_head">Head to head</string>
+    <string name="multiplayer_room_team_versus">Team versus</string>
+    <string name="multiplayer_room_players">Игроки</string>
+    <string name="multiplayer_room_score_v1">Score V1</string>
+    <string name="multiplayer_room_score_v2">Score V2</string>
+    <string name="multiplayer_room_status_idle">Простаивает</string>
+    <string name="multiplayer_room_status_changing_beatmap">Смена карты</string>
+    <string name="multiplayer_room_status_playing">Игра в процессе</string>
+    <string name="multiplayer_room_highest_accuracy">Наивысшая точность</string>
+    <string name="multiplayer_room_maximum_combo">Максимальное комбо</string>
+    <string name="multiplayer_room_no_players">Нет игроков</string>
+    <string name="multiplayer_room_free_mods">Свободные моды</string>
+    <string name="multiplayer_lobby_search_rooms">Искать комнаты...</string>
+
+    <string name="multiplayer_room_beatmap">Карты</string>
+    <string name="multiplayer_room_change_beatmap">Сменить карту</string>
+    <string name="multiplayer_room_mods">Моды</string>
+    <string name="multiplayer_room_leave">Покинуть комнату</string>
+    <string name="multiplayer_room_ready">Можно начинать</string>
+    <string name="multiplayer_room_not_ready">Мне нужно подготовиться</string>
+    <string name="multiplayer_room_unable_status">Невозможно изменить статус!</string>
+    <string name="multiplayer_room_no_beatmap_selected">Карта не выбрана.</string>
+    <string name="multiplayer_room_changing_beatmap">Хост меняет карту.</string>
+    <string name="multiplayer_room_download_beatmap">Скачать</string>
+    <string name="multiplayer_room_not_available_beatmap">Недоступно</string>
+    <string name="multiplayer_room_start_game">Начать игру</string>
+    <string name="multiplayer_room_force_start_game">Принудительно начать игру (%d/%d)</string>
+    <string name="multiplayer_room_must_select_beatmap">Сначала выберите карту.</string>
+    <string name="multiplayer_room_at_least_one_player_per_team">Для начала игры нужен как минимум 1 игрок из команды!</string>
+    <string name="multiplayer_room_at_least_two_players_beatmap">Для начала игры нужно как минимум 2 игрока с картой!</string>
+    <string name="multiplayer_room_settings">Настройки</string>
+    <string name="multiplayer_room_cannot_ready_changing_beatmap">Нельзя изменить статус, пока хост меняет карту</string>
+    <string name="multiplayer_room_cannot_ready_no_team">Для начала выберите команду</string>
+    <string name="multiplayer_room_cannot_ready_missing_beatmap">Нельзя изменить статус, пока у вас нет карты</string>
+    <string name="multiplayer_room_unable_download">Невозможно скачать карту: %s</string>
+    <string name="multiplayer_room_beatmap_unavailable">Карта недоступна для скачивания на серверах-зеркалах.</string>
+    <string name="multiplayer_room_welcome">Добро пожаловать в мультиплеер osu!droid!</string>
+    <string name="multiplayer_room_reconnecting">Подключение потеряно, пробуем восстановить...</string>
+    <string name="multiplayer_room_new_host">Игрок %s стал хостом.</string>
+    <string name="multiplayer_room_player_joined">Игрок %s подключился (UID: %d).</string>
+    <string name="multiplayer_room_player_left">Игрок %s вышел (UID: %d).</string>
+    <string name="multiplayer_room_player_kicked">Игрока %s выгнали (UID: %d).</string>
+    <string name="multiplayer_room_kicked_gameplay">Вас выгнали, но вы можете продолжить играть!</string>
+    <string name="multiplayer_room_kicked_title">Исключен</string>
+    <string name="multiplayer_room_kicked_message">Вас выгнал хост.</string>
+    <string name="multiplayer_room_kicked_close">Закрыть</string>
+    <string name="multiplayer_room_player_menu_view_profile">Открыть профиль</string>
+    <string name="multiplayer_room_player_menu_mute">Заглушить</string>
+    <string name="multiplayer_room_player_menu_unmute">Разрешить говорить</string>
+    <string name="multiplayer_room_player_menu_transfer_host">Передать хоста</string>
+    <string name="multiplayer_room_player_menu_kick">Выкинуть из комнаты</string>
+    <string name="multiplayer_room_player_kick_dialog_title">Выкинуть из комнаты %s</string>
+    <string name="multiplayer_room_player_kick_dialog_message">Вы уверены?</string>
+    <string name="multiplayer_room_player_transfer_dialog_title">Передать хоста %s</string>
+    <string name="multiplayer_room_player_transfer_dialog_message">Вы уверены?</string>
+    <string name="multiplayer_room_chat">Чат</string>
+    <string name="multiplayer_room_chat_system">Система</string>
+    <string name="multiplayer_room_chat_send">Отправить</string>
+    <string name="multiplayer_room_chat_error">Не удалось отправить сообщение: %s</string>
+
+
+</resources>

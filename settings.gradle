@@ -1,1 +1,1 @@
-include ':AndEngine', ':LibBASS', ':FFmpeg'
+include ':AndEngine', ':LibBASS', ':FFmpeg', ':LanguagePack'

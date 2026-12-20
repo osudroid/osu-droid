@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="dialog_exit_yes">Да</string>
+    <string name="dialog_exit_no">Нет</string>
+    <string name="dialog_exit_message">Вы точно хотите выйти из игры?</string>
+
+    <string name="dialog_visit_osu_website">Вы хотите перейти на официальный сайт osu!?</string>
+    <string name="dialog_visit_osudroid_profile_page">Вы хотите перейти в профиль?</string>
+    <string name="dialog_visit_osudroid_website">Вы хотите перейти на сайт osu!droid?</string>
+
+    <string name="hudEditor_modal_title">Редактор интерфейса</string>
+    <string name="hudEditor_modal_save">Сохранить и выйти</string>
+    <string name="hudEditor_modal_discard">Отменить изменения</string>
+    <string name="hudEditor_modal_reset">Сбросить</string>
+    <string name="hudEditor_modal_cancel">Вернуться к редактированию</string>
+
+    <string name="hudEditor_back_for_menu">Нажмите назад для возврата в меню.</string>
+    <string name="hudEditor_saving">Сохраняем изменения...</string>
+    <string name="hudEditor_saved">Изменения сохранены!</string>
+    <string name="hudEditor_discarded">Изменения отменены!</string>
+    <string name="hudEditor_reset">Интерфейс сброшен к настройкам по умолчанию!</string>
+
+    <string name="config_backup_info_success">Конфиг успешно экспортирован</string>
+    <string name="config_backup_info_fail">Не удалось экспортировать конфиг.</string>
+    <string name="config_backup_restore_info_success">Конфиг успешно импортирован!</string>
+    <string name="config_backup_restore_info_fail">Не удалось импортировать конфиг.</string>
+
+    <string name="multi_mode_window_alert_title">Мультиоконный режим</string>
+    <string name="multi_mode_window_alert_message">osu!droid не поддерживает мультиоконный режим. Пожалуйста, вернитесь в обычный режим, чтобы играть.</string>
+
+
+</resources>

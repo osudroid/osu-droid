@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Song Select -->
+    <string name="menu_score" formatted="false">スコア: %s (%dx)</string>
+    <string name="menu_performance" formatted="false">パフォーマンス: %spp (%dx)</string>
+    <string name="menu_creator">製作者: %s</string>
+
+    <string name="menu_mod_back">戻る</string>
+    <string name="menu_mod_multiplier" formatted="false">スコア %.2fx</string>
+    <string name="menu_mod_reset">全Mod初期化</string>
+
+    <string name="menu_properties_title">曲の詳細</string>
+    <string name="menu_properties_offset">オフセット:</string>
+    <string name="menu_properties_tofavs">お気に入りに追加</string>
+    <string name="menu_properties_delete">ビートマップ削除</string>
+
+    <string name="menu_deletescore_delete">削除</string>
+    <string name="menu_deletescore_delete_success">スコアが削除されました。</string>
+
+    <string name="menu_search_filter">検索...</string>
+    <string name="menu_search_sort_title">タイトル</string>
+    <string name="menu_search_sort_date">日時</string>
+    <string name="menu_search_sort_creator">製作者</string>
+    <string name="menu_search_sort_artist">アーティスト</string>
+    <string name="menu_search_sort_bpm">Bpm</string>
+    <string name="menu_search_sort_droid_stars">osu!droid 難易度</string>
+    <string name="menu_search_sort_standard_stars">osu!standard 難易度</string>
+    <string name="menu_search_sort_length">長さ</string>
+    <string name="binfoStr1" formatted="false">長さ: %s BPM: %s コンボ: %d</string>
+    <string name="binfoStr2" formatted="false">サークル: %d スライダー: %d スピナー: %d (マップID: %d)</string>
+    <!-- End Song Select -->
+
+    <!-- Filter Menu -->
+    <string name="favorite_default">デフォルト</string>
+    <string name="favorite_new_folder">フォルダーを追加</string>
+    <string name="favorite_ensure">本当によろしいですか。</string>
+    <string name="favorite_manage">フォルダーを管理する</string>
+
+
+<!-- Score Export/Import -->
+    <string name="frg_score_menu_title">スコア</string>
+    <string name="frg_score_menu_export_score">スコアを保存する</string>
+    <string name="frg_score_menu_export_failed">リプレイ保存に失敗しました！</string>
+    <string name="frg_score_menu_export_succeed" formatted="true">リプレイが保存されました。ファイル名: %s</string>
+
+    <!-- Mod Menu -->
+    <string name="mod_section_difficulty_reduction">Difficulty Reduction</string>
+    <string name="mod_section_difficulty_increase">Difficulty Increase</string>
+    <string name="mod_section_difficulty_automation">Automation</string>
+    <string name="mod_section_difficulty_conversion">Conversion</string>
+    <string name="mod_section_fun">Fun</string>
+    <string name="mod_section_system">System</string>
+
+    <!-- Game Loading -->
+    <string name="opt_show_scoreboard_title">スコアボード表示</string>
+    <string name="epilepsy_warning">This beatmap contains scenes with rapidly flashing colors.\nPlease take caution if you are affected by epilepsy.</string>
+
+
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Import -->
+    <string name="act_import_replay">Import replay into osu!droid</string>
+    <string name="invalid_edr_file">Invalid replay!</string>
+    <string name="failed_to_import_edr">Failed to import replay!</string>
+    <string name="failed_to_import_edr_with_err" formatted="true">Failed to import replay: %s</string>
+    <string name="import_edr_successfully">Import replay successfully!</string>
+
+    <string name="replay_import_result">Imported %d out of %d replay(s)!</string>
+    <string name="replay_import_error">Unable to import %s: %s</string>
+
+    <!-- Save -->
+    <string name="message_save_replay_successful">Save failed replay success!</string>
+    <string name="message_save_replay_failed">Save replay failed</string>
+
+    <string name="replay_invalid">Cannot load replay</string>
+    <string name="replay_cantdownload">Cannot download replay</string>
+    <string name="replay_wrongmap">Replay doesn\'t match the map</string>
+    <string name="replay_corrupted">Replay file is corrupted</string>
+
+    <!-- Analysis -->
+    <string name="replay_analysis_title">Analysis</string>
+    <string name="replay_analysis_show_tap_markers">Show tap markers</string>
+    <string name="replay_analysis_show_frame_markers">Show frame markers</string>
+    <string name="replay_analysis_show_cursor_path">Show cursor path</string>
+    <string name="replay_analysis_hide_gameplay_cursor">Hide gameplay cursor</string>
+    <string name="replay_analysis_display_length">Display length</string>
+
+</resources>
