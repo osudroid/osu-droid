@@ -12,8 +12,8 @@ import kotlin.math.max
 
 /**
  * Rasterizes glyphs of [typeface] at [sizePx] with an Android [Canvas] into an alpha-only bitmap.
- * With [strokeWidthPx] > 0, layer 1 holds the outline; both layers share the bounds of the stroke so
- * they line up. Not thread-safe; the owning font serializes access.
+ * With [strokeWidthPx] > 0, layer 1 holds the outline. Both layers share the bounds of the stroke so
+ * they line up. Not thread-safe. The owning font serializes access.
  */
 class AndroidGlyphRasterizer @JvmOverloads constructor(
     typeface: Typeface?,

@@ -16,7 +16,7 @@ import org.andengine.graphics.gles.GlesPipeline
  * An entity that uses a buffer to draw itself.
  *
  * Entities that cannot go through the quad batch (depth testing, clearing) draw their buffer
- * through the [MeshRenderer] ([IBuffer.drawMesh]); entities with a program of their own override
+ * through the [MeshRenderer] ([IBuffer.drawMesh]). Entities with a program of their own override
  * [onDrawBuffer] and draw the buffer's data through [MeshRenderer.drawProgram].
  *
  * @param batchesShape whether this entity is a shape that [doDraw] sends through the quad batch
@@ -31,7 +31,7 @@ abstract class UIBufferedComponent<T: IBuffer>(private val batchesShape: Boolean
 
 
     /**
-     * The blend mode of the entity; null draws with the one of the parent buffered component, or
+     * The blend mode of the entity. Null draws with the one of the parent buffered component, or
      * [DEFAULT_BLEND] if there is none.
      */
     var blendMode: BlendMode? = DEFAULT_BLEND
@@ -61,7 +61,7 @@ abstract class UIBufferedComponent<T: IBuffer>(private val batchesShape: Boolean
 
 
     /**
-     * Sets [blendMode] from GL blend factors, for code written against them; factors without an
+     * Sets [blendMode] from GL blend factors, for code written against them. Factors without an
      * engine equivalent draw with [DEFAULT_BLEND].
      */
     fun setBlendFunction(source: Int, destination: Int) {
@@ -111,7 +111,7 @@ abstract class UIBufferedComponent<T: IBuffer>(private val batchesShape: Boolean
     //region Buffer lifecycle
 
     /**
-     * Called when the buffer needs to be built; null leaves the entity without a buffer, which
+     * Called when the buffer needs to be built. Null leaves the entity without a buffer, which
      * entities drawn only through the batch do by default.
      */
     protected open fun onCreateBuffer(): T? = null
@@ -221,7 +221,7 @@ abstract class UIBufferedComponent<T: IBuffer>(private val batchesShape: Boolean
 
     /**
      * Adds this shape to the quad batch with [blend] and the current model-view and projection of
-     * [gl]; the draw color is applied and not transparent. Called instead of the buffer draw for
+     * [gl]. The draw color is applied and not transparent. Called instead of the buffer draw for
      * entities built with `batchesShape` whenever [canBatchShape] allows.
      */
     protected open fun onDrawBatch(gl: DrawContext, blend: BlendMode) = Unit

@@ -131,7 +131,7 @@ object RenderStats {
     /**
      * Registers a named timer shown in the summary and returns its slot for [addTime].
      * Registering the same name again returns the existing slot. Returns -1 if all slots are
-     * taken; [addTime] ignores that slot, so statistics never stop the caller.
+     * taken. [addTime] ignores that slot, so statistics never stop the caller.
      */
     @JvmStatic
     fun registerTimer(name: String): Int = register(timerNames, name)
@@ -139,7 +139,7 @@ object RenderStats {
     /**
      * Registers a named counter shown in the summary and returns its slot for [count].
      * Registering the same name again returns the existing slot. Returns -1 if all slots are
-     * taken; [count] ignores that slot, so statistics never stop the caller.
+     * taken. [count] ignores that slot, so statistics never stop the caller.
      */
     @JvmStatic
     fun registerCounter(name: String): Int = register(counterNames, name)

@@ -103,7 +103,7 @@ class UITextureTextBatchingTest {
         QuadBatcher.flush()
         assertEquals(3, draws())
 
-        // Every glyph went out in its own upload; collect them.
+        // Every glyph went out in its own upload. Collect them.
         val actual = gl.vertexUploads.flatMap { quadsOf(it) }
 
         var offsetX = 0f

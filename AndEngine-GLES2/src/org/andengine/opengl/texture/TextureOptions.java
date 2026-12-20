@@ -40,7 +40,7 @@ public class TextureOptions {
 
 	public final int mMagFilter;
 	public final int mMinFilter;
-	// osu!droid fix: wrap modes are integer-valued GL parameters; was incorrectly float which
+	// osu!droid fix: wrap modes are integer-valued GL parameters. Was incorrectly float which
 	// caused glTexParameterf to be used instead of the spec-required glTexParameteri.
 	public final int mWrapT;
 	public final int mWrapS;

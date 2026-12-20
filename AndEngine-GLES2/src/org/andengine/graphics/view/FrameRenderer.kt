@@ -15,7 +15,7 @@ interface FrameRenderer {
     fun onFrameSwapped()
 }
 
-/** Receives the CPU time a [RenderThread] spent drawing each presented frame; waiting for the display or other threads is not counted. */
+/** Receives the CPU time a [RenderThread] spent drawing each presented frame. Waiting for the display or other threads is not counted. */
 interface FrameWorkListener {
 
     /** Called on the render thread when it starts, with its thread id, before any frame is reported. */

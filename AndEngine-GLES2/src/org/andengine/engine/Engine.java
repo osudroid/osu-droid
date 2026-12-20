@@ -111,7 +111,7 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 	private volatile boolean mReleaseUpdateAfterSwap;
 	/**
 	 * Whether the last drawn frame still owes the update its release. Only accessed on the render thread,
-	 * which calls both {@link #onDrawFrame(DrawContext)} and {@link #onFrameSwapped()}; the release itself
+	 * which calls both {@link #onDrawFrame(DrawContext)} and {@link #onFrameSwapped()}. The release itself
 	 * happens under {@link #mEngineLock}.
 	 */
 	private boolean mUpdateReleasePending;
@@ -599,7 +599,7 @@ public class Engine implements SensorEventListener, OnTouchListener, ITouchEvent
 	}
 
 	/**
-	 * Explicitly reloads the textures while the GL context stays alive (e.g. after a skin change); the
+	 * Explicitly reloads the textures while the GL context stays alive (e.g. after a skin change). The
 	 * old texture names are deleted first. Buffers, shaders and the glyph atlas (not managed by the
 	 * TextureManager) stay valid in a live context and are left alone.
 	 */

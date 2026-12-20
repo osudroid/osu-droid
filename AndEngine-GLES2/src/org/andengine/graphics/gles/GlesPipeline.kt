@@ -13,7 +13,7 @@ import org.andengine.graphics.VertexFormat
 object GlesPipeline {
 
     /**
-     * Sets program, blend, depth and cull state of [p]. The primitive type is not GL state; see
+     * Sets program, blend, depth and cull state of [p]. The primitive type is not GL state. See
      * [primitiveMode].
      */
     fun apply(p: Pipeline, state: GlesStateCache) {
@@ -91,7 +91,7 @@ object GlesPipeline {
         BlendFactor.OneMinusDstColor -> GLES20.GL_ONE_MINUS_DST_COLOR
     }
 
-    /** The [BlendFactor] of the GL blend factor constant [glFactor]; null for one without a counterpart. */
+    /** The [BlendFactor] of the GL blend factor constant [glFactor]. Null for one without a counterpart. */
     fun blendFactorOf(glFactor: Int): BlendFactor? = when (glFactor) {
         GLES20.GL_ZERO -> BlendFactor.Zero
         GLES20.GL_ONE -> BlendFactor.One
@@ -108,7 +108,7 @@ object GlesPipeline {
 
     /**
      * The blend mode that `glBlendFunc(src, dst)` sets up: the same factors for color and alpha.
-     * Null if either factor has no [BlendFactor]. Allocates; cache the result.
+     * Null if either factor has no [BlendFactor]. Allocates. Cache the result.
      */
     fun blendModeOf(src: Int, dst: Int): BlendMode? {
         val source = blendFactorOf(src) ?: return null

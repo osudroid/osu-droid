@@ -71,7 +71,7 @@ class GlyphAtlasTest {
         assertEquals(0, c.layer)
         assertEquals(2, atlas.arrayCount)
 
-        // Allocating is CPU-only; only arrays that are used on the GPU get a texture.
+        // Allocating is CPU-only. Only arrays that are used on the GPU get a texture.
         assertEquals(0, storageCalls())
         assertFalse(a.array.hasTexture)
         created += a.array

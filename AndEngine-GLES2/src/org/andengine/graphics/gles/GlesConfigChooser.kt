@@ -15,7 +15,7 @@ import org.andengine.engine.options.ColorDepth
  * Picks the [EGLConfig] the GL context and window surfaces are created with: the requested [colorDepth] with
  * D16 S0, ES2 renderable, optionally with 2x multisampling. Each step of
  * [searchOrder] is tried in turn: for each color format, an exact match wins over a config with a stencil buffer,
- * which wins over a deeper depth buffer; only when no color format fits is any config taken. When multisampling
+ * which wins over a deeper depth buffer. Only when no color format fits is any config taken. When multisampling
  * is requested and the device has multisampled configs, only those are searched, so multisampling wins over the
  * color depth.
  * The chosen config's sizes are exposed by the getters once [chooseConfig] succeeded.
@@ -79,7 +79,7 @@ class GlesConfigChooser @JvmOverloads constructor(
 
     private fun chooseConfig(display: EGLDisplay, step: SearchStep): EGLConfig {
         // The multisampling flag is set as soon as such configs exist, even if the step then rejects all of
-        // them; the next step queries the same list again.
+        // them. The next step queries the same list again.
         if (multiSamplingRequested) {
             val configs = queryConfigs(display, MULTISAMPLE_ATTRIBUTES)
             if (configs.isNotEmpty()) {
@@ -170,11 +170,11 @@ class GlesConfigChooser @JvmOverloads constructor(
             red == this.red && green == this.green && blue == this.blue && alpha == this.alpha
     }
 
-    /** One attempt of [chooseConfig]; a null [color] accepts any color sizes. */
+    /** One attempt of [chooseConfig]. A null [color] accepts any color sizes. */
     data class SearchStep(val color: ColorFormat?, val matcher: Matcher)
 
     companion object {
-        // Minimum color sizes for eglChooseConfig; 888 configs meet them too, so one query serves every step.
+        // Minimum color sizes for eglChooseConfig. 888 configs meet them too, so one query serves every step.
         private const val RED_SIZE = 5
         private const val GREEN_SIZE = 6
         private const val BLUE_SIZE = 5
@@ -186,7 +186,7 @@ class GlesConfigChooser @JvmOverloads constructor(
 
         private const val INITIAL_CONFIG_CAPACITY = 64
 
-        /** Stands in for a null config so it never matches; [Matcher.ANY] is never offered a null config. */
+        /** Stands in for a null config so it never matches. [Matcher.ANY] is never offered a null config. */
         private val NULL_CONFIG_SIZES = intArrayOf(-1, -1, -1, -1, -1, -1)
 
         private val COLOR_MATCHERS = listOf(Matcher.STRICT, Matcher.LOOSE_STENCIL, Matcher.LOOSE_DEPTH_AND_STENCIL)

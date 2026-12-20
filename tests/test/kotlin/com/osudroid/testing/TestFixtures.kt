@@ -32,7 +32,7 @@ class Page(id: Int, width: Int = 16, height: Int = width) :
 
 /**
  * Glyphs without a font file: visible glyphs are 20 pixels wide and 30 high (24 for 'i'), with an
- * advance of 22 (14 for 'i'); the space has no pixels and an advance of 12.
+ * advance of 22 (14 for 'i'). The space has no pixels and an advance of 12.
  */
 class FakeRasterizer : GlyphRasterizer {
     override val ascent: Float get() = -40f
@@ -75,7 +75,7 @@ class TestFontAndMasks(val font: Font, val masks: ShapeMasks)
 /**
  * Installs a [FakeRasterizer] font as the default font (see [installTestFont]) and shape masks for
  * [ShapeBatching], both on a glyph atlas of their own, at a raster scale of 1. Needs an installed GL
- * fake; [disposeTestFontAndMasks] undoes it.
+ * fake. [disposeTestFontAndMasks] undoes it.
  */
 fun installTestFontAndMasks(): TestFontAndMasks {
     FontManager.setRasterScale(1f)
@@ -100,7 +100,7 @@ fun disposeTestFontAndMasks(font: Font, masks: ShapeMasks) {
     FontManager.setRasterScale(1f)
 }
 
-/** A video backend that ignores every call; nothing is played. */
+/** A video backend that ignores every call. Nothing is played. */
 fun silentVideoBackend(): VideoBackend = object : VideoBackend {
     override val currentPositionMs = 0L
 

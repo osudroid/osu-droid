@@ -41,7 +41,7 @@ class TextureManagerAsyncTest {
         }
     }
 
-    /** A 2x2 pixel source; [failures] loads throw first, [nullPixels] makes it ask for the bitmap path. */
+    /** A 2x2 pixel source. [failures] loads throw first, [nullPixels] makes it ask for the bitmap path. */
     private class FakePixelSource(
         val seed: Int = 1,
         var failures: Int = 0,
@@ -104,7 +104,7 @@ class TextureManagerAsyncTest {
 
     private fun pixelUploads() = gl.subImageCalls().size
 
-    /** Runs the GL thread's part of [manager] until [texture] is uploaded; false after 5 seconds. */
+    /** Runs the GL thread's part of [manager] until [texture] is uploaded. False after 5 seconds. */
     private fun updateUntilLoaded(manager: TextureManager, texture: ITexture): Boolean {
         val deadline = System.nanoTime() + 5_000_000_000L
         while (System.nanoTime() < deadline) {
@@ -481,7 +481,7 @@ class TextureManagerAsyncTest {
 
     @Test
     fun uploadBudget_limitsUploadsPerFrame() {
-        // 16 bytes per texture; a budget of 20 bytes fits one upload per frame.
+        // 16 bytes per texture. A budget of 20 bytes fits one upload per frame.
         val manager = manager(uploadBytesPerFrame = 20)
         val textures = List(3) { atlas(manager, FakePixelSource(seed = it)) }
         textures.forEach { manager.loadTexture(it) }
@@ -511,7 +511,7 @@ class TextureManagerAsyncTest {
 
     @Test
     fun bytesInFlight_limitsPreparations() {
-        // Each 16x16 atlas is estimated at 1024 bytes; the limit allows one at a time (at least one always).
+        // Each 16x16 atlas is estimated at 1024 bytes. The limit allows one at a time (at least one always).
         val manager = manager(bytesInFlight = 1500)
         val textures = List(3) { atlas(manager, FakePixelSource(seed = it)) }
         textures.forEach { manager.loadTexture(it) }
@@ -578,7 +578,7 @@ class TextureManagerAsyncTest {
 
     @Test
     fun reloadLoaded_uploadsWithinBudget() {
-        // 16 bytes per texture; a budget of 20 bytes fits one upload per frame.
+        // 16 bytes per texture. A budget of 20 bytes fits one upload per frame.
         val manager = manager(uploadBytesPerFrame = 20)
         val textures = List(3) { atlas(manager, FakePixelSource(seed = it)) }
         loadAll(manager, *textures.toTypedArray())
@@ -622,7 +622,7 @@ class TextureManagerAsyncTest {
 
     @Test
     fun reloadLoaded_bytesInFlightLimitsPreparations() {
-        // Each 16x16 atlas is estimated at 1024 bytes; the limit allows one at a time.
+        // Each 16x16 atlas is estimated at 1024 bytes. The limit allows one at a time.
         val manager = manager(bytesInFlight = 1500)
         val textures = List(2) { atlas(manager, FakePixelSource(seed = it)) }
         loadAll(manager, *textures.toTypedArray())
@@ -802,7 +802,7 @@ class TextureManagerAsyncTest {
 
     @Test
     fun queuedLoad_isPreparedAndUploadedBeforeReload() {
-        // Each 16x16 atlas is estimated at 1024 bytes; the limit allows one preparation at a time.
+        // Each 16x16 atlas is estimated at 1024 bytes. The limit allows one preparation at a time.
         val manager = manager(bytesInFlight = 1500)
         val reloaded = atlas(manager, FakePixelSource(seed = 1))
         loadAll(manager, reloaded)
@@ -830,7 +830,7 @@ class TextureManagerAsyncTest {
 
     @Test
     fun reloadPreparation_notStartedWhileLoadsWait() {
-        // 1024 bytes per 16x16 atlas, 4096 per 32x32: the large load does not fit next to the small one; a small
+        // 1024 bytes per 16x16 atlas, 4096 per 32x32: the large load does not fit next to the small one. A small
         // re-preparation would, but must not take the room the waiting load needs.
         val manager = manager(bytesInFlight = 5000)
         val reloaded = atlas(manager, FakePixelSource(seed = 1))

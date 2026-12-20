@@ -113,7 +113,7 @@ class UIVideoSpriteTest {
         // Straight-alpha texture, so straight-alpha blending.
         assertTrue(gl.calls.toString(), gl.setsBlend(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA))
 
-        // Sprite order top-left, bottom-left, top-right, bottom-right; the sprite flips V, then the
+        // Sprite order top-left, bottom-left, top-right, bottom-right. The sprite flips V, then the
         // transform of the frame applies to those coordinates.
         val bytes = gl.lastProgramQuad()
         val stride = MeshRenderer.PROGRAM_VERTEX_SIZE_BYTES

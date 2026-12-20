@@ -1,7 +1,7 @@
 package org.andengine.graphics
 
 /**
- * Which buffers of the current target a draw clears first; see [DrawContext.clear].
+ * Which buffers of the current target a draw clears first. See [DrawContext.clear].
  */
 data class ClearBuffers(val color: Boolean, val depth: Boolean, val stencil: Boolean) {
 

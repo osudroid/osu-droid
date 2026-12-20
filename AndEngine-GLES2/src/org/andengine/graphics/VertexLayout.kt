@@ -35,7 +35,7 @@ class VertexAttribute(val location: Int, val format: VertexFormat, val offsetByt
 
 /**
  * How interleaved vertices are laid out in a vertex buffer: [strideBytes] per vertex and the
- * [attributes] read from each. Immutable; compared by content.
+ * [attributes] read from each. Immutable. Compared by content.
  */
 class VertexLayout(val strideBytes: Int, attributes: List<VertexAttribute>) {
 

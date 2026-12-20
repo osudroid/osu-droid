@@ -41,7 +41,7 @@ public class BitmapTextureAtlas extends TextureAtlas<IBitmapTextureAtlasSource> 
 
 	private final BitmapTextureFormat mBitmapTextureFormat;
 
-	/** Pixels loaded in the background for the next {@link #writeTextureToHardware()}; GL thread only. */
+	/** Pixels loaded in the background for the next {@link #writeTextureToHardware()}. GL thread only. */
 	private Pixels[] mPreparedPixels;
 
 	// ===========================================================
@@ -224,7 +224,7 @@ public class BitmapTextureAtlas extends TextureAtlas<IBitmapTextureAtlasSource> 
 		final boolean preMultipyAlpha = this.mTextureOptions.mPreMultiplyAlpha;
 		/* RGBA sources that deliver their bytes (in this atlas' variant) directly skip the bitmap conversion. */
 		final boolean uploadPixelsDirectly = this.uploadsPixelsDirectly();
-		/* Pixels loaded in the background are used once; a later reload loads anew. */
+		/* Pixels loaded in the background are used once. A later reload loads anew. */
 		final Pixels[] preparedPixels = this.mPreparedPixels;
 		this.mPreparedPixels = null;
 		/* Non alpha premultiplied bitmaps are loaded with ARGB_8888 and converted down manually. */
@@ -286,7 +286,7 @@ public class BitmapTextureAtlas extends TextureAtlas<IBitmapTextureAtlasSource> 
 	/**
 	 * Uploads the RGBA bytes of {@code pSource} as they are: the prepared ones at {@code pIndex} if
 	 * {@code pPreparedPixels} is given (a {@code null} entry means the source had none), else loaded now.
-	 * Premultiplied atlases take premultiplied bytes, the same memory the bitmap path uploads; all others
+	 * Premultiplied atlases take premultiplied bytes, the same memory the bitmap path uploads. All others
 	 * take straight ones.
 	 *
 	 * @return {@code false} if the source has no pixels of this atlas' variant, so the bitmap path loads it instead.

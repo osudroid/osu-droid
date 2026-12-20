@@ -13,7 +13,7 @@ enum class BlendFactor {
     OneMinusDstColor
 }
 
-/** Blend factors for the color and the alpha channel. Immutable; compared by content. */
+/** Blend factors for the color and the alpha channel. Immutable. Compared by content. */
 class BlendMode(
     val srcColor: BlendFactor,
     val dstColor: BlendFactor,
@@ -37,7 +37,7 @@ class BlendMode(
         @JvmField
         val Opaque = BlendMode(BlendFactor.One, BlendFactor.Zero, BlendFactor.One, BlendFactor.Zero)
 
-        /** Straight-alpha "over"; the destination alpha accumulates coverage. */
+        /** Straight-alpha "over". The destination alpha accumulates coverage. */
         @JvmField
         val Alpha = BlendMode(BlendFactor.SrcAlpha, BlendFactor.OneMinusSrcAlpha, BlendFactor.One, BlendFactor.OneMinusSrcAlpha)
 
@@ -74,7 +74,7 @@ enum class PrimitiveType { Triangles, TriangleStrip, Lines, LineStrip, Points, T
 /**
  * Everything fixed about a draw besides its resources: the [program], how vertices are read
  * ([layout]), blending ([blend] `null` = blending off), depth test ([depthTest] `null` = off),
- * depth writes, face culling and the primitive type. Immutable; build one per combination and
+ * depth writes, face culling and the primitive type. Immutable. Build one per combination and
  * reuse it, the render context skips the state changes when the same instance is set again.
  */
 class Pipeline(

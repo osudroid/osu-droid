@@ -13,7 +13,7 @@ import org.andengine.graphics.shape.ShapeBatching
 /**
  * A rectangle that renders a smooth horizontal alpha gradient using per-vertex colors.
  *
- * Batched as a quad with a color per corner; with depth testing or clearing, the per-vertex colors
+ * Batched as a quad with a color per corner. With depth testing or clearing, the per-vertex colors
  * of [GradientVBO] are drawn through the [MeshRenderer].
  *
  * @param fromAlpha  Alpha weight at the LEFT  edge (0–1).
@@ -26,7 +26,7 @@ class UIGradientBox(
 
     // Buffer lifecycle
 
-    // The batch needs no buffer; it is only built when the box cannot be batched (see canBatchShape()).
+    // The batch needs no buffer. It is only built when the box cannot be batched (see canBatchShape()).
     override fun onCreateBuffer(): GradientVBO? {
         if (canBatchShape()) {
             return null

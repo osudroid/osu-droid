@@ -12,7 +12,7 @@ import org.andengine.opengl.exception.GLESVersionUnsupportedException
  * in [samplerUnits] is set to its texture unit after every link. GL thread only.
  *
  * A program the driver cannot build throws [GLESVersionUnsupportedException], so players see the
- * unsupported device dialog instead of a raw crash; the driver log stays in its cause.
+ * unsupported device dialog instead of a raw crash. The driver log stays in its cause.
  */
 class GlesProgram(
     val vertexSource: String,
@@ -21,7 +21,7 @@ class GlesProgram(
     val samplerUnits: Map<String, Int> = emptyMap()
 ) : GpuProgram, GlesRestorable {
 
-    /** The GL program; 0 while there is none. */
+    /** The GL program. 0 while there is none. */
     var programId = 0
         private set
 
@@ -91,7 +91,7 @@ class GlesProgram(
         gl.glAttachShader(program, vertex)
         gl.glAttachShader(program, fragment)
         gl.glLinkProgram(program)
-        // Flagged for deletion; freed together with the program.
+        // Flagged for deletion. Freed together with the program.
         gl.glDeleteShader(vertex)
         gl.glDeleteShader(fragment)
 

@@ -32,7 +32,7 @@ class PlayableSprite(
     @JvmField
     val declarationIndex: Int = 0
 ) {
-    // The sprite's timelines as tracks for the per-frame evaluation; null where a property has no
+    // The sprite's timelines as tracks for the per-frame evaluation. Null where a property has no
     // commands. The EffectiveTimelines are only needed to build them.
     private val xTrack: FloatTrack?
     private val yTrack: FloatTrack?

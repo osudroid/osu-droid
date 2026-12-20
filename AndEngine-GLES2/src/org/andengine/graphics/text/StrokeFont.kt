@@ -32,7 +32,7 @@ open class StrokeFont(
     open val strokeColor: Int
         get() = mStrokeColorARGBPackedInt
 
-    /** True if only the stroke is drawn; the fill image exists anyway. */
+    /** True if only the stroke is drawn. The fill image exists anyway. */
     open val isStrokeOnly: Boolean
         get() = mStrokeOnly
 

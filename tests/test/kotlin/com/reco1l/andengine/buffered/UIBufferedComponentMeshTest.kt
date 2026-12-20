@@ -106,7 +106,7 @@ class UIBufferedComponentMeshTest {
         // The depth mask is off, as a mesh draw without depth writes leaves it.
         GlesBackend.state.depthMask(false)
         val box = depthMaskedBox { clearBuffers = ClearBuffers.Depth }
-        // A batched box is pending; the clear must not overtake it.
+        // A batched box is pending. The clear must not overtake it.
         val batched = UIBox().apply { setSize(5f, 5f); onHandleInvalidations() }
         batched.doDraw(drawContext, camera)
         assertTrue(QuadBatcher.hasPending)
@@ -206,7 +206,7 @@ class UIBufferedComponentMeshTest {
 
         component.doDraw(drawContext, camera)
 
-        // The buffer is drawn once through the mesh renderer; the component binds no state of its own.
+        // The buffer is drawn once through the mesh renderer. The component binds no state of its own.
         assertEquals(listOf("drawMesh"), component.calls)
         assertFalse(gl.calls.toString(), gl.calls.any { it.startsWith("glBindBuffer") || it.startsWith("glVertexAttribPointer") })
         assertFalse(GlesBackend.state.isDepthTestEnabled)

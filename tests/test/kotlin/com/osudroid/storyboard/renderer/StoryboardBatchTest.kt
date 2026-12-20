@@ -147,7 +147,7 @@ class StoryboardBatchTest {
             assertEquals(plain.v((corner + 2) % 4), flipped.v(corner), 0f)
         }
 
-        // A negative scale mirrors like a flip; together on one axis they cancel out.
+        // A negative scale mirrors like a flip. Together on one axis they cancel out.
         val negative = drawOne(sprite(10f, 20f).apply { scaleX = -1f })
         assertEquals(0.625f, negative.u(0), 0f)
         assertEquals(0.125f, negative.v(0), 0f)

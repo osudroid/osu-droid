@@ -176,12 +176,12 @@ void main() {
     // Local coordinates of the corners of [drawProgramQuad] in sprite buffer order.
     private val QUAD_LOCAL = floatArrayOf(0f, 0f, 0f, 1f, 1f, 0f, 1f, 1f)
 
-    // The vertices of [drawProgramQuad]; GL thread only.
+    // The vertices of [drawProgramQuad]. GL thread only.
     private val quadScratch = FloatArray(QUAD_VERTICES * PROGRAM_FLOATS)
 
     private const val TEXTURE_UNIT = 0
 
-    // Registered at the first draw; -1 until then, and for good when RenderStats has no free slot
+    // Registered at the first draw. -1 until then, and for good when RenderStats has no free slot
     // (RenderStats.count ignores -1).
     private var vertexCounter = -1
     private var vertexCounterRegistered = false
@@ -203,7 +203,7 @@ void main() {
         val name: String,
         /** Null for the kit of [drawProgram], whose program comes from the [MeshProgram]. */
         val shaders: Shaders?,
-        /** Sends the kit's own uniforms after its pipeline is set; null if it has none. */
+        /** Sends the kit's own uniforms after its pipeline is set. Null if it has none. */
         val applyUniforms: ((RenderContext, GpuProgram) -> Unit)? = null
     ) {
         var program: GpuProgram? = null
@@ -213,7 +213,7 @@ void main() {
         val pipelines = HashMap<BlendMode, Array<Pipeline?>>()
         var pipelineTotal = 0
 
-        /** Staging for the vertex upload; CPU memory, kept across [releaseResources]. */
+        /** Staging for the vertex upload. CPU memory, kept across [releaseResources]. */
         var staging: ByteBuffer? = null
 
         val capacityVertices: Int get() = (staging?.capacity() ?: 0) / vertexSize
@@ -237,21 +237,21 @@ void main() {
 
     private val savedState = IntArray(GlesStateCache.DRAW_STATE_SIZE)
 
-    /** Vertices the staging memory holds; 0 before the first draw. */
+    /** Vertices the staging memory holds. 0 before the first draw. */
     @JvmStatic
     val capacityVertices: Int get() = plain.capacityVertices
 
     private val kits = arrayOf(plain, textured, gradient, custom)
 
-    /** Number of cached pipelines, textured meshes included; those of [MeshProgram]s are counted there. */
+    /** Number of cached pipelines, textured meshes included. Those of [MeshProgram]s are counted there. */
     val pipelineCount: Int get() = kits.sumOf { it.pipelineTotal }
 
-    /** Vertices the staging memory of the textured meshes holds; 0 before the first one. */
+    /** Vertices the staging memory of the textured meshes holds. 0 before the first one. */
     @JvmStatic
     val texturedCapacityVertices: Int get() = textured.capacityVertices
 
     /**
-     * Index of the [RenderStats] counter "mesh.vertices"; -1 before the first draw or if no counter
+     * Index of the [RenderStats] counter "mesh.vertices". -1 before the first draw or if no counter
      * slot was free.
      */
     val vertexCounterIndex: Int get() = vertexCounter
@@ -261,7 +261,7 @@ void main() {
      * [positions] starting at [offset], transformed by the 2D part of the column-major model-view
      * [matrix], and all drawn with the ABGR packed color [rgba] (see [QuadBatcher.packColor]).
      * [projection] is the column-major 4x4 projection. [depthTest] is the depth compare function or
-     * null for no depth test; [depthWrite] whether the depth buffer is written.
+     * null for no depth test. [depthWrite] whether the depth buffer is written.
      */
     @JvmStatic
     fun draw(
@@ -656,7 +656,7 @@ void main() {
         }
     }
 
-    /** Disposes the GPU resources; the next draw creates them again. For shutdown and tests. */
+    /** Disposes the GPU resources. The next draw creates them again. For shutdown and tests. */
     @JvmStatic
     fun releaseResources() {
         for (kit in kits) {

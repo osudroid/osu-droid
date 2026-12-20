@@ -18,7 +18,7 @@ class SharedMeshProgram(
     fun get(): MeshProgram =
         program ?: MeshProgram(label, fragmentShader, uniforms, external).also { program = it }
 
-    /** Disposes the program, if it was created; the next [get] creates it again. */
+    /** Disposes the program, if it was created. The next [get] creates it again. */
     fun release() {
         program?.releaseResources()
         program = null

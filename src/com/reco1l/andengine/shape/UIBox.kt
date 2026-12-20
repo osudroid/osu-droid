@@ -53,7 +53,7 @@ open class UIBox : UIBufferedComponent<BoxVBO>(batchesShape = true) {
         requestNewBuffer()
     }
 
-    // The batch needs no buffer; it is only built when the box cannot be batched (see canBatchShape()).
+    // The batch needs no buffer. It is only built when the box cannot be batched (see canBatchShape()).
     override fun onCreateBuffer(): BoxVBO? {
 
         if (canBatchShape()) {

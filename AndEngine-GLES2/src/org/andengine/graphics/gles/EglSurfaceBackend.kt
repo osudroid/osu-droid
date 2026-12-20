@@ -130,7 +130,7 @@ class EglSurfaceBackend(private val configChooser: GlesConfigChooser) : SurfaceB
             EGL14.EGL_CONTEXT_LOST -> PresentResult.CONTEXT_LOST
             EGL14.EGL_BAD_SURFACE, EGL14.EGL_BAD_NATIVE_WINDOW -> PresentResult.SURFACE_LOST
             else -> {
-                // Any other swap failure leaves the surface unusable as well; the context is still intact.
+                // Any other swap failure leaves the surface unusable as well. The context is still intact.
                 Debug.w("eglSwapBuffers failed: " + errorString(error))
                 PresentResult.SURFACE_LOST
             }

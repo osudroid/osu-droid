@@ -307,7 +307,7 @@ class StoryboardPlaybackTest {
         val playable = playback.layers[StoryboardLayerType.Foreground]!![0]
         Assert.assertEquals(0.2f, playable.alpha, 1e-6f)
 
-        // A matching hit sound activates the trigger; a non-matching one does not.
+        // A matching hit sound activates the trigger. A non-matching one does not.
         playback.onHitSound(listOf(BankHitSampleInfo("hitwhistle", SampleBank.Soft)), 1000.0)
         playback.update(1000.0)
         Assert.assertEquals(0.2f, playable.alpha, 1e-6f)

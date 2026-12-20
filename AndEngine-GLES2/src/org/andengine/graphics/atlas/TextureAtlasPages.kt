@@ -13,7 +13,7 @@ import org.andengine.opengl.texture.region.TiledTextureRegion
 
 /**
  * Packs small images into shared [BitmapTextureAtlas] pages so that sprites using them share one
- * texture. Images are only accepted between [beginSession] and [endSession]; a page is never filled
+ * texture. Images are only accepted between [beginSession] and [endSession]. A page is never filled
  * after it was handed to the [TextureManager].
  *
  * Every region holds a reference on its page, [release] drops it and unloads the page with its last
@@ -73,7 +73,7 @@ class TextureAtlasPages @JvmOverloads constructor(
         synchronized(lock) { sessionDepth++ }
     }
 
-    /** Ends a session; the outermost one hands all pages filled since then to the [TextureManager]. */
+    /** Ends a session. The outermost one hands all pages filled since then to the [TextureManager]. */
     fun endSession() {
         synchronized(lock) {
             if (sessionDepth == 0) return
@@ -98,7 +98,7 @@ class TextureAtlasPages @JvmOverloads constructor(
         textureManager.loadTexture(page.atlas)
     }
 
-    // Pages are shared by options with the same filtering and alpha handling; wrapping is always clamped.
+    // Pages are shared by options with the same filtering and alpha handling. Wrapping is always clamped.
     private fun sameOptions(a: TextureOptions, b: TextureOptions): Boolean =
         a === b || a.mMinFilter == b.mMinFilter && a.mMagFilter == b.mMagFilter && a.mPreMultiplyAlpha == b.mPreMultiplyAlpha
 
@@ -130,7 +130,7 @@ class TextureAtlasPages @JvmOverloads constructor(
         return width.toLong() * height <= maxRegionArea
     }
 
-    /** Places every image on [packer], upright or, if allowed, turned; `null` if one does not fit. */
+    /** Places every image on [packer], upright or, if allowed, turned. `null` if one does not fit. */
     private fun placeAll(packer: AtlasPacker, sources: List<IBitmapTextureAtlasSource>): Array<AtlasSlot>? {
         val slots = arrayOfNulls<AtlasSlot>(sources.size)
         for (i in sources.indices) {
@@ -144,7 +144,7 @@ class TextureAtlasPages @JvmOverloads constructor(
         return slots as Array<AtlasSlot>
     }
 
-    /** Puts all of [sources] on one page and returns their regions; `null` if they cannot be placed. Holds [lock]. */
+    /** Puts all of [sources] on one page and returns their regions. `null` if they cannot be placed. Holds [lock]. */
     private fun place(sources: List<IBitmapTextureAtlasSource>, options: TextureOptions): List<TextureRegion>? {
         if (sessionDepth == 0 || sources.isEmpty()) return null
         if (options.mWrapS != CLAMPED.mWrapS || options.mWrapT != CLAMPED.mWrapT) return null
@@ -198,9 +198,9 @@ class TextureAtlasPages @JvmOverloads constructor(
     }
 
     /**
-     * Returns `true` if [region] lies on a page of this instance; the caller must then not unload its
+     * Returns `true` if [region] lies on a page of this instance. The caller must then not unload its
      * texture itself. The first release of a region drops its page reference, unloading the page when it
-     * was the last one; further releases (aliases, copies) change nothing.
+     * was the last one. Further releases (aliases, copies) change nothing.
      */
     fun release(region: TextureRegion): Boolean {
         synchronized(lock) {
@@ -214,7 +214,7 @@ class TextureAtlasPages @JvmOverloads constructor(
         }
     }
 
-    /** Releases every tile of [tiled] like [release]; `true` if they lie on pages of this instance. */
+    /** Releases every tile of [tiled] like [release]. `true` if they lie on pages of this instance. */
     fun release(tiled: ITiledTextureRegion): Boolean {
         var ours = false
         for (i in 0 until tiled.tileCount) {
@@ -231,7 +231,7 @@ class TextureAtlasPages @JvmOverloads constructor(
     companion object {
         private val CLAMPED = TextureOptions.BILINEAR
 
-        /** `GL_MAX_TEXTURE_SIZE` of the current context, published by the renderer; 0 while unknown. */
+        /** `GL_MAX_TEXTURE_SIZE` of the current context, published by the renderer. 0 while unknown. */
         @Volatile
         @JvmStatic
         var deviceMaxTextureSize: Int = 0

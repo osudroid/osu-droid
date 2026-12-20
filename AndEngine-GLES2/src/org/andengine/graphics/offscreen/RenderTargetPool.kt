@@ -33,7 +33,7 @@ object RenderTargetPool {
     /** Sizes are rounded up to a multiple of this. */
     const val SIZE_STEP = 256
 
-    /** Returned targets kept for reuse; more are disposed. */
+    /** Returned targets kept for reuse. More are disposed. */
     const val MAX_FREE = 6
 
     /** Frames after which an unused lease is taken back. */
@@ -70,7 +70,7 @@ object RenderTargetPool {
         return RenderTargetLease(target).also { leases.add(it) }
     }
 
-    /** Gives the target of [lease] back for reuse; does nothing for a lease no longer valid. */
+    /** Gives the target of [lease] back for reuse. Does nothing for a lease no longer valid. */
     @JvmStatic
     fun release(lease: RenderTargetLease) {
         if (!lease.isValid) return

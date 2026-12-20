@@ -392,7 +392,7 @@ class TextureAtlasPagesTest {
         assertSame(a.texture, b.texture)
         assertFalse(a.isRotated)
         assertTrue(b.isRotated)
-        // The region keeps the image's own size; on the page it lies on its side.
+        // The region keeps the image's own size. On the page it lies on its side.
         assertEquals(20f, b.width)
         assertEquals(50f, b.height)
         assertEquals(50f, (b.u2 - b.u) * 64f, 1e-4f)
@@ -450,7 +450,7 @@ class TextureAtlasPagesTest {
         val atlas = pages(pageSize = 64, maxRegion = 64)
         atlas.beginSession()
         val first = atlas.add(source(40, 40), TextureOptions.BILINEAR)!!
-        // Only one 16x40 tile still fits beside the first image; the set must not be split.
+        // Only one 16x40 tile still fits beside the first image. The set must not be split.
         val tiled = atlas.addTiled(listOf(source(16, 40), source(16, 40), source(16, 40)), TextureOptions.BILINEAR)!!
 
         // The open page is handed over at once, the new one at the end of the session.

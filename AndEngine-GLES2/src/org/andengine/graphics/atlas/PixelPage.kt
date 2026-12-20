@@ -8,7 +8,7 @@ import org.andengine.graphics.texture.Pixels
  * atlas page or a single image with an extruded border. Texels no image covers stay 0, 0, 0, 0.
  *
  * The block lives in one direct buffer that is allocated here and only referenced by this page and
- * the [Pixels] from [toPixels]; it is freed with them, so a page is meant to be built, uploaded and
+ * the [Pixels] from [toPixels]. It is freed with them, so a page is meant to be built, uploaded and
  * dropped, not kept. After [release], [put] and [toPixels] throw.
  */
 class PixelPage(val width: Int, val height: Int) {
@@ -87,7 +87,7 @@ class PixelPage(val width: Int, val height: Int) {
         return Pixels(width, height, data)
     }
 
-    /** Drops this page's reference to its buffer; [Pixels] taken before keep it alive until they are dropped. */
+    /** Drops this page's reference to its buffer. [Pixels] taken before keep it alive until they are dropped. */
     fun release() {
         buffer = null
     }

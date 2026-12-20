@@ -12,7 +12,7 @@ sealed class TextureResolution {
     /** Load the bundled asset "gfx/[assetFileName]". The caller also has to parse its frame index. */
     data class FromDefaultAsset(val assetFileName: String) : TextureResolution()
 
-    /** Unload the texture if it was previously loaded; nothing provides it anymore. */
+    /** Unload the texture if it was previously loaded. Nothing provides it anymore. */
     object Unload : TextureResolution()
 }
 

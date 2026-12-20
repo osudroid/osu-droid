@@ -8,12 +8,12 @@ import java.nio.LongBuffer
 
 /**
  * The OpenGL ES 2.0 and 3.0 API: every function of [android.opengl.GLES20] and [android.opengl.GLES30],
- * mirrored one to one with the same names, overloads and parameters. Constants are not mirrored; callers
+ * mirrored one to one with the same names, overloads and parameters. Constants are not mirrored. Callers
  * use `GLES30.GL_*`.
  *
  * State the engine caches (current program, bound buffers, vertex array, textures, samplers and
  * framebuffer, blend, depth and cull state, enable flags, viewport, scissor ...) must be changed through
- * [GlesBackend.state] ([GlesStateCache]); calling these functions directly for it leaves the cache stale.
+ * [GlesBackend.state] ([GlesStateCache]). Calling these functions directly for it leaves the cache stale.
  */
 interface GL30 {
     // OpenGL ES 2.0

@@ -28,7 +28,7 @@ class UIVideoSprite(
     // External (OES) texture drawn through its own program, never through the quad batch.
     override val isBatchable: Boolean get() = false
 
-    // The external view of the texture; the same instance for as long as the texture lives.
+    // The external view of the texture. The same instance for as long as the texture lives.
     private val externalView = BatchTexture.externalOf(texture)
 
     init {
@@ -150,7 +150,7 @@ class UIVideoSprite(
 
         private const val QUAD_VERTICES = 4
 
-        // The transformed u, v pairs in sprite buffer order; GL thread only, shared by all video sprites.
+        // The transformed u, v pairs in sprite buffer order. GL thread only, shared by all video sprites.
         private val uvScratch = FloatArray(QUAD_VERTICES * 2)
 
         // The frame tinted by the draw color, straight alpha (blended as the texture options ask).
@@ -176,7 +176,7 @@ void main() {
         @JvmStatic
         fun isSupported(): Boolean = GlesBackend.hasCaps && GlesBackend.caps.hasExternalTextureEssl3
 
-        /** Disposes the shared GL program; the next draw creates it again. Tests call it to reset between cases. */
+        /** Disposes the shared GL program. The next draw creates it again. Tests call it to reset between cases. */
         @JvmStatic
         fun releaseProgram() = program.release()
     }

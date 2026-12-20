@@ -80,7 +80,7 @@ class QualityBitmapSourcePixelTest {
         val preloaded = checkNotNull(source.onLoadPixels())
         assertEquals(listOf(9, 8, 7, 255), pixelAt(preloaded, 2, 2))
 
-        // The preload is used up; later loads read the file again.
+        // The preload is used up. Later loads read the file again.
         assertNull(source.onLoadPixels())
         assertNull(source.onLoadBitmap(Bitmap.Config.ARGB_8888))
     }
@@ -91,7 +91,7 @@ class QualityBitmapSourcePixelTest {
         val source = QualityFileBitmapSource(file)
         assertTrue(source.preload())
 
-        // A premultiplied atlas loads through the bitmap path; the pending pixels must not get in the way.
+        // A premultiplied atlas loads through the bitmap path. The pending pixels must not get in the way.
         val bitmap = checkNotNull(source.onLoadBitmap(Bitmap.Config.ARGB_8888))
         assertEquals(3, bitmap.width)
         assertEquals(Color.rgb(9, 8, 7), bitmap.getPixel(1, 1))

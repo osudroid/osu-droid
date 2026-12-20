@@ -20,7 +20,7 @@ interface GlesRestorable {
 
 /**
  * Strongly holds every [GlesRestorable] and replays them on a new context. Register/unregister may
- * happen on any thread; [restoreAll] runs on the GL thread.
+ * happen on any thread. [restoreAll] runs on the GL thread.
  */
 class GlesResourceRegistry {
 
@@ -29,7 +29,7 @@ class GlesResourceRegistry {
     /** The number of registered resources, read by tests. */
     val size: Int get() = synchronized(entries) { entries.size }
 
-    /** Adds [r]; registering the same object again is ignored, so it is restored only once. */
+    /** Adds [r]. Registering the same object again is ignored, so it is restored only once. */
     fun register(r: GlesRestorable) {
         synchronized(entries) {
             for (i in entries.indices) {

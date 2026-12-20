@@ -88,7 +88,7 @@ class TextureStore {
     fun clearFrameCounts() = frameCounts.clear()
 
     /**
-     * Forgets every entry. Atlas regions give back their page reference; textures of their own are
+     * Forgets every entry. Atlas regions give back their page reference. Textures of their own are
      * left loaded.
      */
     fun clear() {

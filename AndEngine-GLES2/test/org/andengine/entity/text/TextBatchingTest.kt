@@ -113,7 +113,7 @@ class TextBatchingTest {
         val v = gl.lastVertices()
         assertEquals(2, quads())
         val letter = font.getLetter('a')
-        // The fill comes first; the outline goes on top, with its own atlas position and the stroke color.
+        // The fill comes first. The outline goes on top, with its own atlas position and the stroke color.
         assertEquals(letter.mGlyph!!.u, v.getFloat(at(0) + 8), 0f)
         assertEquals(letter.mGlyph!!.v, v.getFloat(at(0) + 12), 0f)
         assertEquals(listOf(255, 0, 0, 255), color(v, 0))

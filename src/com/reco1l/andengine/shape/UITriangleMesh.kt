@@ -33,7 +33,7 @@ class UITriangleMesh : UIComponent() {
     var clearBuffers = ClearBuffers.None
 
     /**
-     * The blend mode of the mesh; null draws with the one of the parent mesh or buffered component.
+     * The blend mode of the mesh. Null draws with the one of the parent mesh or buffered component.
      */
     var blendMode: BlendMode? = UIBufferedComponent.DEFAULT_BLEND
 
@@ -73,7 +73,7 @@ class UITriangleMesh : UIComponent() {
     /**
      * Sets the colors (RGBA) of a mesh with [hasVertexWeights], at the start and at the end of the
      * gradient range (see [setGradientRange]). Both are multiplied with the color of the mesh (and
-     * of its ancestors); white for both draws the mesh in its color alone.
+     * of its ancestors). White for both draws the mesh in its color alone.
      */
     fun setGradient(
         fromRed: Float, fromGreen: Float, fromBlue: Float, fromAlpha: Float,
@@ -91,7 +91,7 @@ class UITriangleMesh : UIComponent() {
 
     /**
      * Sets the weights over which the gradient goes from its first to its second color, 0 to 1 by
-     * default; outside of them the nearer color is kept.
+     * default. Outside of them the nearer color is kept.
      */
     fun setGradientRange(start: Float, end: Float) {
         gradientStart = start
@@ -101,7 +101,7 @@ class UITriangleMesh : UIComponent() {
 
     /**
      * Sets the depth of a mesh with [hasVertexWeights] at weight 0 and at weight 1, in normalized
-     * device coordinates (-1 nearest, 1 farthest); between them it is mixed by the weight. With a
+     * device coordinates (-1 nearest, 1 farthest). Between them it is mixed by the weight. With a
      * depth test, the parts nearer to weight [to] then win where the mesh overlaps itself.
      */
     fun setDepthRange(from: Float, to: Float) {
@@ -152,7 +152,7 @@ class UITriangleMesh : UIComponent() {
             }
         }
 
-        // The mesh renderer restores the state it found; disable the depth test after drawing so
+        // The mesh renderer restores the state it found. Disable the depth test after drawing so
         // subsequent entities (sprites, circles, etc.) are not accidentally tested against values we wrote.
         if (depthState.test != null) {
             drawContext.disableDepthTest()

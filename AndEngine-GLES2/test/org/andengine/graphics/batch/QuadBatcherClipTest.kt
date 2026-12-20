@@ -217,7 +217,7 @@ class QuadBatcherClipTest {
         val enable = gl.calls.indexOf("glEnable(${GLES20.GL_SCISSOR_TEST})")
         assertTrue(gl.calls.toString(), scissor in 0 until draw)
         assertTrue(gl.calls.toString(), enable in 0 until draw)
-        // The corners are not moved; the GPU cuts them.
+        // The corners are not moved. The GPU cuts them.
         val b = gl.lastVertices()
         assertEquals(110f, b.x(0) + b.x(2) - 110f, 1e-3f)
         assertTrue(b.x(3) < 100f)

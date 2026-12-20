@@ -19,7 +19,7 @@ object GlesPlaceholderTexture : GlesRestorable {
     private var textureId = 0
     private var registered = false
 
-    /** The GL texture id; creates the texture in the current context if needed. */
+    /** The GL texture id. Creates the texture in the current context if needed. */
     val id: Int
         get() {
             if (textureId == 0) create()

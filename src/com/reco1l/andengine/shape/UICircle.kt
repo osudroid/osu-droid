@@ -88,7 +88,7 @@ open class UICircle : UIBufferedComponent<CircleVertexBuffer>(batchesShape = tru
         val batchLineWidth = ShapeBatching.lineWidthFromPixels(lineWidth)
 
         QuadBatcher.setProjection(gl.projectionGLMatrix)
-        // Full circles use the ring band, which lies inside the radius; partial outlines follow a line
+        // Full circles use the ring band, which lies inside the radius. Partial outlines follow a line
         // strip centered on the radius. An outline whose portion reaches exactly a full circle therefore
         // switches between the two looks.
         if (isFullCircle()) {
@@ -111,7 +111,7 @@ open class UICircle : UIBufferedComponent<CircleVertexBuffer>(batchesShape = tru
         }
     }
 
-    // The batch needs no buffer; it is only built when the circle cannot be batched (see canBatchShape()).
+    // The batch needs no buffer. It is only built when the circle cannot be batched (see canBatchShape()).
     override fun onCreateBuffer(): CircleVertexBuffer? {
 
         if (canBatchShape()) {

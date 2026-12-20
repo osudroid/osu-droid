@@ -14,7 +14,7 @@ class RecordingGL : NoOpGL32() {
     var extensionsString: String? = ""
     var rendererString: String? = "RecordingGL"
     val intValues: MutableMap<Int, Int> = HashMap()
-    /** Values returned by [glGetQueryObjectuiv], keyed by `pname`; 0 when absent. */
+    /** Values returned by [glGetQueryObjectuiv], keyed by `pname`. 0 when absent. */
     val queryValues: MutableMap<Int, Int> = HashMap()
     /** The bytes of every non-null [glBufferData] upload, in call order. */
     val bufferDataBytes: MutableList<ByteArray> = ArrayList()
@@ -31,14 +31,14 @@ class RecordingGL : NoOpGL32() {
     val vertexUploads: MutableList<ByteArray> = ArrayList()
     /** The 16 values of every [glUniformMatrix4fv] call, in call order. */
     val uniformMatrices: MutableList<FloatArray> = ArrayList()
-    /** `GL_COMPILE_STATUS` and info log of every shader; set the status to 0 to fail compilation. */
+    /** `GL_COMPILE_STATUS` and info log of every shader. Set the status to 0 to fail compilation. */
     var shaderCompileStatus = 1
     var shaderInfoLog = ""
-    /** `GL_LINK_STATUS` and info log of every program; set the status to 0 to fail linking. */
+    /** `GL_LINK_STATUS` and info log of every program. Set the status to 0 to fail linking. */
     var programLinkStatus = 1
     var programInfoLog = ""
 
-    /** Codes returned by [glGetError], first in first out; `GL_NO_ERROR` (0) once empty. */
+    /** Codes returned by [glGetError], first in first out. `GL_NO_ERROR` (0) once empty. */
     val errorQueue: ArrayDeque<Int> = ArrayDeque()
 
     /** Makes [glGenBuffers] throw, to simulate a failing buffer creation. */
@@ -259,7 +259,7 @@ class RecordingGL : NoOpGL32() {
         calls += "glDeleteQueries($n,buf,$offset)"
     }
 
-    /** `buf` for bytes (or none); `ints`/`shorts` for pixels converted from a bitmap into an int or short buffer. */
+    /** `buf` for bytes (or none). `ints`/`shorts` for pixels converted from a bitmap into an int or short buffer. */
     private fun pixelsToken(pixels: Buffer?) = when (pixels) {
         is IntBuffer -> "ints"
         is ShortBuffer -> "shorts"

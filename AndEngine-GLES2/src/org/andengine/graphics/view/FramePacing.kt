@@ -5,7 +5,7 @@ import kotlin.math.max
 
 /**
  * Frame pacing settings shared between the owner of a render thread and the thread itself.
- * Every field may be written from any thread; the render thread picks the changes up between frames.
+ * Every field may be written from any thread. The render thread picks the changes up between frames.
  */
 class FramePacing {
 

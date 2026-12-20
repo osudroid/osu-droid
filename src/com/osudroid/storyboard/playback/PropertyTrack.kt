@@ -20,7 +20,7 @@ abstract class PropertyTrack(timeline: CommandTimeline<*>) {
     protected val endTimes = DoubleArray(size)
     protected val easings: Array<Easing> = Array(size) { timeline[it].easing }
 
-    // Index of the command in effect at the last evaluated time; -1 before the first command.
+    // Index of the command in effect at the last evaluated time. -1 before the first command.
     private var cursor = -1
 
     // The last evaluated value holds for times in [constantFrom, constantUntil).
@@ -139,7 +139,7 @@ abstract class PropertyTrack(timeline: CommandTimeline<*>) {
     }
 }
 
-/** A float property; before its first command it takes the first command's start value. */
+/** A float property. Before its first command it takes the first command's start value. */
 class FloatTrack(timeline: CommandTimeline<Float>) : PropertyTrack(timeline) {
 
     private val startValues = FloatArray(size)
@@ -171,7 +171,7 @@ class FloatTrack(timeline: CommandTimeline<Float>) : PropertyTrack(timeline) {
     }
 }
 
-/** A color property; before its first command it takes the first command's start color. */
+/** A color property. Before its first command it takes the first command's start color. */
 class ColorTrack(timeline: CommandTimeline<StoryboardColor>) : PropertyTrack(timeline) {
 
     // Red, green and blue of the start and end colors, three floats per command.

@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicReference
 /**
  * A texture that plays a muted video through a `SurfaceTexture`: its hardware id is a `GL_TEXTURE_EXTERNAL_OES`
  * texture, drawn through an external program of the GL core (see `BatchTexture.externalOf`). ExoPlayer plays it
- * first; if ExoPlayer cannot show it, an FFmpeg player takes over.
+ * first. If ExoPlayer cannot show it, an FFmpeg player takes over.
  *
  * [play], [pause], [seekTo] and [setPlaybackSpeed] must be called from the main looper.
  *

@@ -24,7 +24,7 @@ class TextureData(val width: Int, val height: Int, val format: TextureFormat, va
 
 /**
  * Supplies the content of a texture, at creation and again after the GPU context was lost.
- * Returning `null` means the content is not available; the backend then shows a placeholder.
+ * Returning `null` means the content is not available. The backend then shows a placeholder.
  */
 fun interface TextureSource {
     fun load(): TextureData?
@@ -39,7 +39,7 @@ interface Texture : GpuResource {
     val format: TextureFormat
 
     /**
-     * Writes [data] into [layer] at ([x], [y]); [data] must have this texture's [format]. A
+     * Writes [data] into [layer] at ([x], [y]). [data] must have this texture's [format]. A
      * successful upload also ends the placeholder a failed [TextureSource] put in place, so the
      * texture shows its own content again (the parts not written stay as they were).
      */

@@ -318,7 +318,7 @@ class PixelSourceUploadTest {
         val buffer = ByteBuffer.allocate(bitmap.rowBytes * bitmap.height)
         bitmap.copyPixelsToBuffer(buffer)
         val bytes = buffer.array()
-        // The host graphics library stores B, G, R, A; a device stores R, G, B, A.
+        // The host graphics library stores B, G, R, A. A device stores R, G, B, A.
         val probe = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
         probe.setPixel(0, 0, Color.RED)
         val probeBytes = ByteBuffer.allocate(4)

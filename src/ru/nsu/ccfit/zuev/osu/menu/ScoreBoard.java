@@ -115,7 +115,7 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                     Log.e("Scoreboard", "Failed to load scores from online.", e);
 
                     if (isActive()) {
-                        // setText modifies VBO-backed data; must be called from the update thread.
+                        // setText modifies VBO-backed data. Must be called from the update thread.
                         Execution.updateThread(() -> loadingText.setText("Cannot load scores"));
                     }
                     return;
@@ -126,7 +126,7 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                 }
 
                 final String failMessage = OnlineManager.getInstance().getFailMessage();
-                // setText modifies VBO-backed data; must be called from the update thread.
+                // setText modifies VBO-backed data. Must be called from the update thread.
                 Execution.updateThread(() -> loadingText.setText(failMessage));
 
                 boolean isPPScoringMode = currentScoringMode == BeatmapLeaderboardScoringMode.PP;

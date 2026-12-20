@@ -221,7 +221,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
     }
 
     /**
-     * Whether texture loads are still pending once everything else is ready ([isOtherwiseReady]); gives up
+     * Whether texture loads are still pending once everything else is ready ([isOtherwiseReady]). Gives up
      * after [MainActivity.TEXTURE_WAIT_TIMEOUT_MS] of waiting.
      */
     private fun isWaitingForTextures(isOtherwiseReady: Boolean): Boolean {

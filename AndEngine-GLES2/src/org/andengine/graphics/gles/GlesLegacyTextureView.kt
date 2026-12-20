@@ -5,7 +5,7 @@ import org.andengine.graphics.Texture
 import org.andengine.graphics.TextureData
 import org.andengine.graphics.TextureFormat
 
-/** Supplies the current GL id of a texture owned by legacy code; read at every bind. */
+/** Supplies the current GL id of a texture owned by legacy code. Read at every bind. */
 fun interface LegacyTextureIdProvider {
 
     /** The GL texture id, or 0 or less while the texture is not on the GPU. */
@@ -41,7 +41,7 @@ class GlesLegacyTextureView(
             return if (id > 0) id else GlesPlaceholderTexture.id
         }
 
-    /** Only marks the view as unusable; the legacy texture is not affected. */
+    /** Only marks the view as unusable. The legacy texture is not affected. */
     override var isDisposed = false
         private set
 

@@ -268,11 +268,11 @@ class StoryboardTexturePool @JvmOverloads constructor(
 
     /**
      * A [width]x[height] image composed of the image [files], each with its top-left corner at
-     * ([xs], [ys]). Files that cannot be decoded become a 1x1 red pixel; texels no file covers are
+     * ([xs], [ys]). Files that cannot be decoded become a 1x1 red pixel. Texels no file covers are
      * transparent. Nothing is kept between loads: every load decodes the files again.
      *
      * On a straight-alpha atlas the files are decoded without premultiplication ([decode]) and
-     * composed as bytes ([onLoadPixels]); a single file that fills the whole image is delivered as
+     * composed as bytes ([onLoadPixels]). A single file that fills the whole image is delivered as
      * decoded, without a copy. [onLoadBitmap] composes the files on a canvas instead.
      */
     class FileImageSource(
@@ -299,7 +299,7 @@ class StoryboardTexturePool @JvmOverloads constructor(
 
                     if (image == null) {
                         if (isDecodable(files[i])) {
-                            // decode() could not give straight pixels for this file; fall back to the bitmap path
+                            // decode() could not give straight pixels for this file. Fall back to the bitmap path
                             // (canvas composition).
                             return null
                         }

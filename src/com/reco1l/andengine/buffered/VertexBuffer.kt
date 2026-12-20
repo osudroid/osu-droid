@@ -17,7 +17,7 @@ abstract class VertexBuffer(
 
 
     /**
-     * The primitive the vertices are drawn as for [entity]; [drawTopology] unless a buffer depends
+     * The primitive the vertices are drawn as for [entity]. [drawTopology] unless a buffer depends
      * on the entity's state.
      */
     open fun topology(entity: UIBufferedComponent<*>): PrimitiveType = drawTopology

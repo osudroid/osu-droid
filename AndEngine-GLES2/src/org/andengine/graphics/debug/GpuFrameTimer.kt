@@ -12,7 +12,7 @@ import org.andengine.graphics.GraphicsDevice
  * themselves after a context loss.
  *
  * All methods must be called on the GL thread, except [invalidate]. Devices without timer queries
- * report [isSupported] = `false`; nothing is created and every call is a no-op.
+ * report [isSupported] = `false`. Nothing is created and every call is a no-op.
  */
 class GpuFrameTimer(private val device: GraphicsDevice) {
 
@@ -114,7 +114,7 @@ class GpuFrameTimer(private val device: GraphicsDevice) {
         return sum
     }
 
-    /** Releases the queries; the timer must not be used afterwards. */
+    /** Releases the queries. The timer must not be used afterwards. */
     fun dispose() {
         for (i in 0 until RING_SIZE) {
             queries[i]?.dispose()

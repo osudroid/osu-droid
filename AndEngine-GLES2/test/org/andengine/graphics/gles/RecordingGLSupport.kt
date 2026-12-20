@@ -57,7 +57,7 @@ fun RecordingGL.bitmapUploads(): List<String> = calls.filter { it.startsWith("gl
     "bitmap(${args[2]},${args[3]},${args[4]},${args[5]})"
 }
 
-/** The index of [call] in the recorded calls; fails if it was not made. */
+/** The index of [call] in the recorded calls. Fails if it was not made. */
 fun RecordingGL.indexOfCall(call: String): Int {
     val index = calls.indexOf(call)
     assertTrue("$call missing in $calls", index >= 0)

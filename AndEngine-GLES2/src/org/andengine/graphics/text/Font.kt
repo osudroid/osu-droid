@@ -35,7 +35,7 @@ open class Font @JvmOverloads constructor(
     private val mMetrics = GlyphMetrics()
     private var mPixels: ByteBuffer? = null
 
-    /** The gap between the lines; glyphs are laid out without one. */
+    /** The gap between the lines. Glyphs are laid out without one. */
     open val leading: Float
         get() = 0f
 
