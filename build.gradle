@@ -49,6 +49,18 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.newDataInputStream())
 }
 
+// What the port to Verktex leaves out of the build (docs/plans/verktex-port.md, step 1.1).
+def oldEngineSources = [
+    'com/reco1l/andengine/**',
+    'com/rian/andengine/**',
+    'com/edlplan/andengine/TextureHelper.java',
+    'com/edlplan/andengine/TriangleRenderer.java',
+]
+def oldEngineTests = [
+    'org/anddev/**',
+    'com/reco1l/andengine/**',
+]
+
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
@@ -139,11 +151,17 @@ android {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['src']
             kotlin.srcDirs = ['src']
+            // The engine layers over AndEngine, replaced by Verktex. They stay in the repository until the
+            // port is done (docs/plans/verktex-port.md), but they're no longer compiled.
+            java.exclude oldEngineSources
+            kotlin.exclude oldEngineSources
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
             jniLibs.srcDirs = ['libs']
         }
         test.setRoot("$projectDir/tests/test")
+        test.java.exclude oldEngineTests
+        test.kotlin.exclude oldEngineTests
 
         // We need to add the Room schemas not as a *test* resource, but as a build asset.
         // See https://github.com/robolectric/robolectric/issues/3928#issuecomment-395309991 for more details.
@@ -192,9 +210,9 @@ androidComponents {
 }
 
 dependencies {
-    implementation project(':AndEngine')
-    implementation project(':LibBASS')
-    implementation project(':FFmpeg')
+    // The engine, an included build (see settings.gradle). It brings BASS, ExoPlayer and FFmpeg, which
+    // replace :LibBASS, :FFmpeg and the game's own ExoPlayer.
+    implementation 'com.reco1l.verktex:shared'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.1'
@@ -228,8 +246,6 @@ dependencies {
         exclude group: 'org.json', module: 'json'
     }
 
-    // Video playback
-    implementation "androidx.media3:media3-exoplayer:1.11.1"
 
     // Room
     implementation "androidx.room:room-runtime:$room_version"

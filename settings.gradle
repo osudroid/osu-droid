@@ -13,4 +13,5 @@ if (!verktexProperties.exists() && gameProperties.exists()) {
 
 includeBuild('verktex')
 
-include ':AndEngine', ':LibBASS', ':FFmpeg'
+// AndEngine/, LibBASS/ and FFmpeg/ stay in the repository until the port to Verktex is done (see
+// docs/plans/verktex-port.md), but they're no longer built: Verktex replaces them.
