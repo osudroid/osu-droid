@@ -10,6 +10,7 @@ import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.data.Background;
 import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.data.ScaleType;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.ui.text.Text;
 
@@ -40,6 +41,7 @@ public class LoadingScreen {
             final Sprite menuBg = new Sprite(tex);
             menuBg.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
             menuBg.setSize(Config.getRES_WIDTH(), height);
+            menuBg.setScaleType(ScaleType.Stretch);
             scene.plusAssign(menuBg);
         } else {
             scene.setBackground(new Background.Color(new Color3(70 / 255f, 129 / 255f, 252 / 255f).alpha(1f)));
@@ -49,6 +51,7 @@ public class LoadingScreen {
                 .getTexture("loading-title");
         final Sprite loadingTitle = new Sprite(loadingTexture);
         loadingTitle.setSize(Config.getRES_WIDTH(), loadingTexture.getDisplayHeight());
+        loadingTitle.setScaleType(ScaleType.Stretch);
         scene.plusAssign(loadingTitle);
 
         logText = ResourceManager.getInstance().getFont("logFont").createText("");

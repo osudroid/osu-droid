@@ -57,6 +57,8 @@ def oldEngineSources = [
     'com/edlplan/andengine/TriangleRenderer.java',
     // Unused, replaced by Verktex's TextButton.
     'ru/nsu/ccfit/zuev/osu/helper/TextButton.java',
+    // Unused base of the old slider body, which is a Verktex container now.
+    'com/edlplan/osu/support/slider/AbstractSliderBody.java',
     // AndEngine bitmap sources, replaced by Verktex's texture stores (Provider.createTextureSource).
     'ru/nsu/ccfit/zuev/osu/helper/QualityAssetBitmapSource.java',
     'ru/nsu/ccfit/zuev/osu/helper/QualityFileBitmapSource.java',

@@ -1,18 +1,14 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
-import org.anddev.andengine.entity.IEntity;
-import org.anddev.andengine.entity.modifier.DelayModifier;
-import org.anddev.andengine.entity.modifier.FadeInModifier;
-import org.anddev.andengine.entity.modifier.FadeOutModifier;
-import org.anddev.andengine.entity.modifier.IEntityModifier;
-import org.anddev.andengine.entity.modifier.MoveXModifier;
-import org.anddev.andengine.entity.modifier.ParallelEntityModifier;
-import org.anddev.andengine.entity.modifier.SequenceEntityModifier;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-import org.anddev.andengine.util.modifier.IModifier;
-import org.anddev.andengine.util.modifier.ease.EaseSineOut;
+import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
+
+import com.osudroid.ui.PositionTransforms;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.math.Easing;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.container.Container;
+
+import kotlin.Unit;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,11 +38,10 @@ public class ComboBurst {
         this.bottomY = bottomY;
         breakCombo();
 
-        TextureRegion globalTex = ResourceManager.getInstance().getTexture("comboburst");
+        Texture.Region globalTex = ResourceManager.getInstance().getTexture("comboburst");
         if (globalTex != null) {
-            Sprite sprite = new Sprite(0, 0, globalTex);
+            Sprite sprite = new Sprite(globalTex);
             sprite.setAlpha(0f);
-            sprite.setIgnoreUpdate(true);
             comboBursts.add(sprite);
         }
         BassSoundProvider sound = ResourceManager.getInstance().getSound("comboburst");
@@ -54,11 +49,10 @@ public class ComboBurst {
             comboBurstVocals.add(sound);
         }
         for (int i = 0; i < 10; i++) {
-            TextureRegion tex = ResourceManager.getInstance().getTexture("comboburst-" + i);
+            Texture.Region tex = ResourceManager.getInstance().getTexture("comboburst-" + i);
             if (tex != null) {
-                Sprite sprite = new Sprite(0, 0, tex);
+                Sprite sprite = new Sprite(tex);
                 sprite.setAlpha(0f);
-                sprite.setIgnoreUpdate(true);
                 comboBursts.add(sprite);
             }
             sound = ResourceManager.getInstance().getSound("comboburst-" + i);
@@ -75,38 +69,26 @@ public class ComboBurst {
             }
             if (comboBursts.size() > 0) {
                 Sprite sprite = comboBursts.get(nextShowId);
+                float width = sprite.getTextureRegion() != null ? sprite.getTextureRegion().getDisplayWidth() : 0f;
+                float height = sprite.getTextureRegion() != null ? sprite.getTextureRegion().getDisplayHeight() : 0f;
                 float toX;
                 if (fromX > 0) {
-                    toX = fromX - sprite.getWidth();
+                    toX = fromX - width;
                 } else {
-                    fromX = -sprite.getWidth();
+                    fromX = -width;
                     toX = 0;
                 }
-                sprite.setIgnoreUpdate(false);
-                sprite.setPosition(fromX, bottomY - sprite.getHeight());
-                sprite.registerEntityModifier(new SequenceEntityModifier(
-                        new IEntityModifier.IEntityModifierListener() {
-                            @Override
-                            public void onModifierStarted(IModifier<IEntity> pModifier, IEntity pItem) {
-
-                            }
-
-                            @Override
-                            public void onModifierFinished(IModifier<IEntity> pModifier, IEntity pItem) {
-                                pItem.setAlpha(0f);
-                                pItem.setIgnoreUpdate(true);
-                            }
-                        },
-                        new ParallelEntityModifier(
-                                new MoveXModifier(0.5f, fromX, toX, EaseSineOut.getInstance()),
-                                new FadeInModifier(0.5f)
-                        ),
-                        new DelayModifier(1.0f),
-                        new ParallelEntityModifier(
-                                new MoveXModifier(0.5f, toX, fromX, EaseSineOut.getInstance()),
-                                new FadeOutModifier(0.5f)
-                        )
-                ));
+                final float startX = fromX;
+                sprite.setPosition(startX, bottomY - height);
+                transformSequence(sprite, 0f, sequence -> {
+                    sequence.animate(PositionTransforms.getPositionXProperty(sprite), toX, 0.5f, Easing.OutSine)
+                            .fadeIn(0.5f, Easing.None)
+                            .then(1.0f)
+                            .animate(PositionTransforms.getPositionXProperty(sprite), startX, 0.5f, Easing.OutSine)
+                            .fadeOut(0.5f, Easing.None)
+                            .after(c -> sprite.setAlpha(0f));
+                    return Unit.INSTANCE;
+                });
             }
 
             if (comboBursts.size() > 0) {
@@ -140,15 +122,15 @@ public class ComboBurst {
         nextKeyComboNum = 30;
     }
 
-    public void attachAll(Scene scene) {
+    public void attachAll(Container scene) {
         for (final Sprite sprite : comboBursts) {
-            scene.attachChild(sprite);
+            scene.plusAssign(sprite);
         }
     }
 
     public void detachAll() {
         for (final Sprite sprite : comboBursts) {
-            sprite.detachSelf();
+            sprite.removeSelf();
         }
     }
 }

@@ -2,14 +2,14 @@ package ru.nsu.ccfit.zuev.osu.menu;
 
 import com.osudroid.data.BeatmapInfo;
 import com.osudroid.data.DatabaseManager;
-import com.reco1l.andengine.component.ComponentsKt;
+import com.osudroid.ui.AreaTouch;
+import com.osudroid.ui.Components;
+import com.osudroid.ui.TouchContainer;
 import com.reco1l.framework.Color4;
-
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.entity.text.ChangeableText;
-import org.anddev.andengine.input.touch.TouchEvent;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-import org.anddev.andengine.util.MathUtils;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.input.PointerEvent;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.text.Text;
 
 import java.lang.ref.WeakReference;
 import java.math.BigDecimal;
@@ -17,14 +17,16 @@ import java.math.BigDecimal;
 import ru.nsu.ccfit.zuev.osu.*;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 
-public class BeatmapItem extends Sprite {
+public class BeatmapItem extends TouchContainer {
 
     private static final Color4 DEFAULT_COLOR = new Color4(25 / 255f, 25 / 255f, 240 / 255f);
     private static final Color4 SELECTED_COLOR = new Color4(1f, 1f, 1f);
 
     private static final Color4 DEFAULT_TEXT_COLOR = new Color4(1f, 1f, 1f);
     private static final Color4 SELECTED_TEXT_COLOR = new Color4(0f, 0f, 0f);
-    private final ChangeableText beatmapTitle, beatmapLeftText;
+    // The old engine's sprite tinted itself only, not what's attached to it.
+    private final Sprite backgroundSprite;
+    private final Text beatmapTitle, beatmapLeftText;
     private final Sprite[] stars;
     private final Sprite halfStar;
     private boolean moved = false;
@@ -36,36 +38,39 @@ public class BeatmapItem extends Sprite {
     private float downTime = -1;
 
     public BeatmapItem() {
-        super(0, 0, ResourceManager.getInstance().getTexture(
-                "menu-button-background"));
+        Texture.Region texture = ResourceManager.getInstance().getTexture("menu-button-background");
+        backgroundSprite = new Sprite(texture);
+        backgroundSprite.setSize(texture.getDisplayWidth(), texture.getDisplayHeight());
+        setSize(texture.getDisplayWidth(), texture.getDisplayHeight());
+        plusAssign(backgroundSprite);
 
-        beatmapTitle = new ChangeableText(Utils.toRes(32), Utils.toRes(22),
-                ResourceManager.getInstance().getFont("font"), "", 200);
-        beatmapLeftText = new ChangeableText(Utils.toRes(350), Utils.toRes(22),
-                ResourceManager.getInstance().getFont("font"), "", 30);
+        beatmapTitle = ResourceManager.getInstance().getFont("font").createText("");
+        beatmapTitle.setPosition(Utils.toRes(32), Utils.toRes(22));
+        beatmapLeftText = ResourceManager.getInstance().getFont("font").createText("");
+        beatmapLeftText.setPosition(Utils.toRes(350), Utils.toRes(22));
 
 
-        ComponentsKt.setColor4(this, OsuSkin.get().getColor("MenuItemVersionsDefaultColor", DEFAULT_COLOR));
+        Components.setColor4(backgroundSprite, OsuSkin.get().getColor("MenuItemVersionsDefaultColor", DEFAULT_COLOR));
 
         Color4 menuItemDefaultTextColor = OsuSkin.get().getColor("MenuItemDefaultTextColor", DEFAULT_TEXT_COLOR);
-        ComponentsKt.setColor4(beatmapTitle, menuItemDefaultTextColor);
-        ComponentsKt.setColor4(beatmapLeftText, menuItemDefaultTextColor);
+        Components.setColor4(beatmapTitle, menuItemDefaultTextColor);
+        Components.setColor4(beatmapLeftText, menuItemDefaultTextColor);
 
-        setAlpha(0.8f);
-        attachChild(beatmapTitle);
+        backgroundSprite.setAlpha(0.8f);
+        plusAssign(beatmapTitle);
 //		attachChild(trackLeftText);
 
         stars = new Sprite[10];
         for (int i = 0; i < 10; i++) {
-            stars[i] = new Sprite(Utils.toRes(60 + 52 * i), Utils.toRes(50),
-                    ResourceManager.getInstance().getTexture("star"));
-            attachChild(stars[i]);
+            stars[i] = new Sprite(ResourceManager.getInstance().getTexture("star"));
+            stars[i].setPosition(Utils.toRes(60 + 52 * i), Utils.toRes(50));
+            plusAssign(stars[i]);
         }
-        final TextureRegion starTex = ResourceManager.getInstance()
-                .getTexture("star").deepCopy();
+        final Texture.Region starTex = ResourceManager.getInstance()
+                .getTexture("star");
 //		starTex.setWidth((starTex.getWidth() / 2));
-        halfStar = new Sprite(0, 0, starTex);
-        attachChild(halfStar);
+        halfStar = new Sprite(starTex);
+        plusAssign(halfStar);
     }
 
     public void setItem(final BeatmapSetItem it) {
@@ -118,12 +123,13 @@ public class BeatmapItem extends Sprite {
         }
 
         if (mark != null) {
-            mark.detachSelf();
+            mark.removeSelf();
         }
         if (newmark != null) {
-            mark = new Sprite(Utils.toRes(25), Utils.toRes(55), ResourceManager
+            mark = new Sprite(ResourceManager
                     .getInstance().getTexture("ranking-" + newmark + "-small"));
-            attachChild(mark);
+            mark.setPosition(Utils.toRes(25), Utils.toRes(55));
+            plusAssign(mark);
         } else {
             mark = null;
         }
@@ -135,37 +141,37 @@ public class BeatmapItem extends Sprite {
     }
 
     public void setDeselectColor() {
-        ComponentsKt.setColor4(this, OsuSkin.get().getColor("MenuItemVersionsDefaultColor", DEFAULT_COLOR));
+        Components.setColor4(backgroundSprite, OsuSkin.get().getColor("MenuItemVersionsDefaultColor", DEFAULT_COLOR));
 
         Color4 menuItemDefaultTextColor = OsuSkin.get().getColor("MenuItemDefaultTextColor", DEFAULT_TEXT_COLOR);
 
-        ComponentsKt.setColor4(beatmapTitle, menuItemDefaultTextColor);
-        ComponentsKt.setColor4(beatmapLeftText, menuItemDefaultTextColor);
+        Components.setColor4(beatmapTitle, menuItemDefaultTextColor);
+        Components.setColor4(beatmapLeftText, menuItemDefaultTextColor);
     }
 
     public void setSelectedColor() {
 
-        ComponentsKt.setColor4(this, OsuSkin.get().getColor("MenuItemVersionsSelectedColor", SELECTED_COLOR));
+        Components.setColor4(backgroundSprite, OsuSkin.get().getColor("MenuItemVersionsSelectedColor", SELECTED_COLOR));
 
         Color4 menuItemSelectedTextColor = OsuSkin.get().getColor("MenuItemSelectedTextColor", SELECTED_TEXT_COLOR);
-        ComponentsKt.setColor4(beatmapTitle, menuItemSelectedTextColor);
-        ComponentsKt.setColor4(beatmapLeftText, menuItemSelectedTextColor);
+        Components.setColor4(beatmapTitle, menuItemSelectedTextColor);
+        Components.setColor4(beatmapLeftText, menuItemSelectedTextColor);
     }
 
     @Override
-    public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+    public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                  final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-        if (pSceneTouchEvent.isActionDown()) {
+        if (AreaTouch.isActionDown(pSceneTouchEvent)) {
             downTime = 0;
             moved = false;
             setSelectedColor();
             dx = pTouchAreaLocalX;
             dy = pTouchAreaLocalY;
             if (item != null) {
-                item.get().stopScroll(getY() + pTouchAreaLocalY);
+                item.get().stopScroll(Components.getY(this) + pTouchAreaLocalY);
             }
             return true;
-        } else if (pSceneTouchEvent.isActionUp() && !moved) {
+        } else if (AreaTouch.isActionUp(pSceneTouchEvent) && !moved) {
             downTime = -1;
             if (item == null) {
                 return true;
@@ -177,16 +183,14 @@ public class BeatmapItem extends Sprite {
             item.get().selectBeatmap(this, false);
 
             return true;
-        } else if (pSceneTouchEvent.isActionOutside()
-                || pSceneTouchEvent.isActionMove()
-                && (MathUtils.distance(dx, dy, pTouchAreaLocalX,
-                pTouchAreaLocalY) > 50)) {
+        } else if (AreaTouch.isActionMove(pSceneTouchEvent)
+                && Math.hypot(pTouchAreaLocalX - dx, pTouchAreaLocalY - dy) > 50) {
             downTime = -1;
             setDeselectColor();
             moved = true;
             return false;
         } else {
-            return !pSceneTouchEvent.isActionUp();
+            return !AreaTouch.isActionUp(pSceneTouchEvent);
         }
     }
 

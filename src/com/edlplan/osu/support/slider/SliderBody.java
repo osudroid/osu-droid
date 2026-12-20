@@ -5,18 +5,19 @@ import com.edlplan.framework.math.FMath;
 import com.edlplan.framework.math.Vec2;
 import com.edlplan.framework.math.line.AbstractPath;
 import com.edlplan.framework.math.line.LinePath;
-import com.reco1l.andengine.component.ClearInfo;
-import com.reco1l.andengine.component.DepthInfo;
-import com.reco1l.andengine.shape.UITriangleMesh;
-import com.reco1l.andengine.container.UIContainer;
+import com.osudroid.ui.ComponentExtensions;
+import com.osudroid.ui.Components;
+import com.osudroid.ui.TriangleMesh;
 import com.reco1l.framework.Color4;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.ui.container.Container;
 import com.osudroid.math.Vector2;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 
-public class SliderBody extends UIContainer {
+public class SliderBody extends Container {
 
     private RenderPathCache cache;
     private static final float lengthUpdateEpsilon = 0.001f;
@@ -24,11 +25,11 @@ public class SliderBody extends UIContainer {
 
     private float maxPathLength;
 
-    private final UITriangleMesh background;
+    private final TriangleMesh background;
 
-    private final UITriangleMesh border;
+    private final TriangleMesh border;
 
-    private final UITriangleMesh hint;
+    private final TriangleMesh hint;
 
     private float backgroundWidth;
 
@@ -61,24 +62,24 @@ public class SliderBody extends UIContainer {
     public SliderBody(boolean allowHint) {
 
         if (allowHint) {
-            hint = new UITriangleMesh();
+            hint = new TriangleMesh();
             hint.setVisible(false);
-            hint.setClearInfo(ClearInfo.ClearDepthBuffer);
-            hint.setDepthInfo(DepthInfo.Less);
+            hint.setClearDepthBeforeDraw(true);
+            hint.setDepthState(TriangleMesh.DepthLess);
         } else {
             hint = null;
         }
 
-        border = new UITriangleMesh();
-        border.setDepthInfo(DepthInfo.Default);
-        attachChild(border, 0);
+        border = new TriangleMesh();
+        border.setDepthState(TriangleMesh.DepthLess);
+        add(0, border);
 
-        background = new UITriangleMesh();
-        background.setDepthInfo(DepthInfo.Default);
-        attachChild(background, 0);
+        background = new TriangleMesh();
+        background.setDepthState(TriangleMesh.DepthLess);
+        add(0, background);
 
         if (hint != null) {
-            attachChild(hint, 0);
+            add(0, hint);
         }
 
         setHintVisible(false);
@@ -127,11 +128,11 @@ public class SliderBody extends UIContainer {
     }
 
     public void setBackgroundColor(float r, float g, float b, float a) {
-        background.setColor(r, g, b, a);
+        ComponentExtensions.setColor(background, r, g, b, a);
     }
 
     public void setBackgroundColor(Color4 color, float alpha) {
-        background.setColor(color);
+        background.setColor(color.toColor3());
         background.setAlpha(alpha);
     }
 
@@ -139,11 +140,9 @@ public class SliderBody extends UIContainer {
     public void setHintVisible(boolean visible) {
         if (hint != null) {
             hint.setVisible(visible);
-            background.setClearInfo(visible ? ClearInfo.None : ClearInfo.ClearDepthBuffer);
-            background.setDepthInfo(visible ? DepthInfo.Default : DepthInfo.Less);
+            background.setClearDepthBeforeDraw(!visible);
         } else {
-            background.setClearInfo(ClearInfo.ClearDepthBuffer);
-            background.setDepthInfo(DepthInfo.Less);
+            background.setClearDepthBeforeDraw(true);
         }
     }
 
@@ -153,13 +152,13 @@ public class SliderBody extends UIContainer {
 
     public void setHintColor(float r, float g, float b, float a) {
         if (hint != null) {
-            hint.setColor(r, g, b, a);
+            ComponentExtensions.setColor(hint, r, g, b, a);
         }
     }
 
     public void setHintColor(Color4 color, float alpha) {
         if (hint != null) {
-            hint.setColor(color);
+            hint.setColor(color.toColor3());
             hint.setAlpha(alpha);
         }
     }
@@ -170,7 +169,7 @@ public class SliderBody extends UIContainer {
     }
 
     public void setBorderColor(Color4 color) {
-        border.setColor(color);
+        Components.setColor4(border, color);
     }
 
     private LinePath fitToCachedPath(AbstractPath source, LinePath cache) {
@@ -233,7 +232,7 @@ public class SliderBody extends UIContainer {
 
 
     @Override
-    protected void onManagedUpdate(float deltaTimeSec) {
+    protected void onUpdate(FrameClock clock) {
 
         if (cache != null && shouldRebuildVertices) {
             shouldRebuildVertices = false;
@@ -259,7 +258,7 @@ public class SliderBody extends UIContainer {
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec);
+        super.onUpdate(clock);
     }
 
     public void setStartLength(float length) {
@@ -463,7 +462,7 @@ public class SliderBody extends UIContainer {
             segmentIndex, segmentEnd, cutPoint, segmentTheta);
     }
 
-    private boolean buildFastLayer(UITriangleMesh target,
+    private boolean buildFastLayer(TriangleMesh target,
                                    RenderPathCache.ComponentCache cache,
                                    float width,
                                    int segmentIndex,
@@ -497,7 +496,7 @@ public class SliderBody extends UIContainer {
         return true;
     }
 
-    private boolean buildFastLayerFromStart(UITriangleMesh target,
+    private boolean buildFastLayerFromStart(TriangleMesh target,
                                             RenderPathCache.ComponentCache cache,
                                             float width,
                                             int segmentIndex,
@@ -545,7 +544,7 @@ public class SliderBody extends UIContainer {
         return true;
     }
 
-    private void clearLayer(UITriangleMesh target) {
+    private void clearLayer(TriangleMesh target) {
         if (target == null) {
             return;
         }

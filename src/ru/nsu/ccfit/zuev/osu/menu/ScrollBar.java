@@ -1,25 +1,26 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
-import org.anddev.andengine.entity.IEntity;
-import org.anddev.andengine.entity.primitive.Rectangle;
-import org.anddev.andengine.entity.scene.Scene;
+import com.osudroid.ui.Components;
+import com.reco1l.verktex.ui.container.Container;
+import com.reco1l.verktex.ui.shape.Box;
 
 import ru.nsu.ccfit.zuev.osu.Config;
 import ru.nsu.ccfit.zuev.osu.Utils;
 
 public class ScrollBar {
-    private final Rectangle barRectangle;
+    private final Box barRectangle;
     private boolean visible;
 
-    public ScrollBar(final Scene scene) {
+    public ScrollBar(final Container scene) {
         visible = false;
 
-        barRectangle = new Rectangle(Config.getRES_WIDTH() - Utils.toRes(20),
-                0, Utils.toRes(20), Utils.toRes(50));
+        barRectangle = new Box();
+        barRectangle.setPosition(Config.getRES_WIDTH() - Utils.toRes(20), 0);
+        barRectangle.setSize(Utils.toRes(20), Utils.toRes(50));
         barRectangle.setAlpha(0.8f);
         barRectangle.setColor(1, 1, 1);
 
-        scene.attachChild(barRectangle);
+        scene.plusAssign(barRectangle);
         barRectangle.setVisible(false);
     }
 
@@ -29,17 +30,17 @@ public class ScrollBar {
         }
 
         barRectangle
-                .setPosition(barRectangle.getX(),
-                        (Config.getRES_HEIGHT() - barRectangle.getHeight())
+                .setPosition(Components.getX(barRectangle),
+                        (Config.getRES_HEIGHT() - Components.getHeight(barRectangle))
                                 * vy / maxy);
     }
 
     public void setVisible(final boolean vis) {
         barRectangle.setVisible(vis);
         if (vis && !visible) {
-            final IEntity parent = barRectangle.getParent();
-            parent.detachChild(barRectangle);
-            parent.attachChild(barRectangle);
+            final Container parent = barRectangle.getParent();
+            parent.minusAssign(barRectangle);
+            parent.plusAssign(barRectangle);
         }
         visible = vis;
     }

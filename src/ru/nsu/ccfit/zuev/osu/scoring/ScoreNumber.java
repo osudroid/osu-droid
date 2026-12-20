@@ -6,6 +6,7 @@ import com.osudroid.ui.Components;
 import com.osudroid.utils.Execution;
 import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.math.Easing;
+import com.reco1l.verktex.data.ScaleType;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.ui.container.Container;
 
@@ -60,6 +61,7 @@ public class ScoreNumber extends Container {
                 float letterWidth = region.getDisplayWidth() * scale;
                 float letterHeight = region.getDisplayHeight() * scale;
                 letter.setSize(letterWidth, letterHeight);
+                letter.setScaleType(ScaleType.Stretch);
 
                 totalWidth += letterWidth * scale;
                 height = letterHeight * scale;
