@@ -66,7 +66,7 @@ class BeatmapInfoLayout : LinearContainer() {
         width = fill()
         orientation = Orientation.Vertical
         spacing = 6f.px
-        flexContainer {
+        linearContainer {
             width = fill()
 
             linearContainer {

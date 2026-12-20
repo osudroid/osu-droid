@@ -19,7 +19,6 @@ import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
 /**

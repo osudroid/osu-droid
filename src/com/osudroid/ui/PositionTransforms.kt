@@ -2,6 +2,7 @@
 
 package com.osudroid.ui
 
+import com.reco1l.verktex.data.Dimension
 import com.reco1l.verktex.data.px
 import com.reco1l.verktex.math.Easing
 import com.reco1l.verktex.ui.AnimatableFloat
@@ -63,3 +64,38 @@ fun Component.positionTo(x: Float, y: Float, duration: Float = 0f, easing: Easin
     positionXTo(x, duration, easing)
     return positionYTo(y, duration, easing)
 }
+
+// The old engine's width and height modifiers animated a size in pixels; the size of a Verktex component is a
+// dimension, animated here as a fixed one.
+
+private class SizeProperty(private val component: Component, private val horizontal: Boolean) : AnimatableFloat {
+    override var value: Float
+        get() {
+            val dimension = if (horizontal) component.width else component.height
+            return (dimension as? Dimension.Fixed)?.toPixels()
+                ?: if (horizontal) component.bounds.width else component.bounds.height
+        }
+        set(value) {
+            if (horizontal) component.width = value.px else component.height = value.px
+        }
+}
+
+private val sizeProperties = WeakHashMap<Component, Pair<AnimatableFloat, AnimatableFloat>>()
+
+private fun Component.sizeProperties() = synchronized(sizeProperties) {
+    sizeProperties.getOrPut(this) { SizeProperty(this, true) to SizeProperty(this, false) }
+}
+
+/**
+ * Animates the width of this component to [value] pixels.
+ */
+@JvmOverloads
+fun Component.widthTo(value: Float, duration: Float = 0f, easing: Easing = Easing.None) =
+    animate(sizeProperties().first, value, duration, easing)
+
+/**
+ * Animates the height of this component to [value] pixels.
+ */
+@JvmOverloads
+fun Component.heightTo(value: Float, duration: Float = 0f, easing: Easing = Easing.None) =
+    animate(sizeProperties().second, value, duration, easing)

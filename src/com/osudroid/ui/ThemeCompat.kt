@@ -34,3 +34,4 @@ var Component.applyTheme: ((LegacyTheme) -> Unit)?
  * Scales the channels of this color, as the old engine's `Color4 * Float`.
  */
 operator fun Color3.times(factor: Float): Color3 = scale(factor)
+

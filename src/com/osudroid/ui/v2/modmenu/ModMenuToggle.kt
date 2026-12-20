@@ -108,7 +108,6 @@ class ModMenuToggle(var mod: Mod): Button() {
 
     fun applyCompatibilityState() {
         // Intentionally not using isEnabled here, otherwise the button will not be clickable.
-        clearModifiers(ModifierType.Alpha)
         fadeTo(if (hasIncompatibility) 0.5f else 1f, 0.2f)
     }
 

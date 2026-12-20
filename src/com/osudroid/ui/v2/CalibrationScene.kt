@@ -22,7 +22,6 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.reco1l.osu.ui.PromptDialog
 import com.osudroid.beatmaps.DroidHitWindow
@@ -32,7 +31,6 @@ import com.osudroid.utils.standardDeviation
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.audio.Status
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
@@ -109,8 +107,8 @@ object CalibrationScene : BaseScene() {
             onActionCancel = { playShortClickSound() }
         }
 
-        circleContainer = object : Container() {
-            override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+        circleContainer = object : TouchContainer() {
+            override fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
                 if (event.isActionDown) {
                     val cx = tapAreaSize / 2f
                     val cy = tapAreaSize / 2f
@@ -125,8 +123,8 @@ object CalibrationScene : BaseScene() {
                 return true
             }
         }.apply {
-            width = CIRCLE_DIAMETER
-            height = CIRCLE_DIAMETER
+            width = CIRCLE_DIAMETER.px
+            height = CIRCLE_DIAMETER.px
             anchor = Anchor.Center
             origin = Anchor.Center
 
@@ -139,36 +137,33 @@ object CalibrationScene : BaseScene() {
                 hitCircleFill = this
             }
 
-            circle {
+            arc {
                 width = fill()
                 height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                paintStyle = PaintStyle.Outline
-                lineWidth = 8f
+                thickness = 8f
                 applyTheme = { color = it.accentColor }
             }
 
-            circle {
+            arc {
                 width = fill()
                 height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                paintStyle = PaintStyle.Outline
-                lineWidth = 6f
+                thickness = 6f
                 scaleOrigin = Anchor.Center
                 scale = APPROACH_SCALE_START
                 applyTheme = { color = it.accentColor * 0.85f }
                 approachCircle = this
             }
 
-            circle {
+            arc {
                 width = fill()
                 height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                paintStyle = PaintStyle.Outline
-                lineWidth = 6f
+                thickness = 6f
                 scaleOrigin = Anchor.Center
                 alpha = 0f
                 applyTheme = { color = it.accentColor }
@@ -183,7 +178,7 @@ object CalibrationScene : BaseScene() {
             alignment = Anchor.Center
             anchor = Anchor.Center
             origin = Anchor.BottomCenter
-            translationY = -(CIRCLE_DIAMETER / 2 + 20f)
+            translationY = (-(CIRCLE_DIAMETER / 2 + 20f)).px
             scaleOrigin = Anchor.Center
             alpha = 0f
             judgementText = this
@@ -194,7 +189,7 @@ object CalibrationScene : BaseScene() {
             alignment = Anchor.Center
             anchor = Anchor.Center
             origin = Anchor.TopCenter
-            translationY = CIRCLE_DIAMETER / 2 + 24f
+            translationY = (CIRCLE_DIAMETER / 2 + 24f).px
             tapFeedbackText = this
         }
 
@@ -203,7 +198,7 @@ object CalibrationScene : BaseScene() {
             alignment = Anchor.Center
             anchor = Anchor.Center
             origin = Anchor.TopCenter
-            translationY = CIRCLE_DIAMETER / 2 + 56f
+            translationY = (CIRCLE_DIAMETER / 2 + 56f).px
             scaleOrigin = Anchor.Center
             streakText = this
         }
@@ -218,15 +213,14 @@ object CalibrationScene : BaseScene() {
             applyTheme = { color = it.accentColor * 0.45f }
         }
 
-        flexContainer {
+        linearContainer {
             width = 300f.px
             height = wrap()
             anchor = Anchor.CenterRight
             origin = Anchor.CenterRight
             translationX = (-20f).px
-            direction = FlexDirection.Column
-            justifyContent = JustifyContent.Center
-            gap = 20f
+            orientation = Orientation.Vertical
+            spacing = 20f.px
             padding = Padding(24f.px)
 
             background = Background.Color(themed { palette.accent.scale(0.15f).alpha(1f) })
@@ -345,9 +339,8 @@ object CalibrationScene : BaseScene() {
                 setText(string.opt_offset_calibration_reset)
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                applyTheme = {}
-                color = Color4(0xFFFFBFBF)
-                background?.color = Color4(0xFF342121)
+                color = Color3(0xFFBFBF)
+                background = Background.Color(Color3(0x342121).alpha(1f))
                 onActionUp = {
                     playShortClickSound()
                     pendingOffset = 0
@@ -362,16 +355,15 @@ object CalibrationScene : BaseScene() {
 
         }
 
-        flexContainer {
+        linearContainer {
             width = 400f.px
             height = wrap()
             anchor = Anchor.BottomLeft
             origin = Anchor.BottomLeft
             translationX = 20f.px
             translationY = (-20f).px
-            direction = FlexDirection.Column
-            justifyContent = JustifyContent.Center
-            gap = 8f
+            orientation = Orientation.Vertical
+            spacing = 8f.px
             padding = Padding(14f.px)
 
             background = Background.Color(themed { palette.accent.scale(0.15f).alpha(1f) })
@@ -411,12 +403,8 @@ object CalibrationScene : BaseScene() {
                     applyTheme = { color = it.accentColor * 0.9f }
                 }
 
-                highPrecisionToggle = object : Checkbox(Config.isHighPrecisionInput()) {
-                    override fun onValueChanged() {
-                        super.onValueChanged()
-
-                        Config.setBoolean("highPrecisionInput", value)
-                    }
+                highPrecisionToggle = Checkbox(Config.isHighPrecisionInput()).apply {
+                    onValueChange = { Config.setBoolean("highPrecisionInput", it) }
                 }
                 +highPrecisionToggle
             }
@@ -493,7 +481,6 @@ object CalibrationScene : BaseScene() {
         ResourceManager.getInstance().getSound("drum-hitclap")?.play()
 
         hitCircleFill.apply {
-            clearModifiers(ModifierType.Alpha)
             alpha = 0.7f
             fadeTo(0.35f, beatInterval * 0.5f, Easing.OutQuad)
         }
@@ -546,17 +533,16 @@ object CalibrationScene : BaseScene() {
         punchCircle()
     }
 
-    private enum class Judgement(@field:IdRes val label: Int, val color: Color4) {
-        PERFECT(string.opt_offset_calibration_judgement_perfect, Color4(0xFF6ECFFF)),
-        GOOD(string.opt_offset_calibration_judgement_good, Color4(0xFF64DC28)),
-        MEH(string.opt_offset_calibration_judgement_meh, Color4(0xFFc8b46e)),
-        MISS(string.opt_offset_calibration_judgement_miss, Color4(0xFFFF4444))
+    private enum class Judgement(@field:IdRes val label: Int, val color: Color3) {
+        PERFECT(string.opt_offset_calibration_judgement_perfect, Color3(0x6ECFFF)),
+        GOOD(string.opt_offset_calibration_judgement_good, Color3(0x64DC28)),
+        MEH(string.opt_offset_calibration_judgement_meh, Color3(0xc8b46e)),
+        MISS(string.opt_offset_calibration_judgement_miss, Color3(0xFF4444))
     }
 
     /** Pop-in judgement badge above the hit circle: scale 0.7 → 1.1 → fade out. */
     private fun showJudgement(judgement: Judgement) {
         judgementText.apply {
-            clearModifiers(false, ModifierType.Alpha, ModifierType.ScaleXY)
             setText(judgement.label)
             color = judgement.color
             scale = 0.7f
@@ -572,7 +558,6 @@ object CalibrationScene : BaseScene() {
     /** Expanding outline ring that bursts outward and fades – colored by judgement. */
     private fun triggerRipple(judgement: Judgement) {
         rippleCircle.apply {
-            clearModifiers(false, ModifierType.Alpha, ModifierType.ScaleXY)
             color = judgement.color
             scale = 1f
             alpha = 0.75f
@@ -585,7 +570,6 @@ object CalibrationScene : BaseScene() {
     /** Brief scale-up of the whole circle group – the classic osu! hit punch. */
     private fun punchCircle() {
         circleContainer.apply {
-            clearModifiers(ModifierType.ScaleXY)
             scale = 1f
             scaleTo(1.12f, 0.08f, Easing.OutQuad).after {
                 scaleTo(1f, 0.12f, Easing.InQuad)
@@ -599,11 +583,10 @@ object CalibrationScene : BaseScene() {
             when {
                 successfulTapStreak >= 10 -> {
                     text = StringTable.format(string.opt_offset_calibration_streak, successfulTapStreak)
-                    color = Color4(0xFFFFAA00)
+                    color = Color3(0xFFAA00)
 
                     // tiny pulse on milestone
                     if (judgement != null && successfulTapStreak % 10 == 0) {
-                        clearModifiers(ModifierType.ScaleXY)
                         scaleTo(1.3f, 0.1f, Easing.OutQuad).after {
                             scaleTo(1f, 0.1f, Easing.InQuad)
                         }
@@ -612,7 +595,7 @@ object CalibrationScene : BaseScene() {
 
                 successfulTapStreak >= 3 -> {
                     text = StringTable.format(string.opt_offset_calibration_streak_combo, successfulTapStreak)
-                    color = Color4(0xFF88FF88)
+                    color = Color3(0x88FF88)
                 }
 
                 else -> text = ""
@@ -636,13 +619,13 @@ object CalibrationScene : BaseScene() {
 
             tapFeedbackText.text = "$detail  •  ${tapOffsets.size} ${StringTable.get(string.opt_offset_calibration_feedback_tap_count)}"
             tapFeedbackText.color = when {
-                absErr < judgementHitWindow.greatWindow -> Color4(0xFF88FF88)
-                absErr < judgementHitWindow.okWindow -> Color4(0xFFFFFF88)
-                else -> Color4(0xFFFF8888)
+                absErr < judgementHitWindow.greatWindow -> Color3(0x88FF88)
+                absErr < judgementHitWindow.okWindow -> Color3(0xFFFF88)
+                else -> Color3(0xFF8888)
             }
         } else {
             tapFeedbackText.text = if (tapOffsets.isNotEmpty()) "${tapOffsets.size} ${StringTable.get(string.opt_offset_calibration_feedback_tap_count)}" else ""
-            tapFeedbackText.color = Color4(0xFFAAAAAA)
+            tapFeedbackText.color = Color3(0xAAAAAA)
         }
     }
 

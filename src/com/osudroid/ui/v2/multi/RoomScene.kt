@@ -184,9 +184,8 @@ class RoomScene(
                 width = fill()
                 height = fill()
 
-                flexContainer {
+                linearContainer {
                     width = fill()
-                    justifyContent = JustifyContent.SpaceBetween
 
                     linearContainer {
                         orientation = Orientation.Vertical
@@ -243,10 +242,10 @@ class RoomScene(
                     }
                 }
 
-                flexContainer {
+                linearContainer {
                     width = fill()
                     height = fill()
-                    gap = 24f
+                    spacing = 24f.px
                     padding = Padding(0f.px, 12f.px)
 
                     fun LinearContainer.Section(title: Int, block: LinearContainer.() -> Unit) {

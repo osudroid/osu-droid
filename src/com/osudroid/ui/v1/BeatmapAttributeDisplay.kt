@@ -43,7 +43,7 @@ import ru.nsu.ccfit.zuev.osu.ResourceManager
  */
 open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable<Mod>) : BaseScene() {
     private val modal = BeatmapAttributeModal()
-    private val modalCard: LinearContainer = modal.card[0]!!
+    private val modalCard = modal.card[0] as LinearContainer
 
     init {
 
@@ -158,7 +158,7 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
                     +Text().apply {
                         font = ResourceManager.getInstance().getFont("smallFont")
                         text = "${metric.name}: ${metric.value}"
-                        applyTheme = { color = metric.color ?: (it.accentColor * 0.8f) }
+                        applyTheme = { color = metric.color?.let { c -> Color3(c.red, c.green, c.blue) } ?: (it.accentColor * 0.8f) }
                     }
                 }
             }

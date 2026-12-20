@@ -191,7 +191,8 @@ object ModMenu : BaseScene() {
 
                     +Sprite().apply {
                         textureRegion = ResourceManager.getInstance().getTexture("search-small")
-                        size = Vec2(52f, 28f)
+                        width = 52f.px
+                        height = 28f.px
                         anchor = Anchor.CenterRight
                         origin = Anchor.CenterRight
                         applyTheme = { color = it.accentColor }

@@ -41,7 +41,6 @@ public class CursorSprite extends UISprite implements ISliderListener {
     }
 
     public void handleClick() {
-        clearModifiers(ModifierType.ScaleXY);
         setScale(baseSize);
         beginModifierSequence(clickSequence);
     }
@@ -59,21 +58,18 @@ public class CursorSprite extends UISprite implements ISliderListener {
 
     @Override
     public void onSliderTracking() {
-        clearModifiers(ModifierType.ScaleXY);
         setScale(baseSize);
         scaleTo(baseSize * 1.25f, clickAnimationTime);
     }
 
     @Override
     public void onSliderEnd() {
-        clearModifiers(ModifierType.ScaleXY);
         setScale(baseSize * 1.25f);
         scaleTo(baseSize, clickAnimationTime);
     }
 
     private void startRotationModifierLoop() {
         if (OsuSkin.get().isRotateCursor()) {
-            clearModifiers(ModifierType.Rotation);
             rotateTo(360, 14).after(rotationModifierFinished);
         }
     }

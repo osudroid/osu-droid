@@ -1,5 +1,6 @@
 package com.edlplan.ui.fragment
 
+import com.osudroid.utils.updateThread
 import android.animation.Animator
 import android.text.Editable
 import android.text.TextWatcher
@@ -116,7 +117,7 @@ class BeatmapPropertiesFragment : BaseFragment(), IPropsMenu {
 
                 addButton("Yes") {
                     if (menu != null) {
-                        menu!!.scene.postRunnable { item!!.delete() }
+                        updateThread { item!!.delete() }
                     }
                     dismiss()
                 }
@@ -133,7 +134,7 @@ class BeatmapPropertiesFragment : BaseFragment(), IPropsMenu {
     private fun playOnLoadAnim() {
         val body = findViewById<View>(R.id.fullLayout)
         body!!.alpha = 0f
-        body.translationY = 200f
+        body.translationY = (200f).px
         body.animate().cancel()
         body.animate()
             .translationY(0f)

@@ -1013,7 +1013,6 @@ class SettingsFragment : SettingsFragment() {
             // the correct skin path.
             Config.setSkinPath(path)
             ResourceManager.getInstance().loadSkin(path)
-            GlobalManager.getInstance().engine.onResume()
 
             mainThread {
                 loading.dismiss()

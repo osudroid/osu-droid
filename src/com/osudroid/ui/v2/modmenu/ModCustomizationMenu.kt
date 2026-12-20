@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.data.Vec2
+import com.reco1l.verktex.data.Color4
 import com.reco1l.verktex.ui.container.LinearContainer.Orientation
 
 import com.osudroid.multiplayer.Multiplayer
@@ -45,7 +47,7 @@ class ModCustomizationMenu : Modal(
 ) {
 
     private val modSettings = mutableMapOf<KClass<out Mod>, ModSettingsSection>()
-    private val modSettingsContainer: LinearContainer = card[0]!!
+    private val modSettingsContainer = card[0] as LinearContainer
     private val modSettingComponents = mutableListOf<IModSettingComponent<*>>()
 
 
@@ -146,11 +148,8 @@ class ModCustomizationMenu : Modal(
                 width = fill()
                 padding = Padding(20f.px, 14f.px)
                 spacing = 12f.px
-                background = Box().apply {
-                    color = Color4.Black
-                    alpha = 0.05f
-                    radius = CornerRadius((12f).px)
-                }
+                background = Background.Color(Color4.Black.alpha(0.05f))
+                radius = CornerRadius((12f).px)
 
                 +ModIcon(mod).apply {
                     anchor = Anchor.CenterLeft

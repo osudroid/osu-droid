@@ -21,7 +21,8 @@ import com.edlplan.ui.EasingHelper
 import com.osudroid.utils.mainThread
 import com.reco1l.framework.android.cornerRadius
 import com.reco1l.framework.android.dp
-import org.anddev.andengine.entity.scene.Scene
+import com.reco1l.verktex.ui.Scene
+import com.osudroid.utils.updateThread
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import ru.nsu.ccfit.zuev.osu.menu.IFilterMenu
@@ -96,19 +97,21 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
     override fun showMenu(parent: SongMenu?) {
         this.menu = parent!!
         scene = Scene()
-        scene!!.isBackgroundEnabled = false
         updater = object : Updater() {
             override fun createEventRunnable(): Runnable =
                 Runnable { parent.loadFilter(this@SearchBarFragment) }
 
-            override fun postEvent(r: Runnable?) = parent.scene.postRunnable(r)
+            override fun postEvent(r: Runnable?) {
+                if (r != null) updateThread(r)
+            }
         }
         show()
     }
 
     override fun onDetach() {
         super.onDetach()
-        menu?.scene?.postRunnable { menu?.loadFilter(this) }
+        val menu = menu
+        if (menu != null) updateThread { menu.loadFilter(this) }
         menu = null
         scene = null
     }
@@ -225,7 +228,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
 
         val options = findViewById<View>(R.id.options)!!
         options.alpha = 0f
-        options.translationY = -400f
+        options.translationY = (-400f).px
         options.animate().cancel()
         options.animate()
             .alpha(1f)
@@ -236,7 +239,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
 
         val body = findViewById<View>(R.id.frg_body)!!
         body.alpha = 0f
-        body.translationY = -400f
+        body.translationY = (-400f).px
         body.animate().cancel()
         body.animate()
             .alpha(1f)

@@ -22,9 +22,6 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.*
-import com.reco1l.framework.math.*
-import org.anddev.andengine.input.touch.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import java.util.LinkedList
@@ -45,7 +42,7 @@ class RoomChat : LinearContainer() {
      * Height of the chat button.
      */
     val buttonHeight
-        get() = button.height
+        get() = button.bounds.height
 
     /**
      * Whether the chat is currently expanded.
@@ -64,20 +61,10 @@ class RoomChat : LinearContainer() {
     private val button = ChatButton()
     private val body = LinearContainer()
 
-    //region Buffers
-    private val messageTimestampBuffer = UITextCompoundBuffer(8).asSharedDynamically()
-    private val messagePlayerTagBuffer = UITextCompoundBuffer(32).asSharedDynamically()
-    private val messageTextBuffer = UITextCompoundBuffer(128).asSharedDynamically()
-    private val messageBackgroundBuffer = Box.BoxVBO(0f, 0, PaintStyle.Fill).asSharedDynamically()
-    //endregion
-
     private lateinit var input: TextInput
     private lateinit var messageContainer: LinearContainer
 
     private var messagesChanged = false
-
-    private val overlay
-        get() = UIEngine.current.overlay
 
     init {
 
@@ -101,7 +88,7 @@ class RoomChat : LinearContainer() {
 
                 scrollableContainer {
                     width = fill()
-                    height = body_height - 84f // Input height based of button height plus padding
+                    height = (body_height - 84f).px // Input height based of button height plus padding
                     scrollAxes = Axis.Y
                     clipping = ClipMode.Bounds
 
@@ -115,19 +102,17 @@ class RoomChat : LinearContainer() {
                     }
                 }
 
-                flexContainer {
+                linearContainer {
                     width = fill()
                     padding = Padding(80f.px, 12f.px)
-                    gap = 8f
+                    spacing = 8f.px
 
                     +TextInput("").apply {
                         height = fill()
                         maxCharacters = 200
                         placeholder = "Type a message..."
                         onConfirm = { sendMessage() }
-                        flexRules {
-                            grow = 1f
-                        }
+                        width = fill()
 
                         input = this
                     }
@@ -180,22 +165,19 @@ class RoomChat : LinearContainer() {
 
 
     fun show() {
-        if (!hasParent()) {
-            overlay.plusAssign(this)
+        if (parent == null) {
+            Verktex.addOverlay(this)
         }
     }
 
     fun hide() {
-        removeSelf()
+        Verktex.removeOverlay(this)
     }
 
     fun expand() {
         if (!isExpanded) {
             isExpanded = true
-            body.apply {
-                clearModifiers(ModifierType.Height)
-                heightTo(body_height, 0.4f, Easing.OutExpo)
-            }
+            body.heightTo(body_height, 0.4f, Easing.OutExpo)
         }
     }
 
@@ -206,7 +188,6 @@ class RoomChat : LinearContainer() {
             input.blur()
 
             body.apply {
-                clearModifiers(ModifierType.Height)
 
                 if (immediate) {
                     height = 0f.px
@@ -232,13 +213,14 @@ class RoomChat : LinearContainer() {
 
         appendMessage(
             SystemMessage(
-                color = Color4(color),
+                color = Color3(color),
                 content = message
             )
         )
     }
 
     override fun onDetached() {
+        super.onDetached()
         collapse(true)
     }
 
@@ -248,7 +230,7 @@ class RoomChat : LinearContainer() {
             messagesChanged = false
 
             for (i in max_messages - 1 downTo 0) {
-                val messageComponent = messageContainer.getChild(i) as MessageComponent
+                val messageComponent = messageContainer[i] as MessageComponent
                 messageComponent.message = if (i < messages.size) messages[i] else null
             }
         }
@@ -256,18 +238,21 @@ class RoomChat : LinearContainer() {
         super.onUpdate(clock)
     }
 
-    override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-        if (super.onAreaTouched(event, localX, localY)) {
+    override fun onInputEvent(event: InputEvent): Boolean {
+        if (super.onInputEvent(event)) {
             return true
         }
 
-        collapse()
+        // A press outside of the chat closes it.
+        if (event is PointerEvent && event.isActionDown) {
+            collapse()
+        }
         return false
     }
 
 
-    private fun getPlayerTagColor(player: RoomPlayer): Color4 {
-        return Color4(
+    private fun getPlayerTagColor(player: RoomPlayer): Color3 {
+        return Color3(
             when {
                 player.id in DEVELOPERS -> "#F280FF"
                 player.isHost -> "#00FFEA"
@@ -282,6 +267,7 @@ class RoomChat : LinearContainer() {
         private lateinit var tagText: Text
         private lateinit var messageText: Text
         private var isPressed = false
+        private val areaTouch = AreaTouchHandler(this, onAreaTouched = ::onAreaTouched)
 
 
         init {
@@ -296,7 +282,8 @@ class RoomChat : LinearContainer() {
                 anchor = Anchor.CenterLeft
                 origin = Anchor.CenterLeft
                 applyTheme = { color = it.accentColor }
-                size = Vec2(28f)
+                width = 28f.px
+                height = 28f.px
             }
 
             linearContainer {
@@ -308,7 +295,7 @@ class RoomChat : LinearContainer() {
                     text = StringTable.get(R.string.multiplayer_room_chat)
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    color = Theme.current.accentColor
+                    color = theme.resolved.palette.accent
                 }
 
                 messageText = text {
@@ -329,25 +316,27 @@ class RoomChat : LinearContainer() {
             if (isExpanded || lastMessage == null) {
                 tagText.apply {
                     text = StringTable.get(R.string.multiplayer_room_chat)
-                    color = Theme.current.accentColor
+                    color = theme.resolved.palette.accent
                 }
                 messageText.text = ""
             } else {
                 tagText.apply {
                     text = "${if (lastMessage is PlayerMessage) lastMessage.player.name else StringTable.get(R.string.multiplayer_room_chat_system)}: "
-                    color = if (lastMessage is PlayerMessage) getPlayerTagColor(lastMessage.player) else Theme.current.accentColor
+                    color = if (lastMessage is PlayerMessage) getPlayerTagColor(lastMessage.player) else theme.resolved.palette.accent
                 }
                 messageText.text = lastMessage.content.substringBefore('\n')
             }
         }
 
 
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+        override fun onInputEvent(event: InputEvent) = super.onInputEvent(event) || areaTouch.handle(event)
+
+        private fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
             when {
                 event.isActionDown -> isPressed = true
 
                 event.isActionUp -> {
-                    if (localX <= width && localY <= height && isPressed) {
+                    if (localX <= bounds.width && localY <= bounds.height && isPressed) {
                         if (!isExpanded) {
                             expand()
                         } else {
@@ -358,7 +347,7 @@ class RoomChat : LinearContainer() {
                     isPressed = false
                 }
 
-                event.isActionOutside || event.isActionCancel || !event.isActionMove -> isPressed = false
+                !event.isActionMove -> isPressed = false
             }
 
             return true
@@ -386,14 +375,7 @@ class RoomChat : LinearContainer() {
             padding = Padding(80f.px, 0f.px)
             spacing = 12f.px
             orientation = Orientation.Horizontal
-            cullingMode = CullingMode.ParentBounds
-            background = Box().apply {
-                buffer = messageBackgroundBuffer
-                applyTheme = {
-                    color = it.accentColor * 0.09f
-                    alpha = 0f
-                }
-            }
+
         }
 
 
@@ -407,11 +389,10 @@ class RoomChat : LinearContainer() {
                 val message = message ?: return
                 val messageIndex = messages.indexOf(message)
 
-                background!!.alpha = if (messageIndex % 2 == 0) 0.5f else 0f
+                background = if (messageIndex % 2 == 0) STRIPE_BACKGROUND else Background.None
 
                 if (message is SystemMessage) {
                     text {
-                        buffer = messageTextBuffer
                         width = fill()
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
@@ -426,22 +407,19 @@ class RoomChat : LinearContainer() {
                         || messages[messageIndex - 1] !is PlayerMessage
                         || (messages[messageIndex - 1] as PlayerMessage).player.id != message.player.id
 
-                    flexContainer {
+                    linearContainer {
                         width = fill(0.25f)
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
-                        direction = FlexDirection.Row
-                        justifyContent = JustifyContent.SpaceBetween
+                        orientation = Orientation.Horizontal
 
                         text {
-                            buffer = messageTimestampBuffer
                             applyTheme = { color = it.accentColor * 0.5f }
                             text = timestampFormat.format(message.time)
                         }
 
                         if (showSender) {
                             text {
-                                buffer = messagePlayerTagBuffer
                                 color = getPlayerTagColor(message.player)
                                 text = message.player.name
                             }
@@ -449,7 +427,6 @@ class RoomChat : LinearContainer() {
                     }
 
                     text {
-                        buffer = messageTextBuffer
                         width = fill()
                         applyTheme = { color = it.accentColor }
                         text = message.content
@@ -469,6 +446,8 @@ class RoomChat : LinearContainer() {
     companion object {
         private const val max_messages = 50
         private const val body_height = 420f
+
+        private val STRIPE_BACKGROUND = Background.Color(themed { palette.accent.scale(0.09f).alpha(0.5f) })
     }
 }
 
@@ -488,7 +467,7 @@ data class PlayerMessage(
 ) : Message
 
 data class SystemMessage(
-    val color: Color4,
+    val color: Color3,
 
     override val content: String,
     override val time: Long = System.currentTimeMillis(),
