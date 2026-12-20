@@ -67,6 +67,28 @@ Runs on AndEngine. It's checked by building and playing as today, then merged on
    `includeBuild('verktex')` in `settings.gradle`. Verktex needs its own `verktex/local.properties`,
    which `settings.gradle` copies from the game's when it's missing. Nothing depends on it yet.
 3. Update `CLAUDE.md`'s build section (NDKs, submodule, `git submodule update --init`).
+4. Add to Verktex what the port needs from it and doesn't exist yet. These are engine features, not
+   the game's, committed and pushed in `verktex/` with a UI test each, before the game uses them:
+   - **A reference resolution** for the whole engine, AndEngine's camera with its
+     `RatioResolutionPolicy`: `Verktex.referenceSize` (a `Vec2?`, null by default), which a host can
+     also start with through `VerktexOptions.referenceSize`. When it's set, the root scenes
+     (`Scene.onPerformLayout` of a scene that isn't embedded) and the overlays are measured and laid
+     out in that size instead of the window's, then drawn scaled to fit the window, centered, as a
+     `ScalingContainer` with `Mode.Fit` draws its content. Changing it measures them again.
+     - Input needs nothing: pointer events stay in window pixels, and components take them into
+       their own space through their transformations, which then include the root's scale. Hover
+       likewise.
+     - The safe area given to the scenes (`windowSafeArea`, `imeShift`) is divided by the scale.
+     - The engine's background (`Verktex.background`) and the diagnostics (the debug tools and the
+       performance overlay) stay in window pixels: the background still covers the whole window, and
+       the tools keep their size whatever the game's resolution.
+     - Sizes in density independent pixels inside it are resolved as anywhere, then scaled with the
+       rest, as in a `ScalingContainer`.
+   - **Upside down**: `Verktex.isUpsideDown` turns the root scenes and the overlays 180° around the
+     window's center, AndEngine's camera rotation. As with the scale, hit testing goes through the
+     transformation, so input follows. The diagnostics stay upright.
+   - **`finishTransforms()`** in `Transforms.kt`, AndEngine's `finishModifiers`: applies each
+     transform's end value and clears them (see 1.6).
 
 ## Phase 1: The switch
 
@@ -136,10 +158,11 @@ These have no scene of their own, so everything after builds on them.
 - AndEngine's `Scene` and `UIScene` → Verktex's `Scene`. `registerUpdateHandler`/`onUpdate(dt)` →
   `onUpdate(clock)`, with `clock.elapsedFrameTime` as the delta in seconds.
 - **The camera's space.** Upstream draws in `Config.getRES_WIDTH()` × `Config.getRES_HEIGHT()`
-  scaled to the screen (`RatioResolutionPolicy`). One small new base class, `OsuScene`
-  (`com/osudroid/ui/`), is a `Scene` whose only child is a `ScalingContainer` with that
-  `referenceSize` (`Mode.Fit`), and the game's entities go in it. `Config`'s computation of the
-  resolution stays.
+  scaled to the screen (`RatioResolutionPolicy`). `MainActivity` gives that size as
+  `VerktexOptions.referenceSize` (Phase 0, step 4): `Config` computes it before Verktex is
+  initialized, as it does before AndEngine's camera is made today. Scenes and their entities then
+  keep the positions and sizes they have, in the same pixels, with no wrapper in each scene.
+  `Config`'s computation of the resolution stays.
 - `engine.setScene(scene)` (20+ call sites, through `GlobalManager.getInstance().getEngine()`) →
   `Verktex.replaceScene(scene)`, so the scene stack stays one scene deep as AndEngine's was. The
   first scene is set with `Verktex.resetScenes`.
@@ -147,12 +170,11 @@ These have no scene of their own, so everything after builds on them.
   beatmap attribute display) → a `Container` added on top of the scene's content, which consumes
   pointer events so nothing under it gets them (AndEngine's modal touch). `clearChildScene` →
   `removeSelf()`.
-- **The camera's HUD** (`com.rian.andengine.HUD`, `UIEngine.overlay`) → `Verktex.addOverlay`, with
-  the same `ScalingContainer`.
+- **The camera's HUD** (`com.rian.andengine.HUD`, `UIEngine.overlay`) → `Verktex.addOverlay`, in the
+  same reference space as the scenes.
 - `SpriteBackground`/`ColorBackground` → the scene's `background`, or a `Sprite`/`Box` filling it.
 - **Upside down.** Upstream turns the camera 180° from the accelerometer (`MainActivity`). The same
-  code sets `rotationZ = 180f` on each scene's `ScalingContainer`; hit testing goes through the
-  component's transformations, so input follows without more changes.
+  code sets `Verktex.isUpsideDown` (Phase 0, step 4) instead.
 
 ### 1.5 Components
 
@@ -189,9 +211,8 @@ The AndEngine entities and the pseudo-engine's components map to Verktex compone
   `transformSequence`, `beginDelayedSequence` → `transformSequence(delay)`, `beginAbsoluteSequence`
   → `transformsAt(time)` (the gameplay objects place their animations at absolute times on the
   gameplay clock: these become kept transforms, on a component whose `timing.source` is that
-  clock), `clearModifiers` → `clearTransforms`. Verktex has no equivalent of `finishModifiers` (three
-  uses): add a `finishTransforms()` to Verktex's `Transforms.kt` (committed in `verktex/` first),
-  applying each transform's end value and clearing them. `UniversalModifier.GlobalPool` → nothing.
+  clock), `clearModifiers` → `clearTransforms`, `finishModifiers` (three uses) → `finishTransforms()`,
+  added to Verktex in Phase 0, step 4. `UniversalModifier.GlobalPool` → nothing.
 - `clearEntityModifiers()` → `clearTransforms()`.
 
 ### 1.7 Input
@@ -301,7 +322,7 @@ Last, once every scene is ported.
 | AndEngine | Verktex |
 |---|---|
 | `BaseGameActivity`, `Engine`, `EngineOptions` | `AndroidGameHost`, `Verktex`, `VerktexOptions` |
-| `Camera`/`SmoothCamera` and its resolution policy | a `ScalingContainer` at each scene's root (1.4) |
+| `Camera`/`SmoothCamera`, its resolution policy and rotation | `Verktex.referenceSize`, `Verktex.isUpsideDown` (Phase 0, 1.4) |
 | `HUD` | `Verktex.addOverlay` |
 | `Scene`, child scenes | `Scene`, a modal `Container` (1.4) |
 | `Entity`, `IEntity` | `Container`, `Component` |
@@ -324,7 +345,7 @@ Last, once every scene is ported.
 | Pseudo-engine | Verktex |
 |---|---|
 | `UIEngine` | `Verktex` |
-| `UIScene` | `Scene` (`OsuScene` for the scaled space) |
+| `UIScene` | `Scene` |
 | `UIComponent`, `UIContainer` | `Component`, `Container` |
 | `UILinearContainer`, `UIScrollableContainer`, `UIConstraintContainer` | `LinearContainer`, `ScrollableContainer`, `ConstraintContainer` |
 | `UIFlexContainer` | `LinearContainer` (1.9) |
@@ -361,6 +382,9 @@ Last, once every scene is ported.
   Verktex's components always do (1.5).
 - **Depth for slider bodies.** The mesh needs a depth buffer in Verktex's GL ES backends, and
   Vulkan's if it's chosen.
+- **Verktex's own overlays under the reference resolution.** Toasts and dialogs Verktex shows as
+  overlays are scaled with the game's space, as everything AndEngine drew was. Check they keep a
+  readable size at the game's resolution.
 - **BASS started twice.** Verktex owns `BASS_Init` (1.10).
 - **One big branch.** Nothing between 1.1 and 1.12 runs. The steps keep the areas apart so review
   can follow them, and the facades (principle 2) keep most call sites to type changes.
