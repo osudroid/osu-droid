@@ -61,7 +61,9 @@ apply plugin: 'androidx.room'
 
 android {
     namespace 'ru.nsu.ccfit.zuev.osuplus'
-    compileSdk 36
+    compileSdk {
+        version = release(36)
+    }
     ndkVersion '30.0.16248370'
 
     defaultConfig {

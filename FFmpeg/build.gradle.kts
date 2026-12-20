@@ -7,7 +7,9 @@ plugins {
 
 android {
     namespace = "com.osudroid.ffmpeg"
-    compileSdk = 36
+    compileSdk {
+        version = release(36)
+    }
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
