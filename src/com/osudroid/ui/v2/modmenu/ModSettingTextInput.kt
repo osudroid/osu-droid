@@ -6,7 +6,7 @@ import com.reco1l.andengine.ui.form.FormControl
 import com.reco1l.andengine.ui.form.IntegerFormInput
 import com.osudroid.mods.Mod
 import com.osudroid.mods.settings.ModSetting
-import com.osudroid.mods.settings.RangeConstrainedModSetting
+import com.osudroid.mods.settings.IRangeConstrainedModSetting
 
 sealed class ModSettingTextInput<V : Any?>(mod: Mod, setting: ModSetting<V>) :
     ModSettingComponent<V, String>(mod, setting) {
@@ -19,8 +19,8 @@ class IntegerModSettingTextInput(mod: Mod, setting: ModSetting<Int>) : ModSettin
     @Suppress("UNCHECKED_CAST")
     override fun createControl() = IntegerFormInput(
         setting.initialValue,
-        (setting as? RangeConstrainedModSetting<Int>)?.minValue,
-        (setting as? RangeConstrainedModSetting<Int>)?.maxValue
+        (setting as? IRangeConstrainedModSetting<Int>)?.minValue,
+        (setting as? IRangeConstrainedModSetting<Int>)?.maxValue
     ) as FormControl<String, UIControl<String>>
 
     override fun convertControlValue(value: String) = value.toInt()
@@ -31,8 +31,8 @@ class NullableIntegerModSettingTextInput(mod: Mod, setting: ModSetting<Int?>) : 
     @Suppress("UNCHECKED_CAST")
     override fun createControl() = IntegerFormInput(
         setting.initialValue,
-        (setting as? RangeConstrainedModSetting<Int?>)?.minValue,
-        (setting as? RangeConstrainedModSetting<Int?>)?.maxValue
+        (setting as? IRangeConstrainedModSetting<Int>)?.minValue,
+        (setting as? IRangeConstrainedModSetting<Int>)?.maxValue
     ) as FormControl<String, UIControl<String>>
 
     override fun convertControlValue(value: String) = value.toIntOrNull()
@@ -42,8 +42,8 @@ class FloatModSettingTextInput(mod: Mod, setting: ModSetting<Float>) : ModSettin
     @Suppress("UNCHECKED_CAST")
     override fun createControl() = FloatFormInput(
         setting.initialValue,
-        (setting as? RangeConstrainedModSetting<Float>)?.minValue,
-        (setting as? RangeConstrainedModSetting<Float>)?.maxValue
+        (setting as? IRangeConstrainedModSetting<Float>)?.minValue,
+        (setting as? IRangeConstrainedModSetting<Float>)?.maxValue
     ) as FormControl<String, UIControl<String>>
 
     override fun convertControlValue(value: String) = value.toFloat()
@@ -53,8 +53,8 @@ class NullableFloatModSettingTextInput(mod: Mod, setting: ModSetting<Float?>) : 
     @Suppress("UNCHECKED_CAST")
     override fun createControl() = FloatFormInput(
         setting.initialValue,
-        (setting as? RangeConstrainedModSetting<Float?>)?.minValue,
-        (setting as? RangeConstrainedModSetting<Float?>)?.maxValue
+        (setting as? IRangeConstrainedModSetting<Float>)?.minValue,
+        (setting as? IRangeConstrainedModSetting<Float>)?.maxValue
     ) as FormControl<String, UIControl<String>>
 
     override fun convertControlValue(value: String) = value.toFloatOrNull()
