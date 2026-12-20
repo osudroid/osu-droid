@@ -11,8 +11,8 @@ import com.osudroid.game.Cursor;
 import com.osudroid.game.CursorEvent;
 import com.osudroid.game.PressResult;
 import com.osudroid.mods.ModRelax;
-import com.rian.andengine.modifier.UniversalModifier;
-import com.rian.andengine.modifier.UniversalModifierSequence;
+import com.reco1l.verktex.ui.Component;
+import com.reco1l.verktex.ui.TransformsKt;
 
 import ru.nsu.ccfit.zuev.osu.Utils;
 import ru.nsu.ccfit.zuev.osu.scoring.Replay;
@@ -338,21 +338,12 @@ public abstract class GameObject {
     }
 
     /**
-     * Extends the lifetime of this {@link GameObject} to allow a {@link UniversalModifier} to finish.
+     * Extends the lifetime of this {@link GameObject} to allow the transforms of a {@link Component} to finish.
      *
-     * @param modifier The {@link UniversalModifier} to extend this {@link GameObject}'s lifetime with.
+     * @param component The {@link Component} whose transforms extend this {@link GameObject}'s lifetime.
      */
-    protected void extendLifetime(UniversalModifier modifier) {
-        lifetimeEnd = Math.max(lifetimeEnd, modifier.getEndTime());
-    }
-
-    /**
-     * Extends the lifetime of this {@link GameObject} to allow a {@link UniversalModifierSequence} to finish.
-     *
-     * @param sequence The {@link UniversalModifierSequence} to extend this {@link GameObject}'s lifetime with.
-     */
-    protected void extendLifetime(UniversalModifierSequence sequence) {
-        lifetimeEnd = Math.max(lifetimeEnd, sequence.getEndTime());
+    protected void extendLifetime(Component component) {
+        lifetimeEnd = Math.max(lifetimeEnd, TransformsKt.transformsEndTime(component));
     }
 
     //endregion

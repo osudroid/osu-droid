@@ -49,3 +49,26 @@ fun Texture.Region.cropCentered(maxWidth: Float, maxHeight: Float): Texture.Regi
         density = density
     )
 }
+
+/**
+ * This region cropped to its bottom [fraction] of its height, as the spinner's metre shows it filling up. Regions are
+ * immutable, so the crop is a new region over the same texture.
+ */
+fun Texture.Region.cropBottom(fraction: Float): Texture.Region {
+    val f = fraction.coerceIn(0f, 1f)
+    if (f >= 1f) {
+        return this
+    }
+
+    val newHeight = height * f
+
+    return Texture.Region(
+        texture = texture,
+        source = source,
+        x = x,
+        y = y + (height - newHeight),
+        width = width,
+        height = newHeight,
+        density = density
+    )
+}

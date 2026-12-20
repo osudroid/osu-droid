@@ -1,18 +1,22 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import com.reco1l.verktex.ui.TransformsKt;
+import com.osudroid.ui.GameTransforms;
 import android.graphics.PointF;
 
-import com.reco1l.andengine.UIScene;
-import com.reco1l.andengine.sprite.ScaleType;
-import com.reco1l.andengine.sprite.UISprite;
-import com.reco1l.andengine.Anchor;
+import com.reco1l.verktex.ui.container.Container;
+import com.osudroid.ui.ComponentExtensions;
+import com.osudroid.ui.Components;
+import com.osudroid.ui.SkinTextures;
+import com.reco1l.verktex.data.ScaleType;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.data.Anchor;
 import com.osudroid.beatmaps.hitobjects.BankHitSampleInfo;
 import com.osudroid.beatmaps.hitobjects.Spinner;
 import com.osudroid.game.GameplayHitSampleInfo;
 import com.osudroid.game.GameplaySequenceHitSampleInfo;
 
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-import org.anddev.andengine.util.MathUtils;
 
 import java.util.ArrayList;
 
@@ -26,21 +30,20 @@ import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 
 public class GameplaySpinner extends GameObject {
-    private final UISprite background;
-    private final UISprite circle;
-    private final UISprite approachCircle;
-    private final UISprite metre;
-    private final int metreRegionOriginalHeight;
+    private final Sprite background;
+    private final Sprite circle;
+    private final Sprite approachCircle;
+    private final Sprite metre;
     private float metreY;
-    private final UISprite spinText;
-    private final TextureRegion metreRegion;
-    private final UISprite clearText;
+    private final Sprite spinText;
+    private final Texture.Region metreRegion;
+    private final Sprite clearText;
     private final ScoreNumber bonusScore;
 
     protected Spinner beatmapSpinner;
     protected PointF oldMouse;
     protected GameObjectListener listener;
-    protected UIScene scene;
+    protected Container scene;
     protected int fullRotations = 0;
     protected float rotations = 0;
     protected float needRotations;
@@ -62,41 +65,34 @@ public class GameplaySpinner extends GameObject {
         position.set(Constants.MAP_WIDTH / 2f, Constants.MAP_HEIGHT / 2f);
         Utils.trackToRealCoords(position);
 
-        background = new UISprite();
+        background = new Sprite(ResourceManager.getInstance().getTexture("spinner-background"));
         background.setOrigin(Anchor.Center);
         background.setPosition(position.x, position.y);
-        background.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-background"));
-        background.setScale(Config.getRES_WIDTH() / background.getWidth());
+        background.setScale(Config.getRES_WIDTH() / background.getTextureRegion().getDisplayWidth());
 
-        circle = new UISprite();
+        circle = new Sprite(ResourceManager.getInstance().getTexture("spinner-circle"));
         circle.setOrigin(Anchor.Center);
         circle.setPosition(position.x, position.y);
-        circle.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-circle"));
 
-        metreRegion = ResourceManager.getInstance().getTexture("spinner-metre").deepCopy();
-        metreRegionOriginalHeight = metreRegion.getHeight();
+        metreRegion = ResourceManager.getInstance().getTexture("spinner-metre");
 
-        metre = new UISprite();
+        metre = new Sprite(metreRegion);
         metre.setScaleType(ScaleType.Stretch);
-        metre.setPosition(background.getX() - background.getWidthScaled() / 2f, position.y);
-        metre.setTextureRegion(metreRegion);
-        metre.setWidth(background.getWidthScaled());
-        metre.setHeight(background.getHeightScaled());
+        metre.setPosition(Components.getX(background) - getBackgroundWidthScaled() / 2f, position.y);
+        Components.setWidth(metre, getBackgroundWidthScaled());
+        Components.setHeight(metre, getBackgroundHeightScaled());
 
-        approachCircle = new UISprite();
+        approachCircle = new Sprite(ResourceManager.getInstance().getTexture("spinner-approachcircle"));
         approachCircle.setOrigin(Anchor.Center);
         approachCircle.setPosition(position.x, position.y);
-        approachCircle.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-approachcircle"));
 
-        spinText = new UISprite();
+        spinText = new Sprite(ResourceManager.getInstance().getTexture("spinner-spin"));
         spinText.setOrigin(Anchor.Center);
         spinText.setPosition(position.x, position.y * 1.5f);
-        spinText.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-spin"));
 
-        clearText = new UISprite();
+        clearText = new Sprite(ResourceManager.getInstance().getTexture("spinner-clear"));
         clearText.setOrigin(Anchor.Center);
         clearText.setPosition(position.x, position.y * 0.5f);
-        clearText.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-clear"));
 
         bonusScore = new ScoreNumber(position.x, position.y + 100, "", 1.1f, true);
 
@@ -108,7 +104,7 @@ public class GameplaySpinner extends GameObject {
         endsCombo = true;
     }
 
-    public void init(final GameObjectListener listener, final UIScene scene,
+    public void init(final GameObjectListener listener, final Container scene,
                      final Spinner beatmapSpinner, final float rps, final StatisticV2 stat) {
         fullRotations = 0;
         rotations = 0;
@@ -137,46 +133,45 @@ public class GameplaySpinner extends GameObject {
         background.setVisible(!GameHelper.isTraceable() ||
                 (Config.isShowFirstApproachCircle() && GameHelper.getTraceable().getFirstObject() == beatmapSpinner));
 
-        metreRegion.setHeight(0);
-        metreRegion.setTexturePosition(0, metreRegionOriginalHeight);
-        metre.setHeight(0);
+        metre.setTextureRegion(SkinTextures.cropBottom(metreRegion, 0f));
+        Components.setHeight(metre, 0);
         
-        scene.attachChild(spinText, 0);
+        scene.add(0, spinText);
 
         if (!GameHelper.isHidden()) {
-            scene.attachChild(approachCircle, 0);
+            scene.add(0, approachCircle);
             approachCircle.setAlpha(0);
 
-            approachCircle.beginAbsoluteSequence(hitTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(GameTransforms, approachCircle, hitTime, sequence -> sequence
                     .fadeTo(0.75f)
                     .fadeTo(1, duration)
                     .scaleTo(2)
                     .scaleTo(0, duration));
         }
 
-        scene.attachChild(circle, 0);
-        scene.attachChild(metre, 0);
-        scene.attachChild(background, 0);
+        scene.add(0, circle);
+        scene.add(0, metre);
+        scene.add(0, background);
 
         float fadeDuration = timePreempt * 0.25f;
         float fadeInStartTime = hitTime - fadeDuration;
 
         if (background.isVisible()) {
             background.setAlpha(0);
-            background.beginAbsoluteSequence(fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+            GameTransforms.beginAbsoluteSequence(GameTransforms, background, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
         }
 
         circle.setAlpha(0);
-        circle.beginAbsoluteSequence(fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+        GameTransforms.beginAbsoluteSequence(GameTransforms, circle, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
 
-        metreY = background.getY() - background.getHeightScaled() / 2f;
-        metre.setY(background.getY() + background.getHeightScaled() / 2f);
+        metreY = Components.getY(background) - getBackgroundHeightScaled() / 2f;
+        ComponentExtensions.setY(metre, Components.getY(background) + getBackgroundHeightScaled() / 2f);
 
         metre.setAlpha(0);
-        metre.beginAbsoluteSequence(fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+        GameTransforms.beginAbsoluteSequence(GameTransforms, metre, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
 
         spinText.setAlpha(0);
-        spinText.beginAbsoluteSequence(fadeInStartTime, sequence -> sequence
+        GameTransforms.beginAbsoluteSequence(GameTransforms, spinText, fadeInStartTime, sequence -> sequence
                 .fadeIn(fadeDuration)
                 .then(timePreempt / 2)
                 .fadeOut(fadeDuration));
@@ -186,30 +181,38 @@ public class GameplaySpinner extends GameObject {
         setLifetimeEnd(Float.MAX_VALUE);
     }
 
+    private float getBackgroundWidthScaled() {
+        return background.getTextureRegion().getDisplayWidth() * background.getScaleX();
+    }
+
+    private float getBackgroundHeightScaled() {
+        return background.getTextureRegion().getDisplayHeight() * background.getScaleY();
+    }
+
     protected void detachFromScene() {
         if (scene == null) {
             return;
         }
 
-        clearText.clearEntityModifiers();
-        scene.detachChild(clearText);
+        TransformsKt.clearTransforms(clearText);
+        scene.minusAssign(clearText);
 
-        spinText.clearEntityModifiers();
-        scene.detachChild(spinText);
+        TransformsKt.clearTransforms(spinText);
+        scene.minusAssign(spinText);
 
-        background.clearEntityModifiers();
-        scene.detachChild(background);
+        TransformsKt.clearTransforms(background);
+        scene.minusAssign(background);
 
-        approachCircle.clearEntityModifiers();
-        approachCircle.detachSelf();
+        TransformsKt.clearTransforms(approachCircle);
+        approachCircle.removeSelf();
 
-        circle.clearEntityModifiers();
-        scene.detachChild(circle);
+        TransformsKt.clearTransforms(circle);
+        scene.minusAssign(circle);
 
-        metre.clearEntityModifiers();
-        scene.detachChild(metre);
+        TransformsKt.clearTransforms(metre);
+        scene.minusAssign(metre);
 
-        scene.detachChild(bonusScore);
+        scene.minusAssign(bonusScore);
         setLifetimeEnd(hitTime + duration);
         scene = null;
     }
@@ -283,12 +286,12 @@ public class GameplaySpinner extends GameObject {
                 applySeekRotations();
 
                 if (clear) {
-                    scene.attachChild(clearText);
+                    scene.plusAssign(clearText);
                 }
 
                 if (bonusScoreCounter > 1) {
                     bonusScore.setText(String.valueOf((bonusScoreCounter - 1) * 1000));
-                    scene.attachChild(bonusScore);
+                    scene.plusAssign(bonusScore);
                 }
             }
         }
@@ -323,7 +326,7 @@ public class GameplaySpinner extends GameObject {
         }
 
         if (mouse != null) {
-            circle.setRotation(MathUtils.radToDeg(Utils.direction(currMouse)));
+            circle.setRotationZ((float) Math.toDegrees(Utils.direction(currMouse)));
 
             var len1 = Utils.length(currMouse);
             var len2 = Utils.length(oldMouse);
@@ -334,7 +337,7 @@ public class GameplaySpinner extends GameObject {
 
             if (autoPlay) {
                 dfill = 5 * 4 * dt;
-                circle.setRotation((rotations + dfill / 4f) * 360);
+                circle.setRotationZ((rotations + dfill / 4f) * 360);
                 //auto时，FL光圈绕中心旋转
                 if (GameHelper.isAutoplay() || GameHelper.isAutopilot()) {
                     float angle = (rotations + dfill / 4f) * 360;
@@ -358,10 +361,11 @@ public class GameplaySpinner extends GameObject {
                 percentfill = 1;
 
                 if (!clear) {
-                    scene.attachChild(clearText);
-                    clearText.fadeInFromZero(0.25f);
+                    scene.plusAssign(clearText);
+                    clearText.setAlpha(0f);
+                    TransformsKt.fadeIn(clearText, 0.25f);
                     clearText.setScale(1.5f);
-                    clearText.scaleTo(1, 0.25f);
+                    TransformsKt.scaleTo(clearText, 1, 0.25f);
 
                     clear = true;
 
@@ -375,8 +379,8 @@ public class GameplaySpinner extends GameObject {
                     bonusScore.setText(String.valueOf(bonusScoreCounter * 1000));
                     listener.onSpinnerHit(id, 1000, false, 0);
                     bonusScoreCounter++;
-                    if (!bonusScore.hasParent()) {
-                        scene.attachChild(bonusScore);
+                    if (bonusScore.getParent() == null) {
+                        scene.plusAssign(bonusScore);
                     }
                     spinnerBonusSample.play();
                     float rate = 0.375f;
@@ -400,12 +404,10 @@ public class GameplaySpinner extends GameObject {
 
             float fillOffset = 1 - Math.min(1, Math.abs(percentfill));
 
-            metre.setHeight(background.getHeightScaled() * Math.min(1, Math.abs(percentfill)));
-            metre.setPosition(metre.getX(), metreY + background.getHeightScaled() * fillOffset);
+            Components.setHeight(metre, getBackgroundHeightScaled() * Math.min(1, Math.abs(percentfill)));
+            metre.setPosition(Components.getX(metre), metreY + getBackgroundHeightScaled() * fillOffset);
 
-            metreRegion.setHeight((int) (metreRegionOriginalHeight * Math.min(1, Math.abs(percentfill))));
-            metreRegion.setTexturePosition(0, (int) (metreRegionOriginalHeight * fillOffset));
-            metre.requestBufferUpdate();
+            metre.setTextureRegion(SkinTextures.cropBottom(metreRegion, Math.min(1, Math.abs(percentfill))));
 
             oldMouse.set(currMouse);
         }

@@ -1,13 +1,14 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import com.reco1l.verktex.ui.TransformsKt;
+import com.osudroid.ui.GameTransforms;
 import android.graphics.PointF;
 
-import com.reco1l.andengine.UIScene;
-import com.reco1l.andengine.sprite.UISprite;
-import com.reco1l.andengine.Anchor;
+import com.reco1l.verktex.ui.container.Container;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.data.Anchor;
 import com.osudroid.beatmaps.hitobjects.Spinner;
 
-import org.anddev.andengine.util.MathUtils;
 
 import ru.nsu.ccfit.zuev.osu.Config;
 import ru.nsu.ccfit.zuev.osu.Constants;
@@ -21,11 +22,11 @@ import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2;
  */
 public class GameplayModernSpinner extends GameplaySpinner {
 
-    private final UISprite middle;
-    private final UISprite middle2;
-    private final UISprite bottom;
-    private final UISprite top;
-    private final UISprite glow;
+    private final Sprite middle;
+    private final Sprite middle2;
+    private final Sprite bottom;
+    private final Sprite top;
+    private final Sprite glow;
     private final ScoreNumber bonusScore;
 
     public GameplayModernSpinner() {
@@ -33,30 +34,25 @@ public class GameplayModernSpinner extends GameplaySpinner {
         position.set(Constants.MAP_WIDTH / 2f, Constants.MAP_HEIGHT / 2f);
         Utils.trackToRealCoords(position);
 
-        middle = new UISprite();
+        middle = new Sprite(ResourceManager.getInstance().getTexture("spinner-middle"));
         middle.setOrigin(Anchor.Center);
         middle.setPosition(position.x, position.y);
-        middle.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-middle"));
 
-        middle2 = new UISprite();
+        middle2 = new Sprite(ResourceManager.getInstance().getTexture("spinner-middle2"));
         middle2.setOrigin(Anchor.Center);
         middle2.setPosition(position.x, position.y);
-        middle2.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-middle2"));
 
-        bottom = new UISprite();
+        bottom = new Sprite(ResourceManager.getInstance().getTexture("spinner-bottom"));
         bottom.setOrigin(Anchor.Center);
         bottom.setPosition(position.x, position.y);
-        bottom.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-bottom"));
 
-        top = new UISprite();
+        top = new Sprite(ResourceManager.getInstance().getTexture("spinner-top"));
         top.setOrigin(Anchor.Center);
         top.setPosition(position.x, position.y);
-        top.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-top"));
 
-        glow = new UISprite();
+        glow = new Sprite(ResourceManager.getInstance().getTexture("spinner-glow"));
         glow.setOrigin(Anchor.Center);
         glow.setPosition(position.x, position.y);
-        glow.setTextureRegion(ResourceManager.getInstance().getTexture("spinner-glow"));
 
         bonusScore = new ScoreNumber(position.x, position.y + 100, "", 1.1f, true);
 
@@ -65,7 +61,7 @@ public class GameplayModernSpinner extends GameplaySpinner {
     }
 
     @Override
-    public void init(final GameObjectListener listener, final UIScene scene,
+    public void init(final GameObjectListener listener, final Container scene,
                      final Spinner beatmapSpinner, final float rps, final StatisticV2 stat) {
         this.scene = scene;
         this.beatmapSpinner = beatmapSpinner;
@@ -107,13 +103,13 @@ public class GameplayModernSpinner extends GameplaySpinner {
         top.setAlpha(0f);
         top.setScale(0.9f);
 
-        scene.attachChild(glow);
-        scene.attachChild(bottom);
-        scene.attachChild(top);
+        scene.plusAssign(glow);
+        scene.plusAssign(bottom);
+        scene.plusAssign(top);
 
         if (isBackgroundVisible) {
-            scene.attachChild(middle);
-            scene.attachChild(middle2);
+            scene.plusAssign(middle);
+            scene.plusAssign(middle2);
         }
 
         float timePreempt = (float) beatmapSpinner.timePreempt / 1000f;
@@ -130,10 +126,10 @@ public class GameplayModernSpinner extends GameplaySpinner {
         setLifetimeEnd(Float.MAX_VALUE);
     }
 
-    private void fadeIn(UISprite sprite) {
+    private void fadeIn(Sprite sprite) {
         float timePreempt = (float) beatmapSpinner.timePreempt / 1000;
 
-        sprite.beginAbsoluteSequence(hitTime - timePreempt,
+        GameTransforms.beginAbsoluteSequence(GameTransforms, sprite, hitTime - timePreempt,
                 sequence -> sequence.fadeIn(timePreempt));
     }
 
@@ -158,7 +154,7 @@ public class GameplayModernSpinner extends GameplaySpinner {
                 // visually on next frame.
                 if (bonusScoreCounter > 1) {
                     bonusScore.setText(String.valueOf((bonusScoreCounter - 1) * 1000));
-                    scene.attachChild(bonusScore);
+                    scene.plusAssign(bonusScore);
                 }
             }
         }
@@ -193,9 +189,9 @@ public class GameplayModernSpinner extends GameplaySpinner {
         }
 
         if (mouse != null) {
-            float degree = MathUtils.radToDeg(Utils.direction(currMouse));
-            top.setRotation(degree);
-            bottom.setRotation(degree / 2);
+            float degree = (float) Math.toDegrees(Utils.direction(currMouse));
+            top.setRotationZ(degree);
+            bottom.setRotationZ(degree / 2);
 
             var len1 = Utils.length(currMouse);
             var len2 = Utils.length(oldMouse);
@@ -207,14 +203,14 @@ public class GameplayModernSpinner extends GameplaySpinner {
             if (autoPlay) {
                 dFill = 5 * 4 * dt;
                 degree = (rotations + dFill / 4f) * 360;
-                top.setRotation(degree);
+                top.setRotationZ(degree);
                 //auto时，FL光圈绕中心旋转
                 if (GameHelper.isAutopilot() || GameHelper.isAutoplay()) {
                     float pX = position.x + 50 * (float) Math.sin(degree);
                     float pY = position.y + 50 * (float) Math.cos(degree);
                     listener.updateAutoBasedPos(pX, pY);
                 }
-                // bottom.setRotation(-degree);
+                // bottom.setRotationZ(-degree);
             }
 
             rotations += dFill / 4f;
@@ -258,12 +254,12 @@ public class GameplayModernSpinner extends GameplaySpinner {
                     bonusScore.setText(String.valueOf(bonusScoreCounter * 1000));
                     listener.onSpinnerHit(id, 1000, false, 0);
                     bonusScoreCounter++;
-                    if (!bonusScore.hasParent()) {
-                        scene.attachChild(bonusScore);
+                    if (bonusScore.getParent() == null) {
+                        scene.plusAssign(bonusScore);
                     }
                     spinnerBonusSample.play();
 
-                    glow.beginModifierSequence(sequence -> sequence
+                    GameTransforms.beginSequence(glow, sequence -> sequence
                             .colorTo(0, 1, 0.8f)
                             .colorTo(1, 1, 1, 0.1f)
                             .then()
@@ -305,22 +301,22 @@ public class GameplayModernSpinner extends GameplaySpinner {
 
         setLifetimeEnd((float) beatmapSpinner.getEndTime() / 1000);
 
-        middle.clearEntityModifiers();
-        scene.detachChild(middle);
+        TransformsKt.clearTransforms(middle);
+        scene.minusAssign(middle);
 
-        middle2.clearEntityModifiers();
-        scene.detachChild(middle2);
+        TransformsKt.clearTransforms(middle2);
+        scene.minusAssign(middle2);
 
-        bottom.clearEntityModifiers();
-        scene.detachChild(bottom);
+        TransformsKt.clearTransforms(bottom);
+        scene.minusAssign(bottom);
 
-        top.clearEntityModifiers();
-        scene.detachChild(top);
+        TransformsKt.clearTransforms(top);
+        scene.minusAssign(top);
 
-        glow.clearEntityModifiers();
-        scene.detachChild(glow);
+        TransformsKt.clearTransforms(glow);
+        scene.minusAssign(glow);
 
-        scene.detachChild(bonusScore);
+        scene.minusAssign(bonusScore);
         scene = null;
     }
 

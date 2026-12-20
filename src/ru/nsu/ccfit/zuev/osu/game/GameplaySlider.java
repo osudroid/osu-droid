@@ -1,8 +1,11 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import com.reco1l.verktex.data.DimensionKt;
+import com.reco1l.verktex.ui.TransformsKt;
+import com.osudroid.ui.GameTransforms;
 import android.graphics.PointF;
 
-import com.edlplan.framework.easing.Easing;
+import com.reco1l.verktex.math.Easing;
 import com.edlplan.framework.math.FMath;
 import com.edlplan.framework.math.line.LinePath;
 import com.edlplan.osu.support.slider.SliderBody;
@@ -10,12 +13,12 @@ import com.osudroid.game.CursorEvent;
 import com.osudroid.game.PressResult;
 import com.osudroid.game.ShakeKt;
 import com.osudroid.utils.Execution;
-import com.reco1l.framework.EasingKt;
-import com.reco1l.andengine.UIScene;
-import com.reco1l.andengine.component.UIComponent;
-import com.reco1l.andengine.sprite.UIAnimatedSprite;
-import com.reco1l.andengine.sprite.UISprite;
-import com.reco1l.andengine.Anchor;
+import com.reco1l.verktex.ui.container.Container;
+import com.osudroid.ui.SkinTextures;
+import com.reco1l.verktex.ui.Component;
+import com.reco1l.verktex.ui.AnimatedSprite;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.data.Anchor;
 import com.osudroid.beatmaps.HitWindow;
 import com.osudroid.beatmaps.constants.HitObjectType;
 import com.osudroid.beatmaps.hitobjects.BankHitSampleInfo;
@@ -33,9 +36,7 @@ import com.osudroid.ui.v2.game.CirclePiece;
 import com.osudroid.ui.v2.game.NumberedCirclePiece;
 import com.osudroid.ui.v2.game.SliderTickContainer;
 import com.reco1l.framework.Color4;
-import com.rian.andengine.modifier.UniversalModifier;
 
-import org.anddev.andengine.util.MathUtils;
 
 import ru.nsu.ccfit.zuev.osu.Config;
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
@@ -63,11 +64,11 @@ public class GameplaySlider extends GameObject {
     private static final float reverseArrowPulseScale = 1.3f;
     private static final float reverseArrowFadeIn = 0.15f;
 
-    private final UISprite approachCircle;
-    private final UISprite startArrow, endArrow;
+    private final Sprite approachCircle;
+    private final Sprite startArrow, endArrow;
     private Slider beatmapSlider;
     private BeatmapControlPoints controlPoints;
-    private UIScene scene;
+    private Container scene;
     private StatisticV2 stat;
     private GameObjectListener listener;
     private SliderPath path;
@@ -94,7 +95,7 @@ public class GameplaySlider extends GameObject {
     private boolean isTracking;
     private boolean spanStarted;
 
-    private final UISprite followCircle;
+    private final Sprite followCircle;
 
     // Temporarily used PointF to avoid allocations
     private final PointF tmpPoint = new PointF();
@@ -118,7 +119,8 @@ public class GameplaySlider extends GameObject {
     private float lastSnakeOutEndLength;
 
     private final SliderBody sliderBody;
-    private UniversalModifier sliderHeadLateMissFadeModifier;
+    // Whether the head's late miss fade is placed and not ended, cancelled when the slider repeats.
+    private boolean isSliderHeadLateMissFadePending;
 
     /**
      * The absolute slider's path end position.
@@ -129,7 +131,7 @@ public class GameplaySlider extends GameObject {
     /**
      * The slider ball sprite.
      */
-    private final UIAnimatedSprite ball;
+    private final AnimatedSprite ball;
 
     /**
      * The start circle piece of the slider.
@@ -162,26 +164,23 @@ public class GameplaySlider extends GameObject {
         headCirclePiece = new NumberedCirclePiece(sliderStartCircleTexture, sliderStartCircleOverlayTexture);
         tailCirclePiece = new CirclePiece(sliderEndCircleTexture, sliderEndCircleOverlayTexture);
 
-        approachCircle = new UISprite();
+        approachCircle = new Sprite();
         approachCircle.setOrigin(Anchor.Center);
 
-        startArrow = new UISprite();
+        startArrow = new Sprite(ResourceManager.getInstance().getTexture("reversearrow"));
         startArrow.setOrigin(Anchor.Center);
-        startArrow.setTextureRegion(ResourceManager.getInstance().getTexture("reversearrow"));
 
-        endArrow = new UISprite();
+        endArrow = new Sprite(ResourceManager.getInstance().getTexture("reversearrow"));
         endArrow.setOrigin(Anchor.Center);
-        endArrow.setTextureRegion(ResourceManager.getInstance().getTexture("reversearrow"));
 
-        ball = new UIAnimatedSprite("sliderb", false, 60f);
+        ball = new AnimatedSprite(SkinTextures.skinFrames("sliderb", false), 60f);
         ball.setOrigin(Anchor.Center);
 
         // Avoid to use AnimatedSprite if not necessary.
         if (ResourceManager.getInstance().isTextureLoaded("sliderfollowcircle-0")) {
-            followCircle = new UIAnimatedSprite("sliderfollowcircle", true, OsuSkin.get().getAnimationFramerate());
+            followCircle = new AnimatedSprite(SkinTextures.skinFrames("sliderfollowcircle", true), OsuSkin.get().getAnimationFramerate());
         } else {
-            followCircle = new UISprite();
-            followCircle.setTextureRegion(ResourceManager.getInstance().getTexture("sliderfollowcircle"));
+            followCircle = new Sprite(ResourceManager.getInstance().getTexture("sliderfollowcircle"));
         }
         followCircle.setOrigin(Anchor.Center);
 
@@ -193,7 +192,7 @@ public class GameplaySlider extends GameObject {
         sliderWhistleSample = new GameplaySequenceHitSampleInfo();
     }
 
-    public void init(final GameObjectListener listener, final UIScene scene, final StatisticV2 stat,
+    public void init(final GameObjectListener listener, final Container scene, final StatisticV2 stat,
                      final Slider beatmapSlider, final BeatmapControlPoints controlPoints, final Color4 comboColor,
                      final Color4 borderColor, final SliderPath sliderPath, final SliderBody.RenderPathCache buildCache) {
         this.listener = listener;
@@ -268,7 +267,7 @@ public class GameplaySlider extends GameObject {
         headCirclePiece.setNumberScale(OsuSkin.get().getComboTextScale());
         headCirclePiece.setVisible(applyIncreasedVisibilityToCirclePiece);
 
-        approachCircle.setColor(comboColor);
+        approachCircle.setColor(comboColor.toColor3());
         approachCircle.setScale(scale * 3 * (float) (beatmapSlider.timePreempt / GameHelper.getOriginalTimePreempt()));
         approachCircle.setAlpha(0);
         approachCircle.setPosition(this.position.x, this.position.y);
@@ -278,8 +277,8 @@ public class GameplaySlider extends GameObject {
         approachCircle.setTextureRegion(ResourceManager.getInstance().getTexture(
                 GameHelper.isTraceable() ? "defaultapproachcircle" : "approachcircle"));
 
-        scene.attachChild(headCirclePiece, 0);
-        scene.attachChild(approachCircle);
+        scene.add(0, headCirclePiece);
+        scene.plusAssign(approachCircle);
 
         // End circle
         getPositionAt(1, false, false);
@@ -305,9 +304,9 @@ public class GameplaySlider extends GameObject {
             startArrow.setPosition(this.position.x, this.position.y);
 
             getPositionAt(0, true, false);
-            startArrow.setRotation(ballAngle);
+            startArrow.setRotationZ(ballAngle);
 
-            scene.attachChild(startArrow, 0);
+            scene.add(0, startArrow);
         }
 
         // When snaking in is enabled, the first repeat or tail needs to be delayed until the snaking completes.
@@ -327,45 +326,44 @@ public class GameplaySlider extends GameObject {
                 endArrow.setPosition(pathEndPosition.x, pathEndPosition.y);
             }
 
-            scene.attachChild(endArrow, 0);
+            scene.add(0, endArrow);
 
-            endArrow.beginAbsoluteSequence(initialModifierTime, sequence -> sequence
-                    .delay(fadeInDelay)
+            GameTransforms.beginAbsoluteSequence(GameTransforms, endArrow, initialModifierTime, sequence -> sequence
+                    .then(fadeInDelay)
                     .fadeIn(reverseArrowFadeIn));
         }
 
-        scene.attachChild(tailCirclePiece, 0);
+        scene.add(0, tailCirclePiece);
 
         if (GameHelper.isHidden() && !GameHelper.getHidden().isOnlyFadeApproachCircles()) {
             float fadeOutDuration = timePreempt * (float) ModHidden.FADE_OUT_DURATION_MULTIPLIER;
             float finalTailAlpha = (headFadeIn - fadeInDelay) / headFadeIn;
 
-            headCirclePiece.beginAbsoluteSequence(initialModifierTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(GameTransforms, headCirclePiece, initialModifierTime, sequence -> sequence
                     .fadeIn(headFadeIn)
                     .then()
                     .fadeOut(fadeOutDuration));
 
-            tailCirclePiece.beginAbsoluteSequence(initialModifierTime, sequence -> sequence
-                    .delay(fadeInDelay)
+            GameTransforms.beginAbsoluteSequence(GameTransforms, tailCirclePiece, initialModifierTime, sequence -> sequence
+                    .then(fadeInDelay)
                     .fadeTo(finalTailAlpha, headFadeIn - fadeInDelay)
                     .then()
                     .fadeOut(fadeOutDuration));
         } else {
-            headCirclePiece.beginAbsoluteSequence(initialModifierTime,
+            GameTransforms.beginAbsoluteSequence(GameTransforms, headCirclePiece, initialModifierTime,
                     sequence -> sequence.fadeIn(headFadeIn));
 
             float mehWindow = (float) hitWindow.getMehWindow() / 1000;
             float okWindow = (float) hitWindow.getOkWindow() / 1000;
 
-            headCirclePiece.beginAbsoluteSequence(hitTime + okWindow,
-                    sequence -> sliderHeadLateMissFadeModifier = sequence
+            GameTransforms.beginAbsoluteSequence(GameTransforms, headCirclePiece, hitTime + okWindow,
+                    sequence -> sequence
                             .fadeOut(mehWindow - okWindow)
-                            .after(e -> sliderHeadLateMissFadeModifier = null)
-                            .aborted(e -> sliderHeadLateMissFadeModifier = null)
-                            .getLastActiveModifier());
+                            .after(e -> isSliderHeadLateMissFadePending = false));
+            isSliderHeadLateMissFadePending = true;
 
-            tailCirclePiece.beginAbsoluteSequence(initialModifierTime, sequence -> sequence
-                    .delay(fadeInDelay)
+            GameTransforms.beginAbsoluteSequence(GameTransforms, tailCirclePiece, initialModifierTime, sequence -> sequence
+                    .then(fadeInDelay)
                     .fadeIn(headFadeIn));
         }
 
@@ -380,7 +378,7 @@ public class GameplaySlider extends GameObject {
                 easing = Easing.None;
             }
 
-            approachCircle.beginAbsoluteSequence(initialModifierTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(GameTransforms, approachCircle, initialModifierTime, sequence -> sequence
                     .fadeTo(0.9f, Math.min(headFadeIn * 2, timePreempt))
                     .scaleTo(scale, timePreempt, easing)
                     .after(e -> e.setAlpha(0)));
@@ -423,8 +421,8 @@ public class GameplaySlider extends GameObject {
             sliderBody.setHintVisible(false);
         }
 
-        scene.attachChild(tickContainer, 0);
-        scene.attachChild(sliderBody, 0);
+        scene.add(0, tickContainer);
+        scene.add(0, sliderBody);
 
         tickContainer.init(beatmapSlider);
 
@@ -435,7 +433,7 @@ public class GameplaySlider extends GameObject {
             applyDim(sliderBody);
         }
 
-        sliderBody.beginAbsoluteSequence(initialModifierTime, sequence -> {
+        GameTransforms.beginAbsoluteSequence(GameTransforms, sliderBody, initialModifierTime, sequence -> {
             float fadeInDuration = (float) beatmapSlider.timeFadeIn / 1000;
             sequence.fadeInFromZero(fadeInDuration);
 
@@ -443,7 +441,7 @@ public class GameplaySlider extends GameObject {
                 // New duration from completed fade in to end (before fading out)
                 float fadeOutDuration = (float) duration + timePreempt - fadeInDuration;
 
-                sequence.then().fadeOut(fadeOutDuration, Easing.Out);
+                sequence.then().fadeOut(fadeOutDuration, Easing.OutQuad);
             }
         });
 
@@ -482,12 +480,12 @@ public class GameplaySlider extends GameObject {
             }
 
             if (found) {
-                float aimRotation = MathUtils.radToDeg(Utils.direction(tmpPoint.x, tmpPoint.y, tmpTargetPoint.x, tmpTargetPoint.y));
+                float aimRotation = (float) Math.toDegrees(Utils.direction(tmpPoint.x, tmpPoint.y, tmpTargetPoint.x, tmpTargetPoint.y));
 
                 if (updateBallAngle) {
                     ballAngle = wrapRotation(aimRotation, ballAngle);
                 } else {
-                    endArrow.setRotation(wrapRotation(aimRotation, endArrow.getRotation()));
+                    endArrow.setRotationZ(wrapRotation(aimRotation, endArrow.getRotationZ()));
                 }
             }
         }
@@ -536,41 +534,41 @@ public class GameplaySlider extends GameObject {
 
         if (Config.isAnimateFollowCircle()) {
             if (isInRadius) {
-                followCircle.clearEntityModifiers();
+                TransformsKt.clearTransforms(followCircle);
 
-                followCircle.beginAbsoluteSequence(modifierStartTime, sequence -> {
-                    sequence.scaleTo(beatmapSlider.getScreenSpaceGameplayScale() * 0.8f, 0.2f, Easing.Out)
-                            .fadeOut(0.2f, Easing.In);
-
-                    extendLifetime(sequence);
+                GameTransforms.beginAbsoluteSequence(GameTransforms, followCircle, modifierStartTime, sequence -> {
+                    sequence.scaleTo(beatmapSlider.getScreenSpaceGameplayScale() * 0.8f, 0.2f, Easing.OutQuad)
+                            .fadeOut(0.2f, Easing.InQuad);
                 });
+
+                extendLifetime(followCircle);
             }
         } else {
-            followCircle.detachSelf();
+            followCircle.removeSelf();
         }
 
         if (GameHelper.getHidden() != null && !GameHelper.getHidden().isOnlyFadeApproachCircles()) {
-            sliderBody.detachSelf();
+            sliderBody.removeSelf();
         } else {
-            sliderBody.beginAbsoluteSequence(modifierStartTime, sequence -> {
+            GameTransforms.beginAbsoluteSequence(GameTransforms, sliderBody, modifierStartTime, sequence -> {
                 // Short fade for snaking out sliders to allow for any body color to smoothly disappear.
                 sequence.fadeOut(headWasHit && shouldSnakeOut ? 0.04f : 0.24f)
-                        .after(e -> Execution.updateThread(e::detachSelf));
-
-                extendLifetime(sequence);
+                        .after(e -> Execution.updateThread(e::removeSelf));
             });
+
+            extendLifetime(sliderBody);
         }
 
         if (!headCirclePiece.isAnimating()) {
             // When animating, the head circle will detach after the animation ends.
-            headCirclePiece.detachSelf();
+            headCirclePiece.removeSelf();
         }
 
-        tailCirclePiece.detachSelf();
-        approachCircle.detachSelf();
-        startArrow.detachSelf();
-        endArrow.detachSelf();
-        tickContainer.detachSelf();
+        tailCirclePiece.removeSelf();
+        approachCircle.removeSelf();
+        startArrow.removeSelf();
+        endArrow.removeSelf();
+        tickContainer.removeSelf();
 
         stopSlidingSamples();
 
@@ -590,34 +588,34 @@ public class GameplaySlider extends GameObject {
 
     @Override
     public void onExpire() {
-        headCirclePiece.clearEntityModifiers();
-        tailCirclePiece.clearEntityModifiers();
-        startArrow.clearEntityModifiers();
-        endArrow.clearEntityModifiers();
-        approachCircle.clearEntityModifiers();
-        followCircle.clearEntityModifiers();
-        ball.clearEntityModifiers();
-        sliderBody.clearEntityModifiers();
-        tickContainer.clearEntityModifiers();
+        TransformsKt.clearTransforms(headCirclePiece);
+        TransformsKt.clearTransforms(tailCirclePiece);
+        TransformsKt.clearTransforms(startArrow);
+        TransformsKt.clearTransforms(endArrow);
+        TransformsKt.clearTransforms(approachCircle);
+        TransformsKt.clearTransforms(followCircle);
+        TransformsKt.clearTransforms(ball);
+        TransformsKt.clearTransforms(sliderBody);
+        TransformsKt.clearTransforms(tickContainer);
 
         // Clearing modifiers may interrupt a shake. Reset its translation so it does not leak into the next use.
-        headCirclePiece.setTranslationX(0f);
-        tailCirclePiece.setTranslationX(0f);
-        startArrow.setTranslationX(0f);
-        endArrow.setTranslationX(0f);
-        approachCircle.setTranslationX(0f);
-        sliderBody.setTranslationX(0f);
-        tickContainer.setTranslationX(0f);
+        headCirclePiece.setTranslationX(DimensionKt.getPx(0f));
+        tailCirclePiece.setTranslationX(DimensionKt.getPx(0f));
+        startArrow.setTranslationX(DimensionKt.getPx(0f));
+        endArrow.setTranslationX(DimensionKt.getPx(0f));
+        approachCircle.setTranslationX(DimensionKt.getPx(0f));
+        sliderBody.setTranslationX(DimensionKt.getPx(0f));
+        tickContainer.setTranslationX(DimensionKt.getPx(0f));
 
-        headCirclePiece.detachSelf();
-        tailCirclePiece.detachSelf();
-        startArrow.detachSelf();
-        endArrow.detachSelf();
-        approachCircle.detachSelf();
-        followCircle.detachSelf();
-        ball.detachSelf();
-        sliderBody.detachSelf();
-        tickContainer.detachSelf();
+        headCirclePiece.removeSelf();
+        tailCirclePiece.removeSelf();
+        startArrow.removeSelf();
+        endArrow.removeSelf();
+        approachCircle.removeSelf();
+        followCircle.removeSelf();
+        ball.removeSelf();
+        sliderBody.removeSelf();
+        tickContainer.removeSelf();
 
         // removeFromScene() stops looping sounds and releases hit samples, but during a seek, onExpire() fires without
         // removeFromScene(). This causes looping sounds to continuously play after a seek, and nested hit samples
@@ -693,7 +691,7 @@ public class GameplaySlider extends GameObject {
                 } else if (GameHelper.isSynesthesia()) {
                     var newColor = getSynesthesiaComboColor(beatmapSlider.getNestedHitObjects().get(currentNestedObjectIndex));
 
-                    tailCirclePiece.setColor(newColor);
+                    tailCirclePiece.setColor(newColor.toColor3());
                 }
             } else if (remainingSpans <= 2 && startHit) {
                 startArrow.setAlpha(0);
@@ -707,7 +705,7 @@ public class GameplaySlider extends GameObject {
 
             ((GameScene) listener).onSliderReverse(
                     spanEndJudgementPosition,
-                    reverse ? endArrow.getRotation() : startArrow.getRotation(),
+                    reverse ? endArrow.getRotationZ() : startArrow.getRotationZ(),
                     bodyColor);
 
             if (elapsedSpanTime >= spanDuration) {
@@ -861,11 +859,11 @@ public class GameplaySlider extends GameObject {
                 float remainTime = (float) Math.max(0, duration - elapsedSpanTime);
                 float initialScale = followCircle.getAlpha() == 0 ? scale * 0.5f : followCircle.getScaleX();
 
-                followCircle.clearEntityModifiers();
+                TransformsKt.clearTransforms(followCircle);
                 followCircle.setScale(initialScale);
 
-                followCircle.scaleTo(scale, Math.min(remainTime, 0.18f), Easing.Out);
-                followCircle.fadeIn(Math.min(remainTime, 0.06f));
+                TransformsKt.scaleTo(followCircle, scale, Math.min(remainTime, 0.18f), Easing.OutQuad);
+                TransformsKt.fadeIn(followCircle, Math.min(remainTime, 0.06f));
             } else {
                 followCircle.setAlpha(1);
             }
@@ -873,10 +871,10 @@ public class GameplaySlider extends GameObject {
             stopSlidingSamples();
 
             if (Config.isAnimateFollowCircle()) {
-                followCircle.clearEntityModifiers();
+                TransformsKt.clearTransforms(followCircle);
 
-                followCircle.scaleTo(scale * 2, 0.1f);
-                followCircle.fadeOut(0.1f);
+                TransformsKt.scaleTo(followCircle, scale * 2, 0.1f);
+                TransformsKt.fadeOut(followCircle, 0.1f);
             } else {
                 followCircle.setAlpha(0);
             }
@@ -965,7 +963,7 @@ public class GameplaySlider extends GameObject {
         {
             if (startHit) {
                 // Hide the approach circle if the slider is already hit.
-                approachCircle.clearEntityModifiers();
+                TransformsKt.clearTransforms(approachCircle);
                 approachCircle.setAlpha(0);
             }
 
@@ -1011,9 +1009,9 @@ public class GameplaySlider extends GameObject {
 
         float scale = beatmapSlider.getScreenSpaceGameplayScale();
 
-        // Note that this is not using ball.hasParent() because the ball's auto-detach animation can fire slightly
+        // Note that this is not using ball.getParent() != null because the ball's auto-detach animation can fire slightly
         // before onSpanFinish() due to float/double precision differences in end-time computation, causing
-        // ball.hasParent() == false while followCircle is still attached.
+        // ball.getParent() != null == false while followCircle is still attached.
         if (!spanStarted) {
             spanStarted = true;
 
@@ -1032,14 +1030,14 @@ public class GameplaySlider extends GameObject {
             // the "tracking starts" branch and makes the follow circle visible.
             isInRadius = false;
 
-            scene.attachChild(ball);
-            scene.attachChild(followCircle);
+            scene.plusAssign(ball);
+            scene.plusAssign(followCircle);
 
-            ball.beginAbsoluteSequence((float) beatmapSlider.getEndTime() / 1000,
-                    sequence -> sequence.fadeOut().after(e -> Execution.updateThread(e::detachSelf)));
+            GameTransforms.beginAbsoluteSequence(GameTransforms, ball, (float) beatmapSlider.getEndTime() / 1000,
+                    sequence -> sequence.fadeOut().after(e -> Execution.updateThread(e::removeSelf)));
         }
 
-        approachCircle.clearEntityModifiers();
+        TransformsKt.clearTransforms(approachCircle);
 
         if (startHit) {
             approachCircle.setAlpha(0);
@@ -1068,7 +1066,7 @@ public class GameplaySlider extends GameObject {
         // Setting position of ball and follow circle
         followCircle.setPosition(ballPos.x, ballPos.y);
         ball.setPosition(ballPos.x, ballPos.y);
-        ball.setRotation(ballAngle);
+        ball.setRotationZ(ballAngle);
 
         animateEndArrow();
 
@@ -1100,10 +1098,10 @@ public class GameplaySlider extends GameObject {
 
         if (loopTime < reverseArrowPulseOutDuration) {
             float progress = (float) (loopTime / reverseArrowPulseOutDuration);
-            pulse = 1f + (reverseArrowPulseScale - 1f) * EasingKt.interpolate(Easing.Out, progress);
+            pulse = 1f + (reverseArrowPulseScale - 1f) * Easing.OutQuad.interpolate(progress);
         } else {
             float progress = (float) ((loopTime - reverseArrowPulseOutDuration) / reverseArrowPulseInDuration);
-            pulse = reverseArrowPulseScale - (reverseArrowPulseScale - 1f) * EasingKt.interpolate(Easing.Out, progress);
+            pulse = reverseArrowPulseScale - (reverseArrowPulseScale - 1f) * Easing.OutQuad.interpolate(progress);
         }
 
         endArrow.setScale(beatmapSlider.getScreenSpaceGameplayScale() * pulse);
@@ -1280,8 +1278,10 @@ public class GameplaySlider extends GameObject {
         updateFollowCircleTrackingState();
 
         if (beatmapSlider.getSpanCount() - completedSpanCount > 1) {
-            if (sliderHeadLateMissFadeModifier != null) {
-                headCirclePiece.removeModifier(sliderHeadLateMissFadeModifier);
+            if (isSliderHeadLateMissFadePending) {
+                // Verktex can't remove one transform: clearing them leaves the head as it is, as removing the fade did.
+                TransformsKt.clearTransforms(headCirclePiece);
+                isSliderHeadLateMissFadePending = false;
             }
 
             // Change the head circle to the end circle piece.
@@ -1291,14 +1291,15 @@ public class GameplaySlider extends GameObject {
 
             startArrow.setAlpha(1);
         } else if (headCirclePiece.isVisible()) {
-            headCirclePiece.clearEntityModifiers();
-            headCirclePiece.setTranslationX(0f);
+            TransformsKt.clearTransforms(headCirclePiece);
+            headCirclePiece.setTranslationX(DimensionKt.getPx(0f));
 
             if (hitOffset >= -mehWindow || headCirclePiece.getAlpha() == 0) {
-                headCirclePiece.detachSelf();
+                headCirclePiece.removeSelf();
             } else {
                 // Slider head is hit too early - slowly fade it.
-                extendLifetime(headCirclePiece.fadeOut(0.1f).after(e -> Execution.updateThread(e::detachSelf)));
+                TransformsKt.fadeOut(headCirclePiece, 0.1f).after(e -> Execution.updateThread(e::removeSelf));
+                extendLifetime(headCirclePiece);
             }
         }
     }
@@ -1341,10 +1342,10 @@ public class GameplaySlider extends GameObject {
 
             if (isTracking) {
                 if (Config.isAnimateFollowCircle() && followCircle.getScaleX() > 1f) {
-                    followCircle.clearEntityModifiers();
+                    TransformsKt.clearTransforms(followCircle);
 
                     followCircle.setScale(scale * 1.1f);
-                    followCircle.scaleTo(scale, 0.2f);
+                    TransformsKt.scaleTo(followCircle, scale, 0.2f);
                 }
 
                 playCurrentNestedObjectHitSound();
@@ -1441,8 +1442,8 @@ public class GameplaySlider extends GameObject {
         listener.playHitSamples(nestedHitSamples.get(currentNestedObjectIndex));
     }
 
-    private void applyDim(UIComponent piece) {
-        if (!piece.hasParent() || !piece.isVisible()) {
+    private void applyDim(Component piece) {
+        if (piece.getParent() == null || !piece.isVisible()) {
             return;
         }
 
@@ -1450,7 +1451,7 @@ public class GameplaySlider extends GameObject {
         float colorDim = 195f / 255f;
 
         piece.setColor(colorDim, colorDim, colorDim);
-        piece.beginAbsoluteSequence(hitTime - (float) HitWindow.MISS_WINDOW / 1000,
+        GameTransforms.beginAbsoluteSequence(GameTransforms, piece, hitTime - (float) HitWindow.MISS_WINDOW / 1000,
                 sequence -> sequence.colorTo(1, 1, 1, 0.1f));
     }
 
