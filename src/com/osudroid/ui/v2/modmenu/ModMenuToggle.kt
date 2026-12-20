@@ -35,16 +35,14 @@ class ModMenuToggle(var mod: Mod): Button() {
         }
 
     init {
+        width = fill()
+        radius = CornerRadius((12f).px)
+
+        // A button isn't a linear container: its content is laid out in a row of its own.
+        +LinearContainer().apply {
         orientation = Orientation.Horizontal
         width = fill()
         spacing = 8f.px
-        cullingMode = CullingMode.CameraBounds
-
-        background = Box().apply {
-            radius = CornerRadius((12f).px)
-            // Sharing the same VBO across all toggles to reduce memory usage.
-            buffer = sharedButtonVBO
-        }
 
         +ModIcon(mod).apply {
             width = 38f.px
@@ -62,7 +60,6 @@ class ModMenuToggle(var mod: Mod): Button() {
             text {
                 text = mod.name
                 font = ResourceManager.getInstance().getFont("smallFont")
-                buffer = sharedTextCB
             }
 
             text {
@@ -71,8 +68,8 @@ class ModMenuToggle(var mod: Mod): Button() {
                 text = mod.description
                 clipping = ClipMode.Bounds
                 alpha = 0.75f
-                buffer = sharedTextCB
             }
+        }
         }
 
         onActionUp = {
@@ -109,13 +106,6 @@ class ModMenuToggle(var mod: Mod): Button() {
     fun applyCompatibilityState() {
         // Intentionally not using isEnabled here, otherwise the button will not be clickable.
         fadeTo(if (hasIncompatibility) 0.5f else 1f, 0.2f)
-    }
-
-    companion object {
-
-        private val sharedButtonVBO = Box.BoxVBO(12f, Circle.approximateSegments(12f, 12f, 90f), PaintStyle.Fill)
-        private val sharedTextCB = UITextCompoundBuffer(256).asSharedDynamically()
-
     }
 
 }

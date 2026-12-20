@@ -23,6 +23,7 @@ import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.*
+import com.reco1l.verktex.ui.dialog.MessageDialog
 
 class ModMenuPresetsSection : ModMenuSection("Presets") {
 
@@ -63,7 +64,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
     }
 
     fun loadPresets() {
-        toggleContainer.detachChildren { it is ModPresetToggle }
+        toggleContainer.filterIsInstance<ModPresetToggle>().forEach { toggleContainer -= it }
 
         modPresets = DatabaseManager.modPresetTable.getAll()
 
@@ -80,7 +81,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
 
         addButton.isEnabled = enabledMods.isNotEmpty()
 
-        toggleContainer.callOnChildren { toggle ->
+        toggleContainer.forEach { toggle ->
             if (toggle is ModPresetToggle) {
                 toggle.isSelected = toggle.preset.mods == enabledMods
             }
@@ -88,7 +89,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
     }
 
     override fun onSearchTermUpdate(searchTerm: String) {
-        toggleContainer.callOnChildren { toggle ->
+        toggleContainer.forEach { toggle ->
             if (toggle is ModPresetToggle) {
                 toggle.isVisible = toggle.preset.name.searchContiguously(searchTerm)
             }
@@ -98,10 +99,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
     inner class ModPresetToggle(val preset: ModPreset) : Button() {
 
         init {
-            orientation = Orientation.Vertical
-            spacing = 8f.px
             width = fill()
-            cullingMode = CullingMode.CameraBounds
 
             onActionUp = {
                 if (isSelected) {
@@ -121,7 +119,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
             }
 
             onActionLongPress = {
-                UIMessageDialog().apply {
+                MessageDialog().apply {
                     title = "Delete preset"
                     text = "Delete preset \"${preset.name}\"?"
 
@@ -145,14 +143,21 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
                 }
             }
 
-            text {
-                text = preset.name
-                font = ResourceManager.getInstance().getFont("smallFont")
-            }
+            // A button isn't a linear container: its content is laid out in a column of its own.
+            linearContainer {
+                orientation = Orientation.Vertical
+                spacing = 8f.px
+                width = fill()
 
-            +ModsIndicator().apply {
-                iconSize = 21f
-                mods = preset.mods.values
+                text {
+                    text = preset.name
+                    font = ResourceManager.getInstance().getFont("smallFont")
+                }
+
+                +ModsIndicator().apply {
+                    iconSize = 21f
+                    mods = preset.mods.values
+                }
             }
         }
 

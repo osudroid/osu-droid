@@ -17,9 +17,9 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.math.*
+import com.reco1l.verktex.ui.dialog.Dialog
 
-class ModPresetsForm(section: ModMenuPresetsSection) : UIDialog<LinearContainer>(innerContent = LinearContainer().apply {
+class ModPresetsForm(section: ModMenuPresetsSection) : Dialog<LinearContainer>(innerContent = LinearContainer().apply {
     orientation = Orientation.Vertical
     width = fill()
 }) {

@@ -46,14 +46,14 @@ class BeatmapInfoLayout : LinearContainer() {
     private lateinit var lengthBadge: Badge
     private lateinit var bpmBadge: Badge
 
-    private lateinit var arText: UILabeledBadge
-    private lateinit var csText: UILabeledBadge
-    private lateinit var odText: UILabeledBadge
-    private lateinit var hpText: UILabeledBadge
+    private lateinit var arText: LabeledBadge
+    private lateinit var csText: LabeledBadge
+    private lateinit var odText: LabeledBadge
+    private lateinit var hpText: LabeledBadge
 
-    private lateinit var circlesBadge: UILabeledBadge
-    private lateinit var slidersBadge: UILabeledBadge
-    private lateinit var spinnersBadge: UILabeledBadge
+    private lateinit var circlesBadge: LabeledBadge
+    private lateinit var slidersBadge: LabeledBadge
+    private lateinit var spinnersBadge: LabeledBadge
 
     private lateinit var starRatingBadge: StarRatingBadge
     private lateinit var versionText: Text
@@ -70,9 +70,7 @@ class BeatmapInfoLayout : LinearContainer() {
             width = fill()
 
             linearContainer {
-                flexRules {
-                    grow = 1f
-                }
+                width = fill()
                 orientation = Orientation.Vertical
                 padding = Padding(0f.px, 0f.px, 12f.px, 0f.px)
 

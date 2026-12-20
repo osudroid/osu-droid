@@ -39,6 +39,7 @@ import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
 import com.reco1l.verktex.math.*
 import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.dialog.*
 import com.reco1l.verktex.ui.container.*
 import com.reco1l.verktex.ui.shape.*
 import com.reco1l.verktex.ui.text.*
@@ -124,7 +125,7 @@ class RoomScene(
     private lateinit var teamModeBadge: Badge
     private lateinit var freeModsBadge: Badge
     private lateinit var winConditionBadge: Badge
-    private lateinit var playersBadge: UILabeledBadge
+    private lateinit var playersBadge: LabeledBadge
     private lateinit var modsIndicator: ModsIndicator
     private lateinit var playersContainer: LinearContainer
     private lateinit var changeBeatmapButton: TextButton
@@ -151,33 +152,40 @@ class RoomScene(
         RoomAPI.roomEventListener = this
         chat = RoomChat()
 
-        container {
+        // Background, dimmed.
+        sprite {
+            width = fill()
+            height = fill()
+            scaleType = ScaleType.Crop
+            textureRegion = ResourceManager.getInstance().getTexture("menu-background")
+            backgroundSprite = this
+
+            if (!Config.isSafeBeatmapBg()) {
+                textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
+            }
+        }
+
+        box {
+            width = fill()
+            height = fill()
+            applyTheme = { color = it.accentColor * 0.1f }
+            alpha = 0.9f
+        }
+
+        +object : Container() {
+            override fun onUpdate(clock: FrameClock) {
+                val bottom = chat.buttonHeight + 12f
+
+                if (padding.bottom.toPixels() != bottom) {
+                    padding = Padding(80f.px, 0f.px, 80f.px, bottom.px)
+                }
+
+                super.onUpdate(clock)
+            }
+        }.apply {
             width = fill()
             height = fill()
             padding = Padding(80f.px, 0f.px)
-
-            onUpdateTick = {
-                if (padding.bottom != chat.buttonHeight) {
-                    padding = Padding(80f.px, 0f.px, 80f.px, (chat.buttonHeight + 12f).px)
-                }
-            }
-
-            background = Sprite().apply {
-                scaleType = ScaleType.Crop
-                textureRegion = ResourceManager.getInstance().getTexture("menu-background")
-                backgroundSprite = this
-
-                if (!Config.isSafeBeatmapBg()) {
-                    textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
-                }
-
-                foreground = Box().apply {
-                    applyTheme = {
-                        color = it.accentColor * 0.1f
-                        alpha = 0.9f
-                    }
-                }
-            }
 
             linearContainer {
                 orientation = Orientation.Vertical
@@ -216,10 +224,8 @@ class RoomScene(
 
                             freeModsBadge = badge {
                                 sizeVariant = SizeVariant.Small
-                                applyTheme = {
-                                    color = it.accentColor * 0.1f
-                                    background?.color = it.accentColor
-                                }
+                                color = themed { palette.accent.scale(0.1f) }
+                                background = Background.Color(themed { palette.accent.alpha(1f) })
                                 setText(R.string.multiplayer_room_free_mods)
                                 isVisible = false
                             }
@@ -253,10 +259,7 @@ class RoomScene(
                             orientation = Orientation.Vertical
                             height = fill()
                             spacing = 8f.px
-                            flexRules {
-                                grow = 1f
-                                basis = 0f
-                            }
+                            width = fill()
 
                             text {
                                 text = StringTable.get(title).uppercase()
@@ -279,7 +282,7 @@ class RoomScene(
                                 orientation = Orientation.Vertical
                                 width = fill()
                                 spacing = 4f.px
-                                padding = Vec4.One
+                                padding = Padding(1f.px)
                                 playersContainer = this
                             }
                         }
@@ -345,9 +348,8 @@ class RoomScene(
                 textButton {
                     leadingIcon = GameIcons.Logout
                     setText(R.string.multiplayer_room_leave)
-                    color = Color4(0xFFFFBFBF)
-                    background?.color = Color4(0xFF342121)
-                    applyTheme = {}
+                    color = Color3(0xFFBFBF)
+                    background = Background.Color(Color3(0x342121).alpha(1f))
                     onActionUp = { leaveDialog.show() }
                 }
 
@@ -524,7 +526,7 @@ class RoomScene(
                 currentPlayers = LongArray(players.size) { players[it].id }
             } else {
                 players.forEachIndexed { index, player ->
-                    val card = getChild(index) as RoomPlayerCard
+                    val card = get(index) as RoomPlayerCard
                     card.updateState(room, player)
                 }
             }
@@ -1308,11 +1310,11 @@ class RoomScene(
 
                 back()
 
-                UIMessageDialog().apply dialog@{
-                    title = StringTable.get(R.string.multiplayer_room_kicked_title)
-                    text = StringTable.get(R.string.multiplayer_room_kicked_message)
+                MessageDialog().apply dialog@{
+                    this@dialog.title = StringTable.get(R.string.multiplayer_room_kicked_title)
+                    this@dialog.text = StringTable.get(R.string.multiplayer_room_kicked_message)
 
-                    addButton {
+                    this@dialog.addButton {
                         setText(R.string.multiplayer_room_kicked_close)
                         onActionUp = { this@dialog.hide() }
                     }

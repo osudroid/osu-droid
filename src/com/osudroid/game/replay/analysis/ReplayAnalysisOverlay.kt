@@ -16,34 +16,26 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import javax.microedition.khronos.opengles.GL10
 import kotlin.properties.Delegates
-import org.anddev.andengine.engine.camera.Camera
-import org.anddev.andengine.opengl.util.GLHelper
 
 /**
  * Draws the replay analysis overlay during replay playback, using the layers built by [ReplayAnalysisGeometry].
  *
- * Setters only mark the overlay as dirty. The geometry is rebuilt lazily in [onManagedDraw], not in [setTime],
+ * Setters only mark the overlay as dirty. The geometry is rebuilt lazily in [onDraw], not in [setTime],
  * because the game's catch-up loop may run several update ticks before a single draw. Rebuilding on every tick
  * would repeat the same work, while rebuilding once per draw produces the same result for the frame shown.
  *
  * @param data The [ReplayAnalysisData] to visualize.
  * @param scale The scale applied to sizes, used to convert osu! pixels to screen pixels.
  */
-class ReplayAnalysisOverlay(data: ReplayAnalysisData, scale: Float) : Container() {
+class ReplayAnalysisOverlay(data: ReplayAnalysisData, scale: Float) : Canvas() {
     private val geometry = ReplayAnalysisGeometry(data, scale)
 
-    private val pathMesh = UITriangleMesh().apply { color = OsuColors.pink2 }
+    private val pathColor = Color4(OsuColors.pink2.red, OsuColors.pink2.green, OsuColors.pink2.blue, 1f)
 
-    private val frameDotMesh = UITriangleMesh().apply { color = OsuColors.pink2 }
+    private val inducedTapColor = Color4(OsuColors.yellow.red, OsuColors.yellow.green, OsuColors.yellow.blue, 0.5f)
 
-    private val inducedTapMesh = UITriangleMesh().apply {
-        color = OsuColors.yellow
-        alpha = 0.5f
-    }
-
-    private val directTapMesh = UITriangleMesh().apply { color = OsuColors.yellow }
+    private val directTapColor = Color4(OsuColors.yellow.red, OsuColors.yellow.green, OsuColors.yellow.blue, 1f)
 
     private var isDirty = true
 
@@ -70,10 +62,8 @@ class ReplayAnalysisOverlay(data: ReplayAnalysisData, scale: Float) : Container(
     var displayLengthMs by dirtyOnChange(800)
 
     init {
-        +(pathMesh)
-        +(frameDotMesh)
-        +(inducedTapMesh)
-        +(directTapMesh)
+        width = fill()
+        height = fill()
     }
 
     /**
@@ -88,24 +78,25 @@ class ReplayAnalysisOverlay(data: ReplayAnalysisData, scale: Float) : Container(
         }
     }
 
-    override fun onManagedDraw(gl: GL10, camera: Camera) {
+    override fun onDraw(renderer: Renderer) {
         if (isDirty) {
             isDirty = false
             geometry.build(timeMs, displayLengthMs, showCursorPath, showFrameMarkers, showTapMarkers)
-
-            // Re-pointed on every rebuild, since build may have replaced the backing arrays.
-            pathMesh.vertices.shareFrom(geometry.path)
-            frameDotMesh.vertices.shareFrom(geometry.frameDots)
-            inducedTapMesh.vertices.shareFrom(geometry.inducedTaps)
-            directTapMesh.vertices.shareFrom(geometry.directTaps)
         }
 
-        // UITriangleMesh does not set a blend function, so the state left by the previous draw (e.g. premultiplied
-        // alpha from storyboard sprites) would otherwise apply and ignore the induced taps' alpha.
-        GLHelper.enableBlend(gl)
-        GLHelper.blendFunction(gl, GL10.GL_SRC_ALPHA, GL10.GL_ONE_MINUS_SRC_ALPHA)
+        renderer.drawSlice(geometry.path, pathColor)
+        renderer.drawSlice(geometry.frameDots, pathColor)
+        renderer.drawSlice(geometry.inducedTaps, inducedTapColor)
+        renderer.drawSlice(geometry.directTaps, directTapColor)
+    }
 
-        super.onManagedDraw(gl, camera)
+    // A slice holds x, y pairs from its start, three per triangle.
+    private fun Renderer.drawSlice(slice: FloatArraySlice, color: Color4) {
+        val vertexCount = slice.length / 2 / 3 * 3
+
+        if (vertexCount > 0) {
+            drawTriangles(slice.ary, vertexCount, color)
+        }
     }
 
     /**
@@ -119,10 +110,4 @@ class ReplayAnalysisOverlay(data: ReplayAnalysisData, scale: Float) : Container(
                 isDirty = true
             }
         }
-}
-
-private fun FloatArraySlice.shareFrom(other: FloatArraySlice) {
-    ary = other.ary
-    offset = 0
-    length = other.length
 }

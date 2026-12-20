@@ -17,8 +17,6 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.Color4
-import com.reco1l.framework.math.Vec4
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
 /**
@@ -42,13 +40,13 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
         private set
 
     private val isExpanded
-        get() = Precision.almostEquals(x, 0f)
+        get() = Precision.almostEquals(translationX.resolve(0f), 0f)
 
     private val elementContainer = ScrollableContainer().apply {
-        x = BUTTON_WIDTH
+        x = BUTTON_WIDTH.px
 
         scrollAxes = Axis.Y
-        width = PANEL_WIDTH
+        width = PANEL_WIDTH.px
         height = fill()
         showVerticalIndicator = false
 
@@ -63,21 +61,20 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
     }
 
     init {
-        x = PANEL_WIDTH
+        // Collapsed, it's moved right by the width of its panel: moveToX animates that translation.
+        translationX = PANEL_WIDTH.px
         height = fill()
         anchor = Anchor.TopRight
         origin = Anchor.TopRight
         alpha = 0f
         elementContainer.isVisible = false
 
-        clock = UIEngine.current.clock
-        processCustomClock = false
-
         +ReplaySettingsPanelButton()
         +elementContainer
     }
 
-    override fun onLoadComplete() {
+    override fun onAttached() {
+        super.onAttached()
         fadeTo(0.5f, 0.2f)
     }
 
@@ -118,7 +115,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
         }
     }
 
-    private inner class ReplaySettingsPanelButton : Container() {
+    private inner class ReplaySettingsPanelButton : TouchContainer() {
         init {
             background = Background.Color(Color3(0x181825).alpha(1f))
             radius = CornerRadius((BUTTON_RADIUS).px)
@@ -129,7 +126,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
             origin = Anchor.CenterLeft
 
             text {
-                rotation = -90f
+                rotationZ = -90f
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 font = ResourceManager.getInstance().getFont("smallFont")
@@ -137,7 +134,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
             }
         }
 
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float) = when {
+        override fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float) = when {
             event.isActionDown || event.isActionMove -> true
 
             event.isActionUp -> {
