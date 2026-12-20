@@ -8,16 +8,20 @@ import com.osudroid.multiplayer.Multiplayer;
 import com.osudroid.utils.Execution;
 import com.osudroid.utils.ModUtils;
 
-import org.anddev.andengine.entity.Entity;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.entity.text.ChangeableText;
-import org.anddev.andengine.entity.text.Text;
-import org.anddev.andengine.input.touch.TouchEvent;
-import org.anddev.andengine.input.touch.detector.ScrollDetector;
-import org.anddev.andengine.input.touch.detector.SurfaceScrollDetector;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-import org.anddev.andengine.util.MathUtils;
+import com.osudroid.ui.AreaTouch;
+import com.osudroid.ui.ComponentExtensions;
+import com.osudroid.ui.Components;
+import com.osudroid.ui.TouchContainer;
+import com.reco1l.verktex.data.ScaleType;
+import com.reco1l.verktex.data.Vec2;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.input.PointerEvent;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.ui.Component;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.container.Container;
+import com.reco1l.verktex.ui.text.Text;
 import org.jetbrains.annotations.Nullable;
 
 import ru.nsu.ccfit.zuev.osu.*;
@@ -31,17 +35,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
-public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetectorListener {
+public class ScoreBoard extends Container {
     private final Scene mainScene;
     private final MenuItemListener listener;
-    private final ChangeableText loadingText;
+    private final Text loadingText;
     private float percentShow = -1;
     private boolean showOnlineScores = false;
     private BeatmapInfo lastBeatmapInfo;
     private boolean wasOnline = false;
     private boolean isScroll = false;
-
-    private final SurfaceScrollDetector mScrollDetector;
 
     private float maxY = 100500;
     private int pointerId = -1;
@@ -65,15 +67,15 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
     private final ExecutorService loadExecutor = Executors.newSingleThreadExecutor();
 
 
-    public ScoreBoard(final Scene scene, final Entity layer, final MenuItemListener listener) {
+    public ScoreBoard(final Scene scene, final Container layer, final MenuItemListener listener) {
         this.mainScene = scene;
-        layer.attachChild(this);
+        layer.plusAssign(this);
 
-        this.loadingText = new ChangeableText(5, 230, ResourceManager.getInstance().getFont("strokeFont"), "", 50);
-        this.attachChild(this.loadingText);
+        this.loadingText = ResourceManager.getInstance().getFont("strokeFont").createText("");
+        this.loadingText.setPosition(5, 230);
+        this.plusAssign(this.loadingText);
 
         this.listener = listener;
-        this.mScrollDetector = new SurfaceScrollDetector(this);
     }
 
     private String formatScore(StringBuilder sb, long score) {
@@ -204,12 +206,15 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                         return;
                     }
 
+                    // The items are made on the loading thread and attached on the update thread, which owns the tree.
                     if (isPersonalBest) {
-                        attachChild(new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, true), 0);
+                        var personalBest = new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, true);
+                        Execution.updateThread(() -> add(0, personalBest));
                     }
 
                     if (isInLeaderboard) {
-                        attachChild(new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, false));
+                        var scoreItem = new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, false);
+                        Execution.updateThread(() -> plusAssign(scoreItem));
 
                         var item = new ScoreBoardItem();
                         item.set(beatmapRank, playerName, combo, score, scoreID);
@@ -297,7 +302,8 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                         return;
                     }
 
-                    attachChild(new ScoreItem(avatarExecutor, titleStr, accStr, score.getMark(), false, (int) score.getId(), null, null, false));
+                    var scoreItem = new ScoreItem(avatarExecutor, titleStr, accStr, score.getMark(), false, (int) score.getId(), null, null, false);
+                    Execution.updateThread(() -> plusAssign(scoreItem));
 
                     var item = new ScoreBoardItem();
                     item.set(i + 1, score.getPlayerName(), score.getMaxCombo(), effectiveScore, (int) score.getId());
@@ -326,9 +332,9 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
 
         Execution.updateThread(() -> {
 
-            detachChildren();
+            clearChildren();
             currentAvatarTask = null;
-            attachChild(loadingText);
+            plusAssign(loadingText);
 
             if (beatmapInfo == null)
                 return;
@@ -343,9 +349,10 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
     }
 
     @Override
-    protected void onManagedUpdate(float pSecondsElapsed)
+    protected void onUpdate(FrameClock clock)
     {
-        super.onManagedUpdate(pSecondsElapsed);
+        super.onUpdate(clock);
+        float pSecondsElapsed = clock.getElapsedFrameTime();
         secPassed += pSecondsElapsed;
 
         // The first child is always the loading text, and only leaderboard items need to be updated.
@@ -359,14 +366,13 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
             var count = getChildCount();
             for (int i = 0; i < count; i++)
             {
-                var child = getChild(i);
+                var child = get(i);
 
-                if (!(child instanceof Sprite))
+                if (!(child instanceof ScoreItem sprite))
                     continue;
 
-                var sprite = (Sprite) child;
-                sprite.setPosition(sprite.getX(), y);
-                y += 0.8f * (sprite.getHeight() - 32);
+                sprite.setPosition(Components.getX(sprite), y);
+                y += 0.8f * (Components.getHeight(sprite) - 32);
             }
 
             y += camY;
@@ -394,13 +400,12 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
             var count = getChildCount();
             for (int i = 0; i < count; i++)
             {
-                var child = getChild(i);
+                var child = get(i);
 
-                if (!(child instanceof Sprite))
+                if (!(child instanceof ScoreItem sprite))
                     continue;
 
-                var sprite = (Sprite) child;
-                sprite.setPosition(-160, 146 + 0.8f * percentShow * i * (sprite.getHeight() - 32));
+                sprite.setPosition(-160, 146 + 0.8f * percentShow * i * (Components.getHeight(sprite) - 32));
             }
 
             if (percentShow == 1) {
@@ -421,32 +426,36 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
         }
     }
 
-    @Override
-    public void onScroll(ScrollDetector pScrollDetector, TouchEvent pTouchEvent, float pDistanceX, float pDistanceY) {
+    /**
+     * Scrolls with a press on an item, as the old engine's scroll detector did, in this board's space.
+     */
+    private void onScroll(PointerEvent pTouchEvent) {
+        float eventY = toLocalSpaceFromScene(pTouchEvent.getX(), pTouchEvent.getY()).getY();
+
         switch (pTouchEvent.getAction()) {
-            case TouchEvent.ACTION_DOWN:
+            case Down:
                 velocityY = 0;
-                touchY = pTouchEvent.getY();
-                pointerId = pTouchEvent.getPointerID();
+                touchY = eventY;
+                pointerId = pTouchEvent.getPointerId();
                 tapTime = secPassed;
                 initialY = touchY;
                 isScroll = true;
                 break;
-            case TouchEvent.ACTION_MOVE:
-                if (pointerId == -1 || pointerId == pTouchEvent.getPointerID()) {
+            case Move:
+                if (pointerId == -1 || pointerId == pTouchEvent.getPointerId()) {
                     isScroll = true;
                     if (initialY == -1) {
                         velocityY = 0;
-                        touchY = pTouchEvent.getY();
-                        pointerId = pTouchEvent.getPointerID();
+                        touchY = eventY;
+                        pointerId = pTouchEvent.getPointerId();
                         tapTime = secPassed;
                         initialY = touchY;
                     }
 
-                    final float dy = pTouchEvent.getY() - touchY;
+                    final float dy = eventY - touchY;
 
                     camY -= dy;
-                    touchY = pTouchEvent.getY();
+                    touchY = eventY;
                     if (camY <= -146) {
                         camY = -146;
                         velocityY = 0;
@@ -457,14 +466,14 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                 }
                 break;
             default:
-                if (pointerId == -1 || pointerId == pTouchEvent.getPointerID()) {
+                if (pointerId == -1 || pointerId == pTouchEvent.getPointerId()) {
                     touchY = null;
 
                     if (secPassed - tapTime < 0.001f || initialY == -1) {
                         velocityY = 0;
                         isScroll = false;
                     } else {
-                        velocityY = (initialY - pTouchEvent.getY()) / (secPassed - tapTime);
+                        velocityY = (initialY - eventY) / (secPassed - tapTime);
                         isScroll = true;
                     }
 
@@ -504,14 +513,14 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
     }
 
 
-    private class ScoreItem extends Sprite {
+    private class ScoreItem extends TouchContainer {
 
 
         private float dx = 0;
 
         private float dy = 0;
 
-        private TextureRegion avatarTexture;
+        private Texture.Region avatarTexture;
 
         private Runnable avatarTask;
 
@@ -522,7 +531,10 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
         private final int scoreID;
 
         private final boolean showOnline;
-        
+
+        // The old engine's sprite drew itself in its color and alpha, without tinting what's attached to it.
+        private final Sprite background;
+
 
         private ScoreItem(
                 ExecutorService avatarExecutor,
@@ -534,7 +546,12 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                 String avaURL,
                 String username,
                 boolean isPersonalBest) {
-            super(-150, 40,  ResourceManager.getInstance().getTexture("menu-button-background").deepCopy());
+            Texture.Region backgroundTexture = ResourceManager.getInstance().getTexture("menu-button-background");
+            background = new Sprite(backgroundTexture);
+            background.setScaleType(ScaleType.Stretch);
+            plusAssign(background);
+
+            setPosition(-150, 40);
 
             this.avatarExecutor = avatarExecutor;
             this.showOnline = showOnline;
@@ -548,33 +565,36 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
 
             int baseX = shouldLoadAvatar ? 90 : 0;
             var baseY = 0f;
+            float itemHeight;
 
             if (isPersonalBest) {
 
-                var topText = new Text(
-                        getWidth() / 2f,
-                        0f,
-                        ResourceManager.getInstance().getFont("strokeFont"),
-                        "Personal Best");
+                var topText = ResourceManager.getInstance().getFont("strokeFont").createText("Personal Best");
+                ComponentExtensions.measureNow(topText);
 
-                attachChild(topText);
-                baseY = topText.getHeight() + 5;
+                plusAssign(topText);
+                baseY = Components.getHeight(topText) + 5;
 
-                topText.setPosition((getWidth() + baseX - topText.getWidth()) / 2f, 20f);
+                topText.setPosition((backgroundTexture.getDisplayWidth() + baseX - Components.getWidth(topText)) / 2f, 20f);
                 topText.setScale(0.8f);
 
-                setHeight(baseY + 120);
+                itemHeight = baseY + 120;
 
             } else {
-                setHeight(107);
+                itemHeight = 107;
             }
 
+            float itemWidth = 724 * 1.1f;
+            setSize(itemWidth, itemHeight);
+            background.setSize(itemWidth, itemHeight);
+
+            // The old engine scaled around the center of the texture's own size, set as it was made.
+            setScaleOrigin(new Vec2(backgroundTexture.getDisplayWidth() / 2f / itemWidth, backgroundTexture.getDisplayHeight() / 2f / itemHeight));
             setScale(0.65f);
-            setWidth(724 * 1.1f);
             camY = -146;
 
-            setColor(0, 0, 0);
-            setAlpha(0.5f);
+            background.setColor(0, 0, 0);
+            background.setAlpha(0.5f);
 
             float finalBaseY = baseY;
             avatarTask = shouldLoadAvatar ? new Runnable() {
@@ -594,7 +614,12 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                         onDetached();
                         return;
                     }
-                    attachChild(new Sprite(55, finalBaseY + 12, 90, 90, texture));
+
+                    var avatar = new Sprite(texture);
+                    avatar.setPosition(55, finalBaseY + 12);
+                    avatar.setSize(90, 90);
+                    avatar.setScaleType(ScaleType.Stretch);
+                    Execution.updateThread(() -> plusAssign(avatar));
 
                     if (currentAvatarTask == this)
                         currentAvatarTask = null;
@@ -602,36 +627,38 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
             } : null;
 
 
-            var text = new Text(baseX + 160, baseY + 20, ResourceManager.getInstance().getFont("font"), title);
-            var accText = new Text(670, baseY + 12, ResourceManager.getInstance().getFont("smallFont"), acc);
-            var mark = new Sprite(baseX + 80, baseY + 35, ResourceManager.getInstance().getTexture("ranking-" + markStr + "-small"));
+            var text = ResourceManager.getInstance().getFont("font").createText(title);
+            text.setPosition(baseX + 160, baseY + 20);
+            var accText = ResourceManager.getInstance().getFont("smallFont").createText(acc);
+            accText.setPosition(670, baseY + 12);
+            var markTexture = ResourceManager.getInstance().getTexture("ranking-" + markStr + "-small");
+            var mark = new Sprite(markTexture);
 
             text.setScale(1.2f);
             mark.setScale(1.5f);
-            mark.setPosition(baseX + mark.getWidth() / 2 + 60, mark.getY());
-            attachChild(text);
-            attachChild(accText);
-            attachChild(mark);
+            mark.setPosition(baseX + markTexture.getDisplayWidth() / 2 + 60, baseY + 35);
+            plusAssign(text);
+            plusAssign(accText);
+            plusAssign(mark);
 
-            mainScene.registerTouchArea(this);
-            height = getHeight();
+            height = itemHeight;
         }
 
         @Override
         public void onDetached()
         {
+            super.onDetached();
+
             if (avatarTexture != null)
                 // Ensure texture unloading happens in the next tick of the
                 // update thread to prevent concurrency problems.
                 Execution.updateThread(() -> ResourceManager.getInstance().unloadTexture(avatarTexture));
-
-            mainScene.unregisterTouchArea(this);
         }
 
         @Override
-        protected void onManagedUpdate(float pSecondsElapsed)
+        protected void onUpdate(FrameClock clock)
         {
-            super.onManagedUpdate(pSecondsElapsed);
+            super.onUpdate(clock);
 
             // This is to avoid loading avatars when the scene was changed (game started or user gone back to main menu).
             if (avatarTask != null && currentAvatarTask == null) {
@@ -650,22 +677,21 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
         }
 
         @Override
-        public boolean onAreaTouched(TouchEvent event, float localX, float localY) {
-            mScrollDetector.onTouchEvent(event);
-            mScrollDetector.setEnabled(true);
+        public boolean onAreaTouched(PointerEvent event, float localX, float localY) {
+            onScroll(event);
 
-            if (event.isActionDown()) {
+            if (AreaTouch.isActionDown(event)) {
                 moved = false;
-                setAlpha(0.8f);
-                listener.stopScroll(getY() + localY);
+                background.setAlpha(0.8f);
+                listener.stopScroll(Components.getY(this) + localY);
                 dx = localX;
                 dy = localY;
                 downTime = 0;
                 _scoreID = scoreID;
                 return true;
-            } else if (event.isActionUp() && !moved && !isScroll) {
+            } else if (AreaTouch.isActionUp(event) && !moved && !isScroll) {
                 downTime = -1;
-                setAlpha(0.5f);
+                background.setAlpha(0.5f);
 
                 if (Multiplayer.isMultiplayer)
                     return true;
@@ -673,13 +699,12 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                 listener.openScore(scoreID, showOnline, username);
                 GlobalManager.getInstance().getScoring().setReplayID(scoreID);
                 return true;
-            } else if (event.isActionOutside() || event.isActionMove() && MathUtils.distance(dx, dy, localX, localY) > 10) {
+            } else if (AreaTouch.isActionMove(event) && Math.hypot(localX - dx, localY - dy) > 10) {
                 downTime = -1;
-                setAlpha(0.5f);
+                background.setAlpha(0.5f);
                 moved = true;
             }
             return false;
         }
     }
 }
-
