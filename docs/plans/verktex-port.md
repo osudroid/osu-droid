@@ -53,14 +53,19 @@ So the switch happens at once (Phase 1), on its own branch, and it's merged when
 
 Runs on AndEngine. It's checked by building and playing as today, then merged on its own.
 
+**Status: done**, except playing on a device. The debug, pre-release and release builds, lint and
+the game's 854 unit tests pass on the new toolchain, with Verktex included.
+
 1. Raise the toolchain to what Verktex needs (`verktex/gradle/libs.versions.toml`):
-   - Kotlin 2.1.10 → 2.4.10, with a matching KSP. Check Room 2.7.2's KSP processor with it and
-     raise Room if needed.
+   - Kotlin 2.1.10 → 2.4.10, with KSP 2.3.14 (KSP2, versioned on its own), and Room 2.7.2 → 2.8.5.
+   - Gradle 8.14 → 9.9.2, which AGP 9 needs.
    - AGP 8.13.2 → 9.5.3. AGP 9 compiles Kotlin itself: drop the `kotlin-android` plugin and move
      `kotlinOptions` (`jvmTarget`, `-Xjvm-default=all`) to `kotlin { compilerOptions { … } }`. Raise
      `google-services` and `firebase-crashlytics-gradle` to versions that support AGP 9.
      `applicationVariants`, used to name the APK, is removed in AGP 9: use the `androidComponents`
-     variant API instead.
+     variant API instead. Its built-in Kotlin only compiles the Kotlin of `kotlin.srcDirs`, so `src/`
+     is listed there too. Resource values (`resValue`) need `buildFeatures.resValues`, and library
+     modules can't set a `targetSdk` anymore (it never applied to the app).
    - `compileSdk` to the android-36.1 platform. `targetSdk` stays 29 and `minSdk` 24, which is
      Verktex's `minSdk` too.
    - Install NDK 22.1.7171670 for Verktex's natives next to the game's NDK 30.
@@ -69,24 +74,30 @@ Runs on AndEngine. It's checked by building and playing as today, then merged on
    which `settings.gradle` copies from the game's when it's missing. Nothing depends on it yet.
 3. Update `CLAUDE.md`'s build section (NDKs, submodule, `git submodule update --init`).
 4. Add to Verktex what the port needs from it and doesn't exist yet. These are engine features, not
-   the game's, committed and pushed in `verktex/` with a UI test each, before the game uses them:
+   the game's, committed and pushed in `verktex/` with their tests, before the game uses them.
+   They're unit tests (`ReferenceSizeTest`, `TransformsTest`) rather than UI tests: the UI test
+   browser shows a test's scenes embedded in its stage, where the engine's reference size doesn't
+   apply.
    - **A reference resolution** for the whole engine, AndEngine's camera with its
      `RatioResolutionPolicy`: `Verktex.referenceSize` (a `Vec2?`, null by default), which a host can
      also start with through `VerktexOptions.referenceSize`. When it's set, the root scenes
      (`Scene.onPerformLayout` of a scene that isn't embedded) and the overlays are measured and laid
      out in that size instead of the window's, then drawn scaled to fit the window, centered, as a
-     `ScalingContainer` with `Mode.Fit` draws its content. Changing it measures them again.
+     `ScalingContainer` with `Mode.Fit` draws its content (`RootSpace`). Changing it lays them out
+     again. A scene can stay in window pixels with `followsReferenceSize = false`.
      - Input needs nothing: pointer events stay in window pixels, and components take them into
        their own space through their transformations, which then include the root's scale. Hover
        likewise.
-     - The safe area given to the scenes (`windowSafeArea`, `imeShift`) is divided by the scale.
+     - The window's safe area is taken into the space: scaled, a cutout in the bars beside it not
+       reaching it.
      - The engine's background (`Verktex.background`) and the diagnostics (the debug tools and the
        performance overlay) stay in window pixels: the background still covers the whole window, and
        the tools keep their size whatever the game's resolution.
      - Sizes in density independent pixels inside it are resolved as anywhere, then scaled with the
        rest, as in a `ScalingContainer`.
-   - **`finishTransforms()`** in `Transforms.kt`, AndEngine's `finishModifiers`: applies each
-     transform's end value and clears them (see 1.6).
+   - **`finishTransforms()`** in `Transforms.kt`, AndEngine's `finishModifiers`: brings the running
+     transforms to their end in the order they end, calling their callbacks and finishing the
+     transforms those add (see 1.6). Kept transforms are left to the time.
 
 ## Phase 1: The switch
 
