@@ -53,13 +53,13 @@ class MainMenu(val main: MainScene) {
     /**
      * This button will switch between `Play` and `Solo`.
      */
-    val first = object : Sprite() {
+    val first = object : TouchSprite() {
 
         init {
             textureRegion = playTexture
         }
 
-        override fun onAreaTouched(touchEvent: TouchEvent, localX: Float, localY: Float): Boolean {
+        override fun onAreaTouched(touchEvent: PointerEvent, localX: Float, localY: Float): Boolean {
 
             if (touchEvent.isActionDown) {
                 setColor(0.7f, 0.7f, 0.7f)
@@ -89,7 +89,7 @@ class MainMenu(val main: MainScene) {
 
                     if (LibraryManager.getLibrary().isEmpty()) {
                         GlobalManager.getInstance().songService.isGaming = false
-                        GlobalManager.getInstance().engine.scene = main.scene
+                        setScene(main.scene)
 
                         BeatmapListing().show()
                     } else {
@@ -110,13 +110,13 @@ class MainMenu(val main: MainScene) {
     /**
      * This button will switch between `Settings` and `Multiplayer`
      */
-    val second = object : Sprite() {
+    val second = object : TouchSprite() {
 
         init {
             textureRegion = optionsTexture
         }
 
-        override fun onAreaTouched(touchEvent: TouchEvent, localX: Float, localY: Float): Boolean {
+        override fun onAreaTouched(touchEvent: PointerEvent, localX: Float, localY: Float): Boolean {
 
             if (touchEvent.isActionDown) {
                 setColor(0.7f, 0.7f, 0.7f)
@@ -151,7 +151,7 @@ class MainMenu(val main: MainScene) {
                     GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
 
                     GlobalManager.getInstance().songMenu.reload()
-                    GlobalManager.getInstance().engine.scene = LobbyScene()
+                    setScene(LobbyScene())
                 }
                 return true
             }
@@ -162,13 +162,13 @@ class MainMenu(val main: MainScene) {
     /**
      * This button will switch between `Exit` and `Back`
      */
-    val third = object : Sprite() {
+    val third = object : TouchSprite() {
 
         init {
             textureRegion = exitTexture
         }
 
-        override fun onAreaTouched(touchEvent: TouchEvent, localX: Float, localY: Float): Boolean {
+        override fun onAreaTouched(touchEvent: PointerEvent, localX: Float, localY: Float): Boolean {
 
             if (touchEvent.isActionDown) {
                 setColor(0.7f, 0.7f, 0.7f)
@@ -199,16 +199,16 @@ class MainMenu(val main: MainScene) {
 
 
     fun attachButtons() {
-        if (!first.hasParent()) {
-            main.scene.plusAssign(first, 1)
+        if (first.parent == null) {
+            main.scene.add(1, first)
         }
 
-        if (!second.hasParent()) {
-            main.scene.plusAssign(second, 1)
+        if (second.parent == null) {
+            main.scene.add(1, second)
         }
 
-        if (!third.hasParent()) {
-            main.scene.plusAssign(third, 1)
+        if (third.parent == null) {
+            main.scene.add(1, third)
         }
     }
 

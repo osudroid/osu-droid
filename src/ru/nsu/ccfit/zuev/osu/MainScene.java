@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu;
 
+import com.osudroid.ui.Scenes;
 import static com.acivev.ui.EffectKt.addFireworksWithPeriod;
 import static com.acivev.ui.EffectKt.addSnowfallWithPeriod;
 
@@ -1027,12 +1028,12 @@ public class MainScene implements IUpdateHandler {
 
         ScoringScene scorescene = GlobalManager.getInstance().getScoring();
         scorescene.load(stat, null, GlobalManager.getInstance().getSongService(), replayFile, null, beatmap);
-        GlobalManager.getInstance().getEngine().setScene(scorescene.getScene());
+        Scenes.setScene(scorescene.getScene());
     }
 
     public void show() {
         GlobalManager.getInstance().getSongService().setGaming(false);
-        GlobalManager.getInstance().getEngine().setScene(getScene());
+        Scenes.setScene(getScene());
         if (GlobalManager.getInstance().getSelectedBeatmap() != null) {
             setBeatmap(GlobalManager.getInstance().getSelectedBeatmap());
         }

@@ -1,64 +1,88 @@
 package com.acivev.ui
 
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import android.content.Context
 import com.acivev.utils.DevicePerformanceUtil
-import org.anddev.andengine.engine.handler.timer.TimerHandler
-import org.anddev.andengine.entity.particle.ParticleSystem
-import org.anddev.andengine.entity.particle.emitter.PointParticleEmitter
-import org.anddev.andengine.entity.particle.initializer.AccelerationInitializer
-import org.anddev.andengine.entity.particle.initializer.RotationInitializer
-import org.anddev.andengine.entity.particle.initializer.VelocityInitializer
-import org.anddev.andengine.entity.particle.modifier.AlphaModifier
-import org.anddev.andengine.entity.particle.modifier.ExpireModifier
-import org.anddev.andengine.entity.particle.modifier.ScaleModifier
-import org.anddev.andengine.entity.scene.Scene
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import java.util.Calendar
-import javax.microedition.khronos.opengles.GL10
+import kotlin.random.Random
+
+/**
+ * A particle system emitting particles at a random rate between [minRate] and [maxRate] per second while
+ * [isSpawnEnabled], as AndEngine's particle systems did. Each particle is set up by [emitParticle].
+ */
+private class RateParticleSystem(
+    private val minRate: Float,
+    private val maxRate: Float,
+    maxParticles: Int,
+    private val emitParticle: ParticleSystem.() -> Unit
+) : ParticleSystem(maxParticles) {
+
+    var isSpawnEnabled = true
+
+    private var pending = 0f
+
+    override fun onUpdate(clock: FrameClock) {
+        if (isSpawnEnabled) {
+            pending += (minRate + Random.nextFloat() * (maxRate - minRate)) * clock.elapsedFrameTime
+
+            while (pending >= 1f) {
+                emitParticle()
+                pending--
+            }
+        }
+        super.onUpdate(clock)
+    }
+}
+
+private fun randomIn(min: Float, max: Float) = min + Random.nextFloat() * (max - min)
+
+// Upstream's modifiers applied over a window of the particles' life, Verktex interpolates over their whole life.
 
 fun addSnowfall(scene: Scene, context: Context) {
-    val snowflakeTextures = ResourceManager.getInstance().loadHighQualityAsset("snow", "snow.png")
+    val snowflakeTexture = ResourceManager.getInstance().loadHighQualityAsset("snow", "snow.png")
 
     val isLowEndDevice = DevicePerformanceUtil.isLowEndDevice(context)
     val maxParticles = if (isLowEndDevice) 15 else 75
 
-    val snowParticleSystem = ParticleSystem(
-        PointParticleEmitter(Config.getRES_WIDTH() / 2f, 0f),  // Emitter at the top center
-        10f, 15f, maxParticles,  // Min rate, max rate, max particles
-        snowflakeTextures
-    ).also { particleSystem ->
-
-        // Random horizontal position across the screen
-        particleSystem.addParticleInitializer { particle ->
-            particle.setPosition(
-                Math.random().toFloat() * Config.getRES_WIDTH(), 0f
-            )
-
-        }
-
-        // Random horizontal and vertical speed
-        particleSystem.addParticleInitializer(VelocityInitializer(-50f, 50f, 100f, 300f))
-
-        // Gravity effect
-        particleSystem.addParticleInitializer(AccelerationInitializer(0f, 10f))
-
-        // Random rotation
-        particleSystem.addParticleInitializer(RotationInitializer(0.0f, 360.0f))
-
-        // Random size from .2 to .8
-        particleSystem.addParticleModifier(ScaleModifier(0.2f, .8f, 0.0f, 1.0f))
-
-        // Fade out
-        particleSystem.addParticleModifier(AlphaModifier(1.0f, 0.0f, 0.0f, 4.0f))
-
-        // Random lifetime between 1 to 7 seconds
-        particleSystem.addParticleModifier(ExpireModifier(1.0f, 7.0f))
-
-        particleSystem.setBlendFunction(GL10.GL_SRC_ALPHA, GL10.GL_ONE_MINUS_SRC_ALPHA)
-        particleSystem.isParticlesSpawnEnabled = true
+    val snowParticleSystem = RateParticleSystem(10f, 15f, maxParticles) {
+        emit(
+            // Random horizontal position across the screen
+            x = Random.nextFloat() * Config.getRES_WIDTH(),
+            y = 0f,
+            // Random lifetime between 1 to 7 seconds
+            lifetime = randomIn(1f, 7f),
+            // Random horizontal and vertical speed
+            velocityX = randomIn(-50f, 50f),
+            velocityY = randomIn(100f, 300f),
+            // Gravity effect
+            accelerationY = 10f,
+            // Random size from .2 to .8
+            startScale = 0.2f,
+            endScale = 0.8f,
+            // Fade out
+            startAlpha = 1f,
+            endAlpha = 0f,
+            // Random rotation
+            rotation = randomIn(0f, 360f)
+        )
+    }.apply {
+        texture = snowflakeTexture
     }
-    scene.attachChild(snowParticleSystem)
+
+    scene += snowParticleSystem
 }
 
 fun addFireworks(scene: Scene, context: Context) {
@@ -72,97 +96,91 @@ fun addFireworks(scene: Scene, context: Context) {
     val isLowEndDevice = DevicePerformanceUtil.isLowEndDevice(context)
     val maxParticles = if (isLowEndDevice) 10 else 25
 
+    val colors = listOf(
+        Color3(1.0f, 0.84f, 0.0f),   // Gold
+        Color3(1.0f, 0.0f, 0.0f),    // Red
+        Color3(0.0f, 0.5f, 1.0f),    // Blue
+        Color3(0.0f, 1.0f, 0.0f),    // Green
+        Color3(0.8f, 0.0f, 1.0f),    // Purple
+        Color3(1.0f, 0.5f, 0.0f),    // Orange
+        Color3(1.0f, 1.0f, 1.0f)     // White
+    )
+
     fun launchSingleFirework() {
         // Random launch position along bottom of screen
-        val launchX = (Math.random().toFloat() * Config.getRES_WIDTH() * 0.9f) + (Config.getRES_WIDTH() * 0.05f)
+        val launchX = (Random.nextFloat() * Config.getRES_WIDTH() * 0.9f) + (Config.getRES_WIDTH() * 0.05f)
         val launchY = Config.getRES_HEIGHT() * 0.9f
 
         // Explosion height (top area)
         val explosionY = Config.getRES_HEIGHT() * 0.2f
 
         // Trail effect
-        val trailSystem = ParticleSystem(
-            PointParticleEmitter(launchX, launchY),
-            2f, 5f, 10,
-            rocketTexture
-        ).apply {
-
-            // Random horizontal and vertical speed
-            addParticleInitializer(VelocityInitializer(-20f, 20f, -800f, -600f))
-
-            // Random size from .8 to .3
-            addParticleModifier(ScaleModifier(0.8f, 0.3f, 0f, 0.5f))
-
-            // Fade out
-            addParticleModifier(AlphaModifier(1.0f, 0.0f, 0f, 0.5f))
-
-            // Random lifetime between .3 to .6 seconds
-            addParticleModifier(ExpireModifier(0.3f, 0.6f))
-
-            setBlendFunction(GL10.GL_SRC_ALPHA, GL10.GL_ONE)
-            isParticlesSpawnEnabled = true
+        val trailSystem = RateParticleSystem(2f, 5f, 10) {
+            emit(
+                x = launchX,
+                y = launchY,
+                // Random lifetime between .3 to .6 seconds
+                lifetime = randomIn(0.3f, 0.6f),
+                // Random horizontal and vertical speed
+                velocityX = randomIn(-20f, 20f),
+                velocityY = randomIn(-800f, -600f),
+                // Random size from .8 to .3
+                startScale = 0.8f,
+                endScale = 0.3f,
+                // Fade out
+                startAlpha = 1f,
+                endAlpha = 0f
+            )
+        }.apply {
+            texture = rocketTexture
+            blendMode = BlendMode.Additive
         }
 
         // Explosion effect (burst at top)
-        scene.registerUpdateHandler(TimerHandler(0.8f) {
-            trailSystem.isParticlesSpawnEnabled = false
+        scene.delay(0.8f).after {
+            trailSystem.isSpawnEnabled = false
 
-            val randomExplosionTexture = explosionTextures.random()
-
-            val explosionSystem = ParticleSystem(
-                PointParticleEmitter(launchX, explosionY),
-                maxParticles.toFloat(), maxParticles.toFloat(), maxParticles,
-                randomExplosionTexture
-            ).apply {
-                addParticleInitializer(VelocityInitializer(-400f, 400f, -400f, 400f))
-                addParticleInitializer(AccelerationInitializer(-50f, 50f))
-
-                // Add random color initializer
-                addParticleInitializer { particle ->
-                    val colors = listOf(
-                        Triple(1.0f, 0.84f, 0.0f),   // Gold
-                        Triple(1.0f, 0.0f, 0.0f),    // Red
-                        Triple(0.0f, 0.5f, 1.0f),    // Blue
-                        Triple(0.0f, 1.0f, 0.0f),    // Green
-                        Triple(0.8f, 0.0f, 1.0f),    // Purple
-                        Triple(1.0f, 0.5f, 0.0f),    // Orange
-                        Triple(1.0f, 1.0f, 1.0f)     // White
-                    )
-                    val randomColor = colors.random()
-                    particle.setColor(randomColor.first, randomColor.second, randomColor.third)
-                }
-
-                addParticleModifier(ScaleModifier(0.6f, 0.1f, 0f, 1.2f))
-                addParticleModifier(AlphaModifier(1.0f, 0.0f, 0.3f, 1.2f))
-                addParticleModifier(ExpireModifier(0.8f, 1.5f))
-                setBlendFunction(GL10.GL_SRC_ALPHA, GL10.GL_ONE)
-                isParticlesSpawnEnabled = true
+            val explosionSystem = RateParticleSystem(maxParticles.toFloat(), maxParticles.toFloat(), maxParticles) {
+                emit(
+                    x = launchX,
+                    y = explosionY,
+                    lifetime = randomIn(0.8f, 1.5f),
+                    velocityX = randomIn(-400f, 400f),
+                    velocityY = randomIn(-400f, 400f),
+                    accelerationX = -50f,
+                    accelerationY = 50f,
+                    startScale = 0.6f,
+                    endScale = 0.1f,
+                    startAlpha = 1f,
+                    endAlpha = 0f,
+                    // Random color
+                    color = colors.random().alpha(1f)
+                )
+            }.apply {
+                texture = explosionTextures.random()
+                blendMode = BlendMode.Additive
             }
 
-            scene.attachChild(explosionSystem, 1)
+            scene.add(1.coerceAtMost(scene.childCount), explosionSystem)
 
-            scene.registerUpdateHandler(
-                TimerHandler(
-                    2.0f
-                ) {
-                    scene.detachChild(trailSystem)
-                    scene.detachChild(explosionSystem)
-                }
-            )
-        })
+            scene.delay(2f).after {
+                trailSystem.removeSelf()
+                explosionSystem.removeSelf()
+            }
+        }
 
         //I intentionally want the trail to be visible, so that it is visible before the logo.
-        scene.attachChild(trailSystem)
+        scene += trailSystem
     }
 
     fun scheduleNextFirework() {
         // Random delay between 1.5 and 4 seconds
-        val randomDelay = 1.5f + Math.random().toFloat() * 2.5f
+        val randomDelay = 1.5f + Random.nextFloat() * 2.5f
 
-        scene.registerUpdateHandler(TimerHandler(randomDelay) {
+        scene.delay(randomDelay).after {
             launchSingleFirework()
             scheduleNextFirework()
-        })
+        }
     }
 
     launchSingleFirework()

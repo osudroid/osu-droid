@@ -1,5 +1,6 @@
 package com.reco1l.osu.ui.entity
 
+import com.osudroid.ui.setScene
 import android.opengl.GLES20
 import com.osudroid.multiplayer.api.data.WinCondition
 import com.osudroid.multiplayer.api.data.WinCondition.Accuracy
@@ -30,7 +31,7 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
                 field = value
 
                 getGlobal().scoring.load(value, getGlobal().scoring.beatmapInfo, getGlobal().songService, null, null, null)
-                getGlobal().engine.scene = getGlobal().scoring.scene
+                setScene(getGlobal().scoring.scene)
             }
         }
 

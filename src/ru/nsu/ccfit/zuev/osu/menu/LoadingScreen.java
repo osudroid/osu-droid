@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.osudroid.ui.Scenes;
 import android.annotation.SuppressLint;
 
 import com.reco1l.andengine.sprite.UISprite;
@@ -76,7 +77,7 @@ public class LoadingScreen implements IUpdateHandler {
     }
 
     public void show() {
-        GlobalManager.getInstance().getEngine().setScene(scene);
+        Scenes.setScene(scene);
     }
 
     @SuppressLint("DefaultLocale")

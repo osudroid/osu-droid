@@ -4,7 +4,10 @@ package com.osudroid.ui
 
 import com.reco1l.verktex.input.InputEvent
 import com.reco1l.verktex.input.PointerEvent
+import com.reco1l.verktex.graphics.Texture
 import com.reco1l.verktex.ui.Component
+import com.reco1l.verktex.ui.Sprite
+import com.reco1l.verktex.ui.container.Container
 
 val PointerEvent.isActionDown get() = action == PointerEvent.Action.Down
 val PointerEvent.isActionMove get() = action == PointerEvent.Action.Move
@@ -64,5 +67,41 @@ class AreaTouchHandler(
 
         val local = component.toLocalSpaceFromScene(event.x, event.y)
         return onAreaTouched(event, local.x, local.y)
+    }
+}
+
+/**
+ * A sprite getting its touches as the old engine's touch areas did, through [onAreaTouched].
+ */
+open class TouchSprite(texture: Texture.Region? = null) : Sprite(texture) {
+
+    private val areaTouch = AreaTouchHandler(this) { event, x, y -> onAreaTouched(event, x, y) }
+
+    /**
+     * Called with a press on the sprite, then the moves and the release of that pointer. Returns whether the event
+     * was consumed: a press that isn't leaves the pointer to what is under the sprite.
+     */
+    open fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean = false
+
+    override fun onInputEvent(event: InputEvent): Boolean {
+        return areaTouch.handle(event) || super.onInputEvent(event)
+    }
+}
+
+/**
+ * A container getting its touches as the old engine's touch areas did, through [onAreaTouched], after its children.
+ */
+open class TouchContainer : Container() {
+
+    private val areaTouch = AreaTouchHandler(this) { event, x, y -> onAreaTouched(event, x, y) }
+
+    /**
+     * Called with a press on the container no child consumed, then the moves and the release of that pointer.
+     * Returns whether the event was consumed.
+     */
+    open fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean = false
+
+    override fun onInputEvent(event: InputEvent): Boolean {
+        return super.onInputEvent(event) || areaTouch.handle(event)
     }
 }

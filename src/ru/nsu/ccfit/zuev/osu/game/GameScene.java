@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import com.osudroid.ui.Scenes;
 import static kotlinx.coroutines.JobKt.ensureActive;
 
 import android.graphics.PointF;
@@ -1057,7 +1058,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         }
 
         GameLoaderScene scene = new GameLoaderScene(this, beatmapToUse, modsToUse, isRestart);
-        engine.setScene(scene);
+        Scenes.setScene(scene);
 
         ResourceManager.getInstance().getSound("failsound").stop();
 
@@ -1527,7 +1528,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         engine.getEngineOptions().setWakeLockOptions(WakeLockOptions.SCREEN_BRIGHT);
         GlobalManager.getInstance().getMainActivity().reapplyWakeLock();
 
-        engine.setScene(scene);
+        Scenes.setScene(scene);
         engine.getOverlay().attachChild(hud, 0);
 
         if (isHUDEditorMode) {
@@ -2088,9 +2089,9 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     scoringScene.load(stat, lastBeatmapInfo, GlobalManager.getInstance().getSongService(), replayPath, parsedBeatmap.getMd5(), null);
                 }
                 GlobalManager.getInstance().getSongService().setVolume(0.2f);
-                engine.setScene(scoringScene.getScene());
+                Scenes.setScene(scoringScene.getScene());
             } else {
-                engine.setScene(oldScene);
+                Scenes.setScene(oldScene);
             }
 
             // Resume difficulty calculation.
@@ -2348,13 +2349,13 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             if (Multiplayer.isConnected() && roomScene != null) {
                 roomScene.show();
             } else {
-                engine.setScene(new LobbyScene());
+                Scenes.setScene(new LobbyScene());
             }
 
             return;
         }
         ResourceManager.getInstance().getSound("failsound").stop();
-        engine.setScene(oldScene);
+        Scenes.setScene(oldScene);
         releaseVideo();
 
         // Resume difficulty calculation.

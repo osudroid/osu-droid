@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.scoring;
 
+import com.osudroid.ui.Scenes;
 import android.util.Log;
 
 import com.edlplan.framework.utils.functionality.SmartIterator;
@@ -273,7 +274,7 @@ public class ScoringScene {
                     }
                     if (pSceneTouchEvent.isActionUp()) {
                         ResourceManager.getInstance().getSound("applause").stop();
-                        engine.setScene(menu.getScene());
+                        Scenes.setScene(menu.getScene());
                         game.startGame(null, null, null);
                         scene = null;
                         stopMusic();
@@ -304,7 +305,7 @@ public class ScoringScene {
                     if (pSceneTouchEvent.isActionUp()) {
                         ResourceManager.getInstance().getSound("applause").stop();
                         SongMenu.stopMusicStatic();
-                        engine.setScene(menu.getScene());
+                        Scenes.setScene(menu.getScene());
                         game.startGame(beatmapToReplay, replayPath, mods);
 
                         scene = null;
@@ -592,7 +593,6 @@ public class ScoringScene {
                     OnlineManager.getInstance().getScore(), OnlineManager.getInstance().getAccuracy(),
                     OnlineManager.getInstance().getPP());
 
-            scene.registerTouchArea(sendingPanel.getDismissTouchArea());
             scene.attachChild(sendingPanel);
 
             OnlineScoring.getInstance().sendRecord(beatmap, stat, sendingPanel, replayPath);
@@ -635,14 +635,14 @@ public class ScoringScene {
 
             // Preventing NPEs when player gets disconnected while playing
             if (!Multiplayer.isConnected()) {
-                UIEngine.getCurrent().setScene(new LobbyScene());
+                Scenes.setScene(new LobbyScene());
             } else {
                 Multiplayer.roomScene.show();
             }
             return;
         }
         replayMusic();
-        GlobalManager.getInstance().getEngine().setScene(GlobalManager.getInstance().getSongMenu().getScene());
+        Scenes.setScene(GlobalManager.getInstance().getSongMenu().getScene());
         GlobalManager.getInstance().getSongMenu().updateScore();
         setReplayID(-1);
     }

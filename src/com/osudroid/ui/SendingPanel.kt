@@ -1,78 +1,88 @@
 package com.osudroid.ui
 
-import org.anddev.andengine.entity.modifier.MoveYModifier
-import org.anddev.andengine.entity.primitive.Rectangle
-import org.anddev.andengine.entity.scene.Scene.ITouchArea
-import org.anddev.andengine.entity.sprite.Sprite
-import org.anddev.andengine.entity.text.ChangeableText
-import org.anddev.andengine.entity.text.Text
-import org.anddev.andengine.input.touch.TouchEvent
-import org.anddev.andengine.util.HorizontalAlign
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.Config
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.round
 import ru.nsu.ccfit.zuev.osu.ResourceManager.getInstance as getResources
 
+/**
+ * The panel showing the result of submitting a score. Upstream placed every piece by hand from the sizes of the
+ * others, here they're laid out by containers: the caption over a row of columns of equal height, and the dismiss
+ * button hanging under the panel.
+ */
 class SendingPanel(
     private val overallRank: Long,
     private val score: Long,
     private val accuracy: Float,
     private val pp: Float
-) : Rectangle(0f, -200f, 800f, 200f) {
-    val dismissTouchArea: ITouchArea
-        get() = dismissButton
+) : Container() {
 
-    private val overallCaptionText = Text(0f, 0f, getResources().getFont("CaptionFont"), "Overall Ranking").also {
-        it.setPosition((width - it.width) / 2, height / 5)
-        attachChild(it)
+    // The panel itself, the dismiss button hanging under it.
+    private val panel = LinearContainer()
+
+    private val overallCaptionText = Text().apply {
+        font = getResources().getFont("CaptionFont")
+        text = "Overall Ranking"
+        anchor = Anchor.TopCenter
+        origin = Anchor.TopCenter
     }
 
-    private val minWidth = width
-    private val minHeight = height
-    private val columnGap = 10
+    private val columnGap = 10f
 
-    private var moveModifier: MoveYModifier? = null
-
-    private val dismissButton = object : DismissButton() {
-        override fun onAreaTouched(touchEvent: TouchEvent, localX: Float, localY: Float): Boolean {
-            if (canBeDismissed) {
-                this@SendingPanel.let {
-                    if (moveModifier != null) {
-                        it.unregisterEntityModifier(moveModifier)
-                    }
-
-                    val offset = it.height + height
-                    moveModifier = MoveYModifier(0.5f * (it.y + offset) / offset, it.y, -offset)
-                    it.registerEntityModifier(moveModifier)
-                }
-
-                canBeDismissed = false
-                return true
-            }
-
-            return false
-        }
-    }.also {
-        attachChild(it)
-        it.setPosition((width - it.width) / 2, height)
-        it.setText("Sending...")
+    private val dismissButton = DismissButton().apply {
+        anchor = Anchor.TopCenter
+        origin = Anchor.TopCenter
+        setText("Sending...")
     }
 
-    private val rowContainer = Rectangle(0f, 0f, width, height * 0.8f).also {
-        it.setColor(0f, 0f, 0f, 0f)
-        attachChild(it)
+    private val rowContainer = LinearContainer().apply {
+        orientation = Orientation.Horizontal
+        spacing = columnGap.px
+        anchor = Anchor.TopCenter
+        origin = Anchor.TopCenter
     }
 
-    private val mapRankColumn = Column("Map Rank").also { rowContainer.attachChild(it) }
-    private val overallRankColumn = Column("Overall Rank").also { rowContainer.attachChild(it) }
-    private val accuracyColumn = Column("Accuracy").also { rowContainer.attachChild(it) }
-    private val scoreColumn = Column("Score").also { rowContainer.attachChild(it) }
-    private val ppColumn = Column("Performance").also { rowContainer.attachChild(it) }
+    private val mapRankColumn = Column("Map Rank").also { rowContainer += it }
+    private val overallRankColumn = Column("Overall Rank").also { rowContainer += it }
+    private val accuracyColumn = Column("Accuracy").also { rowContainer += it }
+    private val scoreColumn = Column("Score").also { rowContainer += it }
+    private val ppColumn = Column("Performance").also { rowContainer += it }
 
     init {
-        setColor(0f, 0f, 0f, 0.7f)
+        panel.orientation = Orientation.Vertical
+        panel.minWidth = 800f.px
+        panel.minHeight = 200f.px
+        panel.padding = Padding(10f.px, 40f.px, 10f.px, 10f.px)
+        panel.background = Background.Color(Colors.Black.alpha(0.7f))
+        panel += overallCaptionText
+        panel += rowContainer
+
+        anchor = Anchor.TopCenter
+        origin = Anchor.BottomCenter
+
+        +panel
+        +dismissButton
+
         resetPosition()
+    }
+
+    override fun onUpdate(clock: FrameClock) {
+        // Under the panel, the translation leaving it out of this container's size.
+        dismissButton.translationY = panel.bounds.height.px
+        super.onUpdate(clock)
     }
 
     fun show(newMapRank: Long, newOverallRank: Long, newScore: Long, newAccuracy: Float, newPP: Float) {
@@ -91,8 +101,7 @@ class SendingPanel(
                 newOverallRank < overallRank -> "#$newOverallRank\n(+${overallRank - newOverallRank})"
                 else -> "#$newOverallRank\n(-${newOverallRank - overallRank})"
             },
-            (overallRank - newOverallRank).toFloat(),
-            mapRankColumn
+            (overallRank - newOverallRank).toFloat()
         )
 
         updateColumn(
@@ -102,8 +111,7 @@ class SendingPanel(
                 newAccuracy < accuracy -> String.format("%.2f%%\n(%.2f%%)", newAccuracy * 100f, (newAccuracy - accuracy) * 100f)
                 else -> String.format("%.2f%%\n(+%.2f%%)", newAccuracy * 100f, (newAccuracy - accuracy) * 100f)
             },
-            newAccuracy - accuracy,
-            overallRankColumn
+            newAccuracy - accuracy
         )
 
         updateColumn(
@@ -113,8 +121,7 @@ class SendingPanel(
                 newScore < score -> "${formatScore(newScore)}\n(${formatScore(newScore - score)})"
                 else -> "${formatScore(newScore)}\n(+${formatScore(newScore - score)})"
             },
-            (newScore - score).toFloat(),
-            accuracyColumn
+            (newScore - score).toFloat()
         )
 
         updateColumn(
@@ -125,49 +132,15 @@ class SendingPanel(
                 round(newPP) - round(pp) < 0 -> String.format("%.0fpp\n(%.0fpp)", round(newPP), round(newPP) - round(pp))
                 else -> String.format("%.0fpp\n(+%.0fpp)", round(newPP), round(newPP) - round(pp))
             },
-            round(newPP - pp),
-            scoreColumn
+            round(newPP - pp)
         )
 
-        // Obtain the maximum height of all columns
-        val columnMaxHeight = maxOf(
-            mapRankColumn.height,
-            overallRankColumn.height,
-            accuracyColumn.height,
-            scoreColumn.height,
-            ppColumn.height
-        )
+        dismissButton.setText("Dismiss")
 
-        // Update the height of all columns to the maximum height
-        mapRankColumn.height = columnMaxHeight
-        overallRankColumn.height = columnMaxHeight
-        accuracyColumn.height = columnMaxHeight
-        scoreColumn.height = columnMaxHeight
-        ppColumn.height = columnMaxHeight
-
-        rowContainer.let {
-            it.width = ppColumn.x + ppColumn.width - mapRankColumn.x
-            it.height = columnMaxHeight
-        }
-
-        width = max(minWidth, max(overallCaptionText.width, rowContainer.width) + 20)
-        height = max(minHeight, minHeight / 5 + overallCaptionText.height + rowContainer.height + 10)
-
-        rowContainer.let {
-            it.setPosition((width - it.width) / 2, height - it.height - 10)
-        }
-
-        resetPosition()
-
-        overallCaptionText.setPosition((width - overallCaptionText.width) / 2, (height - overallCaptionText.height) / 5)
-
-        dismissButton.let {
-            it.setText("Dismiss")
-            it.setPosition((width - it.width) / 2, height)
-        }
-
-        moveModifier = MoveYModifier(0.5f, -height, 0f)
-        registerEntityModifier(moveModifier)
+        // Slides in once the new sizes are known.
+        clearTransforms()
+        translationY = 0f.px
+        positionYTo(panel.measureNow().y, 0.5f)
     }
 
     fun setFail() {
@@ -175,10 +148,18 @@ class SendingPanel(
     }
 
     private fun resetPosition() {
-        setPosition((Config.getRES_WIDTH() - width) / 2f, -height)
+        // Above the top of the screen: the panel's bottom is at its position.
+        setPosition(0f, 0f)
     }
 
-    private fun updateColumn(column: Column, value: String, difference: Float, prevColumn: Column? = null) = column.apply {
+    private fun dismiss() {
+        clearTransforms()
+
+        val offset = panel.bounds.height + dismissButton.bounds.height
+        positionYTo(0f - dismissButton.bounds.height, 0.5f * (position.y + offset) / offset)
+    }
+
+    private fun updateColumn(column: Column, value: String, difference: Float) = column.apply {
         updateValue(value)
 
         when {
@@ -186,8 +167,6 @@ class SendingPanel(
             difference < 0 -> setValueRectColor(1f, 0f, 0f, 0.5f)
             else -> setValueRectColor(0.4f, 0.4f, 0.4f, 0.8f)
         }
-
-        setPosition(if (prevColumn != null) prevColumn.x + prevColumn.width + columnGap else 0f, 0f)
     }
 
     private fun formatScore(score: Long) = score
@@ -201,94 +180,82 @@ class SendingPanel(
         // Reverse back to maintain original order
         .reversed()
 
-    private open class DismissButton : Sprite(0f, 0f, getResources().getTexture("ranking_button")) {
+    private inner class DismissButton : Container() {
         var canBeDismissed = false
 
-        private val text = ChangeableText(0f, 0f, getResources().getFont("font"), "", 10).also {
-            attachChild(it)
+        private val text = Text().apply {
+            font = getResources().getFont("font")
+            anchor = Anchor.Center
+            origin = Anchor.Center
+            // For whatever reason, the text is not centered vertically, so it's moved up by 10.
+            y = (-10f).px
+        }
+
+        private val areaTouch = AreaTouchHandler(this) { event, _, _ ->
+            if (event.isActionDown && canBeDismissed) {
+                dismiss()
+                canBeDismissed = false
+                true
+            } else false
+        }
+
+        init {
+            +Sprite(getResources().getTexture("ranking_button"))
+            +text
         }
 
         fun setText(text: String) {
             this.text.text = text
-
-            updateTextPosition()
         }
 
-        private fun updateTextPosition() = text.let {
-            it.setPosition(
-                (width - it.width) / 2,
-                // For whatever reason, the text is not centered vertically,
-                // so we need to manually adjust it by subtracting 10...
-                (height - it.height) / 2 - 10
-            )
+        override fun onInputEvent(event: InputEvent): Boolean {
+            return areaTouch.handle(event) || super.onInputEvent(event)
         }
     }
 
-    private class Column(caption: String) : Rectangle(0f, 0f, 100f, 80f) {
-        private val minWidth = width
-        private val minHeight = height
+    private class Column(caption: String) : LinearContainer() {
 
-        private val captionText = Text(0f, 0f, getResources().getFont("font"), caption).also {
-            attachChild(it)
+        private val captionText = Text().apply {
+            font = getResources().getFont("font")
+            text = caption
+            anchor = Anchor.TopCenter
+            origin = Anchor.TopCenter
         }
 
-        private val valueRect = Rectangle(0f, 80f, width, 0f).also {
-            it.setColor(0.4f, 0.4f, 0.4f, 0.8f)
-            attachChild(it)
+        // Fills the height the caption leaves, the columns of a row being as tall as the tallest.
+        private val valueRect = Container().apply {
+            width = fill()
+            height = fill()
+            minHeight = 0f.px
+            background = Background.Color(Color3(0.4f, 0.4f, 0.4f).alpha(0.8f))
         }
 
-        private val valueText = ChangeableText(0f, 0f, getResources().getFont("font"), "", HorizontalAlign.CENTER, 100).also {
-            valueRect.attachChild(it)
+        private val valueText = Text().apply {
+            font = getResources().getFont("font")
+            alignment = Anchor.Center
+            anchor = Anchor.Center
+            origin = Anchor.Center
+            padding = Padding(10f.px, 0f.px)
         }
 
-        init { setColor(0f, 0f, 0f, 0f) }
+        init {
+            orientation = Orientation.Vertical
+            minWidth = 100f.px
+            minHeight = 80f.px
+            height = fill()
+            padding = Padding(5f.px, 0f.px)
+
+            +captionText
+            valueRect += valueText
+            +valueRect
+        }
 
         fun updateValue(value: String) {
             valueText.text = value
-
-            updateSizes()
         }
 
         fun setValueRectColor(pRed: Float, pGreen: Float, pBlue: Float, pAlpha: Float = 1f) {
-            valueRect.setColor(pRed, pGreen, pBlue, pAlpha)
-        }
-
-        override fun setWidth(pWidth: Float) {
-            super.setWidth(pWidth)
-
-            // Center the caption text
-            captionText.let { it.setPosition((width - it.width) / 2, 0f) }
-
-            // Update the value rectangle width
-            valueRect.let {
-                it.width = width
-                it.setPosition(0f, height - it.height)
-            }
-
-            // Center the value text
-            valueText.let {
-                it.setPosition((valueRect.width - it.width) / 2, (valueRect.height - it.height) / 2)
-            }
-        }
-
-        override fun setHeight(pHeight: Float) {
-            super.setHeight(pHeight)
-
-            // Update the value rectangle height
-            valueRect.let {
-                it.height = height - captionText.y - captionText.height
-                it.setPosition(0f, height - it.height)
-            }
-
-            // Center the value text
-            valueText.let {
-                it.setPosition((valueRect.width - it.width) / 2, (valueRect.height - it.height) / 2)
-            }
-        }
-
-        private fun updateSizes() {
-            width = max(minWidth, max(captionText.width + 10, valueText.width + 20))
-            height = max(minHeight, captionText.height + valueText.height)
+            valueRect.background = Background.Color(Color3(pRed, pGreen, pBlue).alpha(pAlpha))
         }
     }
 }

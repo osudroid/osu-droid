@@ -725,10 +725,10 @@ class RoomScene(
             return
         }
 
-        GlobalManager.getInstance().engine.scene = this
+        setScene(this)
 
         if (!isWaitingForBeatmapChange.get()) {
-            // onRoomBeatmapChange sets engine.scene = this just above, so it will always
+            // onRoomBeatmapChange sets setScene(this just above, so it will always)
             // find the scene active and call invalidateStatus() internally.  Do NOT call
             // invalidateStatus() again afterwards — that would emit a redundant
             // setPlayerStatus to the server (SI-4).

@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.osudroid.ui.Scenes;
 import static com.osudroid.data.BeatmapsKt.BeatmapInfo;
 
 import android.animation.ValueAnimator;
@@ -735,7 +736,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
     public SearchBarFragment getSearchBar() { return searchBar; }
 
     public void show() {
-        engine.setScene(scene);
+        Scenes.setScene(scene);
     }
 
     public void setFilter(final String filter, final SortOrder order,
@@ -1195,7 +1196,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         var difficulty = selectedBeatmap.getBeatmapDifficulty();
 
         if (showOnline) {
-            engine.setScene(new LoadingScreen().getScene());
+            Scenes.setScene(new LoadingScreen().getScene());
             ToastLogger.showText(com.osudroid.resources.R.string.online_loadrecord, false);
 
             cancelCalculationJobs();
@@ -1215,10 +1216,10 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
 
                     stat.setPlayerName(playerName);
                     scoreScene.load(stat, null, null, hasReplay ? OnlineManager.getReplayURL(id) : null, null, selectedBeatmap);
-                    engine.setScene(scoreScene.getScene());
+                    Scenes.setScene(scoreScene.getScene());
                 } catch (Exception e) {
                     Debug.e("Cannot load play info: " + e.getMessage(), e);
-                    engine.setScene(scene);
+                    Scenes.setScene(scene);
                 }
             });
             return;
@@ -1276,7 +1277,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
             DatabaseManager.getScoreInfoTable().updateScore(score);
         }
 
-        engine.setScene(scoreScene.getScene());
+        Scenes.setScene(scoreScene.getScene());
     }
 
 
