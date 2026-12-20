@@ -50,6 +50,10 @@ public class SongService extends Service {
         Log.i("BASS-Config", "Device nonstop:         " + BASS.BASS_GetConfig(BASS.BASS_CONFIG_DEV_NONSTOP));
     }
 
+    public static void pauseOutput() {
+        BASS.BASS_Pause();
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         if (audioFunc == null) {

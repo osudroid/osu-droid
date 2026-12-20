@@ -1200,6 +1200,24 @@ public class MainActivity extends BaseGameActivity implements
     }
 
     /**
+     * Stops updating, rendering and all audio until the process ends. The last frame stays on the screen.
+     * <p>
+     * This method is thread-safe.
+     */
+    public void freeze() {
+        if (mEngine != null) {
+            mEngine.stop();
+        }
+
+        if (mRenderSurfaceView != null) {
+            mRenderSurfaceView.setRenderMode(RenderSurfaceView.RENDERMODE_WHEN_DIRTY);
+        }
+
+        // Pausing only the music leaves looping samples such as the slider slide playing.
+        SongService.pauseOutput();
+    }
+
+    /**
      * Applies a frame limiter setting to the render surface and the update clock.
      *
      * @param mode The frame limiter mode to apply.
