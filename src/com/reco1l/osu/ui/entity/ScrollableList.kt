@@ -14,24 +14,17 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import org.anddev.andengine.entity.shape.Shape
-import org.anddev.andengine.input.touch.TouchEvent
-import org.anddev.andengine.input.touch.detector.ScrollDetector
-import org.anddev.andengine.input.touch.detector.ScrollDetector.IScrollDetectorListener
-import org.anddev.andengine.input.touch.detector.SurfaceScrollDetector
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.Utils
 import kotlin.math.abs
 import kotlin.math.sign
 
 @Deprecated("Use ScrollableContainer instead.")
-abstract class ScrollableList : Component(), IScrollDetectorListener
+abstract class ScrollableList : Container()
 {
 
     var isScroll = false
         private set
-
-    private val scrollDetector = SurfaceScrollDetector(this)
 
     private var percentShow = -1f
     private var maxY = 100500f
@@ -50,15 +43,18 @@ abstract class ScrollableList : Component(), IScrollDetectorListener
         height = fill()
     }
 
-    fun handleScrolling(event: TouchEvent)
+    /**
+     * Scrolls the list with a pointer event given to one of its items, as AndEngine's scroll detector did.
+     */
+    fun handleScrolling(event: PointerEvent)
     {
-        scrollDetector.onTouchEvent(event)
-        scrollDetector.isEnabled = true
+        onScroll(event)
     }
 
-    override fun onManagedUpdate(secondsElapsed: Float)
+    override fun onUpdate(clock: FrameClock)
     {
         super.onUpdate(clock)
+        val secondsElapsed = clock.elapsedFrameTime
 
         secPassed += secondsElapsed
 
@@ -71,10 +67,10 @@ abstract class ScrollableList : Component(), IScrollDetectorListener
 
             for (i in 0 until childCount)
             {
-                val sprite = getChild(i) as? Shape ?: continue
+                val sprite = get(i)
 
-                sprite.setPosition(sprite.x, y)
-                y += sprite.height + 5f
+                sprite.setPosition(sprite.position.x, y)
+                y += sprite.bounds.height + 5f
             }
 
             y += camY
@@ -104,8 +100,8 @@ abstract class ScrollableList : Component(), IScrollDetectorListener
 
             for (i in 0 until childCount)
             {
-                val sprite = getChild(i) as? Shape ?: continue
-                sprite.setPosition(-160f, 146 + 0.8f * percentShow * i * (sprite.height + 5f))
+                val sprite = get(i)
+                sprite.setPosition(-160f, 146 + 0.8f * percentShow * i * (sprite.bounds.height + 5f))
             }
 
             if (percentShow == 1f)
@@ -113,28 +109,28 @@ abstract class ScrollableList : Component(), IScrollDetectorListener
         }
     }
 
-    override fun onScroll(scrollDetector: ScrollDetector?, event: TouchEvent, distanceX: Float, distanceY: Float)
+    private fun onScroll(event: PointerEvent)
     {
         when (event.action)
         {
-            TouchEvent.ACTION_DOWN ->
+            PointerEvent.Action.Down ->
             {
                 velocityY = 0f
                 touchY = event.y
-                pointerId = event.pointerID
+                pointerId = event.pointerId
                 tapTime = secPassed
                 initialY = touchY!!
                 isScroll = true
             }
 
-            TouchEvent.ACTION_MOVE -> if (pointerId == -1 || pointerId == event.pointerID)
+            PointerEvent.Action.Move -> if (pointerId == -1 || pointerId == event.pointerId)
             {
                 isScroll = true
                 if (initialY == -1f)
                 {
                     velocityY = 0f
                     touchY = event.y
-                    pointerId = event.pointerID
+                    pointerId = event.pointerId
                     tapTime = secPassed
                     initialY = touchY!!
                 }
@@ -154,7 +150,7 @@ abstract class ScrollableList : Component(), IScrollDetectorListener
                 }
             }
 
-            else -> if (pointerId == -1 || pointerId == event.pointerID)
+            else -> if (pointerId == -1 || pointerId == event.pointerId)
             {
                 touchY = null
 

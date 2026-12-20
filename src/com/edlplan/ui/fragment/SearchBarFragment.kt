@@ -110,8 +110,8 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
 
     override fun onDetach() {
         super.onDetach()
-        val menu = menu
-        if (menu != null) updateThread { menu.loadFilter(this) }
+        val songMenu = menu
+        if (songMenu != null) updateThread { songMenu.loadFilter(this) }
         menu = null
         scene = null
     }
@@ -228,7 +228,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
 
         val options = findViewById<View>(R.id.options)!!
         options.alpha = 0f
-        options.translationY = (-400f).px
+        options.translationY = -400f
         options.animate().cancel()
         options.animate()
             .alpha(1f)
@@ -239,7 +239,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
 
         val body = findViewById<View>(R.id.frg_body)!!
         body.alpha = 0f
-        body.translationY = (-400f).px
+        body.translationY = -400f
         body.animate().cancel()
         body.animate()
             .alpha(1f)

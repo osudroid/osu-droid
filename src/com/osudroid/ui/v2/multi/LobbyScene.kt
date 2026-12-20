@@ -54,27 +54,30 @@ class LobbyScene : BaseScene() {
         ResourceManager.getInstance().loadHighQualityAsset("refresh", "refresh.png")
         ResourceManager.getInstance().loadHighQualityAsset("search-small", "search-small.png")
 
+        // Background, dimmed.
+        sprite {
+            width = fill()
+            height = fill()
+            scaleType = ScaleType.Crop
+            textureRegion = ResourceManager.getInstance().getTexture("menu-background")
+
+            if (!Config.isSafeBeatmapBg()) {
+                textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
+            }
+        }
+
+        box {
+            width = fill()
+            height = fill()
+            applyTheme = { color = it.accentColor * 0.1f }
+            alpha = 0.9f
+        }
+
         linearContainer {
             orientation = Orientation.Vertical
             width = fill()
             height = fill()
             padding = Padding(80f.px, 0f.px)
-
-            background = Sprite().apply {
-                scaleType = ScaleType.Crop
-                textureRegion = ResourceManager.getInstance().getTexture("menu-background")
-
-                if (!Config.isSafeBeatmapBg()) {
-                    textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
-                }
-
-                foreground = Box().apply {
-                    applyTheme = {
-                        color = it.accentColor * 0.1f
-                        alpha = 0.9f
-                    }
-                }
-            }
 
             container {
                 width = fill()
@@ -127,7 +130,8 @@ class LobbyScene : BaseScene() {
 
                     sprite {
                         textureRegion = ResourceManager.getInstance().getTexture("search-small")
-                        size = Vec2(52f, 28f)
+                        width = 52f.px
+                        height = 28f.px
                         anchor = Anchor.CenterRight
                         origin = Anchor.CenterRight
                         applyTheme = { color = it.accentColor }
@@ -239,10 +243,11 @@ class LobbyScene : BaseScene() {
                 messageContainer.apply {
                     clearChildren()
 
-                    +CircularProgressBar().apply {
+                    +LoadingIndicator().apply {
                         anchor = Anchor.Center
                         origin = Anchor.Center
-                        size = Vec2(48f, 48f)
+                        width = 48f.px
+                        height = 48f.px
                     }
                 }
 

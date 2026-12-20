@@ -147,8 +147,6 @@ class RoomPlayerCard : LinearContainer() {
 
         init {
             width = fill()
-            orientation = Orientation.Horizontal
-            spacing = 12f.px
             padding = Padding(12f.px, 8f.px)
             radius = CornerRadius(12f.px)
 
@@ -168,6 +166,12 @@ class RoomPlayerCard : LinearContainer() {
 
             background = defaultBackground
             border = Border(2f.px, theme.resolved.palette.accent)
+
+            // A button isn't a linear container: its content is laid out in a row of its own.
+            linearContainer {
+            width = fill()
+            orientation = Orientation.Horizontal
+            spacing = 12f.px
 
             +avatarSprite
 
@@ -201,6 +205,7 @@ class RoomPlayerCard : LinearContainer() {
                     applyTheme = { color = it.accentColor * 0.8f }
                     font = ResourceManager.getInstance().getFont("CaptionFont")
                 }
+            }
             }
         }
 

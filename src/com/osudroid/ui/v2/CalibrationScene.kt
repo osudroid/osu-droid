@@ -69,9 +69,9 @@ object CalibrationScene : BaseScene() {
      */
     internal var settingsFragment: SettingsFragment? = null
 
-    private lateinit var approachCircle: Circle
+    private lateinit var approachCircle: Arc
     private lateinit var hitCircleFill: Circle
-    private lateinit var rippleCircle: Circle
+    private lateinit var rippleCircle: Arc
     private var circleContainer: Container
     private lateinit var bpmValueText: TextButton
     private lateinit var offsetValueText: TextButton

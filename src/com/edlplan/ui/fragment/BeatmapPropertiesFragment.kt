@@ -134,7 +134,7 @@ class BeatmapPropertiesFragment : BaseFragment(), IPropsMenu {
     private fun playOnLoadAnim() {
         val body = findViewById<View>(R.id.fullLayout)
         body!!.alpha = 0f
-        body.translationY = (200f).px
+        body.translationY = 200f
         body.animate().cancel()
         body.animate()
             .translationY(0f)

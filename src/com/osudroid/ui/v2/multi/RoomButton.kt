@@ -22,10 +22,9 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.*
-import com.reco1l.framework.math.*
 import ru.nsu.ccfit.zuev.osu.*
-import ru.nsu.ccfit.zuev.osu.helper.*
+import ru.nsu.ccfit.zuev.osu.helper.StringTable
+import com.reco1l.verktex.ui.dialog.Dialog
 import ru.nsu.ccfit.zuev.osu.menu.*
 import ru.nsu.ccfit.zuev.osu.online.*
 
@@ -33,13 +32,11 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
 
     init {
         width = fill()
-        background?.apply {
-            color = Color4.Black
-            alpha = 0.25f
-        }
-
         // Override the default background
-        applyTheme = {}
+        background = Background.Color(Color4.Black.alpha(0.25f))
+
+        // Its children have colors of their own, which its color would tint.
+        color = Colors.White
 
         container {
             width = fill()
@@ -47,7 +44,6 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
             linearContainer {
                 orientation = Orientation.Vertical
                 spacing = 8f.px
-                inheritAncestorsColor = false
 
                 linearContainer {
                     spacing = 4f.px
@@ -55,7 +51,8 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                         origin = Anchor.CenterLeft
                         anchor = Anchor.CenterLeft
                         textureRegion = ResourceManager.getInstance().getTexture(if (room.isLocked) "lock" else "unlock")
-                        size = Vec2(20f)
+                        width = 20f.px
+                        height = 20f.px
                         applyTheme = { color = it.accentColor }
                     }
 
@@ -108,10 +105,8 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                     if (room.gameplaySettings.isFreeMod) {
                         badge {
                             sizeVariant = SizeVariant.Small
-                            applyTheme = {
-                                color = it.accentColor * 0.1f
-                                background?.color = it.accentColor
-                            }
+                            color = themed { palette.accent.scale(0.1f) }
+                            background = Background.Color(themed { palette.accent.alpha(1f) })
                             setText(string.multiplayer_room_free_mods)
                         }
                     }
@@ -144,7 +139,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
 
                 val form: FormContainer
 
-                object : UIDialog<FormContainer>(FormContainer().apply {
+                object : Dialog<FormContainer>(FormContainer().apply {
                     width = fill()
                     form = this
 
@@ -155,7 +150,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                     }
 
                     onSubmit = {
-                        connectToRoom(it.getString("password"))
+                        connectToRoom(it["password"] as? String)
                     }
                 }) {
                     init {

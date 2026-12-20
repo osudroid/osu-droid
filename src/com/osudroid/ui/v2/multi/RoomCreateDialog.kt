@@ -21,11 +21,12 @@ import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.*
-import ru.nsu.ccfit.zuev.osu.helper.*
+import ru.nsu.ccfit.zuev.osu.helper.StringTable
+import com.reco1l.verktex.ui.dialog.Dialog
 import ru.nsu.ccfit.zuev.osu.menu.*
 import ru.nsu.ccfit.zuev.osu.online.*
 
-class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<ScrollableContainer>(ScrollableContainer().apply {
+class RoomCreateDialog(lobbyScene: LobbyScene) : Dialog<ScrollableContainer>(ScrollableContainer().apply {
     scrollAxes = Axis.Y
     width = fill()
     height = 360f.px
@@ -41,9 +42,9 @@ class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<ScrollableContainer>(S
                 async {
                     LoadingScreen().show()
 
-                    val name = data.getString("name") ?: StringTable.format(string.multiplayer_lobby_create_room_name_default, OnlineManager.getInstance().username)
-                    val password = data.optString("password").takeUnless(String::isBlank)
-                    val capacity = data.getDouble("capacity").toInt()
+                    val name = (data["name"] as? String)?.takeUnless(String::isBlank) ?: StringTable.format(string.multiplayer_lobby_create_room_name_default, OnlineManager.getInstance().username)
+                    val password = (data["password"] as? String).orEmpty().takeUnless(String::isBlank)
+                    val capacity = (data["capacity"] as Float).toInt()
 
                     val beatmap = GlobalManager.getInstance().selectedBeatmap?.let {
 
