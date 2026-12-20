@@ -57,6 +57,7 @@ def oldEngineSources = [
     'com/edlplan/andengine/TriangleRenderer.java',
 ]
 def oldEngineTests = [
+    'com/rian/andengine/**',
     'org/anddev/**',
     'com/reco1l/andengine/**',
 ]

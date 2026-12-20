@@ -15,8 +15,6 @@ import android.content.SharedPreferences.Editor;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.graphics.Color;
-import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Build;
@@ -30,8 +28,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.RelativeLayout;
-import android.widget.RelativeLayout.LayoutParams;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -51,9 +47,9 @@ import com.osudroid.data.DatabaseManager;
 import com.osudroid.debug.DebugPlaygroundScene;
 import com.osudroid.resources.R;
 import com.osudroid.ui.FPSCounter;
+import com.osudroid.ui.ChildScenes;
 import com.osudroid.ui.v2.GameLoaderScene;
 import com.osudroid.utils.Execution;
-import com.reco1l.andengine.UIEngine;
 import com.osudroid.multiplayer.api.LobbyAPI;
 import com.osudroid.utils.AccessibilityDetector;
 import com.osudroid.beatmaps.DifficultyCalculationManager;
@@ -66,21 +62,19 @@ import com.reco1l.osu.ui.MessageDialog;
 import com.osudroid.difficulty.BeatmapDifficultyCalculator;
 import net.lingala.zip4j.ZipFile;
 
-import org.anddev.andengine.engine.Engine;
-import org.anddev.andengine.engine.camera.Camera;
-import org.anddev.andengine.engine.camera.SmoothCamera;
-import org.anddev.andengine.engine.options.EngineOptions;
-import org.anddev.andengine.engine.options.WakeLockOptions;
-import org.anddev.andengine.engine.options.resolutionpolicy.RatioResolutionPolicy;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.extension.input.touch.controller.MultiTouch;
-import org.anddev.andengine.extension.input.touch.controller.MultiTouchController;
-import org.anddev.andengine.input.touch.TouchEvent;
-import org.anddev.andengine.opengl.view.RenderSurfaceView;
-import org.anddev.andengine.sensor.accelerometer.AccelerometerData;
-import org.anddev.andengine.sensor.accelerometer.IAccelerometerListener;
-import org.anddev.andengine.ui.activity.BaseGameActivity;
-import org.anddev.andengine.util.Debug;
+import com.reco1l.verktex.Logger;
+import com.reco1l.verktex.Verktex;
+import com.reco1l.verktex.VerktexOptions;
+import com.reco1l.verktex.android.AndroidGameHost;
+import com.reco1l.verktex.data.Vec2;
+import com.reco1l.verktex.graphics.FrameSync;
+import com.reco1l.verktex.input.KeyboardEvent;
+import com.reco1l.verktex.settings.Settings;
+import com.reco1l.verktex.settings.VerktexSettings;
+import com.reco1l.verktex.ui.Scene;
+
+import kotlin.jvm.functions.Function0;
+import kotlin.Unit;
 
 import java.io.File;
 import java.io.IOException;
@@ -105,8 +99,9 @@ import ru.nsu.ccfit.zuev.osu.menu.SplashScene;
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager;
 import ru.nsu.ccfit.zuev.osuplus.BuildConfig;
 
-public class MainActivity extends BaseGameActivity implements
-        IAccelerometerListener {
+public class MainActivity extends AndroidGameHost {
+
+    private static final String TAG = "MainActivity";
 
     public static String versionName;
     public static SongService songService;
@@ -124,17 +119,14 @@ public class MainActivity extends BaseGameActivity implements
     private ScheduledFuture<?> logFlushFuture;
     private Display display;
     private DisplayManager.DisplayListener displayListener;
-    /**
-     * The maximum limit of the update rate, regardless of the frame limiter setting.
-     */
-    private static final float MAXIMUM_UPDATE_HZ = 1000;
 
     private float currentRefreshRate = 60;
 
     /**
-     * The frame limiter mode that was last applied to the render surface, or <code>null</code> if none was yet.
+     * Whether the game has the storage permissions it needs, checked as the activity is created. Without them the
+     * activity finishes and the game isn't loaded.
      */
-    private FrameLimiterMode appliedFrameLimiterMode;
+    private boolean permissionsGranted;
 
     private float maxRefreshRate = 60;
     private int maxRefreshRateModeId = 0;
@@ -146,10 +138,14 @@ public class MainActivity extends BaseGameActivity implements
     private final AtomicReference<BeatmapLink> pendingBeatmapLink = new AtomicReference<>();
     private volatile boolean startupFinished;
 
-    @Override
-    public Engine onLoadEngine() {
+    /**
+     * Prepares what the game needs before the engine is initialized: configuration, folders and online services.
+     *
+     * @return Whether the game can be loaded, false when the activity finishes to ask for permissions.
+     */
+    private boolean loadEngine() {
         if (!checkPermissions()) {
-            return null;
+            return false;
         }
         analytics = FirebaseAnalytics.getInstance(this);
         crashlytics = FirebaseCrashlytics.getInstance();
@@ -199,28 +195,29 @@ public class MainActivity extends BaseGameActivity implements
             }
         }
 
-        Camera mCamera = new SmoothCamera(0, 0, Config.getRES_WIDTH(),
-                Config.getRES_HEIGHT(), 0, 1800, 1);
-        final EngineOptions opt = new EngineOptions(true,
-                null, new RatioResolutionPolicy(
-                Config.getRES_WIDTH(), Config.getRES_HEIGHT()),
-                mCamera);
-        opt.setNeedsMusic(true);
-        opt.setNeedsSound(true);
-        opt.setWakeLockOptions(WakeLockOptions.SCREEN_DIM);
-        opt.getRenderOptions().disableExtensionVertexBufferObjects();
-        opt.getTouchOptions().enableRunOnUpdateThread();
-        UIEngine engine = new UIEngine(this, opt);
-
-        if (!MultiTouch.isSupported(this)) {
+        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN_MULTITOUCH)) {
             // Warning player that they will have to single tap forever.
             ToastLogger.showText(StringTable.get(R.string.message_info_multitouch), false);
         }
-        engine.setTouchController(new MultiTouchController());
 
-        GlobalManager.getInstance().setCamera(mCamera);
-        GlobalManager.getInstance().setEngine(engine);
-        return GlobalManager.getInstance().getEngine();
+        applyFrameLimiterSetting(Config.getFrameLimiter());
+        return true;
+    }
+
+    /**
+     * The game is laid out in the resolution {@link Config} computes from the screen's ratio, scaled to fit the
+     * screen, as AndEngine's camera with its ratio resolution policy did.
+     */
+    @NonNull
+    @Override
+    public VerktexOptions getOptions() {
+        return new VerktexOptions(
+            true,
+            com.reco1l.verktex.data.DimensionKt.getDip(64f),
+            null,
+            null,
+            permissionsGranted ? new Vec2(Config.getRES_WIDTH(), Config.getRES_HEIGHT()) : null
+        );
     }
 
     private void initialGameDirectory() {
@@ -247,7 +244,7 @@ public class MainActivity extends BaseGameActivity implements
             try {
                 nomedia.createNewFile();
             } catch (final IOException e) {
-                Debug.e("LibraryManager: " + e.getMessage(), e);
+                Logger.e(TAG, "LibraryManager: " + e.getMessage(), e);
             }
         }
 
@@ -285,8 +282,12 @@ public class MainActivity extends BaseGameActivity implements
     }
 
     @Override
-    public void onLoadResources() {
-        ResourceManager.getInstance().Init(mEngine, this);
+    public void onEngineInitialized() {
+        if (!permissionsGranted) {
+            return;
+        }
+
+        ResourceManager.getInstance().Init(this);
         ResourceManager.getInstance().loadHighQualityAsset("welcome", "gfx/welcome.png");
         ResourceManager.getInstance().loadHighQualityAsset("loading_start", "gfx/loading.png");
 
@@ -294,7 +295,7 @@ public class MainActivity extends BaseGameActivity implements
         ResourceManager.getInstance().loadSound("welcome_piano", "sfx/welcome_piano.ogg", false);
 
         // Setting the scene as fast as we can
-        getEngine().setScene(SplashScene.INSTANCE.getScene());
+        Verktex.resetScenes(BuildSettings.DEBUG_PLAYGROUND ? DebugPlaygroundScene.INSTANCE : SplashScene.INSTANCE.getScene());
 
         ResourceManager.getInstance().loadHighQualityAsset("logo", "logo.png");
         ResourceManager.getInstance().loadHighQualityAsset("play", "play.png");
@@ -332,25 +333,20 @@ public class MainActivity extends BaseGameActivity implements
             ResourceManager.getInstance().loadHighQualityFile("menu-background", bg);
         }
         // ResourceManager.getInstance().loadHighQualityAsset("exit", "exit.png");
-        ResourceManager.getInstance().loadFont("font", null, 28, Color.WHITE);
-        ResourceManager.getInstance().loadFont("smallFont", null, 21, Color.WHITE);
-        ResourceManager.getInstance().loadFont("xs", null, 16, Color.WHITE);
-        ResourceManager.getInstance().loadStrokeFont("strokeFont", null, 36, Color.BLACK, Color.WHITE);
+        ResourceManager.getInstance().loadFont("font", null, 28, com.reco1l.verktex.data.Colors.INSTANCE.getWhite());
+        ResourceManager.getInstance().loadFont("smallFont", null, 21, com.reco1l.verktex.data.Colors.INSTANCE.getWhite());
+        ResourceManager.getInstance().loadFont("xs", null, 16, com.reco1l.verktex.data.Colors.INSTANCE.getWhite());
+        ResourceManager.getInstance().loadStrokeFont("strokeFont", null, 36, com.reco1l.verktex.data.Colors.INSTANCE.getBlack(), com.reco1l.verktex.data.Colors.INSTANCE.getWhite());
 
         ResourceManager.getInstance().loadSound("heartbeat", "sfx/heartbeat.ogg", false);
     }
 
     @Override
-    public Scene onLoadScene() {
-        if (BuildSettings.DEBUG_PLAYGROUND) {
-            return DebugPlaygroundScene.INSTANCE;
+    public void onEngineStarted() {
+        if (!permissionsGranted) {
+            return;
         }
 
-        return SplashScene.INSTANCE.getScene();
-    }
-
-    @Override
-    public void onLoadComplete() {
         Execution.async(() -> {
             // The loads of two activity instances (e.g. one recreated while the other still loads) would run on
             // the same singletons at once, so they run one after the other. One whose activity is already gone is
@@ -361,7 +357,7 @@ public class MainActivity extends BaseGameActivity implements
                 }
 
                 GlobalManager.getInstance().init();
-                Execution.updateThread(() -> UIEngine.getCurrent().getOverlay().attachChild(new FPSCounter()));
+                Execution.updateThread(() -> Verktex.addOverlay(new FPSCounter()));
                 analytics.logEvent(FirebaseAnalytics.Event.APP_OPEN, null);
                 GlobalManager.getInstance().setLoadingProgress(50);
                 checkNewSkins();
@@ -381,10 +377,10 @@ public class MainActivity extends BaseGameActivity implements
                     DatabaseManager.notifyIfResetDueToDowngrade();
                     GlobalManager.getInstance().setInfo("");
                     GlobalManager.getInstance().setLoadingProgress(100);
-                    ResourceManager.getInstance().loadFont("font", null, 28, Color.WHITE);
+                    ResourceManager.getInstance().loadFont("font", null, 28, com.reco1l.verktex.data.Colors.INSTANCE.getWhite());
 
                     if (!BuildSettings.DEBUG_PLAYGROUND) {
-                        GlobalManager.getInstance().getEngine().setScene(GlobalManager.getInstance().getMainScene().getScene());
+                        Verktex.replaceScene(GlobalManager.getInstance().getMainScene().getScene());
                     }
 
                     GlobalManager.getInstance().getMainScene().loadBeatmap();
@@ -432,41 +428,23 @@ public class MainActivity extends BaseGameActivity implements
         if (availableMemory < 0.5 * minMem) { //I set 512MiB as a minimum
             Execution.mainThread(() -> Toast.makeText(this, toastMessage, Toast.LENGTH_LONG).show());
         }
-        Debug.i("Free Space: " + df.format(availableMemory / minMem));
+        Logger.i(TAG, "Free Space: " + df.format(availableMemory / minMem));
     }
 
-    @SuppressLint("ResourceType")
-    @Override
-    protected void onSetContentView() {
-        this.mRenderSurfaceView = new RenderSurfaceView(this);
-        this.mRenderSurfaceView.setEGLConfigChooser(8, 8, 8, 8, 24, 0);
-        this.mRenderSurfaceView.getHolder().setFormat(PixelFormat.RGB_888);
-        this.mRenderSurfaceView.setRenderer(this.mEngine);
-
-        if (BuildConfig.DEBUG && BuildSettings.DEBUG_FRAME_DELAY_INTERVAL > 0) {
-            this.mRenderSurfaceView.setDebugFrameDelay(
-                BuildSettings.DEBUG_FRAME_DELAY_INTERVAL,
-                BuildSettings.DEBUG_FRAME_DELAY_MS
-            );
-        }
-
-        applyFrameLimiterSetting(Config.getFrameLimiter());
-
-        RelativeLayout mainLayout = new RelativeLayout(this);
-        mainLayout.setBackgroundColor(Color.BLACK);
-        mainLayout.addView(mRenderSurfaceView, new LayoutParams(MATCH_PARENT, MATCH_PARENT));
-
+    /**
+     * Adds the container of the fragments over the engine's view, see {@link ActivityOverlay}.
+     */
+    private void addFragmentContainer() {
         FrameLayout frameLayout = new FrameLayout(this);
         frameLayout.setId(View.generateViewId());
 
-        mainLayout.addView(frameLayout, new LayoutParams(MATCH_PARENT, MATCH_PARENT));
+        addContentView(frameLayout, new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
 
         // Adding a dummy View somehow fixes an issue with Android layout system where the layouts
         // in the frame layout (where fragments are attached, see ActivityOverlay) are not properly
         // displayed on the screen.
-        mainLayout.addView(new View(this), new LayoutParams(MATCH_PARENT, MATCH_PARENT));
+        addContentView(new View(this), new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
 
-        setContentView(mainLayout, new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
         ActivityOverlay.initial(this, frameLayout.getId());
     }
 
@@ -647,10 +625,10 @@ public class MainActivity extends BaseGameActivity implements
             // Also attach to Crashlytics so crash reports include the GLES capability.
             crashlytics.setCustomKey("gles_version", glesVersionStr);
 
-            Debug.i("Device max GLES version: " + glesVersionStr
+            Logger.i(TAG, "Device max GLES version: " + glesVersionStr
                     + " (raw=0x" + Integer.toHexString(reqGlEsVersion) + ")");
         } catch (Exception e) {
-            Debug.e("Failed to detect GLES version: " + e.getMessage(), e);
+            Logger.e(TAG, "Failed to detect GLES version: " + e.getMessage(), e);
         }
     }
 
@@ -668,6 +646,9 @@ public class MainActivity extends BaseGameActivity implements
         // is when the game is restoring after being killed by system due to low system memory.
         GlobalManager.getInstance().setMainActivity(this);
 
+        // The configuration is loaded before the engine starts, which reads the game's resolution from it.
+        permissionsGranted = loadEngine();
+
         super.onCreate(pSavedInstanceState);
 
         try {
@@ -675,9 +656,11 @@ public class MainActivity extends BaseGameActivity implements
         } catch (Exception ignored) {
         }
 
-        if (this.mEngine == null) {
+        if (!permissionsGranted) {
             return;
         }
+
+        addFragmentContainer();
 
         if (BuildConfig.DEBUG) {
             //Toast.makeText(this,"this is debug version",Toast.LENGTH_LONG).show();
@@ -732,7 +715,7 @@ public class MainActivity extends BaseGameActivity implements
                 displayName = cursor.getString(0);
             }
         } catch (IllegalArgumentException | SecurityException e) {
-            Debug.e("MainActivity.copyContentUriToCache: cannot query display name: " + e.getMessage(), e);
+            Logger.e(TAG, "copyContentUriToCache: cannot query display name: " + e.getMessage(), e);
         }
 
         if (displayName != null && !displayName.isEmpty()) {
@@ -744,7 +727,7 @@ public class MainActivity extends BaseGameActivity implements
             try {
                 mimeType = getContentResolver().getType(uri);
             } catch (SecurityException e) {
-                Debug.e("MainActivity.copyContentUriToCache: cannot query MIME type: " + e.getMessage(), e);
+                Logger.e(TAG, "copyContentUriToCache: cannot query MIME type: " + e.getMessage(), e);
             }
 
             String ext;
@@ -764,11 +747,11 @@ public class MainActivity extends BaseGameActivity implements
 
         try {
             if (!tempFile.getCanonicalPath().startsWith(getCacheDir().getCanonicalPath() + File.separator)) {
-                Debug.e("MainActivity.copyContentUriToCache: rejected unsafe display name: " + displayName);
+                Logger.e(TAG, "copyContentUriToCache: rejected unsafe display name: " + displayName);
                 return null;
             }
         } catch (IOException e) {
-            Debug.e("MainActivity.copyContentUriToCache: " + e.getMessage(), e);
+            Logger.e(TAG, "copyContentUriToCache: " + e.getMessage(), e);
             return null;
         }
 
@@ -782,7 +765,7 @@ public class MainActivity extends BaseGameActivity implements
             sink.writeAll(Okio.source(in));
             return tempFile.getAbsolutePath();
         } catch (IOException | SecurityException e) {
-            Debug.e("MainActivity.copyContentUriToCache: " + e.getMessage(), e);
+            Logger.e(TAG, "copyContentUriToCache: " + e.getMessage(), e);
             ToastLogger.showText(StringTable.get(R.string.import_failed_open_file), false);
             return null;
         }
@@ -801,8 +784,8 @@ public class MainActivity extends BaseGameActivity implements
 
             if (roomInviteLink != null) {
                 Execution.updateThread(() -> {
-                    if (mEngine != null) {
-                        var scene = mEngine.getScene();
+                    if (permissionsGranted) {
+                        var scene = Verktex.getScene();
                         var gameScene = globalManager.getGameScene();
 
                         // Ensure gameplay is cleaned up before joining the lobby to prevent any potential issues with
@@ -857,7 +840,7 @@ public class MainActivity extends BaseGameActivity implements
 
         logFlushFuture = scheduledExecutor.scheduleAtFixedRate(Multiplayer::flushLog, 0, 5, TimeUnit.SECONDS);
 
-        if (mEngine == null) {
+        if (!permissionsGranted) {
             return;
         }
 
@@ -868,9 +851,7 @@ public class MainActivity extends BaseGameActivity implements
 
         var gameScene = GlobalManager.getInstance().getGameScene();
 
-        if (gameScene != null && mEngine.getScene() == gameScene.getScene()) {
-            mEngine.getTextureManager().reloadTextures();
-        } else {
+        if (gameScene == null || Verktex.getScene() != gameScene.getScene()) {
             var songService = GlobalManager.getInstance().getSongService();
 
             if (songService != null && songService.getStatus() == Status.PAUSED) {
@@ -890,13 +871,13 @@ public class MainActivity extends BaseGameActivity implements
 
         Multiplayer.flushLog();
 
-        if (mEngine == null) {
+        if (!permissionsGranted) {
             return;
         }
 
         var gameScene = GlobalManager.getInstance().getGameScene();
 
-        if (gameScene != null && mEngine.getScene() == gameScene.getScene()) {
+        if (gameScene != null && Verktex.getScene() == gameScene.getScene()) {
             if (Multiplayer.isMultiplayer) {
                 ToastLogger.showText("You've left the match.", true);
 
@@ -946,31 +927,26 @@ public class MainActivity extends BaseGameActivity implements
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (this.mEngine == null) {
+        if (!permissionsGranted) {
             return;
         }
 
-        if (getEngine() != null && !hasFocus) {
-            var gameScene = GlobalManager.getInstance().getGameScene();
+        if (!hasFocus) {
+            Execution.updateThread(() -> {
+                var scene = Verktex.getScene();
+                var gameScene = GlobalManager.getInstance().getGameScene();
 
-            if (gameScene != null && getEngine().getScene() == gameScene.getScene() && !gameScene.isPaused() && !Multiplayer.isMultiplayer) {
-                Execution.updateThread(gameScene::pause);
-            }
+                if (gameScene != null && scene == gameScene.getScene() && !gameScene.isPaused() && !Multiplayer.isMultiplayer) {
+                    gameScene.pause();
+                }
 
-            if (Multiplayer.isConnected()
-                    && (getEngine().getScene() == Multiplayer.roomScene
-                    || getEngine().getScene() == GlobalManager.getInstance().getSongMenu().getScene())) {
-                Execution.async(() -> Execution.runSafe(Multiplayer.roomScene::invalidateStatus));
-            }
+                if (Multiplayer.isConnected()
+                        && (scene == Multiplayer.roomScene
+                        || scene == GlobalManager.getInstance().getSongMenu().getScene())) {
+                    Execution.async(() -> Execution.runSafe(Multiplayer.roomScene::invalidateStatus));
+                }
+            });
         }
-
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
     @Override
@@ -985,113 +961,84 @@ public class MainActivity extends BaseGameActivity implements
     }
 
     @Override
-    public void onAccelerometerChanged(final AccelerometerData arg0) {
-        if (this.mEngine == null) {
-            return;
-        }
-        if (GlobalManager.getInstance().getCamera().getRotation() == 0 && arg0.getY() < -5) {
-            GlobalManager.getInstance().getCamera().setRotation(180);
-        } else if (GlobalManager.getInstance().getCamera().getRotation() == 180 && arg0.getY() > 5) {
-            GlobalManager.getInstance().getCamera().setRotation(0);
-        }
-    }
-
-    @Override
-    public boolean onKeyMultiple(int keyCode, int repeatCount, KeyEvent event) {
-        if (this.mEngine == null) {
-            return false;
-        }
-
-        if (AccessibilityDetector.isIllegalServiceDetected()) {
-            return false;
-        }
-
-        if (GlobalManager.getInstance().getEngine() == null) {
-            return super.onKeyMultiple(keyCode, repeatCount, event);
-        }
-
-        var action = event.getAction();
-
-        // See:
-        // - https://stackoverflow.com/a/7232186
-        // - https://developer.android.com/reference/android/view/KeyEvent#ACTION_MULTIPLE
-        // For now, we are only interested in using this for input to support characters that require multiple key
-        // presses to be inputted.
-        if (action == KeyEvent.ACTION_MULTIPLE && UIEngine.getCurrent().onKeyPress(keyCode, event)) {
-            return true;
-        }
-
-        return super.onKeyMultiple(keyCode, repeatCount, event);
-    }
-
-    @Override
     public boolean onKeyDown(final int keyCode, final KeyEvent event) {
-        if (this.mEngine == null) {
+        if (!permissionsGranted) {
             return false;
         }
 
         if (AccessibilityDetector.isIllegalServiceDetected())
             return false;
 
-        if (GlobalManager.getInstance().getEngine() == null) {
-            return super.onKeyDown(keyCode, event);
-        }
-
-        if (UIEngine.getCurrent().onKeyPress(keyCode, event)) {
+        // The fragments are shown over the game, so they get the back press first.
+        if (event.getAction() == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_BACK && ActivityOverlay.onBackPress()) {
             return true;
         }
 
-        if (event.getAction() != KeyEvent.ACTION_DOWN) {
-            return super.onKeyDown(keyCode, event);
+        // The engine gives the key to its components first (as UIEngine.onKeyPress did), and what none of them
+        // consumes to unconsumedKeyAction.
+        return super.onKeyDown(keyCode, event);
+    }
+
+    /**
+     * What a key does when no component of the engine consumed it, run on the update thread.
+     */
+    @Override
+    protected Function0<Unit> unconsumedKeyAction(@NonNull KeyboardEvent.Action action, int keyCode) {
+        if (action != KeyboardEvent.Action.Down) {
+            return null;
         }
 
-        Scene currentScene = GlobalManager.getInstance().getEngine().getScene();
+        return () -> {
+            onUnconsumedKeyDown(keyCode);
+            return Unit.INSTANCE;
+        };
+    }
 
-        if (event.getAction() == TouchEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_BACK && ActivityOverlay.onBackPress()) {
-            return true;
-        }
+    private void onUnconsumedKeyDown(final int keyCode) {
+        Scene currentScene = Verktex.getScene();
 
         var gameScene = GlobalManager.getInstance().getGameScene();
 
         if (gameScene != null && currentScene == gameScene.getScene() &&
                 (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MENU)) {
             if (gameScene.isPaused()) {
-                Execution.updateThread(gameScene::resume);
+                gameScene.resume();
             } else {
-                Execution.updateThread(gameScene::pause);
+                gameScene.pause();
             }
-            return true;
+            return;
         }
 
         var scoringScene = GlobalManager.getInstance().getScoring();
 
         if (scoringScene != null && keyCode == KeyEvent.KEYCODE_BACK && currentScene == scoringScene.getScene()) {
             scoringScene.back();
-            return true;
+            return;
         }
 
         var songMenu = GlobalManager.getInstance().getSongMenu();
 
         if ((keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ENTER)
-                && songMenu != null && currentScene == songMenu.getScene() && songMenu.getScene().hasChildScene()) {
+                && songMenu != null && currentScene == songMenu.getScene() && ChildScenes.hasChildScene(songMenu.getScene())) {
             var searchBar = songMenu.getSearchBar();
+            var childScene = ChildScenes.getChildScene(songMenu.getScene());
 
-            if (searchBar != null && songMenu.getScene().getChildScene() == searchBar.getScene()) {
-                searchBar.hideMenu();
+            if (searchBar != null && childScene == searchBar.getScene()) {
+                runOnUiThread(searchBar::hideMenu);
             }
 
-            if (songMenu.getScene().getChildScene() == ModMenu.INSTANCE) {
+            if (childScene == ModMenu.INSTANCE) {
                 ModMenu.INSTANCE.back();
             }
 
-            return true;
+            return;
         }
 
         if (songMenu != null && keyCode == KeyEvent.KEYCODE_MENU
-                && currentScene == songMenu.getScene() && !songMenu.getScene().hasChildScene()) {
+                && currentScene == songMenu.getScene() && !ChildScenes.hasChildScene(songMenu.getScene())) {
             songMenu.stopScroll(0);
             songMenu.showPropertiesMenu(null);
-            return true;
+            return;
         }
 
         if (keyCode == KeyEvent.KEYCODE_BACK && songMenu != null) {
@@ -1100,37 +1047,37 @@ public class MainActivity extends BaseGameActivity implements
                 songMenu.back();
             } else {
                 if (currentScene instanceof LoadingScreen.LoadingScene) {
-                    return true;
+                    return;
                 }
 
                 if (Multiplayer.isMultiplayer) {
                     if (currentScene instanceof LobbyScene lobbyScene) {
                         lobbyScene.back();
-                        return true;
+                        return;
                     }
 
                     if (currentScene == Multiplayer.roomScene) {
 
-                        if (Multiplayer.roomScene.hasChildScene() && Multiplayer.roomScene.getChildScene() == ModMenu.INSTANCE) {
+                        if (ChildScenes.getChildScene(Multiplayer.roomScene) == ModMenu.INSTANCE) {
                             ModMenu.INSTANCE.back();
-                            return true;
+                            return;
                         }
                         runOnUiThread(Multiplayer.roomScene.getLeaveDialog()::show);
-                        return true;
+                        return;
                     }
                 }
 
                 if (currentScene instanceof GameLoaderScene loaderScene) {
                     loaderScene.cancel();
-                    return true;
+                    return;
                 }
 
                 GlobalManager.getInstance().getMainScene().showExitDialog();
             }
-            return true;
+            return;
         }
 
-        return super.onKeyDown(keyCode, event);
+        // Other keys (volume, media...) aren't the game's: the system already handled them.
     }
 
     @Override
@@ -1138,7 +1085,7 @@ public class MainActivity extends BaseGameActivity implements
         super.onTrimMemory(level);
 
         if (level >= TRIM_MEMORY_BACKGROUND) {
-            Debug.i("onTrimMemory: Clearing resources (level=" + level + ")");
+            Logger.i(TAG, "onTrimMemory: Clearing resources (level=" + level + ")");
 
             Execution.async(() -> {
                 BeatmapDifficultyCalculator.clearCache();
@@ -1148,10 +1095,10 @@ public class MainActivity extends BaseGameActivity implements
     }
 
     public void forcedExit() {
-        if (GlobalManager.getInstance().getEngine().getScene() == GlobalManager.getInstance().getGameScene().getScene()) {
+        if (Verktex.getScene() == GlobalManager.getInstance().getGameScene().getScene()) {
             GlobalManager.getInstance().getGameScene().quit();
         }
-        GlobalManager.getInstance().getEngine().setScene(GlobalManager.getInstance().getMainScene().getScene());
+        Verktex.replaceScene(GlobalManager.getInstance().getMainScene().getScene());
         GlobalManager.getInstance().getMainScene().exit();
     }
 
@@ -1166,7 +1113,7 @@ public class MainActivity extends BaseGameActivity implements
                 versionCode = packageInfo.versionCode;
             }
         } catch (PackageManager.NameNotFoundException e) {
-            Debug.e("PackageManager: " + e.getMessage(), e);
+            Logger.e(TAG, "PackageManager: " + e.getMessage(), e);
         }
         return versionCode;
     }
@@ -1189,55 +1136,22 @@ public class MainActivity extends BaseGameActivity implements
     }
 
     /**
-     * Sets whether the render surface measures when frames are presented.
-     * <p>
-     * This method is thread-safe.
-     */
-    public void setPresentedFrameTrackingEnabled(boolean enabled) {
-        if (mRenderSurfaceView != null) {
-            mRenderSurfaceView.setPresentedFrameTrackingEnabled(enabled);
-        }
-    }
-
-    /**
-     * Applies a frame limiter setting to the render surface and the update clock.
+     * Applies a frame limiter setting to the engine, which paces its frames and updates with the matching
+     * {@link FrameSync}.
      *
      * @param mode The frame limiter mode to apply.
      */
     public void applyFrameLimiterSetting(FrameLimiterMode mode) {
-        boolean lowLatency = mode == FrameLimiterMode.VSyncLowLatency;
-        boolean vsync = mode.isVSync();
+        FrameSync frameSync = switch (mode) {
+            case VSync -> FrameSync.VSync;
+            case VSyncLowLatency -> FrameSync.LowLatencyVSync;
+            case RefreshRate2x -> FrameSync.Limit2x;
+            case RefreshRate4x -> FrameSync.Limit4x;
+            case RefreshRate8x -> FrameSync.Limit8x;
+            case Unlimited -> FrameSync.Unlimited;
+        };
 
-        // Every frame gets a presentation time, and with vertical sync on, a Choreographer callback paces the loop
-        // instead of the swap interval. The next update only starts after that wait, so it samples input as late as
-        // possible.
-        if (mRenderSurfaceView != null) {
-            mRenderSurfaceView.setVSyncEnabled(vsync);
-            mRenderSurfaceView.setPresentationTimeEnabled(mode != FrameLimiterMode.VSync);
-            mRenderSurfaceView.setChoreographerPacingEnabled(lowLatency);
-
-            // Only a change of mode invalidates the measurements, not a refresh rate change that re-applies the same one.
-            if (appliedFrameLimiterMode != null && appliedFrameLimiterMode != mode) {
-                mRenderSurfaceView.resetPresentedFrameTracking();
-            }
-
-            appliedFrameLimiterMode = mode;
-        }
-
-        if (mEngine != null) {
-            mEngine.setReleaseUpdateAfterSwap(lowLatency);
-        }
-
-        // With vertical sync on, the display paces the loop and the hard limit is never reached, which keeps the
-        // previous behavior intact. Without it, the clock is the only thing pacing the loop.
-        float maximumUpdateHz = mode.getRefreshRateMultiple() > 0
-            ? Math.min(currentRefreshRate * mode.getRefreshRateMultiple(), MAXIMUM_UPDATE_HZ)
-            : MAXIMUM_UPDATE_HZ;
-
-        if (mEngine instanceof UIEngine uiEngine) {
-            // The clock is read on the update thread, so change it there.
-            uiEngine.runOnUpdateThread(() -> uiEngine.getClock().setMaximumUpdateHz(maximumUpdateHz));
-        }
+        Settings.set(VerktexSettings.INSTANCE.getFrameSync(), frameSync.name());
     }
 
     private boolean checkPermissions() {
@@ -1286,8 +1200,8 @@ public class MainActivity extends BaseGameActivity implements
                 return;
             }
 
-            if (mEngine != null) {
-                var scene = mEngine.getScene();
+            {
+                var scene = Verktex.getScene();
                 var gameScene = GlobalManager.getInstance().getGameScene();
 
                 if (scene instanceof GameLoaderScene

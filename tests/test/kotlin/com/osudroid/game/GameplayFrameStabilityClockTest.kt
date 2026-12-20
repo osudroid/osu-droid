@@ -1,7 +1,6 @@
 package com.osudroid.game
 
-import com.rian.andengine.timing.FrameTimeInfo
-import com.rian.andengine.timing.IClock
+import com.reco1l.verktex.time.Clock
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,7 +17,7 @@ class GameplayFrameStabilityClockTest {
     private var wallNanos = 0L
 
     /**
-     * The "true" BASS position. [FakeReferenceClock.currentTime] usually equals this, except when a test injects a
+     * The "true" BASS position. [FakeReferenceClock.time] usually equals this, except when a test injects a
      * bogus reading.
      */
     private var bassTime = 0f
@@ -48,14 +47,14 @@ class GameplayFrameStabilityClockTest {
 
         assertTracksBass("after an 800 ms stall the clock must re-sync within 5 frames")
 
-        var previous = clock.currentTime
+        var previous = clock.time
 
         repeat(30) {
             frame(FRAME)
 
-            assertTrue("clock must keep advancing after recovery", clock.currentTime > previous)
+            assertTrue("clock must keep advancing after recovery", clock.time > previous)
             assertTracksBass()
-            previous = clock.currentTime
+            previous = clock.time
         }
     }
 
@@ -71,18 +70,18 @@ class GameplayFrameStabilityClockTest {
         var frozenFrames = 0
 
         repeat(MAX_FROZEN_FRAMES + 1) {
-            val before = clock.currentTime
+            val before = clock.time
             frame(FRAME)
-            if (clock.currentTime == before) frozenFrames++
+            if (clock.time == before) frozenFrames++
         }
 
         assertTrue("clock froze for $frozenFrames frames", frozenFrames <= MAX_FROZEN_FRAMES)
         assertTracksBass("a consistent BASS lead must be re-synced within a bounded number of frames")
 
         repeat(30) {
-            val before = clock.currentTime
+            val before = clock.time
             frame(FRAME)
-            assertTrue("clock must keep advancing", clock.currentTime > before)
+            assertTrue("clock must keep advancing", clock.time > before)
             assertTracksBass()
         }
     }
@@ -94,18 +93,18 @@ class GameplayFrameStabilityClockTest {
         // One bogus BASS value 2 s off while only 16 ms of real time passed.
         bassTime += FRAME
         wallNanos += (FRAME * 1e9f).toLong()
-        reference.currentTime = bassTime + 2f
-        var previous = clock.currentTime
+        reference.time = bassTime + 2f
+        var previous = clock.time
         clock.processFrame()
 
-        assertTrue("bogus BASS value must not be applied", clock.currentTime - previous < 0.1f)
-        previous = clock.currentTime
+        assertTrue("bogus BASS value must not be applied", clock.time - previous < 0.1f)
+        previous = clock.time
 
         // Subsequent values are normal again.
         repeat(30) { i ->
             frame(FRAME)
 
-            val step = clock.currentTime - previous
+            val step = clock.time - previous
             assertTrue("clock must not jump (step $step)", step < 0.1f)
             // The first frame after the glitch may still hold; afterwards the clock must advance every frame.
             if (i == 0) {
@@ -113,7 +112,7 @@ class GameplayFrameStabilityClockTest {
             } else {
                 assertTrue("clock must advance after the glitch (frame $i, step $step)", step > 0f)
             }
-            previous = clock.currentTime
+            previous = clock.time
         }
 
         assertTracksBass("clock must continue tracking BASS after a single glitch")
@@ -126,14 +125,14 @@ class GameplayFrameStabilityClockTest {
         // BASS falls 0.8 s behind the clock and then advances normally. GameScene cannot handle a silent backward
         // jump, so the clock must hold or walk back at most one frame per frame until BASS has caught up.
         bassTime -= 0.8f
-        var previous = clock.currentTime
+        var previous = clock.time
 
         repeat(60) { i ->
             frame(FRAME)
 
-            val step = clock.currentTime - previous
+            val step = clock.time - previous
             assertTrue("clock went back by $step in frame $i", step >= -FRAME - 1e-4f)
-            previous = clock.currentTime
+            previous = clock.time
         }
 
         assertTracksBass("the clock must meet BASS again once BASS has caught up")
@@ -143,12 +142,12 @@ class GameplayFrameStabilityClockTest {
     fun stallDuringLeadIn_resyncStopsAtGameplayStart() {
         clock.gameplayStartTime = 5f
         repeat(240) { frame(FRAME) }
-        assertTrue("still in the lead-in (clock ${clock.currentTime})", clock.currentTime < 5f)
+        assertTrue("still in the lead-in (clock ${clock.time})", clock.time < 5f)
 
         // A 2 s stall that would carry the clock past the start of gameplay.
         frame(2f)
 
-        assertEquals("a re-sync during the lead-in must stop at gameplayStartTime", 5f, clock.currentTime, 1e-4f)
+        assertEquals("a re-sync during the lead-in must stop at gameplayStartTime", 5f, clock.time, 1e-4f)
 
         frame(FRAME)
         frame(FRAME)
@@ -167,40 +166,40 @@ class GameplayFrameStabilityClockTest {
         wallNanos += (0.4f * 1e9f).toLong()
         val staleTime = bassTime
         bassTime += 0.4f * 1.5f
-        reference.currentTime = staleTime
+        reference.time = staleTime
         clock.processFrame()
 
         frameAtRate(FRAME)
 
         assertTracksBass("a consistent BASS reading must re-sync the clock immediately", RATE_FRAME)
 
-        var previous = clock.currentTime
+        var previous = clock.time
         repeat(30) {
             frameAtRate(FRAME)
-            assertTrue("clock must keep advancing", clock.currentTime > previous)
+            assertTrue("clock must keep advancing", clock.time > previous)
             assertTracksBass(frameTime = RATE_FRAME)
-            previous = clock.currentTime
+            previous = clock.time
         }
     }
 
     @Test
     fun normalPlayback_unchanged() {
-        var previous = clock.currentTime
+        var previous = clock.time
 
         repeat(300) {
             frame(FRAME)
 
-            assertTrue("clock must advance every frame", clock.currentTime > previous)
+            assertTrue("clock must advance every frame", clock.time > previous)
             assertTracksBass()
             assertEquals(false, clock.requiresCatchUp)
-            previous = clock.currentTime
+            previous = clock.time
         }
     }
 
     private fun frame(elapsed: Float) {
         wallNanos += (elapsed * 1e9f).toLong()
         bassTime += elapsed
-        reference.currentTime = bassTime
+        reference.time = bassTime
         clock.processFrame()
     }
 
@@ -208,43 +207,41 @@ class GameplayFrameStabilityClockTest {
     private fun frameAtRate(elapsed: Float) {
         wallNanos += (elapsed * 1e9f).toLong()
         bassTime += elapsed * reference.rate
-        reference.currentTime = bassTime
+        reference.time = bassTime
         clock.processFrame()
     }
 
     private fun assertTracksBass(message: String = "clock must track BASS within one frame", frameTime: Float = FRAME) {
-        val diff = abs(clock.currentTime - bassTime)
-        assertTrue("$message (clock ${clock.currentTime}, BASS $bassTime)", diff <= frameTime + 1e-4f)
+        val diff = abs(clock.time - bassTime)
+        assertTrue("$message (clock ${clock.time}, BASS $bassTime)", diff <= frameTime + 1e-4f)
     }
 
-    private class FakeReferenceClock : IGameplayClock {
-        override var currentTime = 0f
+    private class FakeReferenceClock : Clock(), IGameplayClock {
+        override var time = 0f
         override var rate = 1f
         override var isRunning = true
         override val elapsedFrameTime = 0f
-        override val framesPerSecond = 0f
-        override val timeInfo = FrameTimeInfo()
         override var userGlobalOffset = 0f
         override var userBeatmapOffset = 0f
         override val totalAppliedOffset = 0f
-        override val source: IClock
+        override val source: Clock
             get() = this
 
         override fun processFrame() {}
         override fun reset() {
-            currentTime = 0f
+            time = 0f
         }
 
         override fun start() {
             isRunning = true
         }
 
-        override fun stop() {
+        override fun pause() {
             isRunning = false
         }
 
-        override fun seek(position: Float): Boolean {
-            currentTime = position
+        override fun seek(to: Float): Boolean {
+            time = to
             return true
         }
 
@@ -252,7 +249,7 @@ class GameplayFrameStabilityClockTest {
             rate = 1f
         }
 
-        override fun changeSource(source: IClock?) {}
+        override fun changeSource(source: Clock?) {}
     }
 
     private companion object {

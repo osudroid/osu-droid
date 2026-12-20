@@ -1,11 +1,11 @@
 package com.osudroid.game
 
-import com.rian.andengine.timing.DecouplingFramedClock
-import com.rian.andengine.timing.FramedOffsetClock
-import com.rian.andengine.timing.IClock
-import com.rian.andengine.timing.IFrameBasedClock
-import com.rian.andengine.timing.InterpolatingFramedClock
-import com.rian.andengine.timing.OffsetCorrectionClock
+import com.reco1l.verktex.time.Clock
+import com.reco1l.verktex.time.DecouplingFrameClock
+import com.reco1l.verktex.time.FrameClock
+import com.reco1l.verktex.time.InterpolatingFrameClock
+import com.reco1l.verktex.time.OffsetCorrectionFrameClock
+import com.reco1l.verktex.time.OffsetFrameClock
 
 /**
  * A clock intended to be the single source-of-truth for beatmap timing inside gameplay.
@@ -17,20 +17,20 @@ import com.rian.andengine.timing.OffsetCorrectionClock
 class FramedBeatmapClock @JvmOverloads constructor(
     applyOffsets: Boolean,
     requireDecoupling: Boolean = false,
-    source: IClock? = null
-) : IGameplayClock {
-    private val decoupledTrack = DecouplingFramedClock(source).apply { allowDecoupling = requireDecoupling }
-    private val interpolatedTrack = InterpolatingFramedClock(decoupledTrack).apply { driftRecoveryHalfLife = 0.08f }
+    source: Clock? = null
+) : FrameClock(), IGameplayClock {
+    private val decoupledTrack = DecouplingFrameClock(source).apply { allowDecoupling = requireDecoupling }
+    private val interpolatedTrack = InterpolatingFrameClock(decoupledTrack).apply { driftRecoveryHalfLife = 0.08f }
 
-    private val userGlobalOffsetClock: OffsetCorrectionClock?
-    private val userBeatmapOffsetClock: FramedOffsetClock?
+    private val userGlobalOffsetClock: OffsetCorrectionFrameClock?
+    private val userBeatmapOffsetClock: OffsetFrameClock?
 
-    private val finalClockSource: IFrameBasedClock
+    private val finalClockSource: FrameClock
 
     init {
         if (applyOffsets) {
-            val global = OffsetCorrectionClock(interpolatedTrack)
-            val beatmap = FramedOffsetClock(global)
+            val global = OffsetCorrectionFrameClock(interpolatedTrack)
+            val beatmap = OffsetFrameClock(global)
 
             userGlobalOffsetClock = global
             userBeatmapOffsetClock = beatmap
@@ -57,11 +57,10 @@ class FramedBeatmapClock @JvmOverloads constructor(
     override val totalAppliedOffset
         get() = (userGlobalOffsetClock?.rateAdjustedOffset ?: 0f) + (userBeatmapOffsetClock?.offset ?: 0f)
 
-    // IFrameBasedClock delegations to the final clock with offsets applied
-    override val timeInfo by finalClockSource::timeInfo
-    override val currentTime by finalClockSource::currentTime
+    // FrameClock delegations to the final clock with offsets applied
+    override val time by finalClockSource::time
+    override val lastFrameTime by finalClockSource::lastFrameTime
     override val elapsedFrameTime by finalClockSource::elapsedFrameTime
-    override val framesPerSecond by finalClockSource::framesPerSecond
     override val isRunning by finalClockSource::isRunning
 
     override fun processFrame() {
@@ -79,13 +78,13 @@ class FramedBeatmapClock @JvmOverloads constructor(
         finalClockSource.processFrame()
     }
 
-    override fun stop() {
-        decoupledTrack.stop()
+    override fun pause() {
+        decoupledTrack.pause()
         finalClockSource.processFrame()
     }
 
-    override fun seek(position: Float): Boolean {
-        val success = decoupledTrack.seek(position - totalAppliedOffset)
+    override fun seek(to: Float): Boolean {
+        val success = decoupledTrack.seek(to - totalAppliedOffset)
         finalClockSource.processFrame()
 
         return success
@@ -96,5 +95,5 @@ class FramedBeatmapClock @JvmOverloads constructor(
     override var rate by decoupledTrack::rate
     override val source by decoupledTrack::source
 
-    override fun changeSource(source: IClock?) = decoupledTrack.changeSource(source)
+    override fun changeSource(source: Clock?) = decoupledTrack.changeSource(source)
 }

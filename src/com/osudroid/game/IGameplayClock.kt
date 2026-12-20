@@ -1,13 +1,28 @@
 package com.osudroid.game
 
-import com.rian.andengine.timing.IAdjustableClock
-import com.rian.andengine.timing.IFrameBasedClock
-import com.rian.andengine.timing.ISourceChangeableClock
+import com.reco1l.verktex.time.IAdjustableClock
+import com.reco1l.verktex.time.IFrameProcessableClock
+import com.reco1l.verktex.time.ISourceChangeableClock
 
 /**
  * An interface for clocks that can be used for beatmap timing in gameplay. Applies user and global offsets.
  */
-interface IGameplayClock : IFrameBasedClock, IAdjustableClock, ISourceChangeableClock {
+interface IGameplayClock : IFrameProcessableClock, IAdjustableClock, ISourceChangeableClock {
+    /**
+     * The current time of this clock, in seconds.
+     */
+    val time: Float
+
+    /**
+     * The time elapsed since the previous frame, in seconds.
+     */
+    val elapsedFrameTime: Float
+
+    /**
+     * Whether this clock is running.
+     */
+    val isRunning: Boolean
+
     /**
      * The offset applied globally to all beatmaps, set via settings.
      */

@@ -1,6 +1,6 @@
 package com.osudroid.audio
 
-import com.rian.andengine.timing.IAdjustableClock
+import com.reco1l.verktex.time.AdjustableClock
 import com.osudroid.game.FramedBeatmapClock
 import ru.nsu.ccfit.zuev.audio.Status
 import ru.nsu.ccfit.zuev.audio.serviceAudio.SongService
@@ -11,8 +11,8 @@ import ru.nsu.ccfit.zuev.audio.serviceAudio.SongService
  * This adapter converts [SongService]'s playback position into an [IAdjustableClock], allowing integration with
  * [FramedBeatmapClock].
  */
-class SongServiceClock(private val songService: SongService) : IAdjustableClock {
-    override val currentTime
+class SongServiceClock(private val songService: SongService) : AdjustableClock() {
+    override val time
         get() = (songService.getPositionPrecise() / 1000.0).toFloat()
 
     override var rate by songService::speed
@@ -29,21 +29,21 @@ class SongServiceClock(private val songService: SongService) : IAdjustableClock 
         songService.play()
     }
 
-    override fun stop() {
+    override fun pause() {
         songService.pause()
     }
 
-    override fun seek(position: Float): Boolean {
+    override fun seek(to: Float): Boolean {
         // Clamp position to valid range [0, trackLength].
         val trackLength = songService.getLength() / 1000f
 
         // Avoid allocation
         @Suppress("ConvertTwoComparisonsToRangeCheck")
-        if (position < 0f || position > trackLength) {
+        if (to < 0f || to > trackLength) {
             return false
         }
 
-        val positionMs = (position * 1000).toInt()
+        val positionMs = (to * 1000).toInt()
         songService.seekTo(positionMs)
         return true
     }

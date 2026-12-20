@@ -5,25 +5,22 @@ import static kotlin.collections.ArraysKt.filter;
 import static kotlin.collections.ArraysKt.joinToString;
 
 import android.content.Context;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.util.Log;
 
 import com.osudroid.ui.skinning.StringSkinData;
 import com.osudroid.ui.skinning.IniReader;
 import com.osudroid.ui.skinning.SkinConverter;
-import com.reco1l.andengine.UIEngine;
-import com.reco1l.andengine.texture.BlankTextureRegion;
-import org.anddev.andengine.engine.Engine;
-import org.anddev.andengine.opengl.font.Font;
-import org.anddev.andengine.opengl.font.FontFactory;
-import org.anddev.andengine.opengl.font.StrokeFont;
-import org.anddev.andengine.opengl.texture.ITexture;
-import org.anddev.andengine.opengl.texture.TextureOptions;
-import org.anddev.andengine.opengl.texture.atlas.bitmap.BitmapTextureAtlas;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-import org.anddev.andengine.opengl.texture.region.TextureRegionFactory;
-import org.anddev.andengine.util.Debug;
+import com.osudroid.ui.GameFont;
+import com.osudroid.ui.SkinChanges;
+import com.reco1l.verktex.Logger;
+import com.reco1l.verktex.data.Color4;
+import com.reco1l.verktex.data.Colors;
+import com.reco1l.verktex.fonts.FontFamily;
+import com.reco1l.verktex.fonts.Fonts;
+import com.reco1l.verktex.graphics.PixelsSource;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureStore;
+import com.reco1l.verktex.texture.Textures;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -34,7 +31,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -43,8 +39,6 @@ import kotlin.text.Regex;
 import ru.nsu.ccfit.zuev.audio.BassSoundProvider;
 import ru.nsu.ccfit.zuev.osu.helper.FileUtils;
 import ru.nsu.ccfit.zuev.osu.helper.MD5Calculator;
-import ru.nsu.ccfit.zuev.osu.helper.QualityAssetBitmapSource;
-import ru.nsu.ccfit.zuev.osu.helper.QualityFileBitmapSource;
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager;
 import ru.nsu.ccfit.zuev.osuplus.BuildConfig;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
@@ -52,9 +46,7 @@ import ru.nsu.ccfit.zuev.skins.SkinJsonReader;
 import ru.nsu.ccfit.zuev.skins.BeatmapSkinManager;
 
 public class ResourceManager {
-    private static final int FONT_TEXTURE_SIZE = 1024;
-    private static final int STROKE_FONT_TEXTURE_WIDTH = 1024;
-    private static final int STROKE_FONT_TEXTURE_HEIGHT = 512;
+    private static final String TAG = "ResourceManager";
 
     /**
      * The textures that shouldn't fallback to the default skin if they're not present in the skin folder.
@@ -105,16 +97,32 @@ public class ResourceManager {
     // during rendering. Plain HashMaps corrupt under that access pattern, so these must stay synchronized.
     // (Collections.synchronizedMap rather than ConcurrentHashMap because "textures" intentionally stores
     // null values as tombstones, e.g. the "lighting" entry below.)
-    private final Map<String, Font> fonts = Collections.synchronizedMap(new HashMap<>());
+    private final Map<String, GameFont> fonts = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, Integer> frameCount = Collections.synchronizedMap(new HashMap<>());
-    private final Map<String, TextureRegion> textures = Collections.synchronizedMap(new HashMap<>());
+    private final Map<String, Texture.Region> textures = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, BassSoundProvider> sounds = Collections.synchronizedMap(new HashMap<>());
 
     private final Map<String, Integer> customFrameCount = Collections.synchronizedMap(new HashMap<>());
-    private final Map<String, TextureRegion> customTextures = Collections.synchronizedMap(new HashMap<>());
+    private final Map<String, Texture.Region> customTextures = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, BassSoundProvider> customSounds = Collections.synchronizedMap(new HashMap<>());
 
-    private Engine engine;
+    /**
+     * The store of the skin's textures and of the game's own.
+     */
+    private final TextureStore skinStore = Textures.INSTANCE.store("skin");
+
+    /**
+     * The store of the beatmap's skin textures, emptied with {@link #clearCustomResources()}.
+     */
+    private final TextureStore beatmapSkinStore = Textures.INSTANCE.store("beatmapSkin");
+
+    /**
+     * A transparent region of one pixel, given for textures that don't exist as AndEngine's blank region was.
+     */
+    private Texture.Region blankRegion;
+
+    private FontFamily defaultFontFamily;
+
     private Context context;
 
     private ResourceManager() {
@@ -124,12 +132,7 @@ public class ResourceManager {
         return mgr;
     }
 
-    public Engine getEngine() {
-        return engine;
-    }
-
-    public void Init(final Engine engine, final Context context) {
-        this.engine = engine;
+    public void Init(final Context context) {
         this.context = context;
 
         fonts.clear();
@@ -143,12 +146,12 @@ public class ResourceManager {
     }
 
     public void loadSkin(String folder) {
-        loadFont("smallFont", null, 21, Color.WHITE);
-        loadFont("middleFont", null, 24, Color.WHITE);
-        loadFont("bigFont", null, 36, Color.WHITE);
-        loadFont("font", null, 28, Color.WHITE);
-        loadStrokeFont("strokeFont", null, 36, Color.BLACK, Color.WHITE);
-        loadFont("CaptionFont", null, 35, Color.WHITE);
+        loadFont("smallFont", null, 21, Colors.INSTANCE.getWhite());
+        loadFont("middleFont", null, 24, Colors.INSTANCE.getWhite());
+        loadFont("bigFont", null, 36, Colors.INSTANCE.getWhite());
+        loadFont("font", null, 28, Colors.INSTANCE.getWhite());
+        loadStrokeFont("strokeFont", null, 36, Colors.INSTANCE.getBlack(), Colors.INSTANCE.getWhite());
+        loadFont("CaptionFont", null, 35, Colors.INSTANCE.getWhite());
 
         if (!folder.endsWith("/"))
             folder = folder + "/";
@@ -159,12 +162,12 @@ public class ResourceManager {
         loadTexture("ranking_enabled_score", "ranking_enabled_score.png", false);
         loadTexture("ranking_enabled_pp", "ranking_enabled_pp.png", false);
         loadTexture("ranking_disabled", "ranking_disabled.png", false);
-        loadTexture("flashlight_cursor", "flashlight_cursor.png", false, TextureOptions.BILINEAR_PREMULTIPLYALPHA);
+        loadTexture("flashlight_cursor", "flashlight_cursor.png", false);
 
         if (!textures.containsKey("lighting"))
             textures.put("lighting", null);
 
-        UIEngine.getCurrent().onSkinChange();
+        SkinChanges.notifySkinChanged();
     }
 
     public void loadCustomSkin(String folder) {
@@ -345,7 +348,7 @@ public class ResourceManager {
             }
 
         } catch (final IOException e) {
-            Debug.e("Resources: " + e.getMessage(), e);
+            Logger.e(TAG, "Resources: " + e.getMessage(), e);
         }
 
         try {
@@ -365,7 +368,7 @@ public class ResourceManager {
                 }
             }
         } catch (final IOException e) {
-            Debug.e("Resources: " + e.getMessage(), e);
+            Logger.e(TAG, "Resources: " + e.getMessage(), e);
         }
 
         loadTexture("ranking_button", "ranking_button.png", false);
@@ -427,110 +430,91 @@ public class ResourceManager {
         }
 
         if (BuildConfig.DEBUG) {
-            Log.v("ResourceManager", "Parsed frame index: " + frameIndex + " from " + filename);
+            Log.v(TAG, "Parsed frame index: " + frameIndex + " from " + filename);
         }
 
         return frameIndex;
     }
 
-    /**
-     * Creates a new atlas page for a {@link Font} and registers it to the engine's
-     * {@link org.anddev.andengine.opengl.texture.TextureManager} so it gets uploaded like any other texture.
-     * Invoked by the {@link Font} whenever its current page runs out of room for new glyphs.
-     */
-    private Supplier<ITexture> createFontPageFactory(final int width, final int height) {
-        return () -> {
-            var page = new BitmapTextureAtlas(width, height, TextureOptions.BILINEAR_PREMULTIPLYALPHA);
-            engine.getTextureManager().loadTexture(page);
-            return page;
-        };
+    private FontFamily getDefaultFontFamily() {
+        if (defaultFontFamily == null) {
+            defaultFontFamily = Fonts.INSTANCE.loadSystem("default", null);
+        }
+        return defaultFontFamily;
     }
 
-    public Font loadFont(final String resname, final String file, int size,
-                         final int color) {
-        size /= Config.getTextureQuality();
-        final Supplier<ITexture> pageFactory = createFontPageFactory(FONT_TEXTURE_SIZE, FONT_TEXTURE_SIZE);
-        Font font;
+    private FontFamily getFontFamily(final String file) {
         if (file == null) {
-            font = new Font(pageFactory, Typeface.create(Typeface.DEFAULT,
-                    Typeface.NORMAL), size, true, color);
-        } else {
-            font = FontFactory.createFromAsset(pageFactory, context, "fonts/"
-                    + file, size, true, color);
+            return getDefaultFontFamily();
         }
-        engine.getFontManager().loadFont(font);
+        var family = Fonts.INSTANCE.load(file, "fonts/" + file, true);
+        return family != null ? family : getDefaultFontFamily();
+    }
+
+    public GameFont loadFont(final String resname, final String file, int size,
+                             final com.reco1l.verktex.data.Color3 color) {
+        size /= Config.getTextureQuality();
+        var font = new GameFont(getFontFamily(file), size, color, null);
         fonts.put(resname, font);
         return font;
     }
 
-    public StrokeFont loadStrokeFont(final String resname, final String file,
-                                     int size, final int color1, final int color2) {
+    public GameFont loadStrokeFont(final String resname, final String file,
+                                   int size, final com.reco1l.verktex.data.Color3 color1,
+                                   final com.reco1l.verktex.data.Color3 color2) {
         size /= Config.getTextureQuality();
-        final Supplier<ITexture> pageFactory = createFontPageFactory(STROKE_FONT_TEXTURE_WIDTH, STROKE_FONT_TEXTURE_HEIGHT);
-        StrokeFont font;
-        if (file == null) {
-            font = new StrokeFont(pageFactory, Typeface.create(Typeface.DEFAULT,
-                    Typeface.NORMAL), size, true, color1,
-                    Config.getTextureQuality() == 1 ? 2 : 0.75f, color2);
-        } else {
-            font = FontFactory.createStrokeFromAsset(pageFactory, context, "fonts/"
-                            + file, size, true, color1, (float) 2 / Config.getTextureQuality(),
-                    color2);
-        }
-        engine.getFontManager().loadFont(font);
+        float strokeWidth = file == null
+                ? (Config.getTextureQuality() == 1 ? 2 : 0.75f)
+                : (float) 2 / Config.getTextureQuality();
+        var font = new GameFont(getFontFamily(file), size, color1, GameFont.outline(color2.alpha(1f), strokeWidth));
         fonts.put(resname, font);
         return font;
     }
 
-    public Font getFont(final String resname) {
+    public GameFont getFont(final String resname) {
         if (!fonts.containsKey(resname)) {
-            loadFont(resname, null, 35, Color.WHITE);
+            loadFont(resname, null, 35, Colors.INSTANCE.getWhite());
         }
         return fonts.get(resname);
     }
 
-    public TextureRegion loadTexture(final String resname, final String file,
-                                     final boolean external, final TextureOptions opt) {
-        return loadTexture(resname, file, external, opt, this.engine);
+    /**
+     * A transparent region of one pixel.
+     */
+    public Texture.Region getBlankRegion() {
+        if (blankRegion == null) {
+            blankRegion = skinStore.load("::blank", new PixelsSource(1, 1, new byte[4]), false, null, 1f);
+        }
+        return blankRegion;
     }
 
-    public TextureRegion loadTexture(final String resname, final String file,
-                                     final boolean external) {
-        return loadTexture(resname, file, external, TextureOptions.BILINEAR, this.engine);
+    public Texture.Region loadTexture(final String resname, final String file,
+                                      final boolean external) {
+        return loadTexture(skinStore, textures, resname, file, external);
     }
 
-    public TextureRegion loadTexture(final String resname, final String file,
-                                     final boolean external, Engine engine) {
-        return loadTexture(resname, file, external, TextureOptions.BILINEAR, engine);
-    }
-
-    public TextureRegion loadBackground(final String file) {
-        return loadBackground(file, this.engine);
-    }
-
-    public TextureRegion loadBackground(final String file, Engine engine) {
+    public Texture.Region loadBackground(final String file) {
         if (textures.containsKey("::background")) {
-            engine.getTextureManager().unloadTexture(Objects.requireNonNull(textures.get("::background")).getTexture());
+            var old = textures.remove("::background");
+            if (old != null && old != textures.get("menu-background")) {
+                skinStore.unload("::background");
+            }
         }
         if (file == null) {
             return textures.get("menu-background");
         }
-        TextureRegion region;
-        final QualityFileBitmapSource source = new QualityFileBitmapSource(new File(file));
-        if (source.getWidth() == 0 || source.getHeight() == 0 || !source.preload()) {
+        var region = skinStore.load("::background", file, false, null, 1f);
+        if (region == null) {
             textures.put("::background", textures.get("menu-background"));
             return textures.get("::background");
         }
-        final BitmapTextureAtlas tex = new BitmapTextureAtlas(source.getWidth(), source.getHeight(), TextureOptions.BILINEAR);
-        region = TextureRegionFactory.createFromSource(tex, source, 0, 0, false);
-        engine.getTextureManager().loadTexture(tex);
         textures.put("::background", region);
         return region;
     }
 
-    public TextureRegion loadTexture(final String resname, final String file,
-                                     final boolean external, final TextureOptions opt, Engine engine) {
-        TextureRegion region;
+    private Texture.Region loadTexture(final TextureStore store, final Map<String, Texture.Region> map,
+                                       final String resname, final String file, final boolean external) {
+        Texture.Region region;
         if (external) {
             var texFile = new File(file);
             var isHDTexture = false;
@@ -543,65 +527,33 @@ public class ResourceManager {
                 isHDTexture = texFile.exists();
 
                 if (!isHDTexture) {
-                    return new BlankTextureRegion();
+                    return getBlankRegion();
                 }
             }
-            final QualityFileBitmapSource source = new QualityFileBitmapSource(texFile, isHDTexture ? 2 : 1);
 
-            if (source.getWidth() == 0 || source.getHeight() == 0 || !source.preload()) {
-                return null;
-            }
-
-            final BitmapTextureAtlas tex = new BitmapTextureAtlas(source.getWidth(), source.getHeight(), opt);
-            region = TextureRegionFactory.createFromSource(tex, source, 0, 0, false);
-            engine.getTextureManager().loadTexture(tex);
-            textures.put(resname, region);
+            region = store.load(resname, texFile.getPath(), false, null, isHDTexture ? 2f : 1f);
         } else {
-            final QualityAssetBitmapSource source;
-
-            try {
-                source = new QualityAssetBitmapSource(context, file);
-            } catch (NullPointerException e) {
-                return new BlankTextureRegion();
-            }
-
-            if (source.getWidth() == 0 || source.getHeight() == 0 || !source.preload()) {
-                return null;
-            }
-            final BitmapTextureAtlas tex = new BitmapTextureAtlas(source.getWidth(), source.getHeight(), opt);
-            region = TextureRegionFactory.createFromSource(tex, source, 0, 0, false);
-            engine.getTextureManager().loadTexture(tex);
-            textures.put(resname, region);
+            region = store.load(resname, file, true, null, 1f);
         }
 
-        return region;
-    }
-
-    public TextureRegion loadHighQualityAsset(final String resname,
-                                              final String file) {
-        TextureRegion region;
-
-        final QualityAssetBitmapSource source = new QualityAssetBitmapSource(context, file);
-        if (source.getWidth() == 0 || source.getHeight() == 0) {
+        if (region == null) {
             return null;
         }
 
-        final BitmapTextureAtlas tex = new BitmapTextureAtlas(source.getWidth(), source.getHeight(), TextureOptions.BILINEAR);
-        region = TextureRegionFactory.createFromSource(tex, source, 0, 0, false);
-        engine.getTextureManager().loadTexture(tex);
-        textures.put(resname, region);
-
+        map.put(resname, region);
         return region;
     }
 
-    public TextureRegion loadHighQualityFile(final String resname, final File file) {
-        QualityFileBitmapSource source = new QualityFileBitmapSource(file);
-        if (source.getWidth() == 0 || source.getHeight() == 0) {
+    public Texture.Region loadHighQualityAsset(final String resname,
+                                               final String file) {
+        return loadTexture(skinStore, textures, resname, file, false);
+    }
+
+    public Texture.Region loadHighQualityFile(final String resname, final File file) {
+        var region = skinStore.load(resname, file.getPath(), false, null, 1f);
+        if (region == null) {
             return null;
         }
-        BitmapTextureAtlas tex = new BitmapTextureAtlas(source.getWidth(), source.getHeight(), TextureOptions.BILINEAR);
-        TextureRegion region = TextureRegionFactory.createFromSource(tex, source, 0, 0, false);
-        engine.getTextureManager().loadTexture(tex);
         textures.put(resname, region);
         return region;
     }
@@ -619,7 +571,7 @@ public class ResourceManager {
         }
     }
 
-    public TextureRegion getTextureWithPrefix(StringSkinData prefix, String name)
+    public Texture.Region getTextureWithPrefix(StringSkinData prefix, String name)
     {
         var defaultName = prefix.getDefaultValue() + "-" + name;
         if (BeatmapSkinManager.isSkinEnabled() && customTextures.containsKey(defaultName)) {
@@ -638,19 +590,19 @@ public class ResourceManager {
         return textures.get(defaultName);
     }
 
-    public TextureRegion getTexture(final String resname) {
+    public Texture.Region getTexture(final String resname) {
         if (BeatmapSkinManager.isSkinEnabled() && customTextures.containsKey(resname)) {
             return customTextures.get(resname);
         }
         if (!textures.containsKey(resname)) {
-            Debug.i("Loading texture: " + resname);
+            Logger.i(TAG, "Loading texture: " + resname);
 
             return loadTexture(resname, "gfx/" + resname + ".png", false);
         }
         return textures.get(resname);
     }
 
-    public TextureRegion getAvatarTextureIfLoaded(final String avatarURL) {
+    public Texture.Region getAvatarTextureIfLoaded(final String avatarURL) {
         var region = getTextureIfLoaded(MD5Calculator.getStringMD5(avatarURL));
 
         if (region == null) {
@@ -660,7 +612,7 @@ public class ResourceManager {
         return region;
     }
 
-    public TextureRegion getProfileBannerTextureIfLoaded(final String bannerURL) {
+    public Texture.Region getProfileBannerTextureIfLoaded(final String bannerURL) {
         if (bannerURL == null || bannerURL.length() == 0) {
             return null;
         }
@@ -668,7 +620,7 @@ public class ResourceManager {
         return getTextureIfLoaded(MD5Calculator.getStringMD5(bannerURL));
     }
 
-    public TextureRegion getTextureIfLoaded(final String resname) {
+    public Texture.Region getTextureIfLoaded(final String resname) {
         if (textures.containsKey(resname)/*
          * &&
          * textures.get(resname).getTexture().
@@ -697,7 +649,7 @@ public class ResourceManager {
                     }
                 }
             } catch (final Exception e) {
-                Debug.e("ResourceManager.loadSoundFromExternal: " + e.getMessage(), e);
+                Logger.e(TAG, "loadSoundFromExternal: " + e.getMessage(), e);
                 return null;
             }
         } else {
@@ -707,7 +659,7 @@ public class ResourceManager {
                     return null;
                 }
             } catch (final Exception e) {
-                Debug.e("ResourceManager.loadSound: " + e.getMessage(), e);
+                Logger.e(TAG, "loadSound: " + e.getMessage(), e);
                 return null;
             }
         }
@@ -752,7 +704,7 @@ public class ResourceManager {
                 return;
             }
         } catch (final Exception e) {
-            Debug.e("ResourceManager.loadCustomSound: " + e.getMessage(), e);
+            Logger.e(TAG, "loadCustomSound: " + e.getMessage(), e);
             return;
         }
 
@@ -803,14 +755,11 @@ public class ResourceManager {
                 return;
             }
         }
-        QualityFileBitmapSource source = new QualityFileBitmapSource(file);
+        Texture.Region region = beatmapSkinStore.load(resname, file.getPath(), false, null, 1f);
 
-        if (!source.preload()) {
+        if (region == null) {
             return;
         }
-        BitmapTextureAtlas tex = new BitmapTextureAtlas(source.getWidth(), source.getHeight(), TextureOptions.BILINEAR);
-        TextureRegion region = TextureRegionFactory.createFromSource(tex, source, 0, 0, false);
-        engine.getTextureManager().loadTexture(tex);
         if (multiframe) {
             int i = 0;
             while (textures.containsKey(resname + delimiter + i)) {
@@ -844,15 +793,15 @@ public class ResourceManager {
 
     public void unloadTexture(final String name) {
         if (textures.get(name) != null) {
-            engine.getTextureManager().unloadTexture(
-                    Objects.requireNonNull(textures.get(name)).getTexture());
-            textures.remove(name);
-            Debug.i("Texture \"" + name + "\"unloaded");
+            unloadTexture(Objects.requireNonNull(textures.get(name)));
+            Logger.i(TAG, "Texture \"" + name + "\"unloaded");
         }
     }
 
-    public void unloadTexture(TextureRegion texture) {
-        engine.getTextureManager().unloadTexture(texture.getTexture());
+    public void unloadTexture(Texture.Region texture) {
+        if (texture != blankRegion) {
+            skinStore.unload(texture);
+        }
 
         List<String> toRemove = new ArrayList<>();
 
@@ -879,14 +828,7 @@ public class ResourceManager {
             }
         }
 
-        synchronized (customTextures) {
-            for (final String s : customTextures.keySet()) {
-                TextureRegion tex = customTextures.get(s);
-                if (tex != null && tex.getTexture() != null && tex.getTexture().isLoadedToHardware()) {
-                    engine.getTextureManager().unloadTexture(tex.getTexture());
-                }
-            }
-        }
+        beatmapSkinStore.unloadAll();
 
         customTextures.clear();
         customSounds.clear();
@@ -911,34 +853,11 @@ public class ResourceManager {
     }
 
     public void checkSpinnerTextures() {
-        final String[] names = {"spinner-background", "spinner-circle",
-                "spinner-metre", "spinner-approachcircle", "spinner-spin"};
-        for (final String s : names) {
-            TextureRegion tex = textures.get(s);
-            if (tex != null && tex.getTexture() != null && !tex.getTexture().isLoadedToHardware()) {
-                engine.getTextureManager().reloadTextures();
-                break;
-            }
-        }
+        // Verktex keeps textures uploaded, nothing to reload.
     }
 
     public void checkEvoSpinnerTextures() {
-        final String[] names = {
-                "spinner-bottom",
-                "spinner-top",
-                "spinner-glow",
-                "spinner-middle",
-                "spinner-middle2",
-                "spinner-spin",
-                "spinner-clear"
-        };
-        for (final String s : names) {
-            TextureRegion tex = textures.get(s);
-            if (tex != null && tex.getTexture() != null && !tex.getTexture().isLoadedToHardware()) {
-                engine.getTextureManager().reloadTextures();
-                break;
-            }
-        }
+        // Verktex keeps textures uploaded, nothing to reload.
     }
 
 }
