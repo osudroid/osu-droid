@@ -67,6 +67,8 @@ def oldEngineTests = [
     'com/rian/andengine/**',
     'org/anddev/**',
     'com/reco1l/andengine/**',
+    // The :FFmpeg module's player, replaced by Verktex's Video.
+    'com/osudroid/ffmpeg/**',
 ]
 
 apply plugin: 'com.android.application'

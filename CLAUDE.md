@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew lint
 ```
 
-Requires **Java 17**, the **android-36.1** SDK platform (`compileSdk`; `targetSdk` stays 29), **Android NDK 30.0.16248370** and **CMake 4.1.2** for the game's modules, and **Android NDK 22.1.7171670** for Verktex's natives. The build runs on Gradle 9.9.2 with AGP 9.5.3, which compiles Kotlin itself (no `kotlin-android` plugin: the Kotlin sources in `src/` are listed in `kotlin.srcDirs`, and the compiler options are in the `kotlin { compilerOptions }` block), and Kotlin 2.4.10 with KSP 2.3.14.
+Requires **Java 17**, the **android-36.1** SDK platform (`compileSdk`; `targetSdk` stays 29), **Android NDK 30.0.16248370** and **CMake 4.1.2** for the game's modules, and **Android NDK 22.1.7171670** with **CMake 3.22.1** for Verktex's natives. The build runs on Gradle 9.9.2 with AGP 9.5.3, which compiles Kotlin itself (no `kotlin-android` plugin: the Kotlin sources in `src/` are listed in `kotlin.srcDirs`, and the compiler options are in the `kotlin { compilerOptions }` block), and Kotlin 2.4.10 with KSP 2.3.14.
 
 The project has four Gradle modules: the main app, `:AndEngine` (modified GLES2 engine), `:LibBASS` (native audio) and `:FFmpeg` (video decoding). Tests live under `tests/test/kotlin/` (not the standard `src/test/`).
 

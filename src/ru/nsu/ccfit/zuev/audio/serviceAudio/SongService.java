@@ -40,9 +40,9 @@ public class SongService extends Service {
         // Don't wait indefinitely for stream data.
         BASS.BASS_SetConfig(BASS.BASS_CONFIG_NET_READTIMEOUT, 10000);
 
-        BASS.BASS_Init(-1, defaultFrequency, 0);
-
-        Log.i("BASS-Config", "BASS initialized");
+        // Verktex's audio driver starts BASS when the engine starts, with the same device period and buffer
+        // configs as above (they only apply when BASS starts), so it isn't initialized here again.
+        Log.i("BASS-Config", "BASS configured");
         Log.i("BASS-Config", "Update period:          " + BASS.BASS_GetConfig(BASS.BASS_CONFIG_UPDATEPERIOD));
         Log.i("BASS-Config", "Device period:          " + BASS.BASS_GetConfig(BASS.BASS_CONFIG_DEV_PERIOD));
         Log.i("BASS-Config", "Device buffer length:   " + BASS.BASS_GetConfig(BASS.BASS_CONFIG_DEV_BUFFER));
