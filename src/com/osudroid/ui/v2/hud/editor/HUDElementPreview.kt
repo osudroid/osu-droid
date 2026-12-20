@@ -14,15 +14,11 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.osudroid.ui.v2.hud.GameplayHUD
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.ui.v2.hud.HUDElementSkinData
-import org.anddev.andengine.engine.camera.Camera
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.ResourceManager
-import javax.microedition.khronos.opengles.GL10
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -34,20 +30,17 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
         anchor = Anchor.BottomLeft
         origin = Anchor.BottomLeft
         text = element.name
-        color = Color4.White
+        color = Colors.White
     }
 
     init {
         width = fill()
         height = 120f.px
         padding = Padding(12f.px)
-        scaleCenterX = 0.5f
-        scaleCenterY = 0.5f
+        scaleOrigin = Anchor.Center
 
-        background = Box().apply {
-            color = Color4(0xFF363653)
-            radius = CornerRadius((12f).px)
-        }
+        background = Background.Color(Color3(0x363653).alpha(1f))
+        radius = CornerRadius((12f).px)
 
         +(element)
         +(label)
@@ -60,26 +53,36 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
         )
     }
 
-    override fun onManagedDraw(gl: GL10, camera: Camera) {
+    override fun onUpdate(clock: FrameClock) {
 
         // Scaling the element inside the box
-        element.setScaleCenter(0f, 0f)
+        element.scaleOrigin = Anchor.TopLeft
 
-        if (element.width > element.height) {
-            element.scale = min(1f, innerWidth / element.width)
-        } else {
-            element.setScale(min(1f, (innerHeight - label.height) / element.height))
+        val elementWidth = element.bounds.width
+        val elementHeight = element.bounds.height
+
+        if (elementWidth > 0f && elementHeight > 0f) {
+            if (elementWidth > elementHeight) {
+                element.scale = min(1f, innerWidth / elementWidth)
+            } else {
+                element.scale = min(1f, (innerHeight - label.bounds.height) / elementHeight)
+            }
         }
 
-
-        super.onManagedDraw(gl, camera)
+        super.onUpdate(clock)
     }
 
     //region Input handling
     private var initialX = 0f
     private var initialY = 0f
 
-    override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+    private val areaTouch = AreaTouchHandler(this, followsUnconsumedPress = true, ::onAreaTouched)
+
+    override fun onInputEvent(event: InputEvent): Boolean {
+        return areaTouch.handle(event)
+    }
+
+    private fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
 
         if (event.isActionDown) {
             initialX = localX

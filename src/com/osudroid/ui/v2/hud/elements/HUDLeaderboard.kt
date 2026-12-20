@@ -1,10 +1,20 @@
 package com.osudroid.ui.v2.hud.elements
 
-import android.opengl.GLES20
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
+import com.reco1l.verktex.time.FrameClock
 import com.osudroid.multiplayer.Multiplayer
 import com.osudroid.ui.v2.hud.HUDElement
-import org.anddev.andengine.entity.sprite.Sprite
-import org.anddev.andengine.entity.text.ChangeableText
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.menu.ScoreBoardItem
@@ -29,13 +39,11 @@ class HUDLeaderboard : HUDElement() {
     private val isGlobalLeaderboard = GlobalManager.getInstance().songMenu.isBoardOnline
 
 
-    override fun onSizeChanged() {
-        super.onSizeChanged()
-
+    init {
         // Setting a minimum size for the leaderboard, this is used to prevent the leaderboard
         // from being too small during HUD editor mode.
-        contentWidth = contentWidth.coerceAtLeast(SPRITE_WIDTH)
-        contentHeight = contentHeight.coerceAtLeast(SPRITE_HEIGHT)
+        minWidth = SPRITE_WIDTH.px
+        minHeight = SPRITE_HEIGHT.px
     }
 
     override fun onUpdate(clock: FrameClock) {
@@ -78,14 +86,14 @@ class HUDLeaderboard : HUDElement() {
             val elapsed = (System.currentTimeMillis() - lastTimeDataChange) * 0.001f
 
             when {
-                elapsed < 1 -> setColor(
+                elapsed < 1 -> setBackgroundColor(
                     1 + (r - 1) * elapsed,
                     1 + (g - 1) * elapsed,
                     1 + (b - 1) * elapsed,
                     1 + (a - 1) * elapsed
                 )
 
-                else -> setColor(r, g, b, a)
+                else -> setBackgroundColor(r, g, b, a)
             }
 
             // Updating score data, we skip this on multiplayer because the data must be already updated at this point.
@@ -111,7 +119,7 @@ class HUDLeaderboard : HUDElement() {
 
             var i = lastPlayerPosition - 1
             while (i >= 0) {
-                val sprite = getChild(i) as BoardItem
+                val sprite = this@HUDLeaderboard[i] as BoardItem
 
                 if (player.data.playScore >= sprite.data.playScore) {
                     player.data.rank = sprite.data.rank
@@ -141,7 +149,7 @@ class HUDLeaderboard : HUDElement() {
 
                 var i = 0
                 while (i < spriteCount) {
-                    val sprite = getChild(i)
+                    val sprite = this@HUDLeaderboard[i]
 
                     sprite.setPosition(0f, if (i >= SCORE_COUNT) maxY else SPRITE_HEIGHT * i)
                     sprite.isVisible = i < SCORE_COUNT
@@ -156,7 +164,7 @@ class HUDLeaderboard : HUDElement() {
                 var i = 0
                 while (i < spriteCount) {
 
-                    val sprite = getChild(i)
+                    val sprite = this@HUDLeaderboard[i]
                     val isInBounds = i in minBound + 1..<playerPosition
 
                     // Showing only sprites that are between the bound index exclusive up to player position inclusive, the
@@ -187,7 +195,7 @@ class HUDLeaderboard : HUDElement() {
 
     private fun invalidate(items: List<ScoreBoardItem>?) {
 
-        detachChildren()
+        clearChildren()
 
         var list: List<ScoreBoardItem> = items ?: emptyList()
 
@@ -257,17 +265,37 @@ class HUDLeaderboard : HUDElement() {
             }
 
             sprite.updateColors()
-            attachChild(sprite, 0)
+            add(0, sprite)
             --i
         }
     }
 
 
-    private inner class BoardItem(val data: ScoreBoardItem) : Sprite(0f, 0f, ResourceManager.getInstance().getTexture("menu-button-background")) {
+    // Upstream an AndEngine sprite with the texts as children, whose color didn't reach them. Here a container whose
+    // background sprite takes the color.
+    private inner class BoardItem(val data: ScoreBoardItem) : Container() {
 
-        val info: ChangeableText
+        private val backgroundSprite = Sprite(ResourceManager.getInstance().getTexture("menu-button-background")).apply {
+            scaleType = ScaleType.Stretch
+            width = fill()
+            height = fill()
+        }
 
-        val rank: ChangeableText
+        val info = Text().apply {
+            font = ResourceManager.getInstance().getFont("font")
+            setPosition(10f, 15f)
+            scaleOrigin = Anchor.TopLeft
+            scale = 0.65f
+        }
+
+        val rank = Text().apply {
+            font = ResourceManager.getInstance().getFont("CaptionFont")
+            // Upstream placed the text by its left edge at 100 minus its width: by its right edge at 100.
+            origin = Anchor.TopRight
+            setPosition(100f, 30f)
+            scaleOrigin = Anchor.TopLeft
+            scale = 1.7f
+        }
 
         // Storing target values, this is used when animating color changes.
         var r = 0.5f
@@ -277,42 +305,26 @@ class HUDLeaderboard : HUDElement() {
 
         init {
             isVisible = false
-            height = SPRITE_HEIGHT
-            width = SPRITE_WIDTH
+            setSize(SPRITE_WIDTH, SPRITE_HEIGHT)
 
-            info = ChangeableText(10f, 15f, ResourceManager.getInstance().getFont("font"), "", 100)
-            info.setBlendFunction(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-            info.setScaleCenter(0f, 0f)
-            info.scale = 0.65f
-
-            rank = ChangeableText(
-                10f,
-                15f,
-                ResourceManager.getInstance().getFont("CaptionFont"),
-                "",
-                5
-            )
-            rank.setBlendFunction(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-            rank.setPosition(100 - rank.width, 30f)
-            rank.setScaleCenter(0f, 0f)
-            rank.scale = 1.7f
-
-            attachChild(rank)
-            attachChild(info)
+            +(backgroundSprite)
+            +(rank)
+            +(info)
 
             updateInfo()
             updateRank()
         }
 
+        fun setBackgroundColor(red: Float, green: Float, blue: Float, alpha: Float) {
+            backgroundSprite.setColor(red, green, blue, alpha)
+        }
+
         fun updateInfo() {
             info.text = data.get()
-            info.setScaleCenter(0f, 0f)
-            info.scale = 0.65f
         }
 
         fun updateRank() {
             rank.text = if (data.rank == -1) "#?" else "#${data.rank}"
-            rank.setPosition(100 - rank.width, 30f)
         }
 
         fun updateColors() {
@@ -331,7 +343,7 @@ class HUDLeaderboard : HUDElement() {
                     if (isOwnScore)
                         r = 1f
 
-                    setColor(r, g, b, a)
+                    setBackgroundColor(r, g, b, a)
                 }
                 return
             }
@@ -349,7 +361,7 @@ class HUDLeaderboard : HUDElement() {
                 g = 0.6f
                 b = 0.6f
 
-                setColor(r, g, b, a)
+                setBackgroundColor(r, g, b, a)
             }
         }
     }

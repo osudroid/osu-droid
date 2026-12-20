@@ -121,10 +121,8 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
 
     private inner class ReplaySettingsPanelButton : Container() {
         init {
-            background = Box().apply {
-                radius = CornerRadius((BUTTON_RADIUS).px)
-                color = Color4(0xFF181825)
-            }
+            background = Background.Color(Color3(0x181825).alpha(1f))
+            radius = CornerRadius((BUTTON_RADIUS).px)
 
             setSize(BUTTON_WIDTH, 150f)
             y = (-125f).px

@@ -234,10 +234,8 @@ object CalibrationScene : Scene() {
             gap = 20f
             padding = Padding(24f.px)
 
-            background = Box().apply {
-                radius = CornerRadius((16f).px)
-                applyTheme = { color = it.accentColor * 0.15f }
-            }
+            background = Background.Color(themed { palette.accent.scale(0.15f).alpha(1f) })
+            radius = CornerRadius((16f).px)
 
             text {
                 setText(string.opt_offset_calibration_calibration)
@@ -280,10 +278,8 @@ object CalibrationScene : Scene() {
                     text = currentBpm.toString()
                     alignment = Anchor.Center
                     minWidth = 110f.px
-                    background = Box().apply {
-                        radius = CornerRadius((8f).px)
-                        applyTheme = { color = it.accentColor * 0.12f }
-                    }
+                    background = Background.Color(themed { palette.accent.scale(0.12f).alpha(1f) })
+                    radius = CornerRadius((8f).px)
                     applyTheme = { color = it.accentColor }
                     onActionUp = { showBpmInputDialog() }
                     bpmValueText = this
@@ -330,10 +326,8 @@ object CalibrationScene : Scene() {
                     text = formatOffset(pendingOffset)
                     alignment = Anchor.Center
                     minWidth = 110f.px
-                    background = Box().apply {
-                        radius = CornerRadius((8f).px)
-                        applyTheme = { color = it.accentColor * 0.12f }
-                    }
+                    background = Background.Color(themed { palette.accent.scale(0.12f).alpha(1f) })
+                    radius = CornerRadius((8f).px)
                     applyTheme = { color = it.accentColor }
                     onActionUp = { showOffsetInputDialog() }
                     offsetValueText = this
@@ -393,10 +387,8 @@ object CalibrationScene : Scene() {
             gap = 8f
             padding = Padding(14f.px)
 
-            background = Box().apply {
-                radius = CornerRadius((16f).px)
-                applyTheme = { color = it.accentColor * 0.15f }
-            }
+            background = Background.Color(themed { palette.accent.scale(0.15f).alpha(1f) })
+            radius = CornerRadius((16f).px)
 
             // Header
             text {

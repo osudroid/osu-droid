@@ -23,6 +23,14 @@ val PointerEvent.isActionUp get() = action == PointerEvent.Action.Up || action =
  */
 class AreaTouchHandler(
     private val component: Component,
+
+    /**
+     * Whether the pointer is followed after a press the handler didn't consume, as the old engine went on giving an
+     * area the events of a pointer it didn't consume: for a component that watches a gesture without taking it from
+     * what is under it (e.g. a scrollable list).
+     */
+    private val followsUnconsumedPress: Boolean = false,
+
     private val onAreaTouched: (event: PointerEvent, localX: Float, localY: Float) -> Boolean
 ) {
 
@@ -40,7 +48,7 @@ class AreaTouchHandler(
             val local = component.toLocalSpaceFromScene(event.x, event.y)
             val consumed = onAreaTouched(event, local.x, local.y)
 
-            if (consumed) {
+            if (consumed || followsUnconsumedPress) {
                 pointerId = event.pointerId
             }
             return consumed

@@ -17,14 +17,12 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.osudroid.ui.v2.hud.GameplayHUD
 import com.osudroid.ui.v2.hud.HUDElements
 import com.osudroid.ui.v2.hud.IGameplayEvents
 import com.osudroid.beatmaps.constants.HitObjectType
 import com.osudroid.beatmaps.hitobjects.HitObject
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.game.GameScene
 import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2
@@ -37,7 +35,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
      * Whether the element selector is expanded.
      */
     val isExpanded
-        get() = x >= 0f
+        get() = translationX.resolve(0f) >= 0f
 
 
     private val elements = HUDElements.entries.map { it.type.primaryConstructor!!.call() }
@@ -46,11 +44,9 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
 
         scrollAxes = Axis.Y
         height = fill()
-        width = SELECTOR_WIDTH
+        width = SELECTOR_WIDTH.px
 
-        background = Box().apply {
-            color = Color4(0xFF1E1E2E)
-        }
+        background = Background.Color(Color3(0x1E1E2E).alpha(1f))
 
         +(LinearContainer().apply {
             width = fill()
@@ -69,35 +65,40 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
     init {
         height = fill()
 
-        x = -SELECTOR_WIDTH
+        // Moved by its translation, which Verktex's moveToX animates.
+        translationX = (-SELECTOR_WIDTH).px
 
         // The button to show/hide the element selector
         +(object : Container() {
 
             init {
-                background = Box().apply {
-                    radius = CornerRadius((BUTTON_RADIUS).px)
-                    color = Color4(0xFF181825)
-                }
+                background = Background.Color(Color3(0x181825).alpha(1f))
+                radius = CornerRadius((BUTTON_RADIUS).px)
 
                 setSize(BUTTON_WIDTH, 150f)
-                x = SELECTOR_WIDTH - BUTTON_RADIUS
+                x = (SELECTOR_WIDTH - BUTTON_RADIUS).px
 
                 anchor = Anchor.CenterLeft
                 origin = Anchor.CenterLeft
 
                 +(Text().apply {
-                    rotation = -90f
+                    rotationZ = -90f
                     anchor = Anchor.Center
                     origin = Anchor.Center
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Elements"
 
-                    x = BUTTON_RADIUS / 2
+                    x = (BUTTON_RADIUS / 2).px
                 })
             }
 
-            override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+            private val areaTouch = AreaTouchHandler(this) { event, _, _ -> onAreaTouched(event) }
+
+            override fun onInputEvent(event: InputEvent): Boolean {
+                return super.onInputEvent(event) || areaTouch.handle(event)
+            }
+
+            fun onAreaTouched(event: PointerEvent): Boolean {
 
                 if (event.isActionDown) {
                     return true

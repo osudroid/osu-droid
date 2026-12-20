@@ -107,12 +107,7 @@ object ModMenu : Scene() {
             height = fill()
             direction = FlexDirection.Column
             justifyContent = JustifyContent.SpaceBetween
-            background = Box().apply {
-                applyTheme = {
-                    color = it.accentColor * 0.1f
-                    alpha = 0.9f
-                }
-            }
+            background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.9f) })
 
             +Container().apply {
                 width = fill()

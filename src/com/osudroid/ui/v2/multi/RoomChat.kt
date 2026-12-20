@@ -91,12 +91,7 @@ class RoomChat : LinearContainer() {
             orientation = Orientation.Vertical
             anchor = Anchor.BottomCenter
             origin = Anchor.BottomCenter
-            background = Box().apply {
-                applyTheme = {
-                    color = it.accentColor * 0.1f
-                    alpha = 0.9f
-                }
-            }
+            background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.9f) })
 
             +button
             +body.apply {
@@ -294,12 +289,7 @@ class RoomChat : LinearContainer() {
             orientation = Orientation.Horizontal
             padding = Padding(80f.px, 18f.px)
             spacing = 12f.px
-            background = Box().apply {
-                applyTheme = {
-                    color = it.accentColor * 0.15f
-                    alpha = 0.5f
-                }
-            }
+            background = Background.Color(themed { palette.accent.scale(0.15f).alpha(0.5f) })
 
             sprite {
                 textureRegion = ResourceManager.getInstance().getTexture("chat")

@@ -3,11 +3,13 @@
 package com.osudroid.ui
 
 import androidx.annotation.StringRes
+import com.reco1l.verktex.data.LayoutConstraints
 import com.reco1l.verktex.data.Vec2
 import com.reco1l.verktex.data.px
 import com.reco1l.verktex.ui.Badge
 import com.reco1l.verktex.ui.Button
 import com.reco1l.verktex.ui.Component
+import com.reco1l.verktex.ui.container.Container
 import com.reco1l.verktex.ui.LabeledBadge
 import com.reco1l.verktex.ui.TextButton
 import com.reco1l.verktex.ui.text.Text
@@ -125,3 +127,35 @@ var Component.sizeVariant: SizeVariant
             is LabeledBadge -> density = Badge.Density.valueOf(value.name)
         }
     }
+
+/**
+ * Sets the color and the alpha, as the old engine's `setColor(red, green, blue, alpha)`.
+ */
+fun Component.setColor(red: Float, green: Float, blue: Float, alpha: Float) {
+    setColor(red, green, blue)
+    this.alpha = alpha
+}
+
+/**
+ * The index of [child] among the children, -1 if it isn't one, as the old engine's `getChildIndex`.
+ */
+fun Container.getChildIndex(child: Component) = indexOf(child)
+
+/**
+ * Moves [child] to [index] among the children, as the old engine's `setChildIndex`.
+ */
+fun Container.setChildIndex(child: Component, index: Int) {
+    if (indexOf(child) == index) {
+        return
+    }
+    this -= child
+    add(index.coerceAtMost(childCount), child)
+}
+
+/**
+ * Measures the component now, without constraints, for code that needs its size before it's laid out: the old engine
+ * sized its components as soon as their content changed.
+ */
+fun Component.measureNow(): Vec2 {
+    return measure(LayoutConstraints(0f, Float.POSITIVE_INFINITY, 0f, Float.POSITIVE_INFINITY))
+}

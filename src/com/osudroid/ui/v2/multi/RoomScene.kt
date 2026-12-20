@@ -290,13 +290,8 @@ class RoomScene(
 
                         +BeatmapInfoLayout().apply {
                             padding = Padding(16f.px)
-                            background = Box().apply {
-                                radius = CornerRadius((12f).px)
-                                applyTheme = {
-                                    color = it.accentColor * 0.1f
-                                    alpha = 0.6f
-                                }
-                            }
+                            background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.6f) })
+                            radius = CornerRadius((12f).px)
                             isVisible = false
                             beatmapInfoLayout = this
                         }
@@ -305,13 +300,8 @@ class RoomScene(
                             width = fill()
                             padding = Padding(16f.px)
                             alignment = Anchor.Center
-                            background = Box().apply {
-                                radius = CornerRadius((12f).px)
-                                applyTheme = {
-                                    color = it.accentColor * 0.1f
-                                    alpha = 0.6f
-                                }
-                            }
+                            background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.6f) })
+                            radius = CornerRadius((12f).px)
                         }
 
                         linearContainer {

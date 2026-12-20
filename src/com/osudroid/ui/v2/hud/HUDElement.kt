@@ -352,7 +352,7 @@ abstract class HUDElement : Container(), IGameplayEvents {
      * Moves the element by the specified delta.
      */
     fun move(deltaX: Float, deltaY: Float) {
-        setPosition(x + deltaX, y + deltaY)
+        setPosition(position.x + deltaX, position.y + deltaY)
         applyClosestAnchorOrigin()
         updateConnectionLine()
     }

@@ -31,10 +31,8 @@ open class ModMenuSection(name: String, private val toggles: List<Button> = list
         height = fill()
         cullingMode = CullingMode.CameraBounds
 
-        background = Box().apply {
-            applyTheme = { color = it.accentColor * 0.1f }
-            radius = CornerRadius((16f).px)
-        }
+        background = Background.Color(themed { palette.accent.scale(0.1f).alpha(1f) })
+        radius = CornerRadius((16f).px)
 
         +Text().apply {
             width = fill()

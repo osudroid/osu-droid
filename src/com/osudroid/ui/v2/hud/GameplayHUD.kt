@@ -25,8 +25,6 @@ import com.reco1l.osu.ui.MessageDialog
 import com.osudroid.utils.updateThread
 import com.osudroid.beatmaps.constants.HitObjectType
 import com.osudroid.beatmaps.hitobjects.HitObject
-import org.anddev.andengine.entity.IEntity
-import org.anddev.andengine.input.touch.TouchEvent
 import org.json.JSONObject
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
@@ -54,11 +52,11 @@ class GameplayHUD : Container(), IGameplayEvents {
 
                 // Move to front
                 if (value != null) {
-                    setChildIndex(value, mChildren.size - 1)
+                    setChildIndex(value, childCount - 1)
 
                     // Preserve overlay on top of the element.
                     if (value.editorOverlay != null) {
-                        setChildIndex(value.editorOverlay, mChildren.size - 1)
+                        setChildIndex(value.editorOverlay!!, childCount - 1)
                     }
 
                     elementSelector?.collapse()
@@ -83,7 +81,7 @@ class GameplayHUD : Container(), IGameplayEvents {
 
 
     override fun onUpdate(clock: FrameClock) {
-        if (UIEngine.current.scene != GlobalManager.getInstance().gameScene?.scene) {
+        if (Verktex.scene != GlobalManager.getInstance().gameScene?.scene) {
             // Detach on the next tick to ensure that parent's entity list stays stable throughout this tick.
             updateThread { removeSelf() }
             return
@@ -97,7 +95,7 @@ class GameplayHUD : Container(), IGameplayEvents {
      * Checks if the HUD has an element of the specified type.
      */
     fun hasElement(type: KClass<out HUDElement>): Boolean {
-        return mChildren?.any { type.isInstance(it) } ?: false
+        return any { type.isInstance(it) }
     }
 
     /**
@@ -190,9 +188,7 @@ class GameplayHUD : Container(), IGameplayEvents {
      */
     fun getSkinData(): HUDSkinData {
         return HUDSkinData(
-            elements = mChildren?.filterIsInstance<HUDElement>()
-                ?.map { it.getSkinData() }
-                ?: emptyList()
+            elements = filterIsInstance<HUDElement>().map { it.getSkinData() }
         )
     }
 
@@ -201,7 +197,7 @@ class GameplayHUD : Container(), IGameplayEvents {
      */
     fun setSkinData(layoutData: HUDSkinData) {
         selected = null
-        mChildren?.filterIsInstance<HUDElement>()?.forEach(IEntity::detachSelf)
+        filterIsInstance<HUDElement>().forEach { it.removeSelf() }
 
         // First pass: We attach everything so that elements can reference between them when
         // applying default layout.
@@ -213,7 +209,7 @@ class GameplayHUD : Container(), IGameplayEvents {
     }
 
     private inline fun <reified T : HUDElement>getFirstOf() : T? {
-        return mChildren?.firstOrNull { it is T } as? T
+        return firstOrNull { it is T } as? T
     }
 
     private fun applyDefaultLayout() {
@@ -224,10 +220,10 @@ class GameplayHUD : Container(), IGameplayEvents {
         val accuracyCounter = getFirstOf<HUDAccuracyCounter>()
         val pieSongProgress = getFirstOf<HUDPieSongProgress>()
 
-        accuracyCounter?.y += (scoreCounter?.y ?: 0f) + (scoreCounter?.height ?: 0f)
+        accuracyCounter?.setY(accuracyCounter.position.y + (scoreCounter?.position?.y ?: 0f) + (scoreCounter?.measureNow()?.y ?: 0f))
 
-        pieSongProgress?.y = (accuracyCounter?.y ?: 0f) + (accuracyCounter?.transformedHeight ?: 0f) / 2f
-        pieSongProgress?.x = (accuracyCounter?.x ?: 0f) - (accuracyCounter?.transformedWidth ?: 0f) - 18f
+        pieSongProgress?.setY((accuracyCounter?.position?.y ?: 0f) + (accuracyCounter?.let { it.measureNow().y * it.scaleY } ?: 0f) / 2f)
+        pieSongProgress?.setX((accuracyCounter?.position?.x ?: 0f) - (accuracyCounter?.let { it.measureNow().x * it.scaleX } ?: 0f) - 18f)
 
         accuracyCounter?.restoreData = accuracyCounter.getSkinData()
         pieSongProgress?.restoreData = pieSongProgress.getSkinData()
@@ -260,12 +256,12 @@ class GameplayHUD : Container(), IGameplayEvents {
 
 
         // Cannot use forEachElement {} because we're modifying the list.
-        mChildren?.filterIsInstance<HUDElement>()?.forEach { it.setEditMode(value) }
+        filterIsInstance<HUDElement>().forEach { it.setEditMode(value) }
     }
 
     override fun onAttached() {
         if (isInEditMode) {
-            UIEngine.current.overlay.plusAssign(elementSelector)
+            Verktex.addOverlay(elementSelector!!)
         }
         super.onAttached()
     }
@@ -281,18 +277,15 @@ class GameplayHUD : Container(), IGameplayEvents {
      * using another method such as `filterIsInstance<HUDElement>()`.
      */
     inline fun forEachElement(action: (HUDElement) -> Unit) {
-        // `action` may reorder `mChildren` (e.g. selecting an  element moves it to front), which
-        // would cause a `ConcurrentModificationException` if we used a regular `forEach`.
-        // Inlined so that the per-frame callers below don't allocate a capturing lambda.
-        elementChildren?.forEachTolerant { if (it is HUDElement) action(it) }
+        // `action` may reorder the children (e.g. selecting an  element moves it to front), so they're iterated by
+        // index. Inlined so that the per-frame callers below don't allocate a capturing lambda.
+        var i = 0
+        while (i < childCount) {
+            val child = this[i]
+            if (child is HUDElement) action(child)
+            i++
+        }
     }
-
-    /**
-     * Exposes [mChildren] to [forEachElement], since a public inline function cannot access protected members.
-     */
-    @PublishedApi
-    internal val elementChildren: List<IEntity>?
-        get() = mChildren
 
     override fun onGameplayUpdate(gameScene: GameScene, secondsElapsed: Float) {
         forEachElement { it.onGameplayUpdate(gameScene, secondsElapsed) }
@@ -336,15 +329,16 @@ class GameplayHUD : Container(), IGameplayEvents {
 
     //endregion
 
-    override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+    override fun onInputEvent(event: InputEvent): Boolean {
 
         // Ignoring touches on the element selector area when expanded.
-        if (elementSelector?.isExpanded == true && localX <= elementSelector!!.width) {
+        if (event is PointerEvent && elementSelector?.isExpanded == true
+            && toLocalSpaceFromScene(event.x, event.y).x <= elementSelector!!.bounds.width) {
             return false
         }
 
-        if (!super.onAreaTouched(event, localX, localY)) {
-            if (event.isActionDown) {
+        if (!super.onInputEvent(event)) {
+            if (event is PointerEvent && event.isActionDown) {
                 selected = null
             }
             return false
@@ -352,5 +346,3 @@ class GameplayHUD : Container(), IGameplayEvents {
         return true
     }
 }
-
-
