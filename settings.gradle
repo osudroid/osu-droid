@@ -1,1 +1,16 @@
+// Verktex, the engine the game is being ported to (docs/plans/verktex-port.md), is its own
+// repository, a git submodule in verktex/ (git submodule update --init), and its own build,
+// included here so that com.reco1l.verktex:shared resolves to its project. Its tasks run as
+// :verktex:<project>:<task>.
+//
+// It reads the SDK's path from its own local.properties, which is copied from the game's when
+// it's missing.
+def verktexProperties = new File(rootDir, 'verktex/local.properties')
+def gameProperties = new File(rootDir, 'local.properties')
+if (!verktexProperties.exists() && gameProperties.exists()) {
+    verktexProperties.bytes = gameProperties.bytes
+}
+
+includeBuild('verktex')
+
 include ':AndEngine', ':LibBASS', ':FFmpeg'
