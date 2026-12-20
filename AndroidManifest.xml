@@ -37,7 +37,7 @@
             android:resource="@color/colorAccent"/>
 
         <service
-            android:name="ru.nsu.ccfit.zuev.push.PushNotificationService"
+            android:name="com.osudroid.online.PushNotificationService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT"/>
