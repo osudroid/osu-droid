@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- these strings are in the same order as game settings! -->
+
+    <string-array name="placeholder_array">
+        <item>placeholder</item>
+    </string-array>
+
+<!-- General -->
+    <!-- Online-->
+    <string name="opt_category_online">온라인</string>
+    <string name="opt_stayonline_title">서버 연결</string>
+    <string name="opt_stayonline_summary">osu!droid 서버로 연결합니다.</string>
+
+    <string name="opt_loadavatar_title">아바타 불러오기</string>
+    <string name="opt_loadavatar_summary">온라인 리더보드 아바타를 불러옵니다.</string>
+
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_title">글로벌 비트맵 리더보드 스코어링 모드</string>
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_summary">글로벌 비트맵 리더보드의 스코어링 모드를 선택하세요.</string>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_names">
+        <item>점수</item>
+        <item>퍼포먼스 포인트(PP)</item>
+    </string-array>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="difficulty_algorithm_title">난이도 알고리즘</string>
+    <string name="difficulty_algorithm_summary">난이도와 퍼포먼스 포인트(PP)를 계산하는 데 사용되는 알고리즘을 선택하세요.</string>
+    <string-array name="difficulty_algorithm_names">
+        <item>osu!droid</item>
+        <item>osu!standard</item>
+    </string-array>
+    <string-array name="difficulty_algorithm_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <!-- Account -->
+    <string name="opt_category_account">계정</string>
+    <string name="opt_login_title">로그인</string>
+    <string name="opt_login_summary">계정 이름</string>
+
+    <string name="opt_password_title">비밀번호</string>
+    <string name="opt_password_summary">계정 비밀번호</string>
+
+    <string name="opt_register_title">회원가입</string>
+    <string name="opt_register_summary">온라인 회원가입</string>
+
+    <!-- Community-->
+    <string name="opt_category_community">커뮤니티</string>
+    <string name="opt_receive_announcements_title">공지사항 수신</string>
+    <string name="opt_receive_announcements_summary">공지사항, 이벤트 등에 대한 알림을 받습니다.</string>
+
+    <!-- Updates -->
+    <string name="opt_category_updates">업데이트</string>
+    <string name="opt_update_title">새 버전 확인</string>
+    <string name="opt_update_summary">새로운 업데이트가 있는지 확인합니다.</string>
+
+    <!-- Config Backup -->
+    <string name="opt_category_config_backup">백업</string>
+    <string name="opt_config_backup_title">설정 파일 내보내기</string>
+    <string name="opt_config_backup_summary">민감하지 않은 설정을 osu!droid의 기본 디렉터리에 있는 \"osudroid.cfg\"로 내보냅니다.</string>
+    <string name="opt_config_backup_restore_title">설정 파일 가져오기</string>
+    <string name="opt_config_backup_restore_summary">민감하지 않은 설정을 osu!droid의 기본 디렉터리에 있는 \"osudroid.cfg\"로 가져옵니다.</string>
+
+    <!-- Localization -->
+    <string name="opt_category_localization">현지화</string>
+    <string name="opt_language_title">언어</string>
+    <string name="opt_language_summary">게임 언어를 변경합니다. 재시작이 필요합니다.</string>
+
+<!-- Gameplay -->
+    <!-- Skin -->
+    <string name="opt_category_skin">스킨</string>
+    <string name="opt_skinpath_title">스킨 선택</string>
+    <string name="opt_skinpath_summary">스킨 디렉터리에서 스킨을 선택합니다.</string>
+
+    <string name="opt_spinner_style_title">스피너 스타일</string>
+    <string name="opt_spinner_style_summary">스피너 스타일을 변경합니다.</string>
+    <string-array name="spinner_style_names">
+        <item>모던</item>
+        <item>클래식</item>
+    </string-array>
+    <string-array name="spinner_style_values">
+        <item>1</item>
+        <item>0</item>
+    </string-array>
+
+    <string name="opt_skin_title">비트맵 스킨</string>
+    <string name="opt_skin_summary">가능한 한 비트맵 고유 스킨을 사용합니다.</string>
+
+    <!-- Hit Objects-->
+    <string name="opt_category_hit_objects">히트 오브젝트</string>
+    <string name="opt_show_first_approach_circle_title">첫 노트의 어프로치 서클 표시</string>
+    <string name="opt_show_first_approach_circle_summary">히든 모드에서도 첫번째 노트는 어프로치 서클을 표시합니다.</string>
+
+    <!-- Background -->
+    <string name="opt_category_background">배경화면</string>
+    <string name="opt_bgbrightness_title">배경화면 밝기</string>
+    <string name="opt_bgbrightness_summary">배경화면 이미지의 밝기를 변경합니다.</string>
+
+    <string name="opt_keep_background_aspect_ratio_title">배경화면 종횡비 유지</string>
+    <string name="opt_keep_background_aspect_ratio_summary">이 기능을 활성화하면 게임 플레이 중에 배경(및 스토리보드)이 화면 경계를 채우도록 크기가 조정되지 않습니다.</string>
+
+    <string name="opt_enableStoryboard_title">스토리보드 활성화</string>
+
+    <string name="opt_video_title">배경화면 영상</string>
+    <string name="opt_video_summary">게임 플레이 중 비디오 재생을 표시합니다. .3gp, .mp4, .mkv 및 .webm 비디오 형식만 지원합니다.</string>
+
+    <!-- HUD -->
+    <string name="opt_category_hud">HUD</string>
+
+    <string name="opt_hudEditor_title">HUD 편집기</string>
+    <string name="opt_hudEditor_summary">원하는 대로 HUD 레이아웃을 편집합니다.</string>
+
+    <string name="opt_hide_ingame_ui_title">게임 플레이 UI 숨기기</string>
+    <string name="opt_hide_ingame_ui_summary">게임 플레이 중 카운터 및 기타 UI를 숨깁니다.</string>
+
+    <string name="opt_hide_replay_marquee_title">리플레이 마키 숨기기</string>
+    <string name="opt_hide_replay_marquee_summary">리플레이를 볼 때 스크롤되는 텍스트를 숨깁니다.</string>
+
+    <string name="opt_fps_title">FPS(프레임 표시)</string>
+    <string name="opt_fps_summary">게임 플레이 중 프레임이(초당 프레임) 표시됩니다.</string>
+
+    <string name="opt_display_score_statistics_title">점수 통계 표시</string>
+    <string name="opt_display_score_statistics_summary">결과 화면에 점수 통계를(별점, PP 등) 표시합니다.</string>
+
+    <!-- Combo Colors-->
+    <string name="opt_combo_colors_title">콤보 색상</string>
+    <string name="opt_combo_colors_summary">사용자 지정 콤보 색상을 사용합니다.</string>
+
+    <!-- Playfield -->
+    <string name="opt_category_playfield">플레이영역</string>
+    <string name="opt_setplayfield_title">플레이영역 크기 설정</string>
+    <string name="opt_setplayfield_summary">플레이영역 크기를 변경합니다.</string>
+
+    <string name="opt_display_playfield_border_title">플레이영역 테두리 표시</string>
+    <string name="opt_display_playfield_border_summary">플레이영역 주위에 테두리를 표시합니다.</string>
+
+    <string name="opt_playfieldHorizontalPosition_title">수평 위치</string>
+    <string name="opt_playfieldHorizontalPosition_summary">화면 왼쪽 모서리에서 플레이영역의 수평 위치(백분율)를 설정합니다.</string>
+
+    <string name="opt_playfieldVerticalPosition_title">수직 위치</string>
+    <string name="opt_playfieldVerticalPosition_summary">화면 상단에서 플레이영역의 수직 위치(백분율)를 설정합니다.</string>
+
+<!-- Graphics -->
+    <!-- Cursor -->
+    <string name="opt_category_cursor">커서</string>
+    <string name="opt_showcursor_title">커서</string>
+    <string name="opt_showcursor_summary">게임플레이를 하는동안 손가락 아래에 커서를 표시합니다.</string>
+
+    <string name="opt_cursor_size">커서 사이즈</string>
+    <string name="opt_cursor_size_summary">커서 사이즈를 조정합니다.</string>
+
+    <string name="opt_particles_title">파티클 효과</string>
+    <string name="opt_particles_summary">커서 꼬리와 같은 파티클 효과를 표시합니다.</string>
+
+    <!-- Animations and Effects -->
+    <string name="opt_category_animations">애니메이션 및 효과</string>
+    <string name="opt_dim_hit_objects_title">히트 오브젝트 밝기 활성화</string>
+    <string name="opt_dim_hit_objects_summary">히트 오브젝트들을 맞출때 밝기를 내립니다.</string>
+
+    <string name="opt_combo_burst_title">콤보 버스트</string>
+    <string name="opt_combo_burst_summary">콤보 버스트를 표시합니다.</string>
+
+    <string name="opt_largeimages_title">카운트다운</string>
+    <string name="opt_largeimages_summary">활성화시 맵의 시작부분에서 카운트다운을 표시합니다.</string>
+
+    <string name="opt_animate_follow_circle_title">팔로우 서클 애니메이트</string>
+    <string name="opt_animate_follow_circle_summary">팔로우 서클을 치거나 놓치면 슬라이더 팔로우 서클 애니메이션이 활성화됩니다.</string>
+
+    <string name="opt_animate_combo_text_title">콤보 텍스트 애니메이트</string>
+    <string name="opt_animate_combo_text_summary">콤보를 늘릴 때 콤보 텍스트 그림자 애니메이션을 활성화합니다.</string>
+
+    <string name="opt_snakingInSliders_title">움직이는 슬라이더 인 사용</string>
+    <string name="opt_snakingInSliders_summary">시작부터 점차적으로 움직이는 슬라이더를 활성화합니다.</string>
+
+    <string name="opt_snakingOutSliders_title">움직이는 슬라이더 아웃 사용</string>
+    <string name="opt_snakingOutSliders_summary">한 노드에서 점차적으로 사라지는 슬라이더를 활성화합니다.</string>
+
+    <string name="opt_noChangeDimInBreaks_title">브레이크 타임시 배경화면 밝기조정 금지</string>
+    <string name="opt_noChangeDimInBreaks_summary">이 기능을 활성화하면 브레이크 타임에도 배경화면 밝기가 변경되지 않습니다.</string>
+
+    <string name="opt_bursts_title">버스트 효과</string>
+    <string name="opt_bursts_summary">서클이나 슬라이더를 누를 때 버스트 효과를 표시합니다.</string>
+
+    <string name="opt_hitlighting_title">히트 라이트닝</string>
+    <string name="opt_hitlighting_summary">친 노트 뒤에 게임 필드를 밝게 비추는 희미한 빛을 넣습니다.</string>
+
+    <!-- Display -->
+    <string name="opt_category_display">디스플레이</string>
+    <string name="opt_hide_navibar_title">네비게이션 바</string>
+    <string name="opt_hide_navibar_summary">플레이 중에 하단 네비게이션 바를 숨깁니다.</string>
+
+<!-- Audio -->
+    <!-- Volume -->
+    <string name="opt_category_volume">볼륨</string>
+    <string name="opt_bgm_volume_title">음악 볼륨</string>
+    <string name="opt_bgm_volume_summary">배경음악 볼륨을 조정합니다. </string>
+
+    <string name="opt_sound_volume_title">사운드 볼륨</string>
+    <string name="opt_sound_volume_summary">효과음이나 타격음의 볼륨을 조정합니다.</string>
+
+    <!-- Offset-->
+    <string name="opt_category_offset">오프셋</string>
+    <string name="opt_offset_title">글로벌 오프셋</string>
+    <string name="opt_offset_summary">노래 오프셋 단위:ms (클수록 노래가 맵보다 빨리 시작됩니다.)</string>
+    <string name="opt_offset_calibration_title">Offset Calibration</string>
+    <string name="opt_offset_calibration_summary">Tap along with a metronome to measure your device\'s audio latency</string>
+
+    <string name="opt_offset_calibration_tap_hint">TAP ALONG WITH THE BEAT</string>
+    <string name="opt_offset_calibration_calibration">CALIBRATION</string>
+    <string name="opt_offset_calibration_offset">OFFSET</string>
+    <string name="opt_offset_calibration_reset">RESET</string>
+    <string name="opt_offset_calibration_set">SET</string>
+    <string name="opt_offset_calibration_settings">SETTINGS</string>
+    <string name="opt_offset_calibration_judgement_perfect">PERFECT</string>
+    <string name="opt_offset_calibration_judgement_good">GOOD</string>
+    <string name="opt_offset_calibration_judgement_meh">MEH</string>
+    <string name="opt_offset_calibration_judgement_miss">MISS</string>
+    <string name="opt_offset_calibration_streak">Keep going! %sx combo</string>
+    <string name="opt_offset_calibration_streak_combo">%sx combo</string>
+    <string name="opt_offset_calibration_feedback_perfect">Perfect!</string>
+    <string name="opt_offset_calibration_feedback_late">Late</string>
+    <string name="opt_offset_calibration_feedback_early">Early</string>
+    <string name="opt_offset_calibration_feedback_tap_count">taps</string>
+
+
+    <string name="opt_gameAudioSynchronizationThreshold_title">최소 동기화 제한</string>
+    <string name="opt_gameAudioSynchronizationThreshold_summary">게임플레이와 오디오 간의 동기화를 시도하기 위한 최소 시간 차이(밀리초)입니다.\n\n시간 차이가 작을수록 동기화 시도 빈도가 높아집니다. 일정한 오프셋을 선호하는 경우 시간 차이를 크게 설정하세요.</string>
+
+    <!-- Metronome -->
+    <string name="opt_category_metronome">메트로놈</string>
+    <string name="opt_metronome_switch_title">메트로놈</string>
+    <string name="opt_metronome_switch_summary">메트로놈 효과음을 활성화합니다.</string>
+    <string-array name="metronome_switch_names">
+        <item>끄기</item>
+        <item>NightCore(NC)일 때만</item>
+        <item>항상</item>
+    </string-array>
+    <string-array name="metronome_switch_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <!-- Miscellaneous -->
+    <string name="opt_category_miscellaneous">여러가지 잡다</string>
+    <string name="opt_sound_title">비트맵 사운드</string>
+    <string name="opt_sound_summary">가능한 한 비트맵 고유 사운드를 사용합니다.</string>
+
+    <string name="opt_musicpreview_title">음악 미리 듣기</string>
+    <string name="opt_musicpreview_summary">비트맵을 선택할 시, 해당 비트맵 음악을 미리 듣습니다.</string>
+
+    <!-- Effect -->
+    <string name="opt_category_effect">효과</string>
+
+    <string name="opt_shiftPitchInRateChange_title">속도 변경 모드에서 피치 변경</string>
+    <string name="opt_shiftPitchInRateChange_summary">속도 변경 모드를 사용할 때 음악의 피치를 변경합니다.</string>
+
+<!-- Library -->
+    <!-- Import -->
+    <string name="opt_category_import">가져오기</string>
+    <string name="opt_deleteosz_title">.osz 삭제</string>
+    <string name="opt_deleteosz_summary">가져오기 한 후에 .osz 파일을 삭제합니다.</string>
+
+    <string name="opt_scandownload_title">Download 스캔</string>
+    <string name="opt_scandownload_summary">Download 폴더에서 새 비트맵 또는 스킨을 스캔합니다.(SD 카드로는 작동하지 않을 수 있습니다.)</string>
+
+    <string name="opt_deleteUnimportedBeatmaps_title">가져오지 않은 비트맵 삭제</string>
+    <string name="opt_deleteUnimportedBeatmaps_summary">가져올 수 없는 비트맵을 삭제합니다. 향후 비트맵 가져오기 작업에 적용됩니다.</string>
+
+    <string name="opt_delete_unsupported_videos_title">지원되지 않는 비디오 삭제</string>
+    <string name="opt_delete_unsupported_videos_summary">지원되지 않는 형식(.avi 및 .flv)의 비디오를 삭제합니다.</string>
+
+    <string name="opt_prefer_no_video_downloads_title">Prefer downloads without video</string>
+    <string name="opt_prefer_no_video_downloads_summary">Prefer downloading beatmaps without video in beatmap downloader if the selected beatmap mirror supports it</string>
+
+    <string name="opt_import_replay_title">리플레이 가져오기</string>
+    <string name="opt_import_replay_summary">리플레이 파일(.odr) 또는 내보낸 리플레이 파일(.edr)을 가져옵니다. osu!droid의 버전이 1.6.7 이상의 .odr 파일만 지원됩니다.</string>
+
+    <!-- Metadata -->
+    <string name="opt_category_metadata">메타데이터</string>
+    <string name="force_romanized">로마자 표기</string>
+    <string name="force_romanized_summary">일본어 또는 중국어 제목을 읽을 수 없는 경우 강제로 메타데이터에 로마자만 사용하도록 합니다.</string>
+
+    <!-- Storage -->
+    <string name="opt_category_storage">저장</string>
+    <string name="opt_clear_title">비트맵 캐시 초기화</string>
+    <string name="opt_clear_summary">캐시된 비트맵을 강제로 초기화합니다.</string>
+
+    <string name="opt_clearprops_title">맵 전용 데이터 초기화</string>
+    <string name="opt_clearprops_summary">모든 맵 전용 데이터(예: 맵별 오프셋)를 강제로 초기화합니다.</string>
+
+<!-- Input -->
+    <!-- Gameplay -->
+    <string name="opt_category_gameplay">게임플레이</string>
+
+    <string name="block_area_preference_title">입력 블록 영역 관리</string>
+    <string name="block_area_preference_summary">게임 플레이 중에 누르는 것이 무시되는 화면 내 특정 영역을 관리합니다.</string>
+
+    <string name="opt_highPrecisionInput_title">High precision input</string>
+    <string name="opt_highPrecisionInput_summary">Use more touch samples for more accurate hit timing and cursor movement. May reduce performance</string>
+
+    <string name="opt_backButtonPressTime_title">뒤로가기 버튼 누르는 시간</string>
+    <string name="opt_backButtonPressTime_summary">화면 뒤로가기 버튼을 작동시키는 데 필요한 시간을 설정합니다.(밀리초)</string>
+
+    <string name="opt_remove_sliderlock_spinnerlock_title">Remove slider and spinner lock</string>
+    <string name="opt_remove_sliderlock_spinnerlock_summary">[UNRANKED] Allow circles and sliders to be hittable when another slider or spinner is currently active.</string>
+
+    <string name="opt_seekBarVibrateIntensity_title">강도 설정</string>
+    <string name="opt_seekBarVibrateIntensity_summary">진동의 강도를 변경합니다.</string>
+
+    <!-- Synchronisation  -->
+    <string name="opt_category_synchronization">동기화</string>
+
+    <string name="opt_fix_frame_offset_title">무작위 오프셋 수정</string>
+    <string name="opt_fix_frame_offset_summary">입력 시간과 프레임 시간 사이의 오프셋을 수정합니다.</string>
+
+<!-- Advanced -->
+    <!-- Directories -->
+    <string name="opt_category_directories">디렉터리</string>
+    <string name="opt_corepath_title">기본 디렉터리</string>
+    <string name="opt_corepath_summary">osu!droid 기본 디렉터리를 설정합니다.</string>
+
+    <string name="opt_skin_top_path_title">스킨 디렉터리</string>
+    <string name="opt_skin_top_path_summary">스킨을 포함하는 디렉터리 경로를 설정합니다. (기본: /sdcard/osu!droid/Skin)</string>
+
+    <string name="opt_directory_title">비트맵 디렉터리</string>
+    <string name="opt_directory_summary">비트맵이 포함된 디렉터리 경로를 설정합니다. (기본: /mnt/sdcard/osu!droid/Songs)</string>
+
+    <!-- Miscellaneous -->
+    <string name="opt_force_max_refresh_rate_title">최대 주사율 강제적용</string>
+    <string name="opt_force_max_refresh_rate_summary">사용할 기기의 최대 주사율을 강제로 적용합니다. 화면 깜박임이 발생하면 비활성화하세요.</string>
+
+    <string name="opt_safe_beatmap_bg_title">안전한 비트맵 배경화면</string>
+    <string name="opt_safe_beatmap_bg_summary">모든 비트맵 배경을 스킨의 메뉴 배경 이미지로 변경됩니다.</string>
+
+
+</resources>

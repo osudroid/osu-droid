@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- these strings are in the same order as game settings! -->
+
+    <string-array name="placeholder_array">
+        <item>placeholder</item>
+    </string-array>
+
+<!-- General -->
+    <!-- Online-->
+    <string name="opt_category_online">Онлайн</string>
+    <string name="opt_stayonline_title">Подключение к серверу</string>
+    <string name="opt_stayonline_summary">Подключиться к серверу osu!droid</string>
+
+    <string name="opt_loadavatar_title">Загрузка аватаров в таблице лидеров</string>
+    <string name="opt_loadavatar_summary">Загружать аватары в таблице лидеров</string>
+
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_title">Режим отображения таблицы лидеров карты</string>
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_summary">Выберите режим отображения результатов в таблицах лидеров карт</string>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_names">
+        <item>Очки</item>
+        <item>Очки производительности</item>
+    </string-array>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="difficulty_algorithm_title">Алгоритм подсчёта сложности</string>
+    <string name="difficulty_algorithm_summary">Выберите режим, в котором будут отображаться звёздная сложность и очки производительности карты</string>
+    <string-array name="difficulty_algorithm_names">
+        <item>osu!droid</item>
+        <item>osu!standard</item>
+    </string-array>
+    <string-array name="difficulty_algorithm_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <!-- Account -->
+    <string name="opt_category_account">Аккаунт</string>
+    <string name="opt_login_title">Логин</string>
+    <string name="opt_login_summary">Ваш игровой псевдоним</string>
+
+    <string name="opt_password_title">Пароль</string>
+    <string name="opt_password_summary">Пароль от вашего аккаунта</string>
+
+    <string name="opt_register_title">Регистрация</string>
+    <string name="opt_register_summary">Нет аккаунта? Нажмите сюда, чтобы его создать!</string>
+
+    <!-- Community-->
+    <string name="opt_category_community">Сообщество</string>
+    <string name="opt_receive_announcements_title">Получать анонсы</string>
+    <string name="opt_receive_announcements_summary">Получать уведомления о анонсах, событиях и т.д.</string>
+
+    <!-- Updates -->
+    <string name="opt_category_updates">Обновления</string>
+    <string name="opt_update_title">Проверить обновления</string>
+    <string name="opt_update_summary">Проверка на доступные обновления</string>
+
+    <!-- Config Backup -->
+    <string name="opt_category_config_backup">Резервное копирование</string>
+    <string name="opt_config_backup_title">Экспортировать конфиг</string>
+    <string name="opt_config_backup_summary">Экспортировать параметры в файл "osudroid.cfg" в главном каталоге osu!droid</string>
+    <string name="opt_config_backup_restore_title">Импортировать конфиг</string>
+    <string name="opt_config_backup_restore_summary">Импортировать параметры из файла "osudroid.cfg" в главном каталоге osu!droid</string>
+
+    <!-- Localization -->
+    <string name="opt_category_localization">Локализация</string>
+    <string name="opt_language_title">Язык</string>
+    <string name="opt_language_summary">Смените язык игры. Требуется перезапуск.</string>
+
+<!-- Gameplay -->
+    <!-- Skin -->
+    <string name="opt_category_skin">Скин</string>
+    <string name="opt_skinpath_title">Скин</string>
+    <string name="opt_skinpath_summary">Выберите скин из директории скинов</string>
+
+    <string name="opt_spinner_style_title">Стиль спиннера</string>
+    <string name="opt_spinner_style_summary">Смените стиль спиннера</string>
+    <string-array name="spinner_style_names">
+        <item>Современный</item>
+        <item>Классический</item>
+    </string-array>
+    <string-array name="spinner_style_values">
+        <item>1</item>
+        <item>0</item>
+    </string-array>
+
+    <string name="opt_skin_title">Скин карты</string>
+    <string name="opt_skin_summary">При игре будет использоваться скин карты, если доступен</string>
+
+    <!-- Hit Objects-->
+    <string name="opt_category_hit_objects">Объекты</string>
+    <string name="opt_show_first_approach_circle_title">Показывать первую ноту при игре с хидденом</string>
+    <string name="opt_show_first_approach_circle_summary">Не скрывать сходящуюся окружность первой ноты прии игре с модом Hidden</string>
+
+    <!-- Background -->
+    <string name="opt_category_background">Задний фон</string>
+    <string name="opt_bgbrightness_title">Яркость фона</string>
+    <string name="opt_bgbrightness_summary">Настройте яркость заднего фона</string>
+
+    <string name="opt_keep_background_aspect_ratio_title">Учитывать соотношение сторон фона</string>
+    <string name="opt_keep_background_aspect_ratio_summary">Если эта функция включена, фон (и сториборд) не будут масштабироваться и не будут заполнять границы экрана во время игры</string>
+
+    <string name="opt_enableStoryboard_title">Включить сториборд</string>
+    <string name="opt_video_title">Видео</string>
+    <string name="opt_video_summary">Проигрывать видео карты во время игры. Поддерживаются форматы .3gp, .mp4, .mkv и .webm</string>
+
+    <!-- HUD -->
+    <string name="opt_category_hud">Интерфейс</string>
+
+    <string name="opt_hudEditor_title">Редактор интерфейса</string>
+    <string name="opt_hudEditor_summary">Настройте интерфейс под себя</string>
+
+    <string name="opt_hide_ingame_ui_title">Отключить игровой интерфейс</string>
+    <string name="opt_hide_ingame_ui_summary">Скрыть все счётчики и прочие элементы во время игры</string>
+
+    <string name="opt_hide_replay_marquee_title">Убрать плавающую надпись реплея</string>
+    <string name="opt_hide_replay_marquee_summary">Скрыть плавающий текст во время просмотра реплея</string>
+
+    <string name="opt_fps_title">Отображать FPS</string>
+    <string name="opt_fps_summary">Показывать кадры в секунду во время игры</string>
+
+    <string name="opt_display_score_statistics_title">Показывать подробную информацию рекорда</string>
+    <string name="opt_display_score_statistics_summary">Отображать подробную статистику (звёздная сложность, очки производительности и другое) на экране результатов</string>
+
+    <!-- Combo Colors-->
+    <string name="opt_combo_colors_title">Цвета комбо</string>
+    <string name="opt_combo_colors_summary">Установите собственные цвета комбо!</string>
+
+    <!-- Playfield -->
+    <string name="opt_category_playfield">Игровое поле</string>
+    <string name="opt_setplayfield_title">Установить размер игрового поля</string>
+    <string name="opt_setplayfield_summary">Изменить размер игрового поля</string>
+
+    <string name="opt_display_playfield_border_title">Отображать границы игрового поля</string>
+    <string name="opt_display_playfield_border_summary">Отображать рамку вокруг игрового поля</string>
+
+    <string name="opt_playfieldHorizontalPosition_title">Позиция по горизонтали</string>
+    <string name="opt_playfieldHorizontalPosition_summary">Установите позицию игрового поля (в процентах) по горизонтали от левой границы экрана</string>
+
+    <string name="opt_playfieldVerticalPosition_title">Позиция по вертикали</string>
+    <string name="opt_playfieldVerticalPosition_summary">Установите позицию игрового поля (в процентах) по вертикали от верхней границы экрана</string>
+
+<!-- Graphics -->
+    <!-- Cursor -->
+    <string name="opt_category_cursor">Курсор</string>
+    <string name="opt_showcursor_title">Включить курсор</string>
+    <string name="opt_showcursor_summary">Отображать курсор в местах нажатия во время игры</string>
+
+    <string name="opt_cursor_size">Размер курсора</string>
+    <string name="opt_cursor_size_summary">Настроить размер курсора</string>
+
+    <string name="opt_particles_title">Эффекты курсора</string>
+    <string name="opt_particles_summary">Отображать эффекты курсора, например след</string>
+
+    <!-- Animations and Effects -->
+    <string name="opt_category_animations">Анимации и эффекты</string>
+    <string name="opt_dim_hit_objects_title">Включить осветление нот</string>
+    <string name="opt_dim_hit_objects_summary">Ноты будут осветляться в момент, когда они готовы к нажатию</string>
+
+    <string name="opt_combo_burst_title">Комбо-всплески</string>
+    <string name="opt_combo_burst_summary">Показывать комбо-всплески</string>
+
+    <string name="opt_largeimages_title">Обратный отсчёт</string>
+    <string name="opt_largeimages_summary">Показывать отсчёт в начале карты, если включен в карте</string>
+
+    <string name="opt_animate_follow_circle_title">Анимировать круг следования на слайдерах</string>
+    <string name="opt_animate_follow_circle_summary">Круг следования будет анимирован во время нажатия/отпускания слайдера</string>
+
+    <string name="opt_animate_combo_text_title">Анимировать текст комбо</string>
+    <string name="opt_animate_combo_text_summary">Включить анимацию роста комбо</string>
+
+    <string name="opt_snakingInSliders_title">Выдвигающиеся слайдеры</string>
+    <string name="opt_snakingInSliders_summary">Слайдеры будут разворачиваться из своей начальной точки</string>
+
+    <string name="opt_snakingOutSliders_title">Задвигающиеся слайдеры</string>
+    <string name="opt_snakingOutSliders_summary">Слайдеры будут задвигаться из своей начальной точки во время прохождения</string>
+
+    <string name="opt_noChangeDimInBreaks_title">Не осветлять фон на перерывах</string>
+    <string name="opt_noChangeDimInBreaks_summary">Если включено, фон будет всегда оставаться на одной яркости</string>
+
+    <string name="opt_bursts_title">Эффект попаданий</string>
+    <string name="opt_bursts_summary">Включить анимацию во время попадания в ноту</string>
+
+    <string name="opt_hitlighting_title">Вспышки от нот</string>
+    <string name="opt_hitlighting_summary">Включить эффект свечения при попаданиях, оставляющий свечение на игровом поле</string>
+
+    <!-- Display -->
+    <string name="opt_category_display">Дисплей</string>
+    <string name="opt_hide_navibar_title">Скрыть панель навигации</string>
+    <string name="opt_hide_navibar_summary">Скрыть панель навигации во время игры</string>
+
+<!-- Audio -->
+    <!-- Volume -->
+    <string name="opt_category_volume">Громкость</string>
+    <string name="opt_bgm_volume_title">Музыка</string>
+    <string name="opt_bgm_volume_summary">Настройте громкость музыки</string>
+
+    <string name="opt_sound_volume_title">Эффекты</string>
+    <string name="opt_sound_volume_summary">Настройте громкость звуковых эффектов</string>
+
+    <!-- Offset-->
+    <string name="opt_category_offset">Сдвиг звука</string>
+    <string name="opt_offset_title">Глобальный сдвиг звука</string>
+    <string name="opt_offset_summary">Сдвиг музыки относительно карты</string>
+    <string name="opt_offset_calibration_title">Offset Calibration</string>
+    <string name="opt_offset_calibration_summary">Tap along with a metronome to measure your device\'s audio latency</string>
+
+    <string name="opt_offset_calibration_tap_hint">TAP ALONG WITH THE BEAT</string>
+    <string name="opt_offset_calibration_calibration">CALIBRATION</string>
+    <string name="opt_offset_calibration_offset">OFFSET</string>
+    <string name="opt_offset_calibration_reset">RESET</string>
+    <string name="opt_offset_calibration_set">SET</string>
+    <string name="opt_offset_calibration_settings">SETTINGS</string>
+    <string name="opt_offset_calibration_judgement_perfect">PERFECT</string>
+    <string name="opt_offset_calibration_judgement_good">GOOD</string>
+    <string name="opt_offset_calibration_judgement_meh">MEH</string>
+    <string name="opt_offset_calibration_judgement_miss">MISS</string>
+    <string name="opt_offset_calibration_streak">Keep going! %sx combo</string>
+    <string name="opt_offset_calibration_streak_combo">%sx combo</string>
+    <string name="opt_offset_calibration_feedback_perfect">Perfect!</string>
+    <string name="opt_offset_calibration_feedback_late">Late</string>
+    <string name="opt_offset_calibration_feedback_early">Early</string>
+    <string name="opt_offset_calibration_feedback_tap_count">taps</string>
+
+
+    <string name="opt_gameAudioSynchronizationThreshold_title">Минимальный предел синхронизации</string>
+    <string name="opt_gameAudioSynchronizationThreshold_summary">Минимальная разница во времени (в миллисекундах) между игрой и звуком, требующаяся для повтора попытки синхронизации игры со звуком. Чем ниже значение, тем чаще происходит синхронизация. Если предпочтителен статичный сдвиг песни, установите более высокое значение.</string>
+
+    <!-- Metronome -->
+    <string name="opt_category_metronome">Метроном</string>
+    <string name="opt_metronome_switch_title">Метроном</string>
+    <string name="opt_metronome_switch_summary">Настройте поведение метронома</string>
+    <string-array name="metronome_switch_names">
+        <item>Выключен</item>
+        <item>Только в Nightcore</item>
+        <item>Включен</item>
+    </string-array>
+    <string-array name="metronome_switch_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <!-- Miscellaneous -->
+    <string name="opt_category_miscellaneous">Дополнительно</string>
+    <string name="opt_sound_title">Хитсаунды карты</string>
+    <string name="opt_sound_summary">Будут использоваться звуки из карты, если доступны</string>
+
+    <string name="opt_musicpreview_title">Включить музыку во время выбора карты</string>
+    <string name="opt_musicpreview_summary">Проигрывать музыку во время выбора карт</string>
+
+    <!-- Effect -->
+    <string name="opt_category_effect">Эффекты</string>
+
+    <string name="opt_shiftPitchInRateChange_title">Сдвигать тон при настройке скорости карты</string>
+    <string name="opt_shiftPitchInRateChange_summary">Подстраивать высоту тона музыки под скорость карты</string>
+
+<!-- Library -->
+    <!-- Import -->
+    <string name="opt_category_import">Импорт</string>
+    <string name="opt_deleteosz_title">Удалять .osz</string>
+    <string name="opt_deleteosz_summary">Удалять .osz файлы карт после импорта</string>
+
+    <string name="opt_scandownload_title">Сканировать загрузки</string>
+    <string name="opt_scandownload_summary">Сканировать папку /download на наличие новых карт и скинов (может не работать с SD-картой)</string>
+
+    <string name="opt_deleteUnimportedBeatmaps_title">Удалять неимпортированные карты</string>
+    <string name="opt_deleteUnimportedBeatmaps_summary">Удалять карты, которые невозможно импортировать. Настройка будет применена только на дальнейшие попытки импорта.</string>
+
+    <string name="opt_delete_unsupported_videos_title">Удалять неподдерживаемые видео</string>
+    <string name="opt_delete_unsupported_videos_summary">Удалять видео с неподдерживаемыми форматами (.avi и .flv)</string>
+
+    <string name="opt_prefer_no_video_downloads_title">Скачивать карты без видео</string>
+    <string name="opt_prefer_no_video_downloads_summary">Предпочитать загрузку карт без видео, если зеркало карт это поддерживает</string>
+
+    <string name="opt_import_replay_title">Импортировать реплей</string>
+    <string name="opt_import_replay_summary">Импорт реплеев (.odr) и экспортированных реплеев (.edr). Реплеи .odr поддерживаются с версии 1.6.7 и новее</string>
+
+    <!-- Metadata -->
+    <string name="opt_category_metadata">Метаданные</string>
+    <string name="force_romanized">Названия на английском</string>
+    <string name="force_romanized_summary">Использовать только латинские символы для названий карт в случае, если названия из иероглифов нечитаемы</string>
+
+    <!-- Storage -->
+    <string name="opt_category_storage">Хранилище</string>
+    <string name="opt_clear_title">Очистить кэш карт</string>
+    <string name="opt_clear_summary">Очистить все кэшированные карты</string>
+
+    <string name="opt_clearprops_title">Очистить настройки карт</string>
+    <string name="opt_clearprops_summary">Сбросить настройки всех карт (например, сдвиг песни)</string>
+
+<!-- Input -->
+    <!-- Gameplay -->
+    <string name="opt_category_gameplay">Геймплей</string>
+
+    <string name="block_area_preference_title">Настройка области блокировки нажатий</string>
+    <string name="block_area_preference_summary">Настроить область, которая будет игнорировать нажатия</string>
+
+    <string name="opt_highPrecisionInput_title">Высокоточный ввод</string>
+    <string name="opt_highPrecisionInput_summary">Использовать высокую частоту опроса сенсора для более точного ввода. Может ухудшить производительность</string>
+
+    <string name="opt_backButtonPressTime_title">Время удержания кнопки паузы</string>
+    <string name="opt_backButtonPressTime_summary">Требуемое время в миллисекундах для срабатывания наэкранной кнопки паузы</string>
+
+    <string name="opt_remove_sliderlock_spinnerlock_title">Убрать блокировку слайдеров и спиннеров</string>
+    <string name="opt_remove_sliderlock_spinnerlock_summary">[НЕ НА РЕЙТИНГ] Разрешить попадания в слайдеры и спиннеры во время других активных слайдеров или спиннеров.</string>
+
+    <string name="opt_seekBarVibrateIntensity_title">Мощность вибрации</string>
+    <string name="opt_seekBarVibrateIntensity_summary">Сменить мощность вибрации</string>
+
+    <!-- Synchronisation  -->
+    <string name="opt_category_synchronization">Синхронизация</string>
+
+    <string name="opt_fix_frame_offset_title">Исправить случайный сдвиг песни</string>
+    <string name="opt_fix_frame_offset_summary">Попытка исправить сдвиг между временем ввода и временем кадра.</string>
+
+<!-- Advanced -->
+    <!-- Directories -->
+    <string name="opt_category_directories">Каталоги</string>
+    <string name="opt_corepath_title">Главный каталог</string>
+    <string name="opt_corepath_summary">Основная папка osu!droid</string>
+
+    <string name="opt_skin_top_path_title">Директория скинов</string>
+    <string name="opt_skin_top_path_summary">Путь к папке, содержащей скины (по умолчанию /sdcard/osu!droid/Skin)</string>
+
+    <string name="opt_directory_title">Директория карт</string>
+    <string name="opt_directory_summary">Путь к папке, содержащей карты (по умолчанию /mnt/sdcard/osu!droid/Songs)</string>
+
+    <!-- Miscellaneous -->
+    <string name="opt_force_max_refresh_rate_title">Использовать максимальную частоту обновления</string>
+    <string name="opt_force_max_refresh_rate_summary">Попытка использовать максимальную частоту обновления экрана устройства. Отключите при мерцании экрана.</string>
+
+    <string name="opt_safe_beatmap_bg_title">Использовать фон скина как фон карт</string>
+    <string name="opt_safe_beatmap_bg_summary">Заменить все фоны карт на картинку menu-background из скина</string>
+
+
+</resources>

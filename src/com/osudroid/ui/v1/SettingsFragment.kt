@@ -626,7 +626,7 @@ class SettingsFragment : SettingsFragment() {
                 // Netherlands
                 Option("Nederlands", "nl"),
                 // Portuguese
-                Option("Português (Brasil)", "pt-rBR"),
+                Option("Português (Brasil)", "pt-BR"),
                 // Russian
                 Option("Русский", "ru"),
                 // Thai

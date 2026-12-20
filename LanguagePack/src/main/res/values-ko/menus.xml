@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Song Select -->
+    <string name="menu_score" formatted="false">점수: %s (%dx)</string>
+    <string name="menu_performance" formatted="false">퍼포먼스(PP): %spp (%dx)</string>
+    <string name="menu_creator">제작자: %s</string>
+
+    <string name="menu_mod_back">뒤로</string>
+    <string name="menu_mod_multiplier" formatted="false">점수 %.2fx 배</string>
+    <string name="menu_mod_reset">모든 모드 초기화</string>
+
+    <string name="menu_properties_title">노래 속성</string>
+    <string name="menu_properties_offset">노래 오프셋:</string>
+    <string name="menu_properties_tofavs">즐겨찾기에 추가</string>
+    <string name="menu_properties_delete">비트맵 삭제</string>
+
+    <string name="menu_deletescore_delete">삭제</string>
+    <string name="menu_deletescore_delete_success">점수 삭제를 성공하였습니다!</string>
+
+    <string name="menu_search_filter">검색어...</string>
+    <string name="menu_search_sort_title">제목</string>
+    <string name="menu_search_sort_date">날짜</string>
+    <string name="menu_search_sort_creator">제작자</string>
+    <string name="menu_search_sort_artist">아티스트</string>
+    <string name="menu_search_sort_bpm">Bpm</string>
+    <string name="menu_search_sort_droid_stars">osu!droid 난이도</string>
+    <string name="menu_search_sort_standard_stars">osu!standard 난이도</string>
+    <string name="menu_search_sort_length">길이</string>
+    <string name="binfoStr1" formatted="false">길이: %s BPM: %s 콤보: %d</string>
+    <string name="binfoStr2" formatted="false">서클: %d 슬라이더: %d 스피너: %d (맵Id: %d)</string>
+    <!-- End Song Select -->
+
+    <!-- Filter Menu -->
+    <string name="favorite_default">기본</string>
+    <string name="favorite_new_folder">새 폴더 만들기</string>
+    <string name="favorite_ensure">확실합니까?</string>
+    <string name="favorite_manage">비트맵 폴더 관리</string>
+
+
+<!-- Score Export/Import -->
+    <string name="frg_score_menu_title">점수</string>
+    <string name="frg_score_menu_export_score">점수 내보내기</string>
+    <string name="frg_score_menu_export_failed">리플레이를 내보내는 데 실패했습니다!</string>
+    <string name="frg_score_menu_export_succeed" formatted="true">리플레이가 %s 경로로 저장되었습니다.</string>
+
+    <!-- Mod Menu -->
+    <string name="mod_section_difficulty_reduction">난이도 감소</string>
+    <string name="mod_section_difficulty_increase">난이도 증가</string>
+    <string name="mod_section_difficulty_automation">자동화</string>
+    <string name="mod_section_difficulty_conversion">변환</string>
+    <string name="mod_section_fun">재미</string>
+    <string name="mod_section_system">시스템</string>
+
+    <!-- Game Loading -->
+    <string name="opt_show_scoreboard_title">스코어보드 표시</string>
+    <string name="epilepsy_warning">이 비트맵에는 색상이 빠르게 깜빡이는 장면이 포함되어 있습니다.\n간질 발작이 있는 경우 주의하시기 바랍니다.</string>
+
+
+</resources>

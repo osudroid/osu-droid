@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="markdown_title">Markdown Title</string>
+    <string name="changelog_title">Список изменений</string>
+
+    <string name="message_info_multitouch">Режим нескольких касаний может не поддерживаться вашим устройством.</string>
+    <string name="message_low_storage_space">Осталось мало памяти. Свободно %s ГБ. Это может привести к ошибкам реплеев и отправки результатов.</string>
+
+    <string name="message_error">Ошибка: %s</string>
+    <string name="message_error_open">Невозможно открыть %s</string>
+    <string name="message_error_createdir">Невозможно создать %s</string>
+    <string name="message_error_sdcard">Внешнее хранилище не готово</string>
+    <string name="message_error_sdcardread">Внешнее хранилище доступно только для чтения</string>
+    <string name="message_video_custom_speed_unsupported">На этом устройстве недоступна измененная скорость воспроизведения видео</string>
+
+    <!-- Crash -->
+    <string name="crash">Игра столкнулась с непредвиденной ошибкой и должна быть закрыта.</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_detector_title">Отключите сервисы, использующие спец. возможности</string>
+    <string name="accessibility_detector_message">Чтобы играть, отключите следующие сервисы:</string>
+    <string name="accessibility_detector_settings">Перейти к настройкам</string>
+    <string name="accessibility_detector_exit">Выйти из игры</string>
+
+    <!-- Online -->
+    <string name="online_loadrecord">Загружаем рекорд</string>
+    <string name="multiplayer_not_online">Чтобы играть в мультиплеере, войдите в аккаунт!</string>
+
+    <!-- Color Picker -->
+    <string name="press_color_to_apply">Нажмите на цвет для применения</string>
+
+    <!-- Beatmap downloader -->
+    <string name="beatmap_downloader_cancel">Отменить</string>
+    <string name="beatmap_downloader_connecting">Подключение к серверу...</string>
+    <string name="beatmap_downloader_downloading">Скачивается карта %s...</string>
+    <string name="beatmap_downloader_importing">Импортируется карта %s...</string>
+
+    <!-- Ranked status -->
+    <string name="ranked_status_ranked"><font color="#41FF64">Рейтинговая</font></string>
+    <string name="ranked_status_approved"><font color="#41FF64">Одобренная</font></string>
+    <string name="ranked_status_qualified"><font color="#64F2FF">Квалифицированная</font></string>
+    <string name="ranked_status_loved"><font color="#FA64FF">Любимая</font></string>
+    <string name="ranked_status_pending"><font color="#FFAC64">На рассмотрении</font></string>
+    <string name="ranked_status_wip"><font color="#FFAC64">В разработке</font></string>
+    <string name="ranked_status_graveyard"><font color="#FFFFFF">Заброшенная</font></string>
+
+    <!-- Library -->
+    <string name="library_cleared">Кэш игры очищен</string>
+    <string name="library_importing">Импортируется карта...</string>
+    <string name="library_importing_several">Найдено %s новых карт. Импортируем...</string>
+    <string name="library_skin_importing_several">Найдено %s новых скинов. Импортируем...</string>
+    <string name="library_imported">\"%s\" успешно импортирован(а)!</string>
+    <string name="message_loaded_skin">Применен новый скин!</string>
+    <string name="message_error_dir_not_found">Директория не найдена</string>
+    <string name="file_integrity_tampered">Проверка целостности файла не удалась. Игровой процесс прерван.</string>
+    <string name="library_skin_importing">Importing skin...</string>
+    <string name="import_failed_open_file">Failed to open file for import.</string>
+
+    <string name="act_import_beatmap">Import beatmap into osu!droid</string>
+    <string name="act_import_file">Import file into osu!droid</string>
+    <string name="act_import_skin">Import skin into osu!droid</string>
+
+
+    <!-- Parser -->
+    <string name="beatmap_parser_cannot_open_file" formatted="false">Не удалось загрузить%s: Не удалось открыть файл карты.</string>
+
+    <!-- Block area manager fragment -->
+    <string name="block_area_editor_fragment_add">Добавить область</string>
+    <string name="block_area_editor_fragment_reset">Сбросить</string>
+    <string name="block_area_editor_fragment_done">Готово</string>
+
+    <!-- Updater -->
+    <string name="update_dialog_message">Доступно обновление</string>
+    <string name="update_dialog_button_update">Обновить</string>
+    <string name="update_info_checking">Проверка обновлений...</string>
+    <string name="update_info_check_failed">Не удалось проверить обновления. Может быть недоступен сервер или у вас проблемы с сетью.</string>
+    <string name="update_info_downloading">Скачиваем обновление... %d%%</string>
+    <string name="update_info_download_canceled">Загрузка отменена.</string>
+    <string name="update_info_download_failed">Загрузка отменена, проверьте подключение к сети.</string>
+    <string name="update_info_updated">Обновление успешно установлено!</string>
+    <string name="update_info_latest">Обновлений нет</string>
+
+
+    <!-- All new strings should present below for better managing locals... -->
+
+</resources>

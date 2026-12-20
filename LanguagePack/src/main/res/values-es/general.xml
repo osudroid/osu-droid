@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="markdown_title">Markdown Title</string>
+    <string name="changelog_title">Lista de cambios</string>
+
+    <string name="message_info_multitouch">Puede que su dispositivo no soporte multitouch.</string>
+    <string name="message_low_storage_space">No tiene suficiente espacio de almacenamiento. Almacenamiento libre: %s GB. Esto puede causar bugs a la hora de subir jugadas.</string>
+
+    <string name="message_error">Error: %s</string>
+    <string name="message_error_open">No se ha podido abrir %s</string>
+    <string name="message_error_createdir">No se ha podido crear %s</string>
+    <string name="message_error_sdcard">El almacenamiento externo no esta montado</string>
+    <string name="message_error_sdcardread">El almacenamiento externo es de solo lectura</string>
+    <string name="message_video_custom_speed_unsupported">La velocidad de reproducción de vídeo personalizada no es compatible con este dispositivo</string>
+
+    <!-- Crash -->
+    <string name="crash">Lo sentimos, ha ocurrido un error inexperado y el juego tiene que cerrarse.</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_detector_title">Deshabilita los servicios de accesibilidad</string>
+    <string name="accessibility_detector_message">Los siguientes servicios de accesibilidad necesitan ser deshabilitados:</string>
+    <string name="accessibility_detector_settings">Ir a las configuraciones de accesibilidad</string>
+    <string name="accessibility_detector_exit">Salir del juego</string>
+
+    <!-- Online -->
+    <string name="online_loadrecord">Cargando jugada...</string>
+    <string name="multiplayer_not_online">Necesitas iniciar sesion para jugar multijugador!</string>
+
+    <!-- Color Picker -->
+    <string name="press_color_to_apply">Presione en un color para aplicar</string>
+
+    <!-- Beatmap downloader -->
+    <string name="beatmap_downloader_cancel">Cancelar</string>
+    <string name="beatmap_downloader_connecting">Conectando al servidor...</string>
+    <string name="beatmap_downloader_downloading">Descargando mapa %s...</string>
+    <string name="beatmap_downloader_importing">Importando mapa %s...</string>
+
+    <!-- Ranked status -->
+    <string name="ranked_status_ranked"><font color="#41FF64">Clasificados</font></string>
+    <string name="ranked_status_approved"><font color="#41FF64">Aprobados</font></string>
+    <string name="ranked_status_qualified"><font color="#64F2FF">Calificados</font></string>
+    <string name="ranked_status_loved"><font color="#FA64FF">Amados</font></string>
+    <string name="ranked_status_pending"><font color="#FFAC64">Pendientes</font></string>
+    <string name="ranked_status_wip"><font color="#FFAC64">Work in Progress</font></string>
+    <string name="ranked_status_graveyard"><font color="#FFFFFF">Abandonados</font></string>
+
+    <!-- Library -->
+    <string name="library_cleared">Se ha limpiado la cache</string>
+    <string name="library_importing">Importando mapas...</string>
+    <string name="library_importing_several">Se han encontrado %s mapas. Importando los mapas...</string>
+    <string name="library_skin_importing_several">Se han encontrado %s skins. Importando las skins...</string>
+    <string name="library_imported">¡\"%s\" ha sido importado!</string>
+    <string name="message_loaded_skin">¡Se ha aplicado la nueva skin correctamente!</string>
+    <string name="message_error_dir_not_found">El directorio no se ha podido encontrar.</string>
+    <string name="file_integrity_tampered">La comprobación de la integridad del archivo no se ha podido realizar correctamente. Abortando gameplay.</string>
+    <string name="library_skin_importing">Importing skin...</string>
+    <string name="import_failed_open_file">Failed to open file for import.</string>
+
+    <string name="act_import_beatmap">Import beatmap into osu!droid</string>
+    <string name="act_import_file">Import file into osu!droid</string>
+    <string name="act_import_skin">Import skin into osu!droid</string>
+
+
+    <!-- Parser -->
+    <string name="beatmap_parser_cannot_open_file" formatted="false">Fallo al cargar %s: No se ha podido abrir el archivo del mapa.</string>
+
+    <!-- Block area manager fragment -->
+    <string name="block_area_editor_fragment_add">Añadir area</string>
+    <string name="block_area_editor_fragment_reset">Reiniciar</string>
+    <string name="block_area_editor_fragment_done">Confirmar</string>
+
+    <!-- Updater -->
+    <string name="update_dialog_message">¡Hay una nueva actualización disponible!</string>
+    <string name="update_dialog_button_update">Actualizar ahora</string>
+    <string name="update_info_checking">Comprobando actualizaciones...</string>
+    <string name="update_info_check_failed">No se ha podido buscar actualizaciones. Puede que el servidor no este disponible o tu conexión no funcione bien.</string>
+    <string name="update_info_downloading">Descargando actualizaciones... %d%%</string>
+    <string name="update_info_download_canceled">Descarga cancelada.</string>
+    <string name="update_info_download_failed">Ha fallado la descarga, revise su conexión a internet.</string>
+    <string name="update_info_updated">¡Actualización descargada!</string>
+    <string name="update_info_latest">Estas en la ultima versión disponible</string>
+    
+    <!-- All new strings should present below for better managing locals... -->
+
+</resources>

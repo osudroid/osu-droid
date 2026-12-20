@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Song Select -->
+    <string name="menu_score" formatted="false">Puntuación: %s (%dx)</string>
+    <string name="menu_performance" formatted="false">Rendimiento: %spp (%dx)</string>
+    <string name="menu_creator">Creador: %s</string>
+
+    <string name="menu_mod_back">Atras</string>
+    <string name="menu_mod_multiplier" formatted="false">Multiplicador de puntuación %.2fx</string>
+    <string name="menu_mod_reset">Reiniciar selección</string>
+
+    <string name="menu_properties_title">Propiedades de la cancion</string>
+    <string name="menu_properties_offset">Offset de la canción:</string>
+    <string name="menu_properties_tofavs">Añadir a favoritos</string>
+    <string name="menu_properties_delete">Eliminar mapa</string>
+
+    <string name="menu_deletescore_delete">Eliminar</string>
+    <string name="menu_deletescore_delete_success">¡Se ha eliminado esa puntuación!</string>
+
+    <string name="menu_search_filter">Buscar...</string>
+    <string name="menu_search_sort_title">Titulo</string>
+    <string name="menu_search_sort_date">Fecha</string>
+    <string name="menu_search_sort_creator">Creador</string>
+    <string name="menu_search_sort_artist">Artista</string>
+    <string name="menu_search_sort_bpm">Bpm</string>
+    <string name="menu_search_sort_droid_stars">osu!droid Stars</string>
+    <string name="menu_search_sort_standard_stars">osu!standard Stars</string>
+    <string name="menu_search_sort_length">Duración</string>
+    <string name="binfoStr1" formatted="false">Duración: %s BPM: %s Combo: %d</string>
+    <string name="binfoStr2" formatted="false">Circulos: %d Sliders: %d Spinners: %d (MapId: %d)</string>
+    <!-- End Song Select -->
+
+    <!-- Filter Menu -->
+    <string name="favorite_default">Por defecto</string>
+    <string name="favorite_new_folder">Crear nueva carpeta</string>
+    <string name="favorite_ensure">¿Estás seguro?</string>
+    <string name="favorite_manage">Administrar carpeta</string>
+
+
+    <!-- Score Export/Import -->
+    <string name="frg_score_menu_title">Puntuación</string>
+    <string name="frg_score_menu_export_score">Exportar Puntuación</string>
+    <string name="frg_score_menu_export_failed">¡Fallo al exportar la jugada!</string>
+    <string name="frg_score_menu_export_succeed" formatted="true">La jugada de ha guardado en %s</string>
+
+    <!-- Mod Menu -->
+    <string name="mod_section_difficulty_reduction">Reducción de dificultad</string>
+    <string name="mod_section_difficulty_increase">Aumento de dificultad</string>
+    <string name="mod_section_difficulty_automation">Automatización</string>
+    <string name="mod_section_difficulty_conversion">Conversión</string>
+    <string name="mod_section_fun">Diversión</string>
+    <string name="mod_section_system">Sistema</string>
+
+    <!-- Game Loading -->
+    <string name="opt_show_scoreboard_title">Mostrar tabla de puntuaciones</string>
+    <string name="epilepsy_warning">Este mapa contiene escenas con colores que parpadean rápidamente.\nTenga cuidado si padece de epilepsia.</string>
+
+
+</resources>

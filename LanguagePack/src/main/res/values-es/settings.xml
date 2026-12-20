@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- these strings are in the same order as game settings! -->
+
+    <string-array name="placeholder_array">
+        <item>placeholder</item>
+    </string-array>
+
+<!-- General -->
+    <!-- Online-->
+    <string name="opt_category_online">Online</string>
+    <string name="opt_stayonline_title">Conectarse</string>
+    <string name="opt_stayonline_summary">Conéctate a los servidores de osu!droid para subir tus mejores jugadas y más!</string>
+
+    <string name="opt_loadavatar_title">Cargar avatar sin conexión</string>
+    <string name="opt_loadavatar_summary">Carga el avatar de tu cuenta sin estar conectado</string>
+
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_title">Modo de tabla de puntuaciones para mapas</string>
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_summary">Cambia el modo en el que se muestran las puntuaciones en las tablas de puntuación de los mapas</string>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_names">
+        <item>Puntuación</item>
+        <item>Rendimiento (PP)</item>
+    </string-array>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="difficulty_algorithm_title">Algoritmo de dificultad</string>
+    <string name="difficulty_algorithm_summary">Cambia el algoritmo usado para calcular la dificultad y los puntos de rendimiento</string>
+    <string-array name="difficulty_algorithm_names">
+        <item>osu!droid</item>
+        <item>osu!standard</item>
+    </string-array>
+    <string-array name="difficulty_algorithm_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <!-- Account -->
+    <string name="opt_category_account">Cuenta</string>
+    <string name="opt_login_title">Nombre de usuario</string>
+    <string name="opt_login_summary">Tu nombre de usuario</string>
+
+    <string name="opt_password_title">Contraseña</string>
+    <string name="opt_password_summary">Contraseña de tu cuenta</string>
+
+    <string name="opt_register_title">Registrarse</string>
+    <string name="opt_register_summary">Crea una cuenta para enviar puntuaciones, y más!</string>
+
+    <!-- Community-->
+    <string name="opt_category_community">Comunidad</string>
+    <string name="opt_receive_announcements_title">Recibir notificaciones</string>
+    <string name="opt_receive_announcements_summary">Activa las notificaciones de anuncios sobre el juego, eventos, etc.</string>
+
+    <!-- Updates -->
+    <string name="opt_category_updates">Actualizaciones</string>
+    <string name="opt_update_title">Buscar actualizaciones</string>
+    <string name="opt_update_summary">Revisa si hay actualizaciones disponibles</string>
+    
+    <!-- Config Backup -->
+    <string name="opt_category_config_backup">Respaldar</string>
+    <string name="opt_config_backup_title">Exportar archivo de configuracion</string>
+    <string name="opt_config_backup_summary">Exporta configuraciones no sensibles al archivo \"osudroid.cfg\" en el directorio principal de osu!droid.</string>
+    <string name="opt_config_backup_restore_title">Importar archivo de configuracion.</string>
+    <string name="opt_config_backup_restore_summary">Importa configuraciones no sensibles desde el archivo \"osudroid.cfg\" en el directorio principal de osu!droid.</string>
+
+    <!-- Localization -->
+    <string name="opt_category_localization">Localization</string>
+    <string name="opt_language_title">Language</string>
+    <string name="opt_language_summary">Change the language of the game. Requires a restart.</string>
+
+<!-- Gameplay -->
+    <!-- Skin -->
+    <string name="opt_category_skin">Skin</string>
+    <string name="opt_skinpath_title">Seleccionar Skin</string>
+    <string name="opt_skinpath_summary">Selecciona una skin que este en el directorio de skins</string>
+
+    <string name="opt_spinner_style_title">Estilo del spinner</string>
+    <string name="opt_spinner_style_summary">Cambia el estilo del spinner</string>
+    <string-array name="spinner_style_names">
+        <item>Moderno</item>
+        <item>Clásico</item>
+    </string-array>
+    <string-array name="spinner_style_values">
+        <item>1</item>
+        <item>0</item>
+    </string-array>
+
+    <string name="opt_skin_title">Usar las skins de los mapas</string>
+    <string name="opt_skin_summary">Cargar las skins de los mapas si es posible</string>
+
+    <!-- Hit Objects-->
+    <string name="opt_category_hit_objects">Hit objects</string>
+    <string name="opt_show_first_approach_circle_title">Mostrar el primer circulo de aproximación con HD</string>
+    <string name="opt_show_first_approach_circle_summary">El primer circulo de aproximacion no se ocultará mientras se use el mod HD</string>
+
+    <!-- Background -->
+    <string name="opt_category_background">Fondo</string>
+    <string name="opt_bgbrightness_title">Brillo del fondo</string>
+    <string name="opt_bgbrightness_summary">Cambia el brillo del fondo</string>
+
+    <string name="opt_keep_background_aspect_ratio_title">Mantener ratio de aspecto</string>
+    <string name="opt_keep_background_aspect_ratio_summary">Si esta opción está activada, el fondo (y las storyboards) no se escalarán para rellenar los límites de la pantalla durante el juego.</string>
+
+    <string name="opt_enableStoryboard_title">Activar Storyboard</string>
+
+    <string name="opt_video_title">Video de fondo</string>
+    <string name="opt_video_summary">Mostrar video de fondo si el mapa contiene. Solo soporta los formatos .3gp, .mp4, .mkv, and .webm</string>
+
+    <!-- HUD -->
+    <string name="opt_category_hud">Interfaz</string>
+
+    <string name="opt_hudEditor_title">Editor de interfaz</string>
+    <string name="opt_hudEditor_summary">Edita el layout de la interfaz como tu quieras</string>
+
+    <string name="opt_hide_ingame_ui_title">Ocultar Interfaz</string>
+    <string name="opt_hide_ingame_ui_summary">Oculta toda la interfaz mientras juegas (ej: vida, tabla de puntuaciones, combo, precision, etc..)</string>
+
+    <string name="opt_hide_replay_marquee_title">Ocultar mensaje de repetición</string>
+    <string name="opt_hide_replay_marquee_summary">Oculta el mensaje con movimiento cuando ves una repetición</string>
+
+    <string name="opt_fps_title">Mostrar FPS</string>
+    <string name="opt_fps_summary">Muestra un contador de FPS mientras juegas</string>
+
+    <string name="opt_display_score_statistics_title">Mostrar estadísticas sobre la puntuación </string>
+    <string name="opt_display_score_statistics_summary">Muestra estadísticas sobre la puntuacion (SR, PP, y más) en la pantalla al final del mapa</string>
+
+    <!-- Combo Colors-->
+    <string name="opt_combo_colors_title">Colores de combo</string>
+    <string name="opt_combo_colors_summary">Personaliza los colores de cada combo</string>
+
+    <!-- Playfield -->
+    <string name="opt_category_playfield">Campo de juego</string>
+    <string name="opt_setplayfield_title">Tamaño del campo de juego</string>
+    <string name="opt_setplayfield_summary">Cambia el tamaño del campo de juego</string>
+
+    <string name="opt_display_playfield_border_title">Mostrar borde del campo de juego</string>
+    <string name="opt_display_playfield_border_summary">Muestra un borde alrededor del campo de juego</string>
+
+    <string name="opt_playfieldHorizontalPosition_title">Posición horizontal</string>
+    <string name="opt_playfieldHorizontalPosition_summary">Establece la posición horizontal (en porcentaje) del campo de juego desde la esquina izquierda de la pantalla.</string>
+
+    <string name="opt_playfieldVerticalPosition_title">Posición vertical</string>
+    <string name="opt_playfieldVerticalPosition_summary">Establece la posición vertical (en porcentaje) del campo de juego desde la parte superior de la pantalla.</string>
+
+<!-- Graphics -->
+    <!-- Cursor -->
+    <string name="opt_category_cursor">Cursor</string>
+    <string name="opt_showcursor_title">Mostrar cursor</string>
+    <string name="opt_showcursor_summary">Muestra un cursor debajo de tus dedos muentras juegas</string>
+
+    <string name="opt_cursor_size">Tamaño del cursor</string>
+    <string name="opt_cursor_size_summary">Ajustar tamaño del cursor</string>
+
+    <string name="opt_particles_title">Efectos de partículas</string>
+    <string name="opt_particles_summary">Muestra efectos de partículas como el trazo del cursor</string>
+
+    <!-- Animations and Effects -->
+    <string name="opt_category_animations">Animaciones y efectos</string>
+    <string name="opt_dim_hit_objects_title">Habilitar oscurecimiento de hit objects</string>
+    <string name="opt_dim_hit_objects_summary">Oscurecer hit objects cuando estan listos para golpearse.</string>
+
+    <string name="opt_combo_burst_title">Imágenes de combo</string>
+    <string name="opt_combo_burst_summary">Muestra unas imágenes cada vez que aumentas tu combo durante el juego</string>
+
+    <string name="opt_largeimages_title">Cuenta atrás</string>
+    <string name="opt_largeimages_summary">Muestra una cuenta atras al principio del mapa si está disponible</string>
+
+    <string name="opt_animate_follow_circle_title">Animar círculos de seguimiento</string>
+    <string name="opt_animate_follow_circle_summary">Habilitar animaciones de seguimiento de círculo en los sliders cuando los golpeas/sueltas.</string>
+
+    <string name="opt_animate_combo_text_title">Animar texto de combo</string>
+    <string name="opt_animate_combo_text_summary">Habilita una animación cada vez que consigas combo.</string>
+
+    <string name="opt_snakingInSliders_title">Usar sliders serpenteantes (Snaking in sliders)</string>
+    <string name="opt_snakingInSliders_summary">Habilita que los sliders vayan serpenteando lentamente al aparecer. (Basicamente que se vayan formando a medida que aparecen)</string>
+
+    <string name="opt_snakingOutSliders_title">Utilizar deslizadores serpenteantes</string>
+    <string name="opt_snakingOutSliders_summary">Permitir que los deslizadores desaparezcan gradualmente</string>
+
+    <string name="opt_noChangeDimInBreaks_title">No cambiar brillo del fondo en descansos</string>
+    <string name="opt_noChangeDimInBreaks_summary">Cuando esta activado, el brillo del fondo no cambiará en los descansos del mapa.</string>
+
+    <string name="opt_bursts_title">Explosiones al golpear</string>
+    <string name="opt_bursts_summary">Muestra efectos de explosiones al golpear los hitcircles y los sliders</string>
+
+    <string name="opt_hitlighting_title">Luz al golpear</string>
+    <string name="opt_hitlighting_summary">Agrega una luz sutil detrás de las explosiones de los golpes que ilumina el campo de juego</string>
+
+    <!-- Display -->
+    <string name="opt_category_display">Pantalla</string>
+    <string name="opt_hide_navibar_title">Barra de navegación</string>
+    <string name="opt_hide_navibar_summary">Oculta la barra de navegación de Android</string>
+
+<!-- Audio -->
+    <!-- Volume -->
+    <string name="opt_category_volume">Volumen</string>
+    <string name="opt_bgm_volume_title">Volumen de la música</string>
+    <string name="opt_bgm_volume_summary">Volumen de la música de fondo</string>
+
+    <string name="opt_sound_volume_title">Volumen de efectos</string>
+    <string name="opt_sound_volume_summary">Volumen de los efectos de sonido y hitsounds.</string>
+
+    <!-- Offset-->
+    <string name="opt_category_offset">Offset</string>
+    <string name="opt_offset_title">Configurar offset</string>
+    <string name="opt_offset_summary">Offset de la música en ms (valores positivos indican golpes más tempranos)</string>
+    <string name="opt_offset_calibration_title">Offset Calibration</string>
+    <string name="opt_offset_calibration_summary">Tap along with a metronome to measure your device\'s audio latency</string>
+
+    <string name="opt_offset_calibration_tap_hint">TAP ALONG WITH THE BEAT</string>
+    <string name="opt_offset_calibration_calibration">CALIBRATION</string>
+    <string name="opt_offset_calibration_offset">OFFSET</string>
+    <string name="opt_offset_calibration_reset">RESET</string>
+    <string name="opt_offset_calibration_set">SET</string>
+    <string name="opt_offset_calibration_settings">SETTINGS</string>
+    <string name="opt_offset_calibration_judgement_perfect">PERFECT</string>
+    <string name="opt_offset_calibration_judgement_good">GOOD</string>
+    <string name="opt_offset_calibration_judgement_meh">MEH</string>
+    <string name="opt_offset_calibration_judgement_miss">MISS</string>
+    <string name="opt_offset_calibration_streak">Keep going! %sx combo</string>
+    <string name="opt_offset_calibration_streak_combo">%sx combo</string>
+    <string name="opt_offset_calibration_feedback_perfect">Perfect!</string>
+    <string name="opt_offset_calibration_feedback_late">Late</string>
+    <string name="opt_offset_calibration_feedback_early">Early</string>
+    <string name="opt_offset_calibration_feedback_tap_count">taps</string>
+
+
+    <string name="opt_gameAudioSynchronizationThreshold_title">Límite mínimo de sincronización</string>
+    <string name="opt_gameAudioSynchronizationThreshold_summary">La diferencia de tiempo mínima (en milisegundos) entre el juego y el audio para que el juego intente sincronizarse con el audio.\n\nUn límite inferior aumenta la frecuencia de los intentos de sincronización. Si se prefiere un desfase constante, utilice un límite superior.</string>
+
+    <!-- Metronome -->
+    <string name="opt_category_metronome">Metronomo</string>
+    <string name="opt_metronome_switch_title">Metrónomo</string>
+    <string name="opt_metronome_switch_summary">Activa el sonido de un metrónomo mientras juegas</string>
+    <string-array name="metronome_switch_names">
+        <item>Desactivado</item>
+        <item>Solo con NC mod (Nightcore)</item>
+        <item>Siempre activado</item>
+    </string-array>
+    <string-array name="metronome_switch_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <!-- Miscellaneous -->
+    <string name="opt_category_miscellaneous">Miscelaneo</string>
+    <string name="opt_sound_title">Sonido del mapa</string>
+    <string name="opt_sound_summary">Carga sonidos específicos del mapa como hitsounds o sonidos de miss.</string>
+
+    <string name="opt_musicpreview_title">Vista previa de las canciones</string>
+    <string name="opt_musicpreview_summary">Reproducir música en el menú de mapas</string>
+
+    <!-- Effect -->
+    <string name="opt_category_effect">Efectos</string>
+
+    <string name="opt_shiftPitchInRateChange_title">Cambie el tono en los mods que cambian la velocidad</string>
+    <string name="opt_shiftPitchInRateChange_summary">Cambia el tono de la música cuando se utilizan mods que cambian la velocidad</string>
+
+<!-- Library -->
+    <!-- Import -->
+    <string name="opt_category_import">Importar</string>
+    <string name="opt_deleteosz_title">Borrar archivos (.osz)</string>
+    <string name="opt_deleteosz_summary">Borra automáticamente los archivos (.osz) después de importar los mapas</string>
+
+    <string name="opt_scandownload_title">Escanear mapas</string>
+    <string name="opt_scandownload_summary">Escanea automáticamente el directorio de Descargas para nuevos mapas (.osz) (Puede no funcionar si el directorio de mapas está en la tarjeta SD)</string>
+
+    <string name="opt_deleteUnimportedBeatmaps_title">Borrar mapas no importados</string>
+    <string name="opt_deleteUnimportedBeatmaps_summary">Borra mapas que no se puedan importar. Se aplicará en futuras acciones de importación de mapas.</string>
+
+    <string name="opt_delete_unsupported_videos_title">Borrar videos no soportados</string>
+    <string name="opt_delete_unsupported_videos_summary">Borra videos con formatos que el juego no soporta (.avi and .flv)</string>
+
+    <string name="opt_prefer_no_video_downloads_title">Prefer downloads without video</string>
+    <string name="opt_prefer_no_video_downloads_summary">Prefer downloading beatmaps without video in beatmap downloader if the selected beatmap mirror supports it</string>
+
+    <string name="opt_import_replay_title">Importar repeticion</string>
+    <string name="opt_import_replay_summary">Importa un archivo de repeticion (.odr) o un archivo ya exportado (.edr). Solo archivos .odr files de la versión de osu!droid 1.6.7 en adelante.</string>
+
+    <!-- Metadata -->
+    <string name="opt_category_metadata">Metadatos</string>
+    <string name="force_romanized">Forzar caracteres romanos</string>
+    <string name="force_romanized_summary">Forzar el uso de caracteres romanos para los metadatos, en caso de que los títulos en japonés o chino no se puedan leer</string>
+
+    <!-- Storage -->
+    <string name="opt_category_storage">Almacenamiento</string>
+    <string name="opt_clear_title">Borrar caché</string>
+    <string name="opt_clear_summary">Elimina la caché del juego</string>
+
+    <string name="opt_clearprops_title">Borrar datos de los mapas</string>
+    <string name="opt_clearprops_summary">Elimina todos los datos de cada mapa (ej: offset, carpeta guardada, favs...)</string>
+
+<!-- Input -->
+    <!-- Gameplay -->
+    <string name="opt_category_gameplay">Gameplay</string>
+
+    <string name="block_area_preference_title">Administra zonas bloqueadas de la pantalla</string>
+    <string name="block_area_preference_summary">Administra ciertas zonas en las que presionar será ignorado por el juego.</string>
+
+    <string name="opt_highPrecisionInput_title">High precision input</string>
+    <string name="opt_highPrecisionInput_summary">Use more touch samples for more accurate hit timing and cursor movement. May reduce performance</string>
+
+    <string name="opt_backButtonPressTime_title">Tiempo de presion del boton de retroceso</string>
+    <string name="opt_backButtonPressTime_summary">Tiempo necesario en milisegundos para accionar el botón de retroceso en pantalla</string>
+
+    <string name="opt_remove_sliderlock_spinnerlock_title">Remove slider and spinner lock</string>
+    <string name="opt_remove_sliderlock_spinnerlock_summary">[UNRANKED] Allow circles and sliders to be hittable when another slider or spinner is currently active.</string>
+
+    <string name="opt_seekBarVibrateIntensity_title">Fijar intensidad</string>
+    <string name="opt_seekBarVibrateIntensity_summary">Cambia la intensidad de la vibracion</string>
+
+    <!-- Synchronisation  -->
+    <string name="opt_category_synchronization">Sincronizacion</string>
+
+    <string name="opt_fix_frame_offset_title">Arreglar problema de offset</string>
+    <string name="opt_fix_frame_offset_summary">Se intentará corregir el offset entre el input y el frame.</string>
+
+<!-- Advanced -->
+    <!-- Directories -->
+    <string name="opt_category_directories">Directorios</string>
+    <string name="opt_corepath_title">Directorio principal</string>
+    <string name="opt_corepath_summary">El directorio principal de osu!Droid</string>
+
+    <string name="opt_skin_top_path_title">Directorio de las skins</string>
+    <string name="opt_skin_top_path_summary">Ruta a un directorio que contenga skins. (Por defecto: /sdcard/osu!droid/Skin)</string>
+
+    <string name="opt_directory_title">Directorio de los mapas</string>
+    <string name="opt_directory_summary">(Por defecto: /sdcard/osu!droid/Songs)</string>
+
+    <!-- Miscellaneous -->
+    <string name="opt_force_max_refresh_rate_title">Forzar velocidad de refresco máxima</string>
+    <string name="opt_force_max_refresh_rate_summary">Intenta forzar la máxima tasa de refresco que el dispositivo utiliza. Desactivar si experimenta parpadeos de pantalla.</string>
+
+    <string name="opt_safe_beatmap_bg_title">Usar el fondo de la skin</string>
+    <string name="opt_safe_beatmap_bg_summary">Esto hará que siempre se use el fondo de la skin que estés utilizando mientras juegas</string>
+
+
+</resources>

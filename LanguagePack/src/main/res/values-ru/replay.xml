@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Import -->
+    <string name="act_import_replay">Импортировать реплей в osu!droid</string>
+    <string name="invalid_edr_file">Реплей повреждён!</string>
+    <string name="failed_to_import_edr">Не удалось импортировать реплей!</string>
+    <string name="failed_to_import_edr_with_err" formatted="true">Не удалось импортировать реплей: %s</string>
+    <string name="import_edr_successfully">Реплей успешно импортирован!</string>
+
+    <string name="replay_import_result">Импортировано %d из %d реплеев!</string>
+    <string name="replay_import_error">Невозможно импортировать %s: %s</string>
+
+    <!-- Save -->
+    <string name="message_save_replay_successful">Реплей успешно сохранен!</string>
+    <string name="message_save_replay_failed">Не удалось сохранить реплей</string>
+
+    <string name="replay_invalid">Невозможно загрузить реплей</string>
+    <string name="replay_cantdownload">Невозможно скачать реплей</string>
+    <string name="replay_wrongmap">Реплей не соответствует карте</string>
+    <string name="replay_corrupted">Реплей повреждён</string>
+
+    <!-- All new strings should present below for better managing locals... -->
+
+</resources>

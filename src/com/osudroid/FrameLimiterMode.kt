@@ -1,7 +1,7 @@
 package com.osudroid
 
 import androidx.annotation.StringRes
-import ru.nsu.ccfit.zuev.osuplus.R
+import com.osudroid.resources.R
 
 /**
  * How rendering is paced.
