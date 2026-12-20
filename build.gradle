@@ -1,6 +1,9 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 buildscript {
     ext {
-        kotlin_version = '2.1.10'
+        kotlin_version = '2.4.21'
         room_version = '2.7.2'
     }
     repositories {
@@ -10,8 +13,8 @@ buildscript {
 
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.2'
-        classpath 'com.google.gms:google-services:4.4.2'
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.3'
+        classpath 'com.google.gms:google-services:4.6.0'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
         classpath "androidx.room:room-gradle-plugin:$room_version"
@@ -19,7 +22,7 @@ buildscript {
 }
 
 plugins {
-    id 'com.google.devtools.ksp' version '2.1.10-1.0.31'
+    id 'com.google.devtools.ksp' version '2.3.16'
 }
 
 allprojects {
@@ -58,7 +61,9 @@ apply plugin: 'androidx.room'
 
 android {
     namespace = 'ru.nsu.ccfit.zuev.osuplus'
-    compileSdk = 36
+    compileSdk {
+        version = release(36)
+    }
     ndkVersion = '30.0.16248370'
 
     defaultConfig {
@@ -164,10 +169,6 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-        kotlinOptions {
-            jvmTarget = '17'
-            freeCompilerArgs += ['-Xjvm-default=all']
-        }
     }
 
     useLibrary 'org.apache.http.legacy'
@@ -194,17 +195,25 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+    }
+}
+
 dependencies {
     implementation project(':AndEngine-GLES2')
     implementation project(':LibBASS')
     implementation project(':FFmpeg')
+    implementation project(':LanguagePack')
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.1'
     implementation 'com.google.android.material:material:1.11.0'
-    implementation 'com.google.firebase:firebase-crashlytics:19.4.0'
-    implementation 'com.google.firebase:firebase-analytics:22.2.0'
-    implementation 'com.google.firebase:firebase-messaging:24.1.0'
+    implementation 'com.google.firebase:firebase-crashlytics:21.1.1'
+    implementation 'com.google.firebase:firebase-analytics:24.0.0'
+    implementation 'com.google.firebase:firebase-messaging:26.0.3'
 
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'com.google.code.gson:gson:2.12.1'
@@ -212,9 +221,6 @@ dependencies {
     implementation 'net.lingala.zip4j:zip4j:2.11.5'
 
     implementation 'com.github.EdrowsLuo.EdlGameFramework:EdlJavaExt:d91c53fcff'
-
-    // Localizations
-    implementation 'com.github.osudroid:language-pack:2026.0606.2'
 
     // Tools
     implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0"

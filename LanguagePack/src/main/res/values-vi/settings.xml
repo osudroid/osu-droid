@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- these strings are in the same order as game settings! -->
+
+    <string-array name="placeholder_array">
+        <item>placeholder</item>
+    </string-array>
+
+<!-- General -->
+    <!-- Online-->
+    <string name="opt_category_online">Online</string>
+    <string name="opt_stayonline_title">Online liên tục</string>
+    <string name="opt_stayonline_summary">Kết nối đến máy chủ lưu trữ điểm</string>
+
+    <string name="opt_loadavatar_title">Tải avatar mà không có Wifi</string>
+    <string name="opt_loadavatar_summary">Tải mà không có kết nối Wifi</string>
+
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_title">Global beatmap leaderboard scoring mode</string>
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_summary">Choose the scoring mode for global beatmap leaderboards</string>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_names">
+        <item>Score</item>
+        <item>Performance Points</item>
+    </string-array>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="difficulty_algorithm_title">Difficulty algorithm</string>
+    <string name="difficulty_algorithm_summary">Choose the algorithm used to calculate difficulty and performance points</string>
+    <string-array name="difficulty_algorithm_names">
+        <item>osu!droid</item>
+        <item>osu!standard</item>
+    </string-array>
+    <string-array name="difficulty_algorithm_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <!-- Account -->
+    <string name="opt_category_account">Account</string>
+    <string name="opt_login_title">Đăng nhập</string>
+    <string name="opt_login_summary">Tên online của bạn</string>
+
+    <string name="opt_password_title">Mật khẩu</string>
+    <string name="opt_password_summary">Mật khẩu tài khoản của bạn</string>
+
+    <string name="opt_register_title">Đăng kí</string>
+    <string name="opt_register_summary">Đăng kí tài khoản mới. Bạn chỉ được tạo một tài khoản mỗi thiết bị</string>
+
+    <!-- Community-->
+    <string name="opt_category_community">Community</string>
+    <string name="opt_receive_announcements_title">Receive announcements</string>
+    <string name="opt_receive_announcements_summary">Receive notifications of announcements, events, etc.</string>
+
+    <!-- Updates -->
+    <string name="opt_category_updates">Updates</string>
+    <string name="opt_update_title">Kiểm tra cập nhật</string>
+    <string name="opt_update_summary">Kiểm tra bản cập nhật hiện có bằng tay</string>
+
+    <!-- Config Backup -->
+    <string name="opt_category_config_backup">Backup</string>
+    <string name="opt_config_backup_title">Export options file</string>
+    <string name="opt_config_backup_summary">Exports non-sensitive options to \"osudroid.cfg\" in osu!droid\'s main directory</string>
+    <string name="opt_config_backup_restore_title">Import options file</string>
+    <string name="opt_config_backup_restore_summary">Imports non-sensitive options from \"osudroid.cfg\" in osu!droid\'s main directory</string>
+
+    <!-- Localization -->
+    <string name="opt_category_localization">Localization</string>
+    <string name="opt_language_title">Language</string>
+    <string name="opt_language_summary">Change the language of the game. Requires a restart.</string>
+
+<!-- Gameplay -->
+    <!-- Skin -->
+    <string name="opt_category_skin">Skin</string>
+    <string name="opt_skinpath_title">Đường dẫn skin</string>
+    <string name="opt_skinpath_summary">Địa điểm lưu trữ tệp skin</string>
+
+    <string name="opt_spinner_style_title">Chế độ nốt xoay</string>
+    <string name="opt_spinner_style_summary">Thay đổi kiểu nốt xoay</string>
+    <string-array name="spinner_style_names">
+        <item>Mới</item>
+        <item>Cũ</item>
+    </string-array>
+    <string-array name="spinner_style_values">
+        <item>1</item>
+        <item>0</item>
+    </string-array>
+
+    <string name="opt_skin_title">Skin riêng cho beatmap</string>
+    <string name="opt_skin_summary">Sử dụng skin riêng của beatmap nếu có</string>
+
+    <!-- Hit Objects-->
+    <string name="opt_category_hit_objects">Hit objects</string>
+    <string name="opt_show_first_approach_circle_title">Force show first approach circle</string>
+    <string name="opt_show_first_approach_circle_summary">Do not hide the first approach circle in hidden mods</string>
+
+    <!-- Background -->
+    <string name="opt_category_background">Background</string>
+    <string name="opt_bgbrightness_title">Độ sáng hình nền</string>
+    <string name="opt_bgbrightness_summary">Thay đổi độ sáng của hình nền</string>
+
+    <string name="opt_keep_background_aspect_ratio_title">Keep background aspect ratio</string>
+    <string name="opt_keep_background_aspect_ratio_summary">When enabled, the background (and storyboard) will not be scaled to fill screen bounds during gameplay</string>
+
+    <string name="opt_enableStoryboard_title">Enable Storyboard</string>
+
+    <string name="opt_video_title">Background Video</string>
+    <string name="opt_video_summary">Display video playback during gameplay. Only supports .3gp, .mp4, .mkv, and .webm video formats</string>
+
+    <!-- HUD -->
+    <string name="opt_category_hud">HUD</string>
+
+    <string name="opt_hudEditor_title">HUD Editor</string>
+    <string name="opt_hudEditor_summary">Edit the HUD layout as you like</string>
+
+    <string name="opt_hide_ingame_ui_title">Hide gameplay UI</string>
+    <string name="opt_hide_ingame_ui_summary">Hide the counters and other UIs during gameplay</string>
+
+    <string name="opt_hide_replay_marquee_title">Hide replay marquee</string>
+    <string name="opt_hide_replay_marquee_summary">Hide the scrolling text when watching replays</string>
+
+    <string name="opt_fps_title">Hiển thị FPS</string>
+    <string name="opt_fps_summary">Hiển thị số khung hình trên giây khi đang chơi</string>
+
+    <string name="opt_display_score_statistics_title">Display score statistics</string>
+    <string name="opt_display_score_statistics_summary">Displays score statistics (star rating, PP, and more) in result screen</string>
+
+    <!-- Combo Colors-->
+    <string name="opt_combo_colors_title">Màu combo</string>
+    <string name="opt_combo_colors_summary">Sử dụng màu combo tùy chỉnh</string>
+
+    <!-- Playfield -->
+    <string name="opt_category_playfield">Playfield</string>
+    <string name="opt_setplayfield_title">Set playfield size</string>
+    <string name="opt_setplayfield_summary">Change the size of the playfield</string>
+
+    <string name="opt_display_playfield_border_title">Display playfield border</string>
+    <string name="opt_display_playfield_border_summary">Displays a border around the playfield</string>
+
+    <string name="opt_playfieldHorizontalPosition_title">Horizontal position</string>
+    <string name="opt_playfieldHorizontalPosition_summary">Set the horizontal position (in percentage) of the playfield from the left corner of the screen</string>
+
+    <string name="opt_playfieldVerticalPosition_title">Vertical position</string>
+    <string name="opt_playfieldVerticalPosition_summary">Set the vertical position (in percentage) of the playfield from the top of the screen</string>
+
+<!-- Graphics -->
+    <!-- Cursor -->
+    <string name="opt_category_cursor">Cursor</string>
+    <string name="opt_showcursor_title">Hiển thị con trỏ</string>
+    <string name="opt_showcursor_summary">Hiển thị con trỏ dưới ngón tay khi đang chơi</string>
+
+    <string name="opt_cursor_size">Kích cỡ con trỏ</string>
+    <string name="opt_cursor_size_summary">Điều chỉnh kích cỡ con trỏ (25 - 300, mặc định 100)</string>
+
+    <string name="opt_particles_title">Hiệu ứng chấm màu</string>
+    <string name="opt_particles_summary">Hiện thị các chấm màu như là đuôi con trỏ</string>
+
+    <!-- Animations and Effects -->
+    <string name="opt_category_animations">Animations and effects</string>
+    <string name="opt_dim_hit_objects_title">Enable hit objects dim</string>
+    <string name="opt_dim_hit_objects_summary">Dim hit objects when they are ready to be hit.</string>
+
+    <string name="opt_combo_burst_title">Combo Burst</string>
+    <string name="opt_combo_burst_summary">Chỉnh combo burst bật/tắt</string>
+
+    <string name="opt_largeimages_title">Đếm ngược</string>
+    <string name="opt_largeimages_summary">Hiển thị đếm ngược trước khi bắt đầu beatmap nếu được bật</string>
+
+    <string name="opt_animate_follow_circle_title">Animate follow circle</string>
+    <string name="opt_animate_follow_circle_summary">Enable slider follow circle animations when hitting/releasing follow circle.</string>
+
+    <string name="opt_animate_combo_text_title">Animate combo text</string>
+    <string name="opt_animate_combo_text_summary">Enable combo text shadow animation when increasing combo.</string>
+
+    <string name="opt_snakingInSliders_title">Use snaking in sliders</string>
+    <string name="opt_snakingInSliders_summary">Enable sliders gradually snaking from start</string>
+
+    <string name="opt_snakingOutSliders_title">Use snaking out sliders</string>
+    <string name="opt_snakingOutSliders_summary">Enable sliders gradually snaking disappearing from one node</string>
+
+    <string name="opt_noChangeDimInBreaks_title">Don\'t change background dim level during breaks</string>
+    <string name="opt_noChangeDimInBreaks_summary">When enabled, background dim level will not change during breaks.</string>
+
+    <string name="opt_bursts_title">Hiệu ứng nổ</string>
+    <string name="opt_bursts_summary">Hiển thị hiệu ứng nổ khi bấm vào nốt và nốt dài</string>
+
+    <string name="opt_hitlighting_title">Hit Lighting</string>
+    <string name="opt_hitlighting_summary">Thêm vào một khoảng sáng đằng sau hiệu ứng nổ khi nốt biến mất làm sáng khu vực chơi</string>
+
+    <!-- Display -->
+    <string name="opt_category_display">Display</string>
+    <string name="opt_hide_navibar_title">Ẩn thanh định vị</string>
+    <string name="opt_hide_navibar_summary">Ẩn thanh hiển thị khi đang chơi</string>
+
+<!-- Audio -->
+    <!-- Volume -->
+    <string name="opt_category_volume">Volume</string>
+    <string name="opt_bgm_volume_title">Âm lượng nhạc nền</string>
+    <string name="opt_bgm_volume_summary">Âm lượng nhạc nền (0-100)</string>
+
+    <string name="opt_sound_volume_title">Âm lượng hitsound</string>
+    <string name="opt_sound_volume_summary">Âm lượng của hitsound (0-100), cần khởi động lại game để có hiệu lực</string>
+
+    <!-- Offset-->
+    <string name="opt_category_offset">Offset</string>
+    <string name="opt_offset_title">Độ lệch âm thanh chung</string>
+    <string name="opt_offset_summary">Độ lệch chung của nhạc (giá trị dương cho âm thanh sớm hơn)</string>
+    <string name="opt_offset_calibration_title">Offset Calibration</string>
+    <string name="opt_offset_calibration_summary">Tap along with a metronome to measure your device\'s audio latency</string>
+
+    <string name="opt_offset_calibration_tap_hint">TAP ALONG WITH THE BEAT</string>
+    <string name="opt_offset_calibration_calibration">CALIBRATION</string>
+    <string name="opt_offset_calibration_offset">OFFSET</string>
+    <string name="opt_offset_calibration_reset">RESET</string>
+    <string name="opt_offset_calibration_set">SET</string>
+    <string name="opt_offset_calibration_settings">SETTINGS</string>
+    <string name="opt_offset_calibration_judgement_perfect">PERFECT</string>
+    <string name="opt_offset_calibration_judgement_good">GOOD</string>
+    <string name="opt_offset_calibration_judgement_meh">MEH</string>
+    <string name="opt_offset_calibration_judgement_miss">MISS</string>
+    <string name="opt_offset_calibration_streak">Keep going! %sx combo</string>
+    <string name="opt_offset_calibration_streak_combo">%sx combo</string>
+    <string name="opt_offset_calibration_feedback_perfect">Perfect!</string>
+    <string name="opt_offset_calibration_feedback_late">Late</string>
+    <string name="opt_offset_calibration_feedback_early">Early</string>
+    <string name="opt_offset_calibration_feedback_tap_count">taps</string>
+
+
+    <string name="opt_gameAudioSynchronizationThreshold_title">Minimum Synchronization Limit</string>
+    <string name="opt_gameAudioSynchronizationThreshold_summary">The minimum time difference (in milliseconds) between gameplay and audio for gameplay to attempt to synchronize with audio.\n\nA lower limit increases the frequency of the syncing attempt. If constant offset is preferred, use a higher limit.</string>
+
+    <!-- Metronome -->
+    <string name="opt_category_metronome">Metronome</string>
+    <string name="opt_metronome_switch_title">Công tắc phách kế</string>
+    <string name="opt_metronome_switch_summary">Bật hiệu ứng phách kế</string>
+    <string-array name="metronome_switch_names">
+        <item>Tắt</item>
+        <item>Chỉ dùng với Nightcore</item>
+        <item>Always</item>
+    </string-array>
+    <string-array name="metronome_switch_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <!-- Miscellaneous -->
+    <string name="opt_category_miscellaneous">Miscellaneous</string>
+    <string name="opt_sound_title">Âm thanh riêng cho beatmap</string>
+    <string name="opt_sound_summary">Sử dụng âm thanh riêng của beatmap (ví dụ hitsound) nếu có</string>
+
+    <string name="opt_musicpreview_title">Xem trước nhạc</string>
+    <string name="opt_musicpreview_summary">Phát nhạc trong quá trình chọn beatmap</string>
+
+    <!-- Effect -->
+    <string name="opt_category_effect">Effect</string>
+
+    <string name="opt_shiftPitchInRateChange_title">Shift pitch in rate-changing mods</string>
+    <string name="opt_shiftPitchInRateChange_summary">Shifts the pitch of the music when using rate-changing mods</string>
+
+<!-- Library -->
+    <!-- Import -->
+    <string name="opt_category_import">Import</string>
+    <string name="opt_deleteosz_title">Xóa file .osz</string>
+    <string name="opt_deleteosz_summary">Xóa file .osz sau khi nhập map</string>
+
+    <string name="opt_scandownload_title">Scan Download</string>
+    <string name="opt_scandownload_summary">Scan /Download directory for new beatmaps and skins (might not work with SD card)</string>
+
+    <string name="opt_deleteUnimportedBeatmaps_title">Delete Unimported Beatmaps</string>
+    <string name="opt_deleteUnimportedBeatmaps_summary">Delete beatmaps that cannot be imported. Will apply in future beatmap import operations.</string>
+
+    <string name="opt_delete_unsupported_videos_title">Delete unsupported videos</string>
+    <string name="opt_delete_unsupported_videos_summary">Delete videos with unsupported formats (.avi and .flv)</string>
+
+    <string name="opt_prefer_no_video_downloads_title">Prefer downloads without video</string>
+    <string name="opt_prefer_no_video_downloads_summary">Prefer downloading beatmaps without video in beatmap downloader if the selected beatmap mirror supports it</string>
+
+    <string name="opt_import_replay_title">Import replay</string>
+    <string name="opt_import_replay_summary">Import a replay file (.odr) or an exported replay file (.edr). Only .odr files from osu!droid version 1.6.7 onwards are supported</string>
+
+    <!-- Metadata -->
+    <string name="opt_category_metadata">Metadata</string>
+    <string name="force_romanized">Bắt buộc sử dụng kí tự La Mã</string>
+    <string name="force_romanized_summary">Bắt buộc sử dụng kí tự La Mã cho thông tin beatmap, sử dụng nếu không thể đọc được kí tự Hán, Nhật,...</string>
+
+    <!-- Storage -->
+    <string name="opt_category_storage">Storage</string>
+    <string name="opt_clear_title">Xóa bộ nhớ đệm thư viện</string>
+    <string name="opt_clear_summary">Bắt buộc xóa bộ nhớ đệm thư viện</string>
+
+    <string name="opt_clearprops_title">Xóa dữ liệu riêng của map</string>
+    <string name="opt_clearprops_summary">Bắt buộc xóa các dữ liệu riêng của beatmap (ví dụ độ lệch riêng)</string>
+
+<!-- Input -->
+    <!-- Gameplay -->
+    <string name="opt_category_gameplay">Gameplay</string>
+
+    <string name="block_area_preference_title">Manage input block areas</string>
+    <string name="block_area_preference_summary">Manage specific areas within the screen where presses will be ignored during gameplay</string>
+
+    <string name="opt_highPrecisionInput_title">High precision input</string>
+    <string name="opt_highPrecisionInput_summary">Use more touch samples for more accurate hit timing and cursor movement. May reduce performance</string>
+
+    <string name="opt_backButtonPressTime_title">Back button press time</string>
+    <string name="opt_backButtonPressTime_summary">Required time in milliseconds to action the on-screen back button</string>
+
+    <string name="opt_remove_sliderlock_spinnerlock_title">Remove slider and spinner lock</string>
+    <string name="opt_remove_sliderlock_spinnerlock_summary">[UNRANKED] Allow circles and sliders to be hittable when another slider or spinner is currently active.</string>
+
+    <string name="opt_seekBarVibrateIntensity_title">Set Intensity</string>
+    <string name="opt_seekBarVibrateIntensity_summary">Change the intensity of the vibration</string>
+
+    <!-- Synchronisation  -->
+    <string name="opt_category_synchronization">Synchronization</string>
+
+    <string name="opt_fix_frame_offset_title">Fix a random offset.</string>
+    <string name="opt_fix_frame_offset_summary">Try to fix the offset between input time and frame time.</string>
+
+<!-- Advanced -->
+    <!-- Directories -->
+    <string name="opt_category_directories">Directories</string>
+    <string name="opt_corepath_title">Đường dẫn chính</string>
+    <string name="opt_corepath_summary">Đường dẫn chính của osu!droid</string>
+
+    <string name="opt_skin_top_path_title">Skin directory</string>
+    <string name="opt_skin_top_path_summary">Path to directory containing skin files. (default: /sdcard/osu!droid/Skin)</string>
+
+    <string name="opt_directory_title">Địa chỉ lưu beatmap</string>
+    <string name="opt_directory_summary">Đường dẫn tới nơi lưu trữ map (mặc định: /mnt/sdcard/osu!droid/Songs)</string>
+
+    <!-- Miscellaneous -->
+    <string name="opt_force_max_refresh_rate_title">Force maximum refresh rate</string>
+    <string name="opt_force_max_refresh_rate_summary">Attempts to force the maximum refresh rate of the device to be used. Disable if you experience screen flickering.</string>
+
+    <string name="opt_safe_beatmap_bg_title">Safe beatmap background</string>
+    <string name="opt_safe_beatmap_bg_summary">Change all of the beatmaps\' background to the menu-background image from your skin</string>
+
+
+</resources>

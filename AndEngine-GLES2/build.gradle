@@ -1,9 +1,14 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
     namespace = 'org.andengine'
-    compileSdk = 36
+    compileSdk {
+        version = release(36)
+    }
     ndkVersion = '30.0.16248370'
 
     defaultConfig {
@@ -44,11 +49,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = '17'
-        freeCompilerArgs += ['-Xjvm-default=all']
-    }
-
     useLibrary 'org.apache.http.legacy'
     lint {
         abortOnError = true
@@ -64,6 +64,13 @@ android {
         }
     }
 
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+    }
 }
 
 // Copy compile_commands.json for arm64-v8a into jni/ so clangd finds it when walking up from jni/frame_timestamps.cpp.

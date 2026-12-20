@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Import -->
+    <string name="act_import_replay">osu!droidリプレイを読み込む</string>
+    <string name="invalid_edr_file">リプレイファイルに不具合があります！</string>
+    <string name="failed_to_import_edr">リプレイの読み込みに失敗しました。</string>
+    <string name="failed_to_import_edr_with_err" formatted="true">リプレイの読み込みに失敗しました。: %s</string>
+    <string name="import_edr_successfully">リプレイ読み込みに成功しました。</string>
+
+    <string name="replay_import_result">Imported %d out of %d replay(s)!</string>
+    <string name="replay_import_error">Unable to import %s: %s</string>
+
+    <!-- Save -->
+    <string name="message_save_replay_successful">失敗リプレイの保存に成功しました！</string>
+    <string name="message_save_replay_failed">リプレイの保存に失敗しました。</string>
+
+    <string name="replay_invalid">リプレイのロードに失敗しました。</string>
+    <string name="replay_cantdownload">リプレイのダウンロードに失敗しました。</string>
+    <string name="replay_wrongmap">現在選択しているマップに対応するリプレイではありません。</string>
+    <string name="replay_corrupted">リプレイファイルに不具合があります。</string>
+
+
+</resources>

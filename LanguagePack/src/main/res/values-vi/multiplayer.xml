@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+<!-- Details -->
+    <string name="mp_room_category_details">Details</string>
+
+    <string name="mp_room_name_title">Room name</string>
+    <string name="mp_room_name_summary">Change the room\'s name.</string>
+
+    <string name="mp_room_password_title">Room password</string>
+    <string name="mp_room_password_summary">Change the room\'s password. If empty, the room will be public.</string>
+
+    <string name="mp_room_max_players_title">Maximum Players</string>
+    <string name="mp_room_max_players_summary">Set the maximum number of players allowed in the room</string>
+
+    <!-- Variables -->
+    <string name="mp_room_category_variables">Variables</string>
+
+    <string name="mp_room_free_mods_title">Enable free mods</string>
+    <string name="mp_room_free_mods_summary">Allow players to choose mods except speed-changing mods.</string>
+
+    <string name="mp_room_versus_mode_title">Team mode</string>
+    <string name="mp_room_versus_mode_summary">Change the room versus mode.</string>
+    <string-array name="mp_team_versus_names">
+        <item>Head to Head</item>
+        <item>Team vs Team</item>
+    </string-array>
+    <string-array name="mp_team_versus_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="mp_room_win_condition_title">Win condition</string>
+    <string name="mp_room_win_condition_summary">Change the room win condition.</string>
+    <string-array name="mp_win_condition_names">
+        <item>Score V1</item>
+        <item>Accuracy</item>
+        <item>Max combo</item>
+        <item>Score V2</item>
+    </string-array>
+    <string-array name="mp_win_condition_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
+    <!-- Share -->
+    <string name="mp_room_category_share">Share</string>
+
+    <string name="mp_room_link_title">Get invite link</string>
+    <string name="mp_room_link_summary">Copy invite link to clipboard</string>
+
+
+<!-- Multiplayer Player Settings -->
+    <!-- Team -->
+    <string name="mp_room_category_teams">Team</string>
+
+    <string name="mp_room_category_teams_title">Team</string>
+    <string name="mp_room_category_teams_summary">Change your team.</string>
+    <string-array name="mp_team_names">
+        <item>Red</item>
+        <item>Blue</item>
+    </string-array>
+    <string-array name="mp_team_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <!-- In Game -->
+    <string name="mp_room_category_in_game">In-game</string>
+
+    <string name="mp_room_enable_score_submission_title">Enable score submission</string>
+    <string name="mp_room_enable_score_submission_summary">Submit your score at the end of the round if you did not fail</string>
+
+    <string name="mp_room_nightcore_title">Use NightCore</string>
+    <string name="mp_room_nightcore_summary">Enable NightCore mod instead when DoubleTime is enabled</string>
+
+    <string name="mp_room_category_lobby">Lobby</string>
+
+    <string name="mp_room_prefer_mod_acronym_title">Prefer mod acronyms over icons</string>
+    <string name="mp_room_prefer_mod_acronym_summary">Replace mod icons in player cards with mod acronyms</string>
+
+<!-- Multiplayer Lobby -->
+    <string name="multiplayer_lobby_back">Back</string>
+    <string name="multiplayer_lobby_create_room">Create room</string>
+    <string name="multiplayer_lobby_create_room_accept">Create</string>
+    <string name="multiplayer_lobby_create_room_cancel">Cancel</string>
+    <string name="multiplayer_lobby_create_room_name_default">%s\'s room</string>
+    <string name="multiplayer_lobby_refresh">Refresh</string>
+    <string name="multiplayer_lobby_no_rooms">No rooms available, create a new one!</string>
+    <string name="multiplayer_lobby_no_results">No results found for the current search.</string>
+    <string name="multiplayer_lobby_fetch_error_toast">Failed to obtain rooms: %s</string>
+    <string name="multiplayer_lobby_fetch_error">Failed to obtain rooms</string>
+    <string name="multiplayer_lobby_room_name">Room name</string>
+    <string name="multiplayer_lobby_room_password">Room password</string>
+    <string name="multiplayer_lobby_room_capacity">Room capacity</string>
+    <string name="multiplayer_lobby_join_room">Join room</string>
+    <string name="multiplayer_lobby_join_room_accept">Join</string>
+    <string name="multiplayer_lobby_join_room_cancel">Cancel</string>
+    <string name="multiplayer_room_head_to_head">Head to head</string>
+    <string name="multiplayer_room_team_versus">Team versus</string>
+    <string name="multiplayer_room_players">Players</string>
+    <string name="multiplayer_room_score_v1">Score V1</string>
+    <string name="multiplayer_room_score_v2">Score V2</string>
+    <string name="multiplayer_room_status_idle">Idle</string>
+    <string name="multiplayer_room_status_changing_beatmap">Changing beatmap</string>
+    <string name="multiplayer_room_status_playing">Playing</string>
+    <string name="multiplayer_room_highest_accuracy">Highest accuracy</string>
+    <string name="multiplayer_room_maximum_combo">Maximum combo</string>
+    <string name="multiplayer_room_no_players">No players</string>
+    <string name="multiplayer_room_free_mods">Free mods</string>
+    <string name="multiplayer_lobby_search_rooms">Search rooms...</string>
+
+    <string name="multiplayer_room_beatmap">Beatmap</string>
+    <string name="multiplayer_room_change_beatmap">Change beatmap</string>
+    <string name="multiplayer_room_mods">Mods</string>
+    <string name="multiplayer_room_leave">Leave</string>
+    <string name="multiplayer_room_ready">Ready</string>
+    <string name="multiplayer_room_not_ready">Not ready</string>
+    <string name="multiplayer_room_unable_status">Cannot set ready!</string>
+    <string name="multiplayer_room_no_beatmap_selected">No beatmap selected.</string>
+    <string name="multiplayer_room_changing_beatmap">Room is changing beatmap...</string>
+    <string name="multiplayer_room_download_beatmap">Download</string>
+    <string name="multiplayer_room_not_available_beatmap">Not available</string>
+    <string name="multiplayer_room_start_game">Start game!</string>
+    <string name="multiplayer_room_force_start_game">Force start game! (%d/%d)</string>
+    <string name="multiplayer_room_must_select_beatmap">You must select a beatmap first.</string>
+    <string name="multiplayer_room_at_least_one_player_per_team">At least 1 player per team is needed to start a match!</string>
+    <string name="multiplayer_room_at_least_two_players_beatmap">At least 2 players need to have the beatmap!</string>
+    <string name="multiplayer_room_settings">Settings</string>
+    <string name="multiplayer_room_cannot_ready_changing_beatmap">Cannot set ready when room is changing beatmap!</string>
+    <string name="multiplayer_room_cannot_ready_no_team">You must select a team first!</string>
+    <string name="multiplayer_room_cannot_ready_missing_beatmap">Cannot set ready, missing beatmap!</string>
+    <string name="multiplayer_room_unable_download">Unable to download beatmap: %s</string>
+    <string name="multiplayer_room_beatmap_unavailable">This beatmap isn\'t available in the download mirror servers.</string>
+    <string name="multiplayer_room_welcome">Welcome to osu!droid multiplayer!</string>
+    <string name="multiplayer_room_reconnecting">Connection lost, trying to reconnect...</string>
+    <string name="multiplayer_room_new_host">Player %s is now the room host.</string>
+    <string name="multiplayer_room_player_joined">Player %s joined (UID: %d).</string>
+    <string name="multiplayer_room_player_left">Player %s left (UID: %d).</string>
+    <string name="multiplayer_room_player_kicked">Player %s was kicked (UID: %d).</string>
+    <string name="multiplayer_room_kicked_gameplay">You were kicked by the room host, but you can continue playing.</string>
+    <string name="multiplayer_room_kicked_title">Kicked</string>
+    <string name="multiplayer_room_kicked_message">You\'ve been kicked by room host.</string>
+    <string name="multiplayer_room_kicked_close">Close</string>
+    <string name="multiplayer_room_player_menu_view_profile">View profile</string>
+    <string name="multiplayer_room_player_menu_mute">Mute</string>
+    <string name="multiplayer_room_player_menu_unmute">Unmute</string>
+    <string name="multiplayer_room_player_menu_transfer_host">Transfer host</string>
+    <string name="multiplayer_room_player_menu_kick">Kick</string>
+    <string name="multiplayer_room_player_kick_dialog_title">Kick player %s</string>
+    <string name="multiplayer_room_player_kick_dialog_message">Are you sure?</string>
+    <string name="multiplayer_room_player_transfer_dialog_title">Transfer host to %s</string>
+    <string name="multiplayer_room_player_transfer_dialog_message">Are you sure?</string>
+    <string name="multiplayer_room_chat">Chat</string>
+    <string name="multiplayer_room_chat_system">System</string>
+    <string name="multiplayer_room_chat_send">Send</string>
+    <string name="multiplayer_room_chat_error">Error to send message: %s</string>
+
+
+</resources>

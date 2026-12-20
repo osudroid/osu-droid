@@ -627,7 +627,7 @@ class SettingsFragment : SettingsFragment() {
                 // Netherlands
                 Option("Nederlands", "nl"),
                 // Portuguese
-                Option("Português (Brasil)", "pt-rBR"),
+                Option("Português (Brasil)", "pt-BR"),
                 // Russian
                 Option("Русский", "ru"),
                 // Thai
@@ -806,7 +806,7 @@ class SettingsFragment : SettingsFragment() {
 
         findPreference<Preference>("clear_cover_cache")!!.setOnPreferenceClickListener {
             BeatmapCoverCache.clear()
-            ToastLogger.showText(R.string.opt_clear_cover_cache_done, true)
+            ToastLogger.showText(string.opt_clear_cover_cache_done, true)
             true
         }
 

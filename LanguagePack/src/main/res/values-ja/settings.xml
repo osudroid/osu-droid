@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!-- these strings are in the same order as game settings! -->
+
+    <string-array name="placeholder_array">
+        <item>placeholder</item>
+    </string-array>
+
+<!-- General -->
+    <!-- Online-->
+    <string name="opt_category_online">オンライン</string>
+    <string name="opt_stayonline_title">自動ログイン</string>
+    <string name="opt_stayonline_summary">登録されたアカウントで自動ログインします。</string>
+
+    <string name="opt_loadavatar_title">他のプレイヤーのアバター表示</string>
+    <string name="opt_loadavatar_summary">オンラインリーダーボードに他のプレイヤーのアバターを表示します。</string>
+
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_title">グローバルビートマップリーダーボードの並び順</string>
+    <string name="opt_global_beatmap_leaderboard_scoring_mode_summary">グローバルビートマップリーダーボードの並び順を選択します。</string>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_names">
+        <item>スコア</item>
+        <item>パフォーマンス(PP)</item>
+    </string-array>
+    <string-array name="global_beatmap_leaderboard_scoring_mode_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <string name="difficulty_algorithm_title">Difficulty algorithm</string>
+    <string name="difficulty_algorithm_summary">Choose the algorithm used to calculate difficulty and performance points</string>
+    <string-array name="difficulty_algorithm_names">
+        <item>osu!droid</item>
+        <item>osu!standard</item>
+    </string-array>
+    <string-array name="difficulty_algorithm_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <!-- Account -->
+    <string name="opt_category_account">アカウント</string>
+    <string name="opt_login_title">ユーザーネーム</string>
+    <string name="opt_login_summary">アカウントのユーザーネーム</string>
+
+    <string name="opt_password_title">パスワード</string>
+    <string name="opt_password_summary">アカウントのパスワード</string>
+
+    <string name="opt_register_title">新規登録</string>
+    <string name="opt_register_summary">オンライン新規登録 (新規登録はデバイス一つで一度しかできません!)</string>
+
+    <!-- Community-->
+    <string name="opt_category_community">コミュニティ</string>
+    <string name="opt_receive_announcements_title">告知お知らせ</string>
+    <string name="opt_receive_announcements_summary">イベント、告知に関わるお知らせをオンにします。</string>
+
+    <!-- Updates -->
+    <string name="opt_category_updates">アップデート</string>
+    <string name="opt_update_title">アップデートの確認</string>
+    <string name="opt_update_summary">アップデートがあるか確認します。</string>
+
+    <!-- Config Backup -->
+    <string name="opt_category_config_backup">Backup</string>
+    <string name="opt_config_backup_title">Export options file</string>
+    <string name="opt_config_backup_summary">Exports non-sensitive options to \"osudroid.cfg\" in osu!droid\'s main directory</string>
+    <string name="opt_config_backup_restore_title">Import options file</string>
+    <string name="opt_config_backup_restore_summary">Imports non-sensitive options from \"osudroid.cfg\" in osu!droid\'s main directory</string>
+
+    <!-- Localization -->
+    <string name="opt_category_localization">Localization</string>
+    <string name="opt_language_title">Language</string>
+    <string name="opt_language_summary">Change the language of the game. Requires a restart.</string>
+
+<!-- Gameplay -->
+    <!-- Skin -->
+    <string name="opt_category_skin">スキン</string>
+    <string name="opt_skinpath_title">スキン選択</string>
+    <string name="opt_skinpath_summary">スキンディレクトリからスキンを選択します。</string>
+
+    <string name="opt_spinner_style_title">スピナースタイル</string>
+    <string name="opt_spinner_style_summary">スピナースタイルを変更します。</string>
+    <string-array name="spinner_style_names">
+        <item>モダン</item>
+        <item>クラシック</item>
+    </string-array>
+    <string-array name="spinner_style_values">
+        <item>1</item>
+        <item>0</item>
+    </string-array>
+
+    <string name="opt_skin_title">ビートマップ付属のスキン</string>
+    <string name="opt_skin_summary">ビートマップ付属のスキンのエレメントを使用します。</string>
+
+    <!-- Hit Objects-->
+    <string name="opt_category_hit_objects">ヒットオブジェクト</string>
+    <string name="opt_show_first_approach_circle_title">最初ノートのアプローチサークルを表示</string>
+    <string name="opt_show_first_approach_circle_summary">Hidden Modでも一番最初のヒットオブジェクトのサークルが表示されます。</string>
+
+    <!-- Background -->
+    <string name="opt_category_background">背景画像</string>
+    <string name="opt_bgbrightness_title">背景の明るさ</string>
+    <string name="opt_bgbrightness_summary">背景イメージの明るさを調整します。</string>
+
+    <string name="opt_keep_background_aspect_ratio_title">背景画像の比率を維持する</string>
+    <string name="opt_keep_background_aspect_ratio_summary">背景の画像やストーリーボードを画面の長さに合わせて引き延ばさないようにします。</string>
+
+    <string name="opt_enableStoryboard_title">ストーリボード表示</string>
+
+    <string name="opt_video_title">背景動画</string>
+    <string name="opt_video_summary">ゲーム中、背景動画を再生します。対応ビデオフォーマット: .3gp, .mp4, .mkv, and .webm</string>
+
+    <!-- HUD -->
+    <string name="opt_category_hud">HUD</string>
+
+    <string name="opt_hudEditor_title">HUD Editor</string>
+    <string name="opt_hudEditor_summary">Edit the HUD layout as you like</string>
+
+    <string name="opt_hide_ingame_ui_title">ゲームUI非表示</string>
+    <string name="opt_hide_ingame_ui_summary">カウンター等各種UIを非表示にします。</string>
+
+    <string name="opt_hide_replay_marquee_title">リプレイ詳細非表示</string>
+    <string name="opt_hide_replay_marquee_summary">リプレイの再生中、詳細テキストを非表示にします。</string>
+
+    <string name="opt_fps_title">FPS表示</string>
+    <string name="opt_fps_summary">ゲームプレイ中にフレームが表示されます。</string>
+
+    <string name="opt_display_score_statistics_title">スコア詳細</string>
+    <string name="opt_display_score_statistics_summary">結果画面に難易度、パフォーマンス等スコアの詳細を表示します。</string>
+
+    <!-- Combo Colors-->
+    <string name="opt_combo_colors_title">コンボカラー</string>
+    <string name="opt_combo_colors_summary">カスタムコンボカラーを使用します。</string>
+
+    <!-- Playfield -->
+    <string name="opt_category_playfield">プレイ領域</string>
+    <string name="opt_setplayfield_title">プレイ領域の調整</string>
+    <string name="opt_setplayfield_summary">プレイ領域の調整します。</string>
+
+    <string name="opt_display_playfield_border_title">Display playfield border</string>
+    <string name="opt_display_playfield_border_summary">Displays a border around the playfield</string>
+
+    <string name="opt_playfieldHorizontalPosition_title">Horizontal position</string>
+    <string name="opt_playfieldHorizontalPosition_summary">Set the horizontal position (in percentage) of the playfield from the left corner of the screen</string>
+
+    <string name="opt_playfieldVerticalPosition_title">Vertical position</string>
+    <string name="opt_playfieldVerticalPosition_summary">Set the vertical position (in percentage) of the playfield from the top of the screen</string>
+
+<!-- Graphics -->
+    <!-- Cursor -->
+    <string name="opt_category_cursor">カーソル</string>
+    <string name="opt_showcursor_title">カーソル表示</string>
+    <string name="opt_showcursor_summary">ゲームプレイ中に指の下にカーソルが表示されます。</string>
+
+    <string name="opt_cursor_size">カーソルサイズ</string>
+    <string name="opt_cursor_size_summary">カーソルサイズを調整します。(25 - 300, デフォルト: 50)</string>
+
+    <string name="opt_particles_title">パーティクル</string>
+    <string name="opt_particles_summary">Cursortail等のパーティクルが表示されます。</string>
+
+    <!-- Animations and Effects -->
+    <string name="opt_category_animations">アニメーション・エフェクト</string>
+    <string name="opt_dim_hit_objects_title">ヒットオブジェクト強調</string>
+    <string name="opt_dim_hit_objects_summary">ヒット対象のオブジェクトを暗くします。</string>
+
+    <string name="opt_combo_burst_title">コンボバースト</string>
+    <string name="opt_combo_burst_summary">コンボバーストが表示されます。</string>
+
+    <string name="opt_largeimages_title">カウントダウン</string>
+    <string name="opt_largeimages_summary">導入部にカウントダウンが表示されます。</string>
+
+    <string name="opt_animate_follow_circle_title">フォローサークル表示</string>
+    <string name="opt_animate_follow_circle_summary">スライダーのフォローサークルを表示します。</string>
+
+    <string name="opt_animate_combo_text_title">コンボテキストのアニメーション</string>
+    <string name="opt_animate_combo_text_summary">comboが更新されるたび、comboテキストのアニメーションをオンにします。</string>
+
+    <string name="opt_snakingInSliders_title">動くスライダー</string>
+    <string name="opt_snakingInSliders_summary">スライダーの生成に、軌道にあわせて始点と終点を繋ぐアニメーションをオンにします。</string>
+
+    <string name="opt_snakingOutSliders_title">Use snaking out sliders</string>
+    <string name="opt_snakingOutSliders_summary">Enable sliders gradually snaking disappearing from one node</string>
+
+    <string name="opt_noChangeDimInBreaks_title">休憩中背景の明るさ維持</string>
+    <string name="opt_noChangeDimInBreaks_summary">プレイ中、休憩中に背景の明るさを変更しません。</string>
+
+    <string name="opt_bursts_title">バースト効果</string>
+    <string name="opt_bursts_summary">サークルやスライダーを押すたびにバースト効果が表示されます。</string>
+
+    <string name="opt_hitlighting_title">ヒットライティング</string>
+    <string name="opt_hitlighting_summary">ヒットした場所を光らせます</string>
+
+    <!-- Display -->
+    <string name="opt_category_display">ディスプレイ</string>
+    <string name="opt_hide_navibar_title">ナビゲーションバー</string>
+    <string name="opt_hide_navibar_summary">プレイ中にナビゲーションバーを隠します。</string>
+
+<!-- Audio -->
+    <!-- Volume -->
+    <string name="opt_category_volume">音量</string>
+    <string name="opt_bgm_volume_title">楽曲</string>
+    <string name="opt_bgm_volume_summary">楽曲の音量 (0-100)</string>
+
+    <string name="opt_sound_volume_title">効果音</string>
+    <string name="opt_sound_volume_summary">効果音の音量 (0-100)</string>
+
+    <!-- Offset-->
+    <string name="opt_category_offset">オフセット</string>
+    <string name="opt_offset_title">全体的なオフセット</string>
+    <string name="opt_offset_summary">オフセット単位:ms (この時間だけ曲がノートより早く始まります。)</string>
+    <string name="opt_offset_calibration_title">Offset Calibration</string>
+    <string name="opt_offset_calibration_summary">Tap along with a metronome to measure your device\'s audio latency</string>
+
+    <string name="opt_offset_calibration_tap_hint">TAP ALONG WITH THE BEAT</string>
+    <string name="opt_offset_calibration_calibration">CALIBRATION</string>
+    <string name="opt_offset_calibration_offset">OFFSET</string>
+    <string name="opt_offset_calibration_reset">RESET</string>
+    <string name="opt_offset_calibration_set">SET</string>
+    <string name="opt_offset_calibration_settings">SETTINGS</string>
+    <string name="opt_offset_calibration_judgement_perfect">PERFECT</string>
+    <string name="opt_offset_calibration_judgement_good">GOOD</string>
+    <string name="opt_offset_calibration_judgement_meh">MEH</string>
+    <string name="opt_offset_calibration_judgement_miss">MISS</string>
+    <string name="opt_offset_calibration_streak">Keep going! %sx combo</string>
+    <string name="opt_offset_calibration_streak_combo">%sx combo</string>
+    <string name="opt_offset_calibration_feedback_perfect">Perfect!</string>
+    <string name="opt_offset_calibration_feedback_late">Late</string>
+    <string name="opt_offset_calibration_feedback_early">Early</string>
+    <string name="opt_offset_calibration_feedback_tap_count">taps</string>
+
+
+    <string name="opt_gameAudioSynchronizationThreshold_title">Minimum Synchronization Limit</string>
+    <string name="opt_gameAudioSynchronizationThreshold_summary">The minimum time difference (in milliseconds) between gameplay and audio for gameplay to attempt to synchronize with audio.\n\nA lower limit increases the frequency of the syncing attempt. If constant offset is preferred, use a higher limit.</string>
+
+    <!-- Metronome -->
+    <string name="opt_category_metronome">メトロノーム</string>
+    <string name="opt_metronome_switch_title">メトロノーム</string>
+    <string name="opt_metronome_switch_summary">メトロノーム効果音を発生させます。</string>
+    <string-array name="metronome_switch_names">
+        <item>無し</item>
+        <item>ナイトコアのみ</item>
+        <item>常に</item>
+    </string-array>
+    <string-array name="metronome_switch_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <!-- Miscellaneous -->
+    <string name="opt_category_miscellaneous">その他</string>
+    <string name="opt_sound_title">付属ヒットサウンドを使用</string>
+    <string name="opt_sound_summary">可能な場合、ビートマップ付属のヒットサウンドを使用します。</string>
+
+    <string name="opt_musicpreview_title">曲プレビュー</string>
+    <string name="opt_musicpreview_summary">ビートマップを選択すると、そのマップの曲を再生します。</string>
+
+    <!-- Effect -->
+    <string name="opt_category_effect">Effect</string>
+
+    <string name="opt_shiftPitchInRateChange_title">Shift pitch in rate-changing mods</string>
+    <string name="opt_shiftPitchInRateChange_summary">Shifts the pitch of the music when using rate-changing mods</string>
+
+<!-- Library -->
+    <!-- Import -->
+    <string name="opt_category_import">Import</string>
+    <string name="opt_deleteosz_title">.osz ファイル削除</string>
+    <string name="opt_deleteosz_summary">ダウンロードされた.oszファイルから抽出が終わった後、 .oszファイルを削除します。</string>
+
+    <string name="opt_scandownload_title">Download スキャン</string>
+    <string name="opt_scandownload_summary">Downloadフォルダからビートマップを検出します。</string>
+
+    <string name="opt_deleteUnimportedBeatmaps_title">読み込みに失敗したビートマップ削除</string>
+    <string name="opt_deleteUnimportedBeatmaps_summary">今後読み込みに失敗したビートマップを削除します。</string>
+
+    <string name="opt_delete_unsupported_videos_title">対応しないビデオ削除</string>
+    <string name="opt_delete_unsupported_videos_summary">読み込んだビートマップに含まれた対応外のビデオを削除 (.avi、.flv等)</string>
+
+    <string name="opt_prefer_no_video_downloads_title">Prefer downloads without video</string>
+    <string name="opt_prefer_no_video_downloads_summary">Prefer downloading beatmaps without video in beatmap downloader if the selected beatmap mirror supports it</string>
+
+    <string name="opt_import_replay_title">リプレイ読み込み</string>
+    <string name="opt_import_replay_summary">リプレイ(.odr)、若しくは保存されたリプレイファイル(.edr)を読み込みます。osu!droid バージョン1.6.7以降の.odrファイルのみ対応できます。</string>
+
+    <!-- Metadata -->
+    <string name="opt_category_metadata">メタデータ</string>
+    <string name="force_romanized">ローマ字表示</string>
+    <string name="force_romanized_summary">エンコードエラーによって内容が読めない場合、ローマ字で表示されます。</string>
+
+    <!-- Storage -->
+    <string name="opt_category_storage">ストレージ</string>
+    <string name="opt_clear_title">ライブラリキャッシュリセット</string>
+    <string name="opt_clear_summary">ライブラリキャッシュをリセットします。</string>
+
+    <string name="opt_clearprops_title">マップ専用データリセット</string>
+    <string name="opt_clearprops_summary">マップ専用データをリセットします。(例： マップのオフセット)</string>
+
+<!-- Input -->
+    <!-- Gameplay -->
+    <string name="opt_category_gameplay">ゲームプレイ</string>
+
+    <string name="block_area_preference_title">入力無視エリア</string>
+    <string name="block_area_preference_summary">プレイ中タッチ入力を無視するエリアを設定します。</string>
+
+    <string name="opt_highPrecisionInput_title">High precision input</string>
+    <string name="opt_highPrecisionInput_summary">Use more touch samples for more accurate hit timing and cursor movement. May reduce performance</string>
+
+    <string name="opt_backButtonPressTime_title">Back button press time</string>
+    <string name="opt_backButtonPressTime_summary">Required time in milliseconds to action the on-screen back button</string>
+
+    <string name="opt_remove_sliderlock_spinnerlock_title">Remove slider and spinner lock</string>
+    <string name="opt_remove_sliderlock_spinnerlock_summary">[UNRANKED] Allow circles and sliders to be hittable when another slider or spinner is currently active.</string>
+
+    <string name="opt_seekBarVibrateIntensity_title">Set Intensity</string>
+    <string name="opt_seekBarVibrateIntensity_summary">Change the intensity of the vibration</string>
+
+    <!-- Synchronisation  -->
+    <string name="opt_category_synchronization">シンクロ</string>
+
+    <string name="opt_fix_frame_offset_title">オフセット固定</string>
+    <string name="opt_fix_frame_offset_summary">可能な限り、入力とフレームの間にオフセットを固定します。</string>
+
+<!-- Advanced -->
+    <!-- Directories -->
+    <string name="opt_category_directories">ディレクトリ</string>
+    <string name="opt_corepath_title">デフォルトディレクトリ</string>
+    <string name="opt_corepath_summary">osu!droidのデフォルトのディレクトリ (デフォルト: /sdcard/osu!droid)</string>
+
+    <string name="opt_skin_top_path_title">スキンディレクトリ</string>
+    <string name="opt_skin_top_path_summary">スキンファイルを保存するディレクトリ (デフォルト: /sdcard/osu!droid/Skin)</string>
+
+    <string name="opt_directory_title">ビートマップディレクトリ</string>
+    <string name="opt_directory_summary">ビートマップが含まれたディレクトリを設定してください。 (デフォルト: /sdcard/osu!droid/Songs)</string>
+
+    <!-- Miscellaneous -->
+    <string name="opt_force_max_refresh_rate_title">Force maximum refresh rate</string>
+    <string name="opt_force_max_refresh_rate_summary">Attempts to force the maximum refresh rate of the device to be used. Disable if you experience screen flickering.</string>
+
+    <string name="opt_safe_beatmap_bg_title">ビートマップ背景画像削除</string>
+    <string name="opt_safe_beatmap_bg_summary">全ビートマップの背景画像を適用中のスキンのmenu-backgroundに統一します。</string>
+
+
+</resources>

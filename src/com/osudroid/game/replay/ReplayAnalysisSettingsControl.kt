@@ -1,11 +1,11 @@
 package com.osudroid.game.replay
 
+import com.osudroid.resources.R
 import com.reco1l.andengine.ui.UICard
 import com.reco1l.andengine.ui.form.FormCheckbox
 import com.reco1l.andengine.ui.form.FormSlider
 import kotlin.math.roundToInt
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
-import ru.nsu.ccfit.zuev.osuplus.R
 
 /**
  * Controls the analysis overlay settings when replaying.

@@ -1,8 +1,10 @@
 package ru.nsu.ccfit.zuev.audio.serviceAudio;
 
 import android.app.Application;
+import android.content.Context;
 
-import ru.nsu.ccfit.zuev.osu.AppException;
+import com.osudroid.CrashHandler;
+
 import ru.nsu.ccfit.zuev.osu.GlobalManager;
 
 public class SaveServiceObject extends Application {
@@ -28,8 +30,9 @@ public class SaveServiceObject extends Application {
     }
 
     @Override
-    public void onCreate() {
-        super.onCreate();
-        Thread.setDefaultUncaughtExceptionHandler(AppException.getAppExceptionHandler());
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        // Crashlytics only reports a fatal crash when it wraps a handler that was set before it starts.
+        CrashHandler.install();
     }
 }
