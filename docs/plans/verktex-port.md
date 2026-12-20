@@ -31,6 +31,7 @@ Verktex call that does the same thing.
      multiplayer, Firebase and the storyboard parser (EdlOsbSupport).
    - No Kotlin Multiplatform, desktop or web targets: the game stays an Android application module.
    - No changes to how anything looks or plays. A difference found while porting is a bug in the port.
+     The one exception is the camera's 180° rotation from the accelerometer, which isn't ported (1.4).
 
 ### Why the old modules can't stay linked
 
@@ -84,9 +85,6 @@ Runs on AndEngine. It's checked by building and playing as today, then merged on
        the tools keep their size whatever the game's resolution.
      - Sizes in density independent pixels inside it are resolved as anywhere, then scaled with the
        rest, as in a `ScalingContainer`.
-   - **Upside down**: `Verktex.isUpsideDown` turns the root scenes and the overlays 180° around the
-     window's center, AndEngine's camera rotation. As with the scale, hit testing goes through the
-     transformation, so input follows. The diagnostics stay upright.
    - **`finishTransforms()`** in `Transforms.kt`, AndEngine's `finishModifiers`: applies each
      transform's end value and clears them (see 1.6).
 
@@ -173,8 +171,8 @@ These have no scene of their own, so everything after builds on them.
 - **The camera's HUD** (`com.rian.andengine.HUD`, `UIEngine.overlay`) → `Verktex.addOverlay`, in the
   same reference space as the scenes.
 - `SpriteBackground`/`ColorBackground` → the scene's `background`, or a `Sprite`/`Box` filling it.
-- **Upside down.** Upstream turns the camera 180° from the accelerometer (`MainActivity`). The same
-  code sets `Verktex.isUpsideDown` (Phase 0, step 4) instead.
+- **The camera's rotation.** Upstream turns the camera 180° from the accelerometer (`MainActivity`).
+  It isn't ported: the code that turns it is left out, and the accelerometer listener with it.
 
 ### 1.5 Components
 
@@ -312,7 +310,7 @@ Last, once every scene is ported.
   fragments over the game, multiplayer lobby and room, calibration. Skins: the default one, a
   texture skin and a beatmap skin, and changing the skin.
 - Replays: a replay watched in both builds ends with the same score, accuracy and max combo.
-- The frame limiter's modes, the upside down rotation, back on each screen, and the game going to
+- The frame limiter's modes, back on each screen, and the game going to
   the background and back mid-play.
 
 ## Mappings
@@ -322,7 +320,7 @@ Last, once every scene is ported.
 | AndEngine | Verktex |
 |---|---|
 | `BaseGameActivity`, `Engine`, `EngineOptions` | `AndroidGameHost`, `Verktex`, `VerktexOptions` |
-| `Camera`/`SmoothCamera`, its resolution policy and rotation | `Verktex.referenceSize`, `Verktex.isUpsideDown` (Phase 0, 1.4) |
+| `Camera`/`SmoothCamera` and its resolution policy | `Verktex.referenceSize` (Phase 0, 1.4) |
 | `HUD` | `Verktex.addOverlay` |
 | `Scene`, child scenes | `Scene`, a modal `Container` (1.4) |
 | `Entity`, `IEntity` | `Container`, `Component` |
