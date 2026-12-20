@@ -9,7 +9,7 @@ import com.reco1l.framework.Bitmaps;
 
 import org.anddev.andengine.opengl.texture.atlas.bitmap.source.IBitmapTextureAtlasSource;
 import org.anddev.andengine.opengl.texture.source.BaseTextureAtlasSource;
-import org.anddev.andengine.util.Debug;
+import com.osudroid.utils.Debug;
 import org.anddev.andengine.util.StreamUtils;
 
 import java.io.File;

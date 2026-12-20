@@ -27,7 +27,7 @@ import com.reco1l.framework.HexComposition;
 
 import net.margaritov.preference.colorpicker.ColorPickerPreference;
 
-import org.anddev.andengine.util.Debug;
+import com.osudroid.utils.Debug;
 
 import ru.nsu.ccfit.zuev.osu.helper.FileUtils;
 import ru.nsu.ccfit.zuev.osu.scoring.BeatmapLeaderboardScoringMode;

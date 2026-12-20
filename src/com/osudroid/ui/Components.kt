@@ -1,0 +1,56 @@
+@file:JvmName("Components")
+
+package com.osudroid.ui
+
+import com.reco1l.verktex.data.Dimension
+import com.reco1l.verktex.data.px
+import com.reco1l.verktex.ui.Component
+
+// The old engine's sizes and positions in pixels, for the Java code that reads and sets them: a Verktex component's
+// are dimensions. A size not set in pixels is the one it was laid out with.
+
+/**
+ * The position on the X axis in pixels, as the old engine's `getX`.
+ */
+fun getX(component: Component) = component.position.x
+
+/**
+ * The position on the Y axis in pixels, as the old engine's `getY`.
+ */
+fun getY(component: Component) = component.position.y
+
+/**
+ * The width in pixels, as the old engine's `getWidth`.
+ */
+fun getWidth(component: Component) =
+    (component.width as? Dimension.Fixed)?.toPixels() ?: component.bounds.width
+
+/**
+ * The height in pixels, as the old engine's `getHeight`.
+ */
+fun getHeight(component: Component) =
+    (component.height as? Dimension.Fixed)?.toPixels() ?: component.bounds.height
+
+/**
+ * The width with the scale applied, as the old engine's `getWidthScaled`.
+ */
+fun getWidthScaled(component: Component) = getWidth(component) * component.scaleX
+
+/**
+ * The height with the scale applied, as the old engine's `getHeightScaled`.
+ */
+fun getHeightScaled(component: Component) = getHeight(component) * component.scaleY
+
+/**
+ * Sets the width in pixels, as the old engine's `setWidth`.
+ */
+fun setWidth(component: Component, width: Float) {
+    component.width = width.px
+}
+
+/**
+ * Sets the height in pixels, as the old engine's `setHeight`.
+ */
+fun setHeight(component: Component, height: Float) {
+    component.height = height.px
+}

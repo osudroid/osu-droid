@@ -1,6 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.helper;
 
-import org.anddev.andengine.util.Debug;
+import com.osudroid.utils.Debug;
 
 import java.io.File;
 import java.io.FileInputStream;

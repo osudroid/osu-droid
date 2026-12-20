@@ -5,7 +5,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.Request;
 
-import org.anddev.andengine.util.Debug;
+import com.osudroid.utils.Debug;
 
 import java.io.BufferedReader;
 import java.io.IOException;

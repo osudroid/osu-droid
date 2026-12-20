@@ -2,7 +2,8 @@ package ru.nsu.ccfit.zuev.skins;
 
 import androidx.annotation.NonNull;
 
-import com.reco1l.andengine.sprite.UISprite;
+import com.osudroid.ui.Components;
+import com.reco1l.verktex.ui.Sprite;
 import org.json.JSONObject;
 
 import ru.nsu.ccfit.zuev.osu.Config;
@@ -27,24 +28,24 @@ public class SkinLayout {
         return layout;
     }
 
-    public void apply(@NonNull UISprite sprite) {
+    public void apply(@NonNull Sprite sprite) {
         apply(sprite, null);
     }
 
-    public void apply(@NonNull UISprite sprite, UISprite previousSprite) {
+    public void apply(@NonNull Sprite sprite, Sprite previousSprite) {
         apply(sprite, previousSprite, 0);
     }
 
     /** @param bottomInset The height to keep free at the bottom of the screen. */
-    public void apply(@NonNull UISprite sprite, UISprite previousSprite, float bottomInset) {
+    public void apply(@NonNull Sprite sprite, Sprite previousSprite, float bottomInset) {
         if (scale != -1) {
             sprite.setScale(scale);
         }
         if (width != -1) {
-            sprite.setWidth(width);
+            Components.setWidth(sprite, width);
         }
         if (height != -1) {
-            sprite.setHeight(height);
+            Components.setHeight(sprite, height);
         }
 
         // The origin of the sprite that is using this class is in bottom left, but without its
@@ -52,14 +53,14 @@ public class SkinLayout {
         // different origins yet. To work around this, we need to flip the position in the Y axis.
         // TODO: When ExtendedSprite supports touch area properly, this should be changed to use bottom-left origin
         float x = xPosition;
-        float y = Config.getRES_HEIGHT() - sprite.getHeightScaled() - yPosition - bottomInset;
+        float y = Config.getRES_HEIGHT() - Components.getHeightScaled(sprite) - yPosition - bottomInset;
 
         if (Float.isNaN(x)) {
-            x = previousSprite != null ? previousSprite.getX() + previousSprite.getWidthScaled() : 0;
+            x = previousSprite != null ? Components.getX(previousSprite) + Components.getWidthScaled(previousSprite) : 0;
         }
 
         if (Float.isNaN(y)) {
-            y = Config.getRES_HEIGHT() - sprite.getHeightScaled() - bottomInset;
+            y = Config.getRES_HEIGHT() - Components.getHeightScaled(sprite) - bottomInset;
         }
 
         sprite.setPosition(x, y);

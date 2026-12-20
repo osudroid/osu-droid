@@ -150,7 +150,7 @@ These have no scene of their own, so everything after builds on them.
 - `BitmapTextureAtlas`, `TextureRegionFactory`, `QualityFileBitmapSource` and
   `QualityAssetBitmapSource` → `Textures.store(name).load(key, path)`, a store for the skin and one
   for the beatmap's files, so a skin change unloads the skin's store (`unloadAll()`) where upstream
-  unloads its atlases.
+  unloads its atlases. The two bitmap sources are then unused and join the excluded sources.
 - `TextureRegion` → Verktex's `Texture.Region`. Where a component keeps a texture across a skin
   reload, it holds a `storedTexture(key, store)` lookup instead, so it follows the new skin.
 - `ResourceManager.getTextureIfLoaded`, `loadCustomSkin` and the frame lists of animations keep

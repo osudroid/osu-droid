@@ -35,3 +35,10 @@ var Component.applyTheme: ((LegacyTheme) -> Unit)?
  */
 operator fun Color3.times(factor: Float): Color3 = scale(factor)
 
+
+/**
+ * Makes [accent] the accent color of the engine's theme, as a skin's `Theme.accentColor` did.
+ */
+fun setThemeAccent(accent: Color3) {
+    Verktex.theme = Theme(Theme.ColorPalette(accent))
+}

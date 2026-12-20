@@ -8,7 +8,7 @@ import com.osudroid.data.BeatmapInfo;
 import com.osudroid.utils.Execution;
 import com.osudroid.ui.SendingPanel;
 
-import org.anddev.andengine.util.Debug;
+import com.osudroid.utils.Debug;
 
 import java.util.concurrent.CancellationException;
 
