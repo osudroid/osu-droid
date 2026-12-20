@@ -72,7 +72,7 @@ object FollowPointConnection {
     }
 
     @JvmStatic
-    fun clearAll(scene: Scene) {
+    fun clearAll(scene: Container) {
         for (i in scene.childCount - 1 downTo 0) {
             val child = scene[i]
 
@@ -99,7 +99,7 @@ object FollowPointConnection {
     }
 
     @JvmStatic
-    fun addConnection(scene: Scene, start: HitObject, end: HitObject) {
+    fun addConnection(scene: Container, start: HitObject, end: HitObject) {
 
         // Reference: https://github.com/ppy/osu/blob/7bc8908ca9c026fed1d831eb6e58df7624a8d614/osu.Game.Rulesets.Osu/Objects/Drawables/Connections/FollowPointConnection.cs
 

@@ -305,7 +305,7 @@ public class ScoringScene {
 
         if (stat.isPerfect()) {
             final Sprite perfect = new Sprite(ResourceManager.getInstance().getTexture("ranking-perfect"));
-            perfect.setPosition(0, Components.getY(accuracy) + accuracy.getHeight() + 10);
+            perfect.setPosition(0, Components.getY(accuracy) + accuracy.getNumberHeight() + 10);
             scaledContainer.plusAssign(perfect);
         }
 

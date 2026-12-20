@@ -94,7 +94,7 @@ public class ScoreNumber extends Container {
         scene.minusAssign(this);
     }
 
-    public float getHeight() {
+    public float getNumberHeight() {
         return height;
     }
 }

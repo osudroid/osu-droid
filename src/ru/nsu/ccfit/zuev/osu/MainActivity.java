@@ -1155,7 +1155,7 @@ public class MainActivity extends AndroidGameHost {
             case Unlimited -> FrameSync.Unlimited;
         };
 
-        Settings.set(VerktexSettings.INSTANCE.getFrameSync(), frameSync.name());
+        Settings.set(VerktexSettings.FrameSync, frameSync.name());
     }
 
     private boolean checkPermissions() {

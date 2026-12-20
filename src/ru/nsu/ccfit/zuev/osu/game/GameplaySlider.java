@@ -328,7 +328,7 @@ public class GameplaySlider extends GameObject {
 
             scene.add(0, endArrow);
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, endArrow, initialModifierTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(endArrow, initialModifierTime, sequence -> sequence
                     .then(fadeInDelay)
                     .fadeIn(reverseArrowFadeIn));
         }
@@ -339,30 +339,30 @@ public class GameplaySlider extends GameObject {
             float fadeOutDuration = timePreempt * (float) ModHidden.FADE_OUT_DURATION_MULTIPLIER;
             float finalTailAlpha = (headFadeIn - fadeInDelay) / headFadeIn;
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, headCirclePiece, initialModifierTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(headCirclePiece, initialModifierTime, sequence -> sequence
                     .fadeIn(headFadeIn)
                     .then()
                     .fadeOut(fadeOutDuration));
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, tailCirclePiece, initialModifierTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(tailCirclePiece, initialModifierTime, sequence -> sequence
                     .then(fadeInDelay)
                     .fadeTo(finalTailAlpha, headFadeIn - fadeInDelay)
                     .then()
                     .fadeOut(fadeOutDuration));
         } else {
-            GameTransforms.beginAbsoluteSequence(GameTransforms, headCirclePiece, initialModifierTime,
+            GameTransforms.beginAbsoluteSequence(headCirclePiece, initialModifierTime,
                     sequence -> sequence.fadeIn(headFadeIn));
 
             float mehWindow = (float) hitWindow.getMehWindow() / 1000;
             float okWindow = (float) hitWindow.getOkWindow() / 1000;
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, headCirclePiece, hitTime + okWindow,
+            GameTransforms.beginAbsoluteSequence(headCirclePiece, hitTime + okWindow,
                     sequence -> sequence
                             .fadeOut(mehWindow - okWindow)
                             .after(e -> isSliderHeadLateMissFadePending = false));
             isSliderHeadLateMissFadePending = true;
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, tailCirclePiece, initialModifierTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(tailCirclePiece, initialModifierTime, sequence -> sequence
                     .then(fadeInDelay)
                     .fadeIn(headFadeIn));
         }
@@ -378,7 +378,7 @@ public class GameplaySlider extends GameObject {
                 easing = Easing.None;
             }
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, approachCircle, initialModifierTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(approachCircle, initialModifierTime, sequence -> sequence
                     .fadeTo(0.9f, Math.min(headFadeIn * 2, timePreempt))
                     .scaleTo(scale, timePreempt, easing)
                     .after(e -> e.setAlpha(0)));
@@ -433,9 +433,9 @@ public class GameplaySlider extends GameObject {
             applyDim(sliderBody);
         }
 
-        GameTransforms.beginAbsoluteSequence(GameTransforms, sliderBody, initialModifierTime, sequence -> {
+        GameTransforms.beginAbsoluteSequence(sliderBody, initialModifierTime, sequence -> {
             float fadeInDuration = (float) beatmapSlider.timeFadeIn / 1000;
-            sequence.fadeInFromZero(fadeInDuration);
+            sequence.fadeInFrom(0f, fadeInDuration);
 
             if (GameHelper.isHidden() && !GameHelper.getHidden().isOnlyFadeApproachCircles()) {
                 // New duration from completed fade in to end (before fading out)
@@ -536,7 +536,7 @@ public class GameplaySlider extends GameObject {
             if (isInRadius) {
                 TransformsKt.clearTransforms(followCircle);
 
-                GameTransforms.beginAbsoluteSequence(GameTransforms, followCircle, modifierStartTime, sequence -> {
+                GameTransforms.beginAbsoluteSequence(followCircle, modifierStartTime, sequence -> {
                     sequence.scaleTo(beatmapSlider.getScreenSpaceGameplayScale() * 0.8f, 0.2f, Easing.OutQuad)
                             .fadeOut(0.2f, Easing.InQuad);
                 });
@@ -550,7 +550,7 @@ public class GameplaySlider extends GameObject {
         if (GameHelper.getHidden() != null && !GameHelper.getHidden().isOnlyFadeApproachCircles()) {
             sliderBody.removeSelf();
         } else {
-            GameTransforms.beginAbsoluteSequence(GameTransforms, sliderBody, modifierStartTime, sequence -> {
+            GameTransforms.beginAbsoluteSequence(sliderBody, modifierStartTime, sequence -> {
                 // Short fade for snaking out sliders to allow for any body color to smoothly disappear.
                 sequence.fadeOut(headWasHit && shouldSnakeOut ? 0.04f : 0.24f)
                         .after(e -> Execution.updateThread(e::removeSelf));
@@ -1033,7 +1033,7 @@ public class GameplaySlider extends GameObject {
             scene.plusAssign(ball);
             scene.plusAssign(followCircle);
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, ball, (float) beatmapSlider.getEndTime() / 1000,
+            GameTransforms.beginAbsoluteSequence(ball, (float) beatmapSlider.getEndTime() / 1000,
                     sequence -> sequence.fadeOut().after(e -> Execution.updateThread(e::removeSelf)));
         }
 
@@ -1361,7 +1361,7 @@ public class GameplaySlider extends GameObject {
             listener.onSliderHit(id, isTracking ? 10 : -1, tmpPoint, false, bodyColor, GameObjectListener.SLIDER_TICK, isTracking);
             currentNestedObjectIndex++;
 
-            var tickSprite = (SliderTickSprite) tickContainer.getChild(currentTickSpriteIndex);
+            var tickSprite = (SliderTickSprite) tickContainer.get(currentTickSpriteIndex);
             tickSprite.onHit(isTracking);
 
             if (reverse && currentTickSpriteIndex > 0) {
@@ -1451,7 +1451,7 @@ public class GameplaySlider extends GameObject {
         float colorDim = 195f / 255f;
 
         piece.setColor(colorDim, colorDim, colorDim);
-        GameTransforms.beginAbsoluteSequence(GameTransforms, piece, hitTime - (float) HitWindow.MISS_WINDOW / 1000,
+        GameTransforms.beginAbsoluteSequence(piece, hitTime - (float) HitWindow.MISS_WINDOW / 1000,
                 sequence -> sequence.colorTo(1, 1, 1, 0.1f));
     }
 

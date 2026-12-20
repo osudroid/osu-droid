@@ -950,14 +950,14 @@ public class SongMenu implements MenuItemListener,
         float originalOD = beatmapInfo.getOverallDifficulty();
         float originalHP = beatmapInfo.getHpDrainRate();
 
-        beatmapDifficultyText.setColor(1, 1, 1);
-        beatmapLengthText.setColor(1, 1, 1);
+        beatmapDifficultyText.setTextColor(1, 1, 1);
+        beatmapLengthText.setTextColor(1, 1, 1);
 
         if (mods.contains(ModDifficultyAdjust.class)) {
             if (isPreciseMod) {
-                beatmapDifficultyText.setColor(1, 120 / 255f, 0);
+                beatmapDifficultyText.setTextColor(1, 120 / 255f, 0);
             } else {
-                beatmapDifficultyText.setColor(1, 180 / 255f, 0);
+                beatmapDifficultyText.setTextColor(1, 180 / 255f, 0);
             }
         } else if (
             (!Precision.almostEquals(originalCS, difficulty.gameplayCS) && originalCS < difficulty.gameplayCS) ||
@@ -966,9 +966,9 @@ public class SongMenu implements MenuItemListener,
             (!Precision.almostEquals(originalOD, difficulty.hp) && originalHP < difficulty.hp)
         ) {
             if (isPreciseMod) {
-                beatmapDifficultyText.setColor(214 / 255f, 45 / 255f, 45 / 255f);
+                beatmapDifficultyText.setTextColor(214 / 255f, 45 / 255f, 45 / 255f);
             } else {
-                beatmapDifficultyText.setColor(205 / 255f, 85 / 255f, 85 / 255f);
+                beatmapDifficultyText.setTextColor(205 / 255f, 85 / 255f, 85 / 255f);
             }
         } else if (
             (!Precision.almostEquals(originalCS, difficulty.gameplayCS) && originalCS > difficulty.gameplayCS) ||
@@ -977,18 +977,18 @@ public class SongMenu implements MenuItemListener,
             (!Precision.almostEquals(originalOD, difficulty.hp) && originalHP > difficulty.hp)
         ) {
             if (isPreciseMod) {
-                beatmapDifficultyText.setColor(158 / 255f, 108 / 255f, 65 / 255f);
+                beatmapDifficultyText.setTextColor(158 / 255f, 108 / 255f, 65 / 255f);
             } else {
-                beatmapDifficultyText.setColor(46 / 255f, 139 / 255f, 87 / 255f);
+                beatmapDifficultyText.setTextColor(46 / 255f, 139 / 255f, 87 / 255f);
             }
         } else if (isPreciseMod) {
-            beatmapDifficultyText.setColor(205 / 255f, 85 / 255f, 85 / 255f);
+            beatmapDifficultyText.setTextColor(205 / 255f, 85 / 255f, 85 / 255f);
         }
 
         if (totalSpeedMultiplier > 1) {
-            beatmapLengthText.setColor(205 / 255f, 85 / 255f, 85 / 255f);
+            beatmapLengthText.setTextColor(205 / 255f, 85 / 255f, 85 / 255f);
         } else if (totalSpeedMultiplier < 1) {
-            beatmapLengthText.setColor(46 / 255f, 139 / 255f, 87 / 255f);
+            beatmapLengthText.setTextColor(46 / 255f, 139 / 255f, 87 / 255f);
         }
 
         int minBpm = Math.round(beatmapInfo.getBpmMin() * totalSpeedMultiplier);
@@ -1802,7 +1802,7 @@ public class SongMenu implements MenuItemListener,
             text.setText(value);
         }
 
-        public void setColor(float red, float green, float blue) {
+        public void setTextColor(float red, float green, float blue) {
             ComponentExtensions.setColor(text, red, green, blue, 1f);
         }
 

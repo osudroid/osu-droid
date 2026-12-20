@@ -12,6 +12,7 @@ import android.util.Log;
 
 import com.acivev.VibratorManager;
 import com.osudroid.beatmaps.BeatmapCache;
+import com.osudroid.utils.Debug;
 import com.osudroid.utils.Execution;
 import com.reco1l.verktex.data.Anchor;
 import com.osudroid.ui.BannerManager;

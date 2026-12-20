@@ -129,7 +129,7 @@ public class GameplayModernSpinner extends GameplaySpinner {
     private void fadeIn(Sprite sprite) {
         float timePreempt = (float) beatmapSpinner.timePreempt / 1000;
 
-        GameTransforms.beginAbsoluteSequence(GameTransforms, sprite, hitTime - timePreempt,
+        GameTransforms.beginAbsoluteSequence(sprite, hitTime - timePreempt,
                 sequence -> sequence.fadeIn(timePreempt));
     }
 

@@ -142,7 +142,7 @@ public class GameplaySpinner extends GameObject {
             scene.add(0, approachCircle);
             approachCircle.setAlpha(0);
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, approachCircle, hitTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(approachCircle, hitTime, sequence -> sequence
                     .fadeTo(0.75f)
                     .fadeTo(1, duration)
                     .scaleTo(2)
@@ -158,20 +158,20 @@ public class GameplaySpinner extends GameObject {
 
         if (background.isVisible()) {
             background.setAlpha(0);
-            GameTransforms.beginAbsoluteSequence(GameTransforms, background, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+            GameTransforms.beginAbsoluteSequence(background, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
         }
 
         circle.setAlpha(0);
-        GameTransforms.beginAbsoluteSequence(GameTransforms, circle, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+        GameTransforms.beginAbsoluteSequence(circle, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
 
         metreY = Components.getY(background) - getBackgroundHeightScaled() / 2f;
         ComponentExtensions.setY(metre, Components.getY(background) + getBackgroundHeightScaled() / 2f);
 
         metre.setAlpha(0);
-        GameTransforms.beginAbsoluteSequence(GameTransforms, metre, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+        GameTransforms.beginAbsoluteSequence(metre, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
 
         spinText.setAlpha(0);
-        GameTransforms.beginAbsoluteSequence(GameTransforms, spinText, fadeInStartTime, sequence -> sequence
+        GameTransforms.beginAbsoluteSequence(spinText, fadeInStartTime, sequence -> sequence
                 .fadeIn(fadeDuration)
                 .then(timePreempt / 2)
                 .fadeOut(fadeDuration));

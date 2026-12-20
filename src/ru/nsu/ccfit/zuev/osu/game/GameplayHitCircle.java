@@ -111,7 +111,7 @@ public class GameplayHitCircle extends GameObject {
 
         boolean fadeOutCircle = GameHelper.isHidden() && !GameHelper.getHidden().isOnlyFadeApproachCircles();
 
-        GameTransforms.beginAbsoluteSequence(GameTransforms, circlePiece, initialModifierTime, sequence -> {
+        GameTransforms.beginAbsoluteSequence(circlePiece, initialModifierTime, sequence -> {
             sequence.fadeIn(fadeInDuration);
 
             if (fadeOutCircle) {
@@ -123,7 +123,7 @@ public class GameplayHitCircle extends GameObject {
         if (!fadeOutCircle && circlePiece.isVisible()) {
             float okWindow = (float) beatmapCircle.hitWindow.getOkWindow() / 1000;
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, circlePiece, hitTime + okWindow,
+            GameTransforms.beginAbsoluteSequence(circlePiece, hitTime + okWindow,
                     sequence -> sequence.fadeOut(mehWindow - okWindow));
         }
 
@@ -138,7 +138,7 @@ public class GameplayHitCircle extends GameObject {
                 easing = Easing.None;
             }
 
-            GameTransforms.beginAbsoluteSequence(GameTransforms, approachCircle, initialModifierTime, sequence -> sequence
+            GameTransforms.beginAbsoluteSequence(approachCircle, initialModifierTime, sequence -> sequence
                     .fadeTo(0.9f, Math.min(fadeInDuration * 2, timePreempt))
                     .scaleTo(scale, timePreempt, easing)
                     .after(e -> e.setAlpha(0)));
@@ -149,7 +149,7 @@ public class GameplayHitCircle extends GameObject {
             var colorDim = 195f / 255f;
 
             circlePiece.setColor(colorDim, colorDim, colorDim);
-            GameTransforms.beginAbsoluteSequence(GameTransforms, circlePiece, hitTime - (float) HitWindow.MISS_WINDOW / 1000,
+            GameTransforms.beginAbsoluteSequence(circlePiece, hitTime - (float) HitWindow.MISS_WINDOW / 1000,
                     sequence -> sequence.colorTo(1, 1, 1, 0.1f));
         }
 

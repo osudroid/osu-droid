@@ -45,7 +45,7 @@ public class DatabaseContext extends ContextWrapper {
         if (result.exists() == false && olddb.exists() == true) {
             try {
                 FilesKt.copyTo(olddb, result, true, 8192);
-            } catch (IOException e) {
+            } catch (Exception e) {
                 Debug.e(e);
             }
         }
@@ -54,7 +54,7 @@ public class DatabaseContext extends ContextWrapper {
         if (result.exists() == false && olddb2.exists() == true) {
             try {
                 FilesKt.copyTo(olddb2, result, true, 8192);
-            } catch (IOException e) {
+            } catch (Exception e) {
                 Debug.e(e);
             }
         }
@@ -63,7 +63,7 @@ public class DatabaseContext extends ContextWrapper {
         if (result.exists() == false && olddb3.exists() == true) {
             try {
                 FilesKt.copyTo(olddb3, result, true, 8192);
-            } catch (IOException e) {
+            } catch (Exception e) {
                 Debug.e(e);
             }
         }

@@ -19,7 +19,7 @@ import com.osudroid.game.FramedBeatmapClock;
 import com.osudroid.game.GameplayFrameStabilityClock;
 
 import com.acivev.VibratorManager;
-import com.edlplan.framework.easing.Easing;
+import com.reco1l.verktex.math.Easing;
 import com.edlplan.framework.math.FMath;
 import com.edlplan.osu.support.slider.SliderBody;
 import com.edlplan.framework.support.ProxySprite;
@@ -42,16 +42,37 @@ import com.osudroid.ui.v2.hud.elements.HUDLeaderboard;
 import com.osudroid.ui.v2.modmenu.ModIcon;
 import com.osudroid.ui.v2.modmenu.ModMenu;
 import com.osudroid.utils.Execution;
-import com.reco1l.andengine.Cameras;
-import com.reco1l.andengine.UIEngine;
-import com.reco1l.andengine.component.ComponentsKt;
-import com.reco1l.andengine.shape.PaintStyle;
-import com.reco1l.andengine.shape.UIBox;
-import com.reco1l.andengine.sprite.UIAnimatedSprite;
-import com.reco1l.andengine.sprite.UISprite;
-import com.reco1l.andengine.Anchor;
-import com.reco1l.andengine.sprite.UIVideoSprite;
-import com.reco1l.andengine.UIScene;
+import com.osudroid.ui.AreaTouch;
+import com.osudroid.ui.ComponentExtensions;
+import com.osudroid.ui.Components;
+import com.osudroid.ui.GameTransforms;
+import com.osudroid.ui.PositionTransforms;
+import com.osudroid.ui.SkinTextures;
+import com.osudroid.ui.TouchContainer;
+import com.reco1l.verktex.Verktex;
+import com.reco1l.verktex.data.Anchor;
+import com.reco1l.verktex.data.Background;
+import com.reco1l.verktex.data.Border;
+import com.reco1l.verktex.data.ClipMode;
+import com.reco1l.verktex.data.Color3;
+import com.reco1l.verktex.data.CornerRadius;
+import com.reco1l.verktex.data.DimensionKt;
+import com.reco1l.verktex.data.ScaleType;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.input.Input;
+import com.reco1l.verktex.input.InputEvent;
+import com.reco1l.verktex.input.PointerEvent;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.time.Stopwatch;
+import com.reco1l.verktex.ui.AnimatedSprite;
+import com.reco1l.verktex.ui.Component;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.TransformsKt;
+import com.reco1l.verktex.ui.Video;
+import com.reco1l.verktex.ui.container.Container;
+import com.reco1l.verktex.ui.shape.Box;
+import com.reco1l.verktex.ui.text.Text;
 import com.osudroid.resources.R;
 import com.osudroid.ui.v2.game.FollowPointConnection;
 import com.osudroid.ui.v2.hud.GameplayHUD;
@@ -90,26 +111,7 @@ import com.osudroid.math.Interpolation;
 import com.osudroid.mods.*;
 import com.osudroid.utils.ModHashMap;
 import com.osudroid.utils.ModUtils;
-import com.rian.andengine.timing.Stopwatch;
 
-import org.anddev.andengine.engine.camera.Camera;
-import org.anddev.andengine.engine.camera.SmoothCamera;
-import org.anddev.andengine.engine.handler.IUpdateHandler;
-import org.anddev.andengine.engine.options.TouchOptions;
-import org.anddev.andengine.engine.options.WakeLockOptions;
-import org.anddev.andengine.entity.IEntity;
-import org.anddev.andengine.entity.modifier.LoopEntityModifier;
-import org.anddev.andengine.entity.modifier.MoveXModifier;
-import org.anddev.andengine.entity.primitive.Rectangle;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.scene.Scene.IOnSceneTouchListener;
-import org.anddev.andengine.entity.scene.background.ColorBackground;
-import org.anddev.andengine.entity.scene.background.EntityBackground;
-import org.anddev.andengine.entity.shape.Shape;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.entity.text.ChangeableText;
-import org.anddev.andengine.input.touch.TouchEvent;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
 import com.osudroid.utils.Debug;
 
 import java.io.File;
@@ -147,17 +149,16 @@ import ru.nsu.ccfit.zuev.osu.scoring.TouchType;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 import ru.nsu.ccfit.zuev.skins.BeatmapSkinManager;
 
-public class GameScene implements GameObjectListener, IOnSceneTouchListener {
+public class GameScene implements GameObjectListener {
     public static final int CursorCount = 10;
     private final int maximumActiveCursorCount = 3;
-    private final UIEngine engine;
     private Cursor[] cursors = new Cursor[CursorCount];
     public String audioFilePath = null;
     private GameUIScene scene;
-    private UIScene bgScene, mgScene, fgScene;
+    private Container bgScene, mgScene, fgScene;
     private Scene oldScene;
-    private UIBox sceneBorder;
-    private Shape beatmapBackground;
+    private Container sceneBorder;
+    private Component beatmapBackground;
     private Beatmap parsedBeatmap;
     private DroidPlayableBeatmap playableBeatmap;
     private BeatmapInfo lastBeatmapInfo;
@@ -191,7 +192,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     private int totalLength = Integer.MAX_VALUE;
     private boolean paused;
     private PauseMenu pauseMenu;
-    private UISprite skipBtn;
+    private Sprite skipBtn;
     private float skipTime;
     private double distToNextObject;
     private CursorEntity[] cursorSprites;
@@ -201,14 +202,14 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     private Replay replay;
     private boolean replaying;
     private String replayFilePath;
-    private Rectangle dimRectangle = null;
+    private Box dimRectangle = null;
     private ComboBurst comboBurst;
     private int failcount = 0;
     private Color4 sliderBorderColor;
     private SliderPath[] sliderPaths = null;
     private SliderBody.RenderPathCache[] sliderRenderPaths = null;
     private int sliderIndex = 0;
-    private UISprite unrankedSprite;
+    private Sprite unrankedSprite;
     private final ArrayList<ModIcon> modIcons = new ArrayList<>();
     private final ArrayList<IModApplicableToTrackRate> rateAdjustingMods = new ArrayList<>();
 
@@ -310,7 +311,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     private boolean videoEnabled;
 
     /**The video sprite*/
-    private UIVideoSprite video;
+    private Video video;
 
     /**Video offset aka video start time in seconds*/
     private float videoOffset;
@@ -340,16 +341,29 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     private ScoreBoardItem lastScoreSent = null;
 
 
-    public GameScene(final UIEngine engine) {
-        this.engine = engine;
+    public GameScene() {
         gameplayClock = new GameplayFrameStabilityClock(new FramedBeatmapClock(true, true));
+        createScenes();
+    }
+
+    /**
+     * Makes the gameplay scene and its layers, back to front: the background layer, the hit objects' and the
+     * foreground's, in the playfield the playfield size settings scale (as the old engine's camera zoom did).
+     */
+    private void createScenes() {
         scene = new GameUIScene();
-        bgScene = new UIScene();
-        fgScene = new UIScene();
-        mgScene = new UIScene();
-        scene.attachChild(bgScene);
-        scene.attachChild(mgScene);
-        scene.attachChild(fgScene);
+        bgScene = createLayer();
+        mgScene = createLayer();
+        fgScene = createLayer();
+        scene.playfield.plusAssign(bgScene);
+        scene.playfield.plusAssign(mgScene);
+        scene.playfield.plusAssign(fgScene);
+    }
+
+    private static Container createLayer() {
+        var layer = new Container();
+        layer.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
+        return layer;
     }
 
     public void setScoringScene(final ScoringScene sc) {
@@ -362,12 +376,12 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
     private void loadBackground() {
         if (dimRectangle != null) {
-            dimRectangle.detachSelf();
+            dimRectangle.removeSelf();
             dimRectangle = null;
         }
 
         if (sceneBorder != null) {
-            sceneBorder.detachSelf();
+            sceneBorder.removeSelf();
             sceneBorder = null;
         }
 
@@ -380,22 +394,26 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             return;
         }
 
-        TextureRegion textureRegion = Config.isSafeBeatmapBg() || playableBeatmap.getEvents().backgroundFilename == null
+        Texture.Region textureRegion = Config.isSafeBeatmapBg() || playableBeatmap.getEvents().backgroundFilename == null
                 ? ResourceManager.getInstance().getTexture("menu-background")
                 : ResourceManager.getInstance().getTextureIfLoaded("::background");
 
         if (textureRegion == null) {
-            Rectangle rectangle = new Rectangle(0f, 0f, Config.getRES_WIDTH(), Config.getRES_HEIGHT());
+            Box rectangle = new Box();
+            rectangle.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
 
             Color4 backgroundColor = playableBeatmap.getEvents().getBackgroundColor();
             if (backgroundColor == null) {
                 backgroundColor = new Color4(0, 0, 0);
             }
-            ComponentsKt.setColor4(rectangle, backgroundColor);
+            Components.setColor4(rectangle, backgroundColor);
 
             beatmapBackground = rectangle;
         } else {
-            beatmapBackground = new Sprite(0, 0, textureRegion.getWidth(), textureRegion.getHeight(), textureRegion);
+            var sprite = new Sprite(textureRegion);
+            sprite.setScaleType(ScaleType.Stretch);
+            sprite.setSize(textureRegion.getDisplayWidth(), textureRegion.getDisplayHeight());
+            beatmapBackground = sprite;
         }
     }
 
@@ -424,7 +442,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             this.storyboardSprite = null;
 
             if (storyboardSprite != null) {
-                storyboardSprite.detachSelf();
+                storyboardSprite.removeSelf();
             } else {
                 storyboardSprite = new StoryboardSprite(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
                 ensureActive(scope.getCoroutineContext());
@@ -434,7 +452,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             this.storyboardOverlayProxy = null;
 
             if (storyboardOverlayProxy != null) {
-                storyboardOverlayProxy.detachSelf();
+                storyboardOverlayProxy.removeSelf();
             } else {
                 storyboardSprite.setOverlayDrawProxy(storyboardOverlayProxy = new ProxySprite(Config.getRES_WIDTH(), Config.getRES_HEIGHT()));
                 ensureActive(scope.getCoroutineContext());
@@ -463,8 +481,8 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
     private void releaseStoryboard() {
         if (storyboardSprite != null) {
-            storyboardSprite.detachSelf();
-            storyboardOverlayProxy.detachSelf();
+            storyboardSprite.removeSelf();
+            storyboardOverlayProxy.removeSelf();
             storyboardSprite.releaseStoryboard();
             storyboardOverlayProxy.setDrawProxy(null);
             storyboardSprite = null;
@@ -508,7 +526,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
         videoLoadingJob = Execution.async(scope -> {
             try {
-                var video = new UIVideoSprite(beatmapInfo.getAbsoluteSetDirectory() + "/" + videoFilename, engine);
+                var video = new Video(beatmapInfo.getAbsoluteSetDirectory() + "/" + videoFilename);
                 video.setAlpha(0f);
 
                 ensureActive(scope.getCoroutineContext());
@@ -518,7 +536,10 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                 // applyBackground is called from the onReady callback once ExoPlayer reports the video dimensions via
                 // onVideoSizeChanged, rather than blocking here.
                 // If dimensions are already known (fast local file), the callback fires immediately.
-                video.setOnReady(() -> Execution.updateThread(this::applyBackground));
+                video.setOnReady(() -> {
+                    applyBackground();
+                    return Unit.INSTANCE;
+                });
             } catch (Exception e) {
                 video = null;
                 Log.e("GameScene", "Error while loading video background.", e);
@@ -546,7 +567,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     private void applyBackground() {
         // Guard: video sprite exists but dimensions not yet reported by ExoPlayer.
         // onVideoSizeChanged will trigger another applyBackground call when they arrive.
-        if (video != null && (video.getWidth() == 0 || video.getHeight() == 0)) {
+        if (video != null && (video.getVideoWidth() == 0 || video.getVideoHeight() == 0)) {
             return;
         }
 
@@ -563,33 +584,28 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         var sceneBorder = this.sceneBorder;
 
         if (sceneBorder == null && Config.isDisplayPlayfieldBorder() && playfieldSize < 1f) {
-            sceneBorder = new UIBox() {
-                {
-                    setAnchor(Anchor.Center);
-                    setOrigin(Anchor.Center);
-                    setPaintStyle(PaintStyle.Outline);
-                    setLineWidth(5f);
-                    setColor(1f, 1f, 1f);
-                    setAlpha(Interpolation.linear(0.2f, 0.8f, brightness));
-                    setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
-                }
-            };
+            sceneBorder = new Container();
+            sceneBorder.setBorder(new Border(DimensionKt.getPx(5f), new Color3(1f, 1f, 1f)));
+            sceneBorder.setAlpha(Interpolation.linear(0.2f, 0.8f, brightness));
+            sceneBorder.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
 
-            scene.attachChild(sceneBorder, 0);
+            scene.playfield.add(0, sceneBorder);
             this.sceneBorder = sceneBorder;
         }
 
-        var background = videoEnabled && video != null ? video : beatmapBackground;
+        Component background = videoEnabled && video != null ? video : beatmapBackground;
 
         if (dimRectangle != null) {
-            dimRectangle.detachSelf();
+            dimRectangle.removeSelf();
         } else {
-            dimRectangle = new Rectangle(0f, 0f, 0f, 0f);
+            dimRectangle = new Box();
         }
 
-        dimRectangle.setSize(background.getWidth(), background.getHeight());
-        dimRectangle.setColor(0f, 0f, 0f, 1f - brightness);
-        background.attachChild(dimRectangle);
+        float backgroundWidth = Components.getWidth(background);
+        float backgroundHeight = Components.getHeight(background);
+
+        dimRectangle.setSize(backgroundWidth, backgroundHeight);
+        ComponentExtensions.setColor(dimRectangle, 0f, 0f, 0f, 1f - brightness);
 
         if (breakAnimator != null) {
             breakAnimator.setDimBrightness(brightness);
@@ -597,33 +613,46 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         }
 
         var factor = Config.isKeepBackgroundAspectRatio()
-                ? Config.getRES_HEIGHT() / background.getHeight()
-                : Config.getRES_WIDTH() / background.getWidth();
+                ? Config.getRES_HEIGHT() / backgroundHeight
+                : Config.getRES_WIDTH() / backgroundWidth;
 
-        background.setScale(factor);
-        background.setPosition((Config.getRES_WIDTH() - background.getWidth()) / 2f, (Config.getRES_HEIGHT() - background.getHeight()) / 2f);
-        scene.setBackground(new EntityBackground(background));
+        // The old engine's entity background: the background with its dim on it, scaled around its center and
+        // centered, drawn under the scene.
+        background.removeSelf();
+        background.setPosition(0, 0);
+
+        var dimmedBackground = new Container();
+        dimmedBackground.setSize(backgroundWidth, backgroundHeight);
+        dimmedBackground.setScaleOrigin(Anchor.Center);
+        dimmedBackground.setScale(factor);
+        dimmedBackground.setPosition((Config.getRES_WIDTH() - backgroundWidth) / 2f, (Config.getRES_HEIGHT() - backgroundHeight) / 2f);
+        dimmedBackground.plusAssign(background);
+        dimmedBackground.plusAssign(dimRectangle);
+
+        var backgroundRoot = new Container();
+        backgroundRoot.plusAssign(dimmedBackground);
+        scene.setBackground(new Background.Component(backgroundRoot));
 
         if (storyboardSprite != null) {
             if (isStoryboardEnabled) {
                 storyboardSprite.setTransparentBackground(videoEnabled && video != null);
                 storyboardSprite.setBrightness(brightness);
 
-                if (!storyboardSprite.hasParent()) {
-                    scene.attachChild(storyboardSprite, 0);
+                if (storyboardSprite.getParent() == null) {
+                    scene.playfield.add(0, storyboardSprite);
                 }
             } else {
-                storyboardSprite.detachSelf();
+                storyboardSprite.removeSelf();
             }
         }
 
         if (storyboardOverlayProxy != null) {
             if (isStoryboardEnabled) {
-                if (!storyboardOverlayProxy.hasParent()) {
-                    scene.attachChild(storyboardOverlayProxy, scene.getChildIndex(fgScene));
+                if (storyboardOverlayProxy.getParent() == null) {
+                    scene.playfield.add(scene.indexInPlayfield(fgScene), storyboardOverlayProxy);
                 }
             } else {
-                storyboardOverlayProxy.detachSelf();
+                storyboardOverlayProxy.removeSelf();
             }
         }
     }
@@ -1026,18 +1055,9 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         // The mod menu may still be calculating, for example when a multiplayer match starts while it is open.
         ModMenu.INSTANCE.cancelCalculationJob();
 
-        scene = new GameUIScene();
-        bgScene = new UIScene();
-        mgScene = new UIScene();
-        mgScene.setClipToBounds(true);
-        fgScene = new UIScene();
-        scene.attachChild(bgScene);
-        scene.attachChild(mgScene);
-        scene.attachChild(fgScene);
-        scene.setBackground(new ColorBackground(0, 0, 0));
-        bgScene.setBackgroundEnabled(false);
-        mgScene.setBackgroundEnabled(false);
-        fgScene.setBackgroundEnabled(false);
+        createScenes();
+        mgScene.setClipping(ClipMode.Bounds);
+        scene.setBackground(new Background.Color(new Color3(0, 0, 0).alpha(1f)));
         failcount = 0;
         mainCursorId = -1;
         gameplayClock.changeSource(null);
@@ -1146,7 +1166,6 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     }
 
     private void prepareScene() {
-        scene.setOnSceneTouchListener(this);
         var playableBeatmap = this.playableBeatmap;
 
         if (playableBeatmap == null) {
@@ -1220,7 +1239,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                 Constants.MAP_ACTUAL_WIDTH / (float) Constants.MAP_WIDTH
             );
 
-            fgScene.attachChild(replayAnalysisOverlay);
+            fgScene.plusAssign(replayAnalysisOverlay);
         } else {
             replayAnalysisOverlay = null;
         }
@@ -1268,7 +1287,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             icon.setSize(68, 66);
             icon.setScale(1.2f);
 
-            fgScene.attachChild(icon);
+            fgScene.plusAssign(icon);
             modIcons.add(icon);
 
             position.x -= 25f;
@@ -1276,22 +1295,21 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
         boolean hasUnrankedMod = SmartIterator.wrap(lastMods.values().iterator()).applyFilter(m -> !m.isRanked()).hasNext();
         if (hasUnrankedMod || Config.isRemoveSliderLock()) {
-            unrankedSprite = new UISprite(ResourceManager.getInstance().getTexture("play-unranked"));
-            unrankedSprite.setAnchor(Anchor.TopCenter);
+            unrankedSprite = new Sprite(ResourceManager.getInstance().getTexture("play-unranked"));
             unrankedSprite.setOrigin(Anchor.Center);
-            unrankedSprite.setPosition(0, 80);
-            fgScene.attachChild(unrankedSprite);
+            unrankedSprite.setPosition(Config.getRES_WIDTH() / 2f, 80);
+            fgScene.plusAssign(unrankedSprite);
         }
 
         if (GameHelper.isFlashlight()) {
             flashlightSprite = new FlashLightEntity(GameHelper.getFlashlight());
-            fgScene.attachChild(flashlightSprite, 0);
+            fgScene.add(0, flashlightSprite);
         }
 
         // HUD should be to the last so we ensure everything is initialized and ready to be used by
         // the HUD elements in their constructors.
         if (hud != null) {
-            hud.detachSelf();
+            hud.removeSelf();
         }
 
         hud = new GameplayHUD();
@@ -1305,10 +1323,10 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
             for (final var area : DatabaseManager.getBlockAreaTable().getAll()) {
                 // Attach the block area to the HUD so that it does not get scaled with the playfield.
-                var areaBox = new UIBox() {
+                var areaBox = new TouchContainer() {
                     {
-                        setCornerRadius(2f);
-                        setColor(30f / 255f, 30f / 255f, 41f / 255f);
+                        setRadius(new CornerRadius(DimensionKt.getPx(2f)));
+                        setBackground(new Background.Color(new Color3(30f / 255f, 30f / 255f, 41f / 255f).alpha(1f)));
                         setAlpha(0.15f);
 
                         setPosition(
@@ -1323,9 +1341,9 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     }
 
                     @Override
-                    public boolean onAreaTouched(TouchEvent event, float localX, float localY) {
-                        if (event.isActionDown()) {
-                            int id = event.getPointerID();
+                    public boolean onAreaTouched(PointerEvent event, float localX, float localY) {
+                        if (AreaTouch.isActionDown(event)) {
+                            int id = event.getPointerId();
 
                             if (id >= 0 && id < getCursorsCount()) {
                                 cursors[id].mouseBlocked = true;
@@ -1336,7 +1354,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     }
                 };
 
-                hud.attachChild(areaBox);
+                hud.plusAssign(areaBox);
             }
         }
 
@@ -1347,11 +1365,11 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         if (skipTime > 1) {
             float paddingBottom = Multiplayer.isConnected() ? Multiplayer.roomScene.getChat().getButtonHeight() : 0f;
 
-            skipBtn = new UIAnimatedSprite("play-skip", true, OsuSkin.get().getAnimationFramerate());
+            skipBtn = new AnimatedSprite(SkinTextures.skinFrames("play-skip", true), OsuSkin.get().getAnimationFramerate());
             skipBtn.setOrigin(Anchor.BottomRight);
             skipBtn.setPosition(Config.getRES_WIDTH(), Config.getRES_HEIGHT() - paddingBottom);
             skipBtn.setAlpha(0.7f);
-            hud.attachChild(skipBtn);
+            hud.plusAssign(skipBtn);
         }
 
         String playname = Config.getOnlineUsername();
@@ -1360,12 +1378,20 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             playname = replaying ? GlobalManager.getInstance().getScoring().getReplayStat().getPlayerName() : "osu!";
 
             if (!Config.isHideReplayMarquee()) {
-                var replayText = new ChangeableText(0, 0, ResourceManager.getInstance().getFont("font"), "", 1000);
-                replayText.setText("Watching " + playname + " play " + lastBeatmapInfo.getArtistText() + " - " + lastBeatmapInfo.getTitleText() + " [" + lastBeatmapInfo.getVersion() + "]");
-                replayText.registerEntityModifier(new LoopEntityModifier(new MoveXModifier(40f, Config.getRES_WIDTH() + 5, -replayText.getWidth() - 5)));
+                var replayText = ResourceManager.getInstance().getFont("font").createText(
+                    "Watching " + playname + " play " + lastBeatmapInfo.getArtistText() + " - " + lastBeatmapInfo.getTitleText() + " [" + lastBeatmapInfo.getVersion() + "]"
+                );
+                ComponentExtensions.measureNow(replayText);
                 replayText.setPosition(0, 140);
                 replayText.setAlpha(0.7f);
-                hud.attachChild(replayText, 0);
+
+                // A marquee crossing the screen every 40 seconds.
+                final float replayTextWidth = Components.getWidth(replayText);
+                GameTransforms.beginSequence(replayText, sequence -> sequence
+                        .animate(PositionTransforms.getPositionXProperty(replayText), -replayTextWidth - 5, 40f, Easing.None)
+                        .from(Config.getRES_WIDTH() + 5)
+                        .loop(Integer.MAX_VALUE, 40f));
+                hud.add(0, replayText);
             }
         } else if (Multiplayer.room != null && Multiplayer.room.isTeamVersus()) {
             //noinspection DataFlowIssue
@@ -1376,7 +1402,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         breakAnimator = new BreakAnimator(fgScene, stat, hud);
 
         if (!startedFromHUDEditor && (GameHelper.isAutoplay() || replaying)) {
-            hud.attachChild(replaySettingsPanel = new ReplaySettingsPanel(replaying));
+            hud.plusAssign(replaySettingsPanel = new ReplaySettingsPanel(replaying));
 
             var seekControl = replaySettingsPanel.getPlaybackControl().getSeekControl();
 
@@ -1507,29 +1533,20 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         }
 
         if (!isHUDEditorMode && !Config.isShowScoreboard()) {
-            hud.detachChild(e -> e instanceof HUDLeaderboard);
+            for (int i = hud.getChildCount() - 1; i >= 0; i--) {
+                if (hud.get(i) instanceof HUDLeaderboard leaderboard) {
+                    leaderboard.removeSelf();
+                }
+            }
         }
 
         if (!isHUDEditorMode && !replaying && !GameHelper.isAutoplay() && !GameHelper.isAutopilot()) {
-            // Enable historical event processing for more frequent ACTION_MOVE reports depending on user configuration.
-            var touchOptions = new TouchOptions();
-            touchOptions.setRunOnUpdateThread(true);
-            touchOptions.setProcessHistoricalEvents(Config.isHighPrecisionInput());
-            touchOptions.setUseRawPointer(Config.isHighPrecisionInput());
-            // Gameplay only needs each touch event's time, which is carried without retaining a MotionEvent copy.
-            touchOptions.setRetainMotionEvent(false);
-
-            var touchController = engine.getTouchController();
-            touchController.applyTouchOptions(touchOptions);
-            touchController.resetRawPointers();
+            // Dispatch the moves between frames for more frequent move reports depending on user configuration.
+            Input.setDispatchHistoricalMoves(Config.isHighPrecisionInput());
         }
 
-        // Disable screen dimming
-        engine.getEngineOptions().setWakeLockOptions(WakeLockOptions.SCREEN_BRIGHT);
-        GlobalManager.getInstance().getMainActivity().reapplyWakeLock();
-
         Scenes.setScene(scene);
-        engine.getOverlay().attachChild(hud, 0);
+        Verktex.addOverlay(hud);
 
         if (isHUDEditorMode) {
             ToastLogger.showText(R.string.hudEditor_back_for_menu, false);
@@ -1621,7 +1638,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             );
         }
 
-        if (storyboardSprite != null && storyboardSprite.hasParent()) {
+        if (storyboardSprite != null && storyboardSprite.getParent() != null) {
             storyboardSprite.updateTime(mSecPassed);
         }
 
@@ -1652,14 +1669,14 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     event.position.set(movement.getX(), movement.getY());
 
                     if (movement.getTouchType() == TouchType.DOWN) {
-                        event.action = TouchEvent.ACTION_DOWN;
+                        event.action = PointerEvent.Action.Down;
                         replay.lastMoveIndex[i] = -1;
                         hud.onGameplayTouchDown(movement.getTime() / 1000f);
                     } else if (movement.getTouchType() == TouchType.MOVE) {
-                        event.action = TouchEvent.ACTION_MOVE;
+                        event.action = PointerEvent.Action.Move;
                         replay.lastMoveIndex[i] = cIndex;
                     } else {
-                        event.action = TouchEvent.ACTION_UP;
+                        event.action = PointerEvent.Action.Up;
                     }
                     cursors[i].addEvent(event);
                     replay.cursorIndex[i]++;
@@ -1687,7 +1704,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     event.systemTime = (long) mSecPassed;
                     event.trackTime = (long) mSecPassed;
                     event.offset = 0;
-                    event.action = TouchEvent.ACTION_MOVE;
+                    event.action = PointerEvent.Action.Move;
                     event.position.set(
                         lastMovement.getX() * t + movement.getX() * (1 - t),
                         lastMovement.getY() * t + movement.getY() * (1 - t)
@@ -1912,7 +1929,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             ++objectIndex;
 
             if (unrankedSprite != null) {
-                unrankedSprite.beginAbsoluteSequence(1.5f, sequence -> sequence
+                GameTransforms.beginAbsoluteSequence(unrankedSprite, 1.5f, sequence -> sequence
                         .scaleTo(1.5f, 0.5f)
                         .fadeOut(0.5f));
 
@@ -2035,7 +2052,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                 return;
             }
 
-            scene = new GameUIScene();
+            createScenes();
             BeatmapSkinManager.setSkinEnabled(false);
             GameObjectPool.getInstance().purge();
             timingControlPoints = null;
@@ -2097,18 +2114,8 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             // Resume difficulty calculation.
             DifficultyCalculationManager.calculateDifficulties();
 
-            // Disable historical event processing for more efficient ACTION_MOVE reports. Frequent reports are not
-            // relevant outside gameplay.
-            var touchOptions = new TouchOptions();
-            touchOptions.setRunOnUpdateThread(true);
-            touchOptions.setProcessHistoricalEvents(false);
-            touchOptions.setUseRawPointer(false);
-            touchOptions.setRetainMotionEvent(true);
-            engine.getTouchController().applyTouchOptions(touchOptions);
-
-            // Enable screen dimming
-            engine.getEngineOptions().setWakeLockOptions(WakeLockOptions.SCREEN_DIM);
-            GlobalManager.getInstance().getMainActivity().reapplyWakeLock();
+            // Stop dispatching the moves between frames, frequent reports are not relevant outside gameplay.
+            Input.setDispatchHistoricalMoves(false);
 
             if (video != null) {
                 video.release();
@@ -2126,7 +2133,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             if (Multiplayer.isConnected()) {
                 Multiplayer.roomScene.getChat().hide();
             }
-            skipBtn.detachSelf();
+            skipBtn.removeSelf();
             skipBtn = null;
         } else if (skipBtn != null) {
             for (int i = 0; i < cursors.length; ++i) {
@@ -2146,7 +2153,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                         return;
                     }
                     if (skipBtn != null) {
-                        skipBtn.detachSelf();
+                        skipBtn.removeSelf();
                         skipBtn = null;
                     }
                     skip();
@@ -2230,7 +2237,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             }
 
             if (skipBtn != null) {
-                skipBtn.detachSelf();
+                skipBtn.removeSelf();
                 skipBtn = null;
             }
         });
@@ -2247,7 +2254,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             expiredObjects.clear();
         }
         if (hud != null) {
-            hud.detachSelf();
+            hud.removeSelf();
         }
         breakPeriods = null;
         replaySettingsPanel = null;
@@ -2307,32 +2314,19 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     }
 
     public void quit() {
-        // Disable historical event processing for more efficient ACTION_MOVE reports, since frequent reports are
-        // not that relevant outside gameplay.
-        var touchOptions = new TouchOptions();
-        touchOptions.setRunOnUpdateThread(true);
-        touchOptions.setProcessHistoricalEvents(false);
-        touchOptions.setUseRawPointer(false);
-        touchOptions.setRetainMotionEvent(true);
-
-        var touchController = engine.getTouchController();
-        touchController.applyTouchOptions(touchOptions);
-        touchController.resetRawPointers();
-
-        // Enable screen dimming
-        engine.getEngineOptions().setWakeLockOptions(WakeLockOptions.SCREEN_DIM);
-        GlobalManager.getInstance().getMainActivity().reapplyWakeLock();
+        // Stop dispatching the moves between frames, frequent reports are not that relevant outside gameplay.
+        Input.setDispatchHistoricalMoves(false);
 
         releaseStoryboard();
 
         if (sceneBorder != null) {
-            sceneBorder.detachSelf();
+            sceneBorder.removeSelf();
             sceneBorder = null;
         }
 
         onExit();
         resetPlayfieldSizeScale();
-        scene = new GameUIScene();
+        createScenes();
 
         if (Multiplayer.isMultiplayer) {
             leaveMultiplayerRound();
@@ -2756,9 +2750,12 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         return cursors[index];
     }
 
-    public boolean onSceneTouchEvent(final Scene pScene, final TouchEvent event) {
+    /**
+     * Gameplay's touches: the presses no component took, as the old engine's scene touch listener got them.
+     */
+    private boolean onSceneTouchEvent(final PointerEvent event) {
         float offset = previousFrameTime > 0
-                ? (event.getEventTime() - previousFrameTime) * GameHelper.getSpeedMultiplier()
+                ? (event.getTime() - previousFrameTime) * GameHelper.getSpeedMultiplier()
                 : 0;
         int eventTime = Math.round(gameplayClock.getTime() * 1000 + offset);
 
@@ -2766,14 +2763,15 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             return false;
         }
 
-        var id = event.getPointerID();
+        var id = event.getPointerId();
         if (id < 0 || id >= getCursorsCount()) {
             return false;
         }
 
         var cursor = cursors[id];
+        var action = event.getAction();
 
-        if (event.isActionDown()) {
+        if (action == PointerEvent.Action.Down) {
             if (cursor.mouseBlocked) {
                 cursor.mouseBlocked = false;
                 return true;
@@ -2800,7 +2798,9 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                 ? cursorSprites[id]
                 : null;
 
-        var cursorEvent = CursorEvent.obtain(event);
+        // The position in the playfield, which the playfield size settings scale.
+        var position = scene.playfield.toLocalSpaceFromScene(event.getX(), event.getY());
+        var cursorEvent = CursorEvent.obtain(event, position.getX(), position.getY());
 
         cursorEvent.trackTime = gameplayClock.getTime() * 1000;
         cursorEvent.offset = offset;
@@ -2809,7 +2809,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             sprite.setPosition(cursorEvent.position.x, cursorEvent.position.y);
         }
 
-        if (event.isActionDown()) {
+        if (action == PointerEvent.Action.Down) {
 
             if (sprite != null) {
                 sprite.setShowing(true);
@@ -2824,7 +2824,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             if (replay != null) {
                 replay.addPress(eventTime, cursorEvent.trackPosition, id);
             }
-        } else if (cursor.isMouseDown() && event.isActionMove()) {
+        } else if (cursor.isMouseDown() && action == PointerEvent.Action.Move) {
 
             if (sprite != null) {
                 sprite.setShowing(true);
@@ -2836,7 +2836,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                 replay.addMove(eventTime, cursorEvent.trackPosition, id);
             }
 
-        } else if (cursor.isMouseDown() && event.isActionUp()) {
+        } else if (cursor.isMouseDown() && action == PointerEvent.Action.Up) {
 
             if (sprite != null) {
                 sprite.setShowing(false);
@@ -2848,7 +2848,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                 replay.addUp(eventTime, id);
             }
 
-        } else if (event.isActionCancel() || event.isActionOutside()) {
+        } else if (action == PointerEvent.Action.Cancel) {
             removeAllCursors();
         } else {
             return false;
@@ -2871,7 +2871,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
                 upEvent.systemTime = currentTime;
                 upEvent.trackTime = time;
-                upEvent.action = TouchEvent.ACTION_UP;
+                upEvent.action = PointerEvent.Action.Up;
 
                 cursor.addEvent(upEvent);
 
@@ -2980,30 +2980,31 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         float initialFrequency = songService.getFrequency();
 
         // Locally saving the scenes references to avoid unexpected behavior when the scene is changed.
-        UIScene scene = this.scene;
-        UIScene mgScene = this.mgScene;
-        UIScene bgScene = this.bgScene;
+        GameUIScene scene = this.scene;
+        Container mgScene = this.mgScene;
+        Container bgScene = this.bgScene;
 
         // Wind down animation for failing based on osu!stable behavior.
-        engine.registerUpdateHandler(new IUpdateHandler() {
+        scene.windDown = new GameUIScene.EngineUpdate() {
             private float elapsedTime;
 
-            private void applyEffectToScene(Scene scene) {
+            private void applyEffectToScene(Container scene) {
                 if (scene.getAlpha() > 0) {
                     scene.setAlpha(Math.max(0, scene.getAlpha() - 0.007f));
                 }
 
                 for (int i = 0; i < scene.getChildCount(); i++) {
-                    IEntity entity = scene.getChild(i);
+                    Component entity = scene.get(i);
+                    float entityY = Components.getY(entity);
 
-                    entity.setPosition(entity.getX(), entity.getY() < 0f ? entity.getY() * 0.6f : entity.getY() * 1.01f);
+                    entity.setPosition(Components.getX(entity), entityY < 0f ? entityY * 0.6f : entityY * 1.01f);
 
-                    if (entity.getRotation() == 0) {
-                        entity.setRotation(entity.getRotation() + (float) Random.Default.nextDouble(-0.02, 0.02) * 180 / FMath.Pi);
-                    } else if (entity.getRotation() > 0) {
-                        entity.setRotation(entity.getRotation() + 0.01f * 180 / FMath.Pi);
+                    if (entity.getRotationZ() == 0) {
+                        entity.setRotationZ(entity.getRotationZ() + (float) Random.Default.nextDouble(-0.02, 0.02) * 180 / FMath.Pi);
+                    } else if (entity.getRotationZ() > 0) {
+                        entity.setRotationZ(entity.getRotationZ() + 0.01f * 180 / FMath.Pi);
                     } else {
-                        entity.setRotation(entity.getRotation() - 0.01f * 180 / FMath.Pi);
+                        entity.setRotationZ(entity.getRotationZ() - 0.01f * 180 / FMath.Pi);
                     }
                 }
             }
@@ -3012,8 +3013,8 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             public void onUpdate(float pSecondsElapsed) {
 
                 // Ensure this update handler is removed under unexpected circumstances.
-                if (engine.getScene() != scene) {
-                    engine.unregisterUpdateHandler(this);
+                if (Verktex.getScene() != scene) {
+                    scene.windDown = null;
                     return;
                 }
 
@@ -3055,17 +3056,13 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                     scene.setIgnoreUpdate(true);
                     hud.setIgnoreUpdate(true);
 
-                    engine.unregisterUpdateHandler(this);
+                    scene.windDown = null;
 
                     pauseMenu = new PauseMenu(GameScene.this, true);
                     pauseMenu.show();
                 }
             }
-
-            @Override
-            public void reset() {
-            }
-        });
+        };
     }
 
     public void resume() {
@@ -3117,7 +3114,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     private void createHitEffect(final PointF pos, final String name, Color4 color) {
 
         var effect = GameObjectPool.getInstance().getEffect(name);
-        var isAnimated = effect.hit instanceof UIAnimatedSprite animatedHit && animatedHit.getFrames().length > 1;
+        var isAnimated = effect.hit instanceof AnimatedSprite;
 
         float fadeInLength = JUDGEMENT_FADE_IN_LENGTH;
         float fadeOutLength = JUDGEMENT_FADE_OUT_LENGTH;
@@ -3148,8 +3145,8 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
                             .fadeOut(fadeOutLength),
                     sequence -> sequence
                             .scaleTo(scale, 0.1f, Easing.InQuad)
-                            .translateToY(-5)
-                            .translateToY(80, fadeOutDelay + fadeOutLength, Easing.InQuad),
+                            .moveToY(-5)
+                            .moveToY(80, fadeOutDelay + fadeOutLength, Easing.InQuad),
                     sequence -> sequence
                             .rotateTo(0)
                             .rotateTo(rotation, fadeInLength)
@@ -3267,7 +3264,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
             return;
 
         final GameEffect burst1 = GameObjectPool.getInstance().getEffect("reversearrow");
-        burst1.hit.setRotation(ang);
+        burst1.hit.setRotationZ(ang);
         applyBurstEffect(burst1, pos);
     }
 
@@ -3554,39 +3551,36 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     }
 
     private void applyPlayfieldSizeScale() {
-        // IMPORTANT: This MUST be called only when the game scene is displayed, otherwise it will scale the currently
-        // displayed scene (the one before gameplay starts), which is not what we want.
-        if (!(GlobalManager.getInstance().getCamera() instanceof SmoothCamera camera)) {
-            return;
-        }
-
+        // The old engine zoomed its camera on the point of the scene the playfield's position gives: the playfield
+        // is scaled by its size and placed for that point to be at the center of the screen.
         float playfieldSize = Config.getPlayfieldSize();
         float playfieldHorizontalPosition = Config.getPlayfieldHorizontalPosition();
         float playfieldVerticalPosition = Config.getPlayfieldVerticalPosition();
 
-        camera.setZoomFactorDirect(playfieldSize);
+        float centerX = Config.getRES_WIDTH() * Interpolation.linear(
+            Interpolation.linear(0f, 0.5f, playfieldSize),
+            Interpolation.linear(1f, 0.5f, playfieldSize),
+            1 - playfieldHorizontalPosition
+        );
+        float centerY = Config.getRES_HEIGHT() * Interpolation.linear(
+            Interpolation.linear(0f, 0.5f, playfieldSize),
+            Interpolation.linear(1f, 0.5f, playfieldSize),
+            1 - playfieldVerticalPosition
+        );
 
-        camera.setCenterDirect(
-            Config.getRES_WIDTH() * Interpolation.linear(
-                Interpolation.linear(0f, 0.5f, playfieldSize),
-                Interpolation.linear(1f, 0.5f, playfieldSize),
-                1 - playfieldHorizontalPosition
-            ),
-            Config.getRES_HEIGHT() * Interpolation.linear(
-                Interpolation.linear(0f, 0.5f, playfieldSize),
-                Interpolation.linear(1f, 0.5f, playfieldSize),
-                1 - playfieldVerticalPosition
-            )
+        var playfield = scene.playfield;
+        playfield.setScaleOrigin(Anchor.TopLeft);
+        playfield.setScale(playfieldSize);
+        playfield.setPosition(
+            Config.getRES_WIDTH() / 2f - centerX * playfieldSize,
+            Config.getRES_HEIGHT() / 2f - centerY * playfieldSize
         );
     }
 
     private void resetPlayfieldSizeScale() {
-        if (!(GlobalManager.getInstance().getCamera() instanceof SmoothCamera camera)) {
-            return;
-        }
-
-        camera.setZoomFactorDirect(1f);
-        camera.setCenterDirect(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT() / 2f);
+        var playfield = scene.playfield;
+        playfield.setScale(1f);
+        playfield.setPosition(0, 0);
     }
 
     /**
@@ -3749,18 +3743,18 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
         // Detach any lingering hit effects from the gameplay scene.
         for (int i = mgScene.getChildCount() - 1; i >= 0; --i) {
-            var child = mgScene.getChild(i);
+            var child = mgScene.get(i);
 
-            if (child instanceof UISprite sprite) {
+            if (child instanceof Sprite sprite) {
                 // Hit effects need to be pooled, so we cannot directly detach.
-                // finishModifiers() fires the effect's fade-out callback, which schedules putEffect() so the GameEffect
+                // finishTransforms() fires the effect's fade-out callback, which schedules putEffect() so the GameEffect
                 // wrapper is returned to the pool rather than orphaned.
-                sprite.finishModifiers();
+                TransformsKt.finishTransforms(sprite);
             }
 
             // We detach directly so that the next frame is not orphaned with hit effects that were not detached (since
             // GameEffect's callback is scheduled for the next update tick).
-            child.detachSelf();
+            child.removeSelf();
         }
 
         // Remove follow points spawned for objects before the seek point.
@@ -3780,7 +3774,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
         // Reset auto cursor modifiers.
         if (autoCursor != null) {
-            autoCursor.clearEntityModifiers();
+            TransformsKt.clearTransforms(autoCursor);
         }
 
         // Clear pending cursor events.
@@ -4268,26 +4262,58 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
     //endregion
 
-    private class GameUIScene extends UIScene {
+    /**
+     * The gameplay scene: its children are updated with the gameplay clock, frame-stable, catching up a bounded time
+     * per update, and the touches no component takes are gameplay's.
+     */
+    private class GameUIScene extends Scene {
+
+        /**
+         * Called on the engine's updates, not the gameplay clock's, as the old engine's update handlers.
+         */
+        interface EngineUpdate {
+            void onUpdate(float pSecondsElapsed);
+        }
+
         private final Stopwatch stopwatch = new Stopwatch();
 
-        // Reused buffer to avoid allocations.
-        private final float[] fastPathSurfaceCoords = new float[2];
+        /**
+         * What the playfield size settings scale, as the old engine's camera zoom did: everything but the background.
+         */
+        final Container playfield = new Container();
+
+        /**
+         * The wind down of a failed play, when it's playing.
+         */
+        @Nullable
+        EngineUpdate windDown;
+
+        private boolean isLoaded;
 
         public GameUIScene() {
             super();
 
-            setClock(gameplayClock);
+            playfield.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
+            playfield.getTiming().setSource(gameplayClock);
+            plusAssign(playfield);
         }
 
-        @Override
-        protected void onLoadComplete() {
+        int indexInPlayfield(Component child) {
+            for (int i = 0, count = playfield.getChildCount(); i < count; i++) {
+                if (playfield.get(i) == child) {
+                    return i;
+                }
+            }
+            return playfield.getChildCount();
+        }
+
+        private void onLoadComplete() {
             for (int i = 0, size = modIcons.size(); i < size; i++) {
                 float finalTimeOffset = i * 0.25f;
 
-                modIcons.get(i).beginModifierSequence(sequence -> sequence
+                GameTransforms.beginSequence(modIcons.get(i), sequence -> sequence
                         .scaleTo(1, 0.25f)
-                        .delay(2 - finalTimeOffset)
+                        .then(2 - finalTimeOffset)
                         .fadeOut(0.5f)
                         .scaleTo(1.5f, 0.5f));
             }
@@ -4296,89 +4322,38 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         }
 
         @Override
-        public void onUpdate(float deltaTimeSec) {
+        public boolean onInputEvent(InputEvent event) {
+            return super.onInputEvent(event) || event instanceof PointerEvent pointerEvent && onSceneTouchEvent(pointerEvent);
+        }
+
+        @Override
+        protected void onUpdate(FrameClock clock) {
+            var windDown = this.windDown;
+
+            if (windDown != null) {
+                windDown.onUpdate(clock.getElapsedFrameTime());
+            }
+
             stopwatch.restart();
 
             do {
-                super.onUpdate(deltaTimeSec);
+                gameplayClock.processFrame();
+
+                if (!isLoaded) {
+                    isLoaded = true;
+                    onLoadComplete();
+                }
+
+                GameScene.this.update(gameplayClock.getElapsedFrameTime());
+
+                //noinspection ForLoopReplaceableByForEach
+                for (int i = 0; i < cursors.length; ++i) {
+                    cursors[i].reset(previousFrameTime, gameplayClock.getTime() * 1000);
+                }
+
+                super.onUpdate(gameplayClock);
                 // 10ms of allowance when catching up.
             } while (gameplayClock.requiresCatchUp() && stopwatch.getElapsedSeconds() < 0.01f);
-        }
-
-        @Override
-        protected void onManagedDraw(GL10 pGL, Camera pCamera) {
-            applyRawPointerFastPath(pCamera);
-
-            super.onManagedDraw(pGL, pCamera);
-        }
-
-        @Override
-        protected void onManagedUpdate(float secElapsed) {
-            update(secElapsed);
-
-            //noinspection ForLoopReplaceableByForEach
-            for (int i = 0; i < cursors.length; ++i) {
-                cursors[i].reset(previousFrameTime, gameplayClock.getTime() * 1000);
-            }
-
-            super.onManagedUpdate(secElapsed);
-        }
-
-        private void applyRawPointerFastPath(final Camera camera) {
-            var touchController = engine.getTouchController();
-
-            if (touchController == null || !touchController.isUseRawPointers()) {
-                return;
-            }
-
-            if (replaying || GameHelper.isAutoplay() || GameHelper.isAutopilot()) {
-                return;
-            }
-
-            var sprites = cursorSprites;
-
-            if (sprites == null) {
-                return;
-            }
-
-            // Use update thread's active state to determine visibility of the sprites to respect the maximum
-            // active cursor limitation.
-            int count = Math.min(Math.min(getCursorsCount(), sprites.length), touchController.getRawPointerCapacity());
-            int updatePathActiveCount = 0;
-
-            for (int i = 0; i < count; ++i) {
-                var sprite = sprites[i];
-
-                if (sprite == null) {
-                    continue;
-                }
-
-                var cursor = cursors[i];
-                boolean isUpdatePathDown = cursor != null && cursor.isMouseDown();
-
-                sprite.setShowing(isUpdatePathDown);
-
-                if (!isUpdatePathDown) {
-                    continue;
-                }
-
-                if (updatePathActiveCount >= maximumActiveCursorCount) {
-                    continue;
-                }
-
-                ++updatePathActiveCount;
-
-                if (!touchController.getRawPointerSurfacePosition(i, fastPathSurfaceCoords)) {
-                    // Keep update thread position.
-                    continue;
-                }
-
-                // Per underlying implementation, this is thread-safe since the camera is never rotated (thus the
-                // shared array is never used). When this is not the case, this must be revisited.
-                float[] sceneCoords = Cameras.convertSurfaceToSceneCoordinates(camera, fastPathSurfaceCoords);
-
-                sprite.setPosition(sceneCoords[0], sceneCoords[1]);
-            }
         }
     }
 }
