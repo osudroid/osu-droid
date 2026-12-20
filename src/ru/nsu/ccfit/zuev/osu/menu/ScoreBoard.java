@@ -130,6 +130,7 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                 boolean isPPScoringMode = currentScoringMode == BeatmapLeaderboardScoringMode.PP;
                 var username = OnlineManager.getInstance().getUsername();
                 var items = new ArrayList<ScoreBoardItem>(scores.size());
+                var rows = new ArrayList<ScoreItem>(scores.size());
                 var sb = new StringBuilder();
 
                 float nextTotal = 0;
@@ -205,19 +206,18 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                     }
 
                     if (isPersonalBest) {
-                        attachChild(new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, true), 0);
+                        rows.add(new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, true));
                     }
 
                     if (isInLeaderboard) {
-                        attachChild(new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, false));
+                        rows.add(new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, false));
 
                         var item = new ScoreBoardItem();
                         item.set(beatmapRank, playerName, combo, score, scoreID);
                         items.add(item);
                     }
                 }
-                scoreItems = items;
-                percentShow = 0;
+                showRows(this, rows, items);
             }
         };
         loadExecutor.submit(currentTask);
@@ -248,6 +248,7 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                 }
 
                 var items = new ArrayList<ScoreBoardItem>(scores.size());
+                var rows = new ArrayList<ScoreItem>(scores.size());
                 var sb = new StringBuilder();
 
                 long nextTotalScore;
@@ -297,17 +298,36 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                         return;
                     }
 
-                    attachChild(new ScoreItem(avatarExecutor, titleStr, accStr, score.getMark(), false, (int) score.getId(), null, null, false));
+                    rows.add(new ScoreItem(avatarExecutor, titleStr, accStr, score.getMark(), false, (int) score.getId(), null, null, false));
 
                     var item = new ScoreBoardItem();
                     item.set(i + 1, score.getPlayerName(), score.getMaxCombo(), effectiveScore, (int) score.getId());
                     items.add(item);
                 }
-                scoreItems = items;
-                percentShow = 0;
+                showRows(this, rows, items);
             }
         };
         loadExecutor.submit(currentTask);
+    }
+
+    private void showRows(LoadTask task, List<ScoreItem> rows, ArrayList<ScoreBoardItem> items) {
+        // Only the update thread may change the children, because it iterates and clears them.
+        Execution.updateThread(() -> {
+            if (!task.isActive()) {
+                return;
+            }
+
+            for (var row : rows) {
+                if (row.isPersonalBest) {
+                    attachChild(row, 0);
+                } else {
+                    attachChild(row);
+                }
+            }
+
+            scoreItems = items;
+            percentShow = 0;
+        });
     }
 
     public synchronized void init(final BeatmapInfo beatmapInfo) {
@@ -522,7 +542,9 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
         private final int scoreID;
 
         private final boolean showOnline;
-        
+
+        private final boolean isPersonalBest;
+
 
         private ScoreItem(
                 ExecutorService avatarExecutor,
@@ -538,6 +560,7 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
 
             this.avatarExecutor = avatarExecutor;
             this.showOnline = showOnline;
+            this.isPersonalBest = isPersonalBest;
             this.username = username;
             this.scoreID = scoreID;
 
@@ -590,14 +613,18 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
                             texture = avatarTexture;
                     }
 
-                    if (getParent() == null) {
-                        onDetached();
-                        return;
-                    }
-                    attachChild(new Sprite(55, finalBaseY + 12, 90, 90, texture));
+                    var avatar = texture;
 
-                    if (currentAvatarTask == this)
-                        currentAvatarTask = null;
+                    Execution.updateThread(() -> {
+                        if (getParent() == null) {
+                            onDetached();
+                            return;
+                        }
+                        attachChild(new Sprite(55, finalBaseY + 12, 90, 90, avatar));
+
+                        if (currentAvatarTask == this)
+                            currentAvatarTask = null;
+                    });
                 }
             } : null;
 
@@ -613,8 +640,13 @@ public class ScoreBoard extends Entity implements ScrollDetector.IScrollDetector
             attachChild(accText);
             attachChild(mark);
 
-            mainScene.registerTouchArea(this);
             height = getHeight();
+        }
+
+        @Override
+        public void onAttached()
+        {
+            mainScene.registerTouchArea(this);
         }
 
         @Override
