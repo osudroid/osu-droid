@@ -1,6 +1,7 @@
 package com.osudroid.ui.v2.modmenu
 
 import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+import com.reco1l.verktex.ui.TextButton
 
 import com.osudroid.GameMode
 import com.osudroid.beatmaps.BeatmapCache
@@ -50,7 +51,7 @@ import kotlin.math.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 
-object ModMenu : Scene() {
+object ModMenu : BaseScene() {
 
 
     /**
@@ -92,7 +93,6 @@ object ModMenu : Scene() {
 
 
     init {
-        isBackgroundEnabled = false
 
         ResourceManager.getInstance().loadHighQualityAsset("back-arrow", "back-arrow.png")
         ResourceManager.getInstance().loadHighQualityAsset("tune", "tune.png")
@@ -105,8 +105,7 @@ object ModMenu : Scene() {
         +(LinearContainer().apply {
             width = fill()
             height = fill()
-            direction = FlexDirection.Column
-            justifyContent = JustifyContent.SpaceBetween
+            orientation = Orientation.Vertical
             background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.9f) })
 
             +Container().apply {
@@ -121,11 +120,7 @@ object ModMenu : Scene() {
                     spacing = 10f.px
                     +TextButton().apply {
                         text = "Back"
-                        leadingIcon = Sprite().apply {
-                            textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
-                            width = 28f.px
-                            height = 28f.px
-                        }
+                        leadingIcon = GameIcons.BackArrow
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             back()
@@ -136,11 +131,7 @@ object ModMenu : Scene() {
                     customizeButton = TextButton().apply {
                         text = "Customize"
                         isEnabled = false
-                        leadingIcon = Sprite().apply {
-                            textureRegion = ResourceManager.getInstance().getTexture("tune")
-                            width = 28f.px
-                            height = 28f.px
-                        }
+                        leadingIcon = GameIcons.Tune
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             if (customizationMenu.isVisible) {
@@ -156,14 +147,9 @@ object ModMenu : Scene() {
 
                     +TextButton().apply {
                         text = "Clear"
-                        applyTheme = {}
-                        color = Color4(0xFFFFBFBF)
-                        background?.color = Color4(0xFF342121)
-                        leadingIcon = Sprite().apply {
-                            textureRegion = ResourceManager.getInstance().getTexture("backspace")
-                            width = 28f.px
-                            height = 28f.px
-                        }
+                        color = Color3(0xFFBFBF)
+                        background = Background.Color(Color3(0x342121).alpha(1f))
+                        leadingIcon = GameIcons.Backspace
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             clear()
@@ -217,7 +203,6 @@ object ModMenu : Scene() {
                 width = fill()
                 height = fill()
                 scrollAxes = Axis.X
-                flexRules { grow = 1f }
 
                 +LinearContainer().apply {
                     orientation = Orientation.Horizontal
@@ -249,16 +234,21 @@ object ModMenu : Scene() {
                 }
             }
 
-            +Container().apply {
+            +object : Container() {
+                override fun onUpdate(clock: FrameClock) {
+                    val buttonHeight = Multiplayer.roomScene?.chat?.buttonHeight ?: 0f
+                    val bottom = if (Multiplayer.isConnected) buttonHeight + 12f else 12f
+
+                    if (padding.bottom.toPixels() != bottom) {
+                        padding = Padding(60f.px, 12f.px, 60f.px, bottom.px)
+                    }
+
+                    super.onUpdate(clock)
+                }
+            }.apply {
                 width = fill()
                 height = wrap()
                 padding = Padding(60f.px, 12f.px)
-
-                onUpdateTick = {
-                    val buttonHeight = Multiplayer.roomScene?.chat?.buttonHeight ?: 0f
-
-                    paddingBottom = if (Multiplayer.isConnected) buttonHeight + 12f else 12f
-                }
 
                 +LinearContainer().apply {
                     orientation = Orientation.Horizontal
@@ -307,9 +297,8 @@ object ModMenu : Scene() {
 
                     rankedBadge = badge {
                         text = "Ranked"
-                        background!!.color = Color4(0xFF83DF6B)
-                        color = Color4(0xFF161622)
-                        applyTheme = {}
+                        background = Background.Color(Color3(0x83DF6B).alpha(1f))
+                        color = Color3(0x161622)
                     }
 
                     scoreMultiplierBadge = StatisticsBadge { "%.2fx".format(it) }.apply {
@@ -424,12 +413,7 @@ object ModMenu : Scene() {
     //region Visibility
 
     override fun show() {
-        GlobalManager.getInstance().engine.scene.setChildScene(
-            this,
-            false,
-            true,
-            true
-        )
+        Verktex.scene.setChildScene(this)
 
         // Do not show mod presets in multiplayer.
         modPresetsSection.isVisible = !Multiplayer.isMultiplayer
@@ -455,7 +439,7 @@ object ModMenu : Scene() {
         if (Multiplayer.isConnected) {
             val gameScene = GlobalManager.getInstance().gameScene
             val isInGameplay = gameScene != null &&
-                GlobalManager.getInstance().engine.scene == gameScene.scene
+                Verktex.scene == gameScene.scene
 
             if (!isInGameplay) {
                 Multiplayer.roomScene?.chat?.show()
@@ -577,9 +561,6 @@ object ModMenu : Scene() {
     }
 
     override fun onUpdate(clock: FrameClock) {
-        counter.onUpdate(clock.elapsedFrameTime)
-        val deltaTimeSec = clock.elapsedFrameTime
-
         if (modChangeQueue.isNotEmpty()) {
             onModsChanged()
         }
@@ -594,11 +575,10 @@ object ModMenu : Scene() {
         rankedBadge.apply {
             text = if (isRanked) "Ranked" else "Unranked"
 
-            clearTransforms()
-            colorTo(if (isRanked) Color4(0xFF161622) else Theme.current.accentColor, 0.1f)
+            val accent = theme.resolved.palette.accent
 
-            background!!.clearTransforms()
-            background!!.colorTo(if (isRanked) Color4(0xFF83DF6B) else Theme.current.accentColor * 0.15f, 0.1f)
+            colorTo(if (isRanked) Color3(0x161622) else accent, 0.1f)
+            backgroundColorTo((if (isRanked) Color3(0x83DF6B) else accent * 0.15f).alpha(1f), 0.1f)
         }
 
         modToggles.forEach {
@@ -675,13 +655,10 @@ object ModMenu : Scene() {
 
     private class StatisticsBadge(
         private val formatter: (Float) -> String = { "%.2f".format(it) }
-    ) : UILabeledBadge() {
+    ) : LabeledBadge() {
         private val counter = RollingFloatCounter(0f).apply {
             rollingEasing = Easing.OutQuint
             rollingDuration = 0.3f
-        }
-
-        init {
         }
 
         fun updateValue(initialValue: Float, finalValue: Float) {
@@ -691,17 +668,18 @@ object ModMenu : Scene() {
 
             counter.targetValue = finalValue
 
-            valueEntity.clearTransforms()
-            valueEntity.colorTo(Color4(when {
-                initialValue < finalValue -> 0xFFF78383
-                initialValue > finalValue -> 0xFF40CF5D
-                else -> 0xFFFFFFFF
+            valueComponent.colorTo(Color3(when {
+                initialValue < finalValue -> 0xF78383
+                initialValue > finalValue -> 0x40CF5D
+                else -> 0xFFFFFF
             }), counter.rollingDuration, counter.rollingEasing)
         }
 
         override fun onUpdate(clock: FrameClock) {
+            counter.onUpdate(clock.elapsedFrameTime)
+
             if (counter.isRolling) {
-                valueEntity.text = formatter(counter.currentValue)
+                valueComponent.text = formatter(counter.currentValue)
             }
 
             super.onUpdate(clock)

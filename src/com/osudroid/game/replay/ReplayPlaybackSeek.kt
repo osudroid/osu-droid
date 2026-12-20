@@ -98,15 +98,14 @@ class ReplayPlaybackSeek : LinearContainer() {
             addSeekButton(-1f)
 
             iconButton {
-                val resourceManager = ResourceManager.getInstance()
 
                 height = 42f.px
                 padding = Padding(12f.px, 0f.px)
-                icon = resourceManager.getTexture("music_pause")
+                icon = FAIcon.Pause
 
                 onActionUp = {
                     isPlaybackPaused = !isPlaybackPaused
-                    icon = resourceManager.getTexture(if (isPlaybackPaused) "music_play" else "music_pause")
+                    icon = if (isPlaybackPaused) FAIcon.Play else FAIcon.Pause
                     onPauseToggle?.invoke(isPlaybackPaused)
                 }
             }

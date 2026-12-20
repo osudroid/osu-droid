@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.reco1l.verktex.Verktex;
 import com.osudroid.ui.Scenes;
 import static com.osudroid.data.BeatmapsKt.BeatmapInfo;
 
@@ -1361,7 +1362,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
     }
 
     public void reloadScoreboard() {
-        if (GlobalManager.getInstance().getEngine().getScene() != scene) {
+        if (Verktex.getScene() != scene) {
             return;
         }
 
@@ -1724,7 +1725,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
      */
     public void onDifficultyCalculationEnd() {
 
-        if (GlobalManager.getInstance().getEngine().getScene() != scene) {
+        if (Verktex.getScene() != scene) {
             return;
         }
 

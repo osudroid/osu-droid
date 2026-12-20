@@ -45,3 +45,25 @@ fun Scene.clearChildScene() {
  */
 val Scene.parentScene: Scene?
     get() = (parent as? Scene)?.takeIf { childScenes[it] === this }
+
+/**
+ * A scene of the game, with the `show` and `back` of AndEngine's scenes: [show] makes it the current scene, and [back]
+ * removes its child scene and takes it away from the scene it's shown over, if it's a child scene.
+ */
+open class BaseScene : Scene() {
+
+    /**
+     * Makes this scene the current one. Child scenes override it to show themselves over the current scene instead.
+     */
+    open fun show() {
+        setScene(this)
+    }
+
+    /**
+     * Removes this scene's child scene, and this scene from the scene it's shown over.
+     */
+    open fun back() {
+        clearChildScene()
+        parentScene?.clearChildScene()
+    }
+}

@@ -39,7 +39,7 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 
-object CalibrationScene : Scene() {
+object CalibrationScene : BaseScene() {
     internal var OFFSET_MIN = -500
     internal var OFFSET_MAX = 500
 
@@ -85,7 +85,6 @@ object CalibrationScene : Scene() {
     init {
         ResourceManager.getInstance().loadHighQualityAsset("back-arrow", "back-arrow.png")
 
-        isBackgroundEnabled = false
 
         // Background
         box {
@@ -102,11 +101,7 @@ object CalibrationScene : Scene() {
             translationX = 60f.px
             translationY = 12f.px
             text = "Back"
-            leadingIcon = Sprite().apply {
-                textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
-                width = 28f.px
-                height = 28f.px
-            }
+            leadingIcon = GameIcons.BackArrow
             onActionUp = {
                 playShortClickConfirmSound()
                 back()
@@ -267,9 +262,7 @@ object CalibrationScene : Scene() {
                 origin = Anchor.TopCenter
                 spacing = 12f.px
                 textButton {
-                    leadingIcon = Icon(Icon.CaretDown).apply {
-                        applyTheme = { color = it.accentColor }
-                    }
+                    leadingIcon = GameIcons.of(FAIcon.CaretDown)
                     onActionUp = { changeBpm(-STEP_BPM) }
                     onActionLongPress = { changeBpm(-STEP_BPM_LONG) }
                 }
@@ -286,9 +279,7 @@ object CalibrationScene : Scene() {
                 }
 
                 textButton {
-                    leadingIcon = Icon(Icon.CaretUp).apply {
-                        applyTheme = { color = it.accentColor }
-                    }
+                    leadingIcon = GameIcons.of(FAIcon.CaretUp)
                     onActionUp = { changeBpm(STEP_BPM) }
                     onActionLongPress = { changeBpm(STEP_BPM_LONG) }
                 }
@@ -315,9 +306,7 @@ object CalibrationScene : Scene() {
                 origin = Anchor.TopCenter
                 spacing = 12f.px
                 textButton {
-                    leadingIcon = Icon(Icon.CaretDown).apply {
-                        applyTheme = { color = it.accentColor }
-                    }
+                    leadingIcon = GameIcons.of(FAIcon.CaretDown)
                     onActionUp = { changeOffset(-STEP_MS) }
                     onActionLongPress = { changeOffset(-STEP_MS_LONG) }
                 }
@@ -334,9 +323,7 @@ object CalibrationScene : Scene() {
                 }
 
                 textButton {
-                    leadingIcon = Icon(Icon.CaretUp).apply {
-                        applyTheme = { color = it.accentColor }
-                    }
+                    leadingIcon = GameIcons.of(FAIcon.CaretUp)
                     onActionUp = { changeOffset(STEP_MS) }
                     onActionLongPress = { changeOffset(STEP_MS_LONG) }
                 }
@@ -465,7 +452,7 @@ object CalibrationScene : Scene() {
             songService.pause()
         }
 
-        UIEngine.current.scene.setChildScene(this, false, false, true)
+        Verktex.scene.setChildScene(this)
     }
 
     override fun back() {

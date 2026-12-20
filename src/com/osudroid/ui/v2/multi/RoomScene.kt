@@ -68,7 +68,7 @@ class RoomScene(
      * be reused and update its current state accordingly.
      */
     var room: Room
-) : Scene(), IRoomEventListener, IPlayerEventListener {
+) : BaseScene(), IRoomEventListener, IPlayerEventListener {
     /**
      * Indicates that the host can change beatmap. **This must be `false` when waiting for a beatmap change request**.
      *
@@ -233,7 +233,7 @@ class RoomScene(
                     }
 
                     textButton {
-                        leadingIcon = Sprite(ResourceManager.getInstance().getTexture("settings-icon"))
+                        leadingIcon = GameIcons.Settings
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
                         onActionUp = {
@@ -308,7 +308,7 @@ class RoomScene(
                             width = fill()
                             spacing = 8f.px
                             changeBeatmapButton = textButton {
-                                leadingIcon = Sprite(ResourceManager.getInstance().getTexture("swap"))
+                                leadingIcon = GameIcons.Swap
                                 alignment = Anchor.CenterLeft
                                 setText(R.string.multiplayer_room_change_beatmap)
                                 onActionUp = {
@@ -329,7 +329,7 @@ class RoomScene(
                             }
 
                             downloadBeatmapButton = textButton {
-                                leadingIcon = Sprite(ResourceManager.getInstance().getTexture("download"))
+                                leadingIcon = GameIcons.Download
                                 alignment = Anchor.CenterLeft
                                 isVisible = false
                             }
@@ -344,7 +344,7 @@ class RoomScene(
                 anchor = Anchor.BottomLeft
                 spacing = 8f.px
                 textButton {
-                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("logout"))
+                    leadingIcon = GameIcons.Logout
                     setText(R.string.multiplayer_room_leave)
                     color = Color4(0xFFFFBFBF)
                     background?.color = Color4(0xFF342121)
@@ -353,7 +353,7 @@ class RoomScene(
                 }
 
                 modsButton = textButton {
-                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("mods"))
+                    leadingIcon = GameIcons.Mods
                     setText(R.string.multiplayer_room_mods)
                     onActionUp = { ModMenu.show() }
                 }
@@ -610,13 +610,13 @@ class RoomScene(
 
                 if (roomBeatmap.parentSetID == null) {
                     isEnabled = false
-                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("download_off"))
+                    leadingIcon = GameIcons.DownloadOff
                     setText(R.string.multiplayer_room_not_available_beatmap)
                     return@apply
                 }
 
                 isEnabled = true
-                leadingIcon = Sprite(ResourceManager.getInstance().getTexture("download"))
+                leadingIcon = GameIcons.Download
                 setText(R.string.multiplayer_room_download_beatmap)
                 onActionUp = {
                     val url = BeatmapListing.mirror.download.request(
@@ -716,7 +716,7 @@ class RoomScene(
 
     override fun back() {
         teardownSession()
-        UIEngine.current.scene = LobbyScene()
+        setScene(LobbyScene())
     }
 
     override fun show() {
@@ -1020,7 +1020,7 @@ class RoomScene(
 
         GlobalManager.getInstance().selectedBeatmap = LibraryManager.findBeatmapByMD5(beatmap?.md5)
 
-        if (GlobalManager.getInstance().engine.scene != this) {
+        if (Verktex.scene != this) {
             updateThread { updateBeatmapInfo() }
             isWaitingForBeatmapChange.set(false)
             return
@@ -1201,7 +1201,7 @@ class RoomScene(
         updateThread {
             val global = GlobalManager.getInstance()
 
-            if (player.status != PlayerStatus.MissingBeatmap && global.engine.scene != global.gameScene.scene) {
+            if (player.status != PlayerStatus.MissingBeatmap && Verktex.scene != global.gameScene.scene) {
 
                 if (global.selectedBeatmap == null) {
                     Multiplayer.log("WARNING: Attempt to start match with null track.")
@@ -1223,7 +1223,7 @@ class RoomScene(
         Multiplayer.session.enterPlaying()
 
         updateThread {
-            if (GlobalManager.getInstance().engine.scene is GameLoaderScene) {
+            if (Verktex.scene is GameLoaderScene) {
                 GlobalManager.getInstance().gameScene.isReadyToStart = true
             }
         }
@@ -1234,7 +1234,7 @@ class RoomScene(
     override fun onRoomMatchSkip() {
 
         updateThread {
-            if (GlobalManager.getInstance().engine.scene != GlobalManager.getInstance().gameScene.scene) {
+            if (Verktex.scene != GlobalManager.getInstance().gameScene.scene) {
                 // The beatmap has not started yet, e.g. the loading screen is still up, so skip once it does.
                 Multiplayer.session.holdSkip()
                 return@updateThread
@@ -1289,7 +1289,7 @@ class RoomScene(
             Multiplayer.log("Kicked from room.")
 
             updateThread {
-                if (GlobalManager.getInstance().engine.scene == GlobalManager.getInstance().gameScene.scene) {
+                if (Verktex.scene == GlobalManager.getInstance().gameScene.scene) {
                     // Kicked while a game is in progress. We cannot navigate away from the
                     // game scene immediately — doing so would abruptly interrupt gameplay.
                     // Instead:

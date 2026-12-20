@@ -41,12 +41,11 @@ import ru.nsu.ccfit.zuev.osu.ResourceManager
  * @param difficulty The base [BeatmapDifficulty] of the beatmap.
  * @param mods The [Mod]s to adjust the [BeatmapDifficulty] with.
  */
-open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable<Mod>) : Scene() {
+open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable<Mod>) : BaseScene() {
     private val modal = BeatmapAttributeModal()
     private val modalCard: LinearContainer = modal.card[0]!!
 
     init {
-        isBackgroundEnabled = false
 
         +(modal)
 
@@ -126,7 +125,7 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
     }
 
     override fun show() {
-        GlobalManager.getInstance().engine.scene.setChildScene(this, false, false, true)
+        Verktex.scene.setChildScene(this)
 
         modal.show()
     }

@@ -1,5 +1,6 @@
 package com.osudroid.ui
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
 import com.reco1l.verktex.math.*

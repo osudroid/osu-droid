@@ -28,7 +28,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager
 
-class LobbyScene : Scene() {
+class LobbyScene : BaseScene() {
 
     private var isFetching = false
     private var shouldFetch = true
@@ -84,13 +84,13 @@ class LobbyScene : Scene() {
                     orientation = Orientation.Horizontal
                     spacing = 12f.px
                     textButton {
-                        leadingIcon = Sprite(ResourceManager.getInstance().getTexture("back-arrow"))
+                        leadingIcon = GameIcons.BackArrow
                         setText(string.multiplayer_lobby_back)
                         onActionUp = { back() }
                     }
 
                     textButton {
-                        leadingIcon = Sprite(ResourceManager.getInstance().getTexture("plus"))
+                        leadingIcon = GameIcons.Plus
                         setText(string.multiplayer_lobby_create_room)
                         onActionUp = {
                             RoomCreateDialog(this@LobbyScene).show()
@@ -98,7 +98,7 @@ class LobbyScene : Scene() {
                     }
 
                     refreshButton = textButton {
-                        leadingIcon = Sprite(ResourceManager.getInstance().getTexture("refresh"))
+                        leadingIcon = GameIcons.Refresh
                         setText(string.multiplayer_lobby_refresh)
                         onActionUp = { shouldFetch = true }
                     }

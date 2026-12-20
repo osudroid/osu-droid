@@ -24,12 +24,11 @@ import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
 import kotlin.math.*
-import org.anddev.andengine.input.touch.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.game.GameScene
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 
-class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo: BeatmapInfo, mods: ModHashMap, private val isRestart: Boolean) : Scene() {
+class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo: BeatmapInfo, mods: ModHashMap, private val isRestart: Boolean) : BaseScene() {
 
     private var lastTimeTouched = System.currentTimeMillis()
     private var isStarting = false
@@ -59,7 +58,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
         dimBox = box {
             width = fill()
             height = fill()
-            color = Color4.Black
+            color = Colors.Black
             alpha = 0.7f
         }
 
@@ -78,7 +77,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 linearContainer {
                     x = 60f.px
                     y = 60f.px
-                    color = Color4(0xFFFFA726)
+                    color = Color3(0xFFA726)
                     spacing = 6f.px
                     sprite {
                         width = 24f.px
@@ -139,7 +138,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 x = 60f.px
                 y = (-30f).px
                 spacing = 30f.px
-                +CircularProgressBar().apply {
+                +LoadingIndicator().apply {
                     width = 32f.px
                     height = 32f.px
                 }
@@ -147,11 +146,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 +TextButton().apply {
                     text = "Back"
 
-                    leadingIcon = Sprite().apply {
-                        textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
-                        width = 28f.px
-                        height = 28f.px
-                    }
+                    leadingIcon = GameIcons.BackArrow
 
                     onActionUp = {
                         ResourceManager.getInstance().getSound("click-short-confirm")?.play()
@@ -196,10 +191,12 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
     override fun onAttached() {
         super.onAttached()
 
-        mainContainer.paddingBottom = if (Multiplayer.isConnected) Multiplayer.roomScene!!.chat.buttonHeight + 12f else 0f
+        val bottom = if (Multiplayer.isConnected) Multiplayer.roomScene!!.chat.buttonHeight + 12f else 0f
+        mainContainer.padding = Padding(0f.px, 0f.px, 0f.px, bottom.px)
     }
 
-    override fun onLoadComplete() {
+    override fun onEnter() {
+        super.onEnter()
         mainContainer.fadeIn(0.2f, Easing.OutCubic)
         mainContainer.scaleTo(1f, 0.2f, Easing.OutCubic)
     }
@@ -236,7 +233,6 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
 
                     mainContainer.fadeOut(0.1f, Easing.OutExpo)
 
-                    dimBox.clearModifiers(ModifierType.Alpha)
                     dimBox.fadeTo(1f - backgroundBrightness / 100f, 0.2f).after {
 
                         gameScene.hud.apply {
@@ -279,7 +275,8 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 padding = Padding(0f.px, 20f.px)
                 orientation = Orientation.Vertical
 
-                collapsibleCard {
+                card {
+                    isCollapsible = true
                     width = fill()
                     title = "Beatmap"
 
@@ -308,11 +305,9 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                             fun StepButton(step: Int) = textButton {
                                 text = abs(step).toString()
                                 height = 42f.px
-                                spacing = 2f.px
                                 padding = Padding(12f.px, 0f.px, 24f.px, 0f.px)
 
-                                leadingIcon = Sprite(ResourceManager.getInstance().getTexture(if (step < 0) "minus" else "plus"))
-                                leadingIcon!!.height = 20f
+                                leadingIcon = GameIcons.of(if (step < 0) FAIcon.Minus else FAIcon.Plus)
 
                                 onActionUp = {
                                     offsetSlider.value += step
@@ -331,11 +326,12 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                     }
 
                     if (beatmapCardCollapsed) {
-                        collapse(true)
+                        collapse()
                     }
                 }
 
-                collapsibleCard {
+                card {
+                    isCollapsible = true
                     width = fill()
                     title = "Settings"
 
@@ -389,13 +385,17 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                     }
 
                     if (settingsCardCollapsed) {
-                        collapse(true)
+                        collapse()
                     }
                 }
             }
         }
 
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+        override fun onInputEvent(event: InputEvent): Boolean {
+            if (event !is PointerEvent || event.action != PointerEvent.Action.Down) {
+                return super.onInputEvent(event)
+            }
+
             alpha = 1f
             lastTimeTouched = System.currentTimeMillis()
 
@@ -406,7 +406,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 minimumTimeout = 1500L
             }
 
-            return super.onAreaTouched(event, localX, localY)
+            return super.onInputEvent(event)
         }
 
         override fun onUpdate(clock: FrameClock) {

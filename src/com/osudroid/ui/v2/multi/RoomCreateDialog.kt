@@ -75,7 +75,7 @@ class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<ScrollableContainer>(S
                         )
 
                     } catch (e: Exception) {
-                        UIEngine.current.scene = lobbyScene
+                        setScene(lobbyScene)
                         ToastLogger.showText("Failed to create a room: ${e.message}", true)
                         e.printStackTrace()
                     }

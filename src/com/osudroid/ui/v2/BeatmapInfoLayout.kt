@@ -133,7 +133,7 @@ class BeatmapInfoLayout : LinearContainer() {
                     sizeVariant = SizeVariant.Small
                 }
                 lengthBadge = badge {
-                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("clock"))
+                    leadingIcon = GameIcons.Clock
                     text = "00:00"
                     sizeVariant = SizeVariant.Small
                 }
@@ -163,7 +163,7 @@ class BeatmapInfoLayout : LinearContainer() {
                     sizeVariant = SizeVariant.Small
                 }
                 bpmBadge = badge {
-                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("bpm"))
+                    leadingIcon = GameIcons.Bpm
                     text = "0"
                     font = ResourceManager.getInstance().getFont("xs")
                     sizeVariant = SizeVariant.Small

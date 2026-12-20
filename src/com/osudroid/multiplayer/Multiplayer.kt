@@ -180,7 +180,7 @@ object Multiplayer {
                 ToastLogger.showText("Failed to connect to the room: ${e.javaClass} - ${e.message}", true)
                 Log.e("LobbyScene", "Failed to connect to room.", e)
 
-                UIEngine.current.scene = LobbyScene()
+                setScene(LobbyScene())
             }
 
         }
@@ -193,7 +193,7 @@ object Multiplayer {
 
     fun onLiveLeaderboard(array: JSONArray) {
 
-        if (GlobalManager.getInstance().engine.scene != GlobalManager.getInstance().gameScene.scene) {
+        if (Verktex.scene != GlobalManager.getInstance().gameScene.scene) {
             return
         }
 
@@ -366,7 +366,7 @@ object Multiplayer {
         // Do not interrupt an active game session; the teardown will happen naturally
         // when the player finishes (or abandons) the game.
         val gameScene = GlobalManager.getInstance().gameScene
-        if (gameScene == null || GlobalManager.getInstance().engine.scene != gameScene.scene) {
+        if (gameScene == null || Verktex.scene != gameScene.scene) {
             updateThread { roomScene?.back() }
         }
     }

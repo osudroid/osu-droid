@@ -15,7 +15,7 @@ import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
 
-object DebugPlaygroundScene : Scene() {
+object DebugPlaygroundScene : BaseScene() {
     init {
         // Test here...
     }

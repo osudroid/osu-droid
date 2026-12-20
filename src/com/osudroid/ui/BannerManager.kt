@@ -19,7 +19,6 @@ import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
 import com.reco1l.framework.net.JsonArrayRequest
 import com.reco1l.framework.net.WebRequest
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
@@ -94,7 +93,7 @@ object BannerManager {
         val image: Texture.Region,
     )
 
-    class BannerSprite(private val banners: List<Banner>) : Sprite() {
+    class BannerSprite(private val banners: List<Banner>) : TouchSprite() {
 
 
         private var currentBannerIndex = 0
@@ -108,7 +107,8 @@ object BannerManager {
         }
 
 
-        override fun onLoadComplete() {
+        override fun onAttached() {
+            super.onAttached()
             fadeIn(0.75f)
         }
 
@@ -137,22 +137,20 @@ object BannerManager {
             super.onUpdate(clock)
         }
 
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+        override fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
 
             elapsedTimeSinceLastChange = 0f
 
             if (event.isActionDown) {
-                clearModifiers(ModifierType.ScaleXY)
                 scaleTo(0.95f, 0.1f)
             }
 
-            if (event.isActionUp || event.isActionCancel || event.isActionOutside) {
-                clearModifiers(ModifierType.ScaleXY)
+            if (event.isActionUp) {
                 scaleTo(1f, 0.1f)
 
                 val banner = banners[currentBannerIndex]
 
-                if (event.isActionUp && banner.url.isNotBlank()) {
+                if (event.action == PointerEvent.Action.Up && banner.url.isNotBlank()) {
                     val uri = Uri.parse(banner.url)
                     val intent = Intent(Intent.ACTION_VIEW, uri)
                     GlobalManager.getInstance().mainActivity.startActivity(intent)

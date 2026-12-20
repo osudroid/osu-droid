@@ -198,7 +198,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                 ToastLogger.showText("Failed to connect to the room: ${e.javaClass} - ${e.message}", true)
                 Multiplayer.log(e)
 
-                UIEngine.current.scene = lobbyScene
+                setScene(lobbyScene)
             }
         }
 

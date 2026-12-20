@@ -133,7 +133,7 @@ class RoomChat : LinearContainer() {
                     }
 
                     textButton {
-                        trailingIcon = Sprite(ResourceManager.getInstance().getTexture("send"))
+                        trailingIcon = GameIcons.Send
                         isSelected = true
                         setText(R.string.multiplayer_room_chat_send)
                         onActionUp = { sendMessage() }
@@ -165,7 +165,7 @@ class RoomChat : LinearContainer() {
 
     private fun appendMessage(message: Message) {
 
-        if (GlobalManager.getInstance().engine.scene != GlobalManager.getInstance().gameScene.scene) {
+        if (Verktex.scene != GlobalManager.getInstance().gameScene.scene) {
             ResourceManager.getInstance().getSound("heartbeat")?.play(0.75f)
         }
 
