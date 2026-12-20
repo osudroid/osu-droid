@@ -16,15 +16,11 @@ import com.edlplan.ui.fragment.ScoreMenuFragment;
 import com.osudroid.beatmaps.BeatmapCache;
 import com.osudroid.ui.v1.BeatmapAttributeDisplay;
 import com.osudroid.utils.Execution;
-import com.reco1l.andengine.UIScene;
-import com.reco1l.andengine.container.UIContainer;
 import com.reco1l.framework.EasingKt;
 import com.osudroid.multiplayer.api.RoomAPI;
 import com.osudroid.data.BeatmapInfo;
 import com.osudroid.data.BeatmapSetInfo;
 import com.osudroid.data.DatabaseManager;
-import com.reco1l.andengine.sprite.UIAnimatedSprite;
-import com.reco1l.andengine.sprite.UISprite;
 import com.osudroid.multiplayer.Multiplayer;
 
 import com.osudroid.ui.v2.modmenu.ModMenu;
@@ -39,22 +35,27 @@ import com.osudroid.mods.ModReplayV6;
 import com.osudroid.utils.LRUCache;
 import com.osudroid.utils.ModUtils;
 
-import org.anddev.andengine.engine.Engine;
-import org.anddev.andengine.engine.handler.IUpdateHandler;
-import org.anddev.andengine.entity.Entity;
-import org.anddev.andengine.entity.primitive.Rectangle;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.scene.background.ColorBackground;
-import org.anddev.andengine.entity.scene.background.SpriteBackground;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.entity.text.ChangeableText;
-import org.anddev.andengine.entity.text.Text;
-import org.anddev.andengine.input.touch.TouchEvent;
-import org.anddev.andengine.opengl.font.Font;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.osudroid.ui.AreaTouch;
+import com.osudroid.ui.ComponentExtensions;
+import com.osudroid.ui.Components;
+import com.osudroid.ui.SkinTextures;
+import com.osudroid.ui.TouchAnimatedSprite;
+import com.osudroid.ui.TouchContainer;
+import com.osudroid.ui.TouchSprite;
 import com.osudroid.utils.Debug;
-import org.anddev.andengine.util.HorizontalAlign;
-import org.anddev.andengine.util.MathUtils;
+import com.reco1l.verktex.data.Anchor;
+import com.reco1l.verktex.data.Background;
+import com.reco1l.verktex.data.Color3;
+import com.reco1l.verktex.data.ScaleType;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.input.InputEvent;
+import com.reco1l.verktex.input.PointerEvent;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.container.Container;
+import com.reco1l.verktex.ui.shape.Box;
+import com.reco1l.verktex.ui.text.Text;
 
 import java.io.File;
 import java.io.IOException;
@@ -89,22 +90,22 @@ import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 import ru.nsu.ccfit.zuev.skins.SkinLayout;
 
-public class SongMenu implements IUpdateHandler, MenuItemListener,
+public class SongMenu implements MenuItemListener,
         IScrollBarListener {
-    public UIScene scene;
-    public UIContainer frontLayer = new UIContainer();
+    public Scene scene;
+    public Container frontLayer = new Container();
     SortOrder sortOrder = SortOrder.Title;
-    private Engine engine;
     public GameScene game;
     private ScoringScene scoreScene;
     private float camY = 0;
     private float velocityY;
     private Activity context;
-    private Entity backLayer = new Entity();
+    private Container backLayer = new Container();
     private ArrayList<BeatmapSetItem> items = new ArrayList<>();
     private BeatmapSetItem selectedItem = null;
     private BeatmapInfo selectedBeatmap;
     private Sprite bg = null;
+    private float bgLuminance = 1;
     private String backgroundPath = "";
     private ScoreBoard board;
     private Float touchY = null;
@@ -124,15 +125,17 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                 backgroundLoadingJob,
                 mapStatusJob;
 
-    private ChangeableText
+    private Text
             beatmapMetadataText,
-            beatmapCreatorText,
+            beatmapCreatorText;
+
+    private BeatmapStatisticToggleText
             beatmapLengthText,
             beatmapHitObjectsText,
             beatmapDifficultyText;
 
-    private Scene.ITouchArea currentPressedButton;
-    private UISprite scoringSwitcher = null;
+    private Object currentPressedButton;
+    private Sprite scoringSwitcher = null;
     private SearchBarFragment searchBar = null;
     private GroupType groupType = GroupType.MapSet;
 
@@ -170,9 +173,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         return items;
     }
 
-    public void init(final Activity context, final Engine engine,
-                     final GameScene pGame) {
-        this.engine = engine;
+    public void init(final Activity context, final GameScene pGame) {
         game = pGame;
         this.context = context;
     }
@@ -187,18 +188,28 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
     }
 
     public void reload() {
-        frontLayer = new UIContainer();
-        backLayer = new Entity();
-        scene.unregisterUpdateHandler(this);
+        frontLayer = new Container();
+        backLayer = new Container();
         load();
         GlobalManager.getInstance().getGameScene().setOldScene(scene);
     }
 
     public synchronized void load() {
-        scene = new UIScene();
-        // This is needed for UIScene to behave on par with regular Scene, otherwise we would have weird scenarios such
-        // as entities in the back layer having touch priority despite being rendered behind the front layer.
-        scene.setOnAreaTouchTraversalBackToFront();
+        scene = new Scene() {
+            @Override
+            protected void onUpdate(FrameClock clock) {
+                super.onUpdate(clock);
+                SongMenu.this.onUpdate(clock.getElapsedFrameTime());
+            }
+
+            @Override
+            public boolean onInputEvent(InputEvent event) {
+                // As the old engine's scene touch listener, what no component under the pointer took scrolls the list.
+                return super.onInputEvent(event) || event instanceof PointerEvent pointerEvent && onSceneTouch(pointerEvent);
+            }
+        };
+        frontLayer.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
+        backLayer.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
         camY = 0;
         velocityY = 0;
         selectedItem = null;
@@ -208,20 +219,16 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         loadFilterFragment();
         updateMusicEffects();
 
-        scene.attachChild(backLayer);
-        scene.attachChild(frontLayer);
-        scene.registerTouchArea(frontLayer);
+        scene.plusAssign(backLayer);
+        scene.plusAssign(frontLayer);
 
-        final TextureRegion tex = ResourceManager.getInstance().getTexture("menu-background");
-        float height = tex.getHeight();
-        height *= Config.getRES_WIDTH() / (float) tex.getWidth();
-        final Sprite bg = new Sprite(0, (Config.getRES_HEIGHT() - height) / 2,
-                Config.getRES_WIDTH(), height, tex);
-        scene.setBackground(new SpriteBackground(bg));
+        final Texture.Region tex = ResourceManager.getInstance().getTexture("menu-background");
+        setSpriteBackground(createBackgroundSprite(tex));
 
-        final Rectangle bgDimRect = new Rectangle(0, 0, Config.getRES_WIDTH(), Config.getRES_HEIGHT());
-        bgDimRect.setColor(0, 0, 0, 0.2f);
-        backLayer.attachChild(bgDimRect);
+        final Box bgDimRect = new Box();
+        bgDimRect.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
+        ComponentExtensions.setColor(bgDimRect, 0, 0, 0, 0.2f);
+        backLayer.plusAssign(bgDimRect);
 
         board = new ScoreBoard(scene, backLayer, this);
 
@@ -236,44 +243,87 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         sort();
 
         if (items.size() == 0) {
-            final Text text = new Text(0, 0, ResourceManager.getInstance()
-                    .getFont("CaptionFont"), "There are no songs in library, try using the beatmap downloader.",
-                    HorizontalAlign.CENTER);
-            text.setPosition(Config.getRES_WIDTH() / 2f - text.getWidth() / 2,
-                    Config.getRES_HEIGHT() / 2f - text.getHeight() / 2);
+            final Text text = ResourceManager.getInstance()
+                    .getFont("CaptionFont").createText("There are no songs in library, try using the beatmap downloader.");
+            text.setAlignment(Anchor.TopCenter);
+            ComponentExtensions.measureNow(text);
+            text.setPosition(Config.getRES_WIDTH() / 2f - Components.getWidth(text) / 2,
+                    Config.getRES_HEIGHT() / 2f - Components.getHeight(text) / 2);
             text.setScale(1.5f);
-            text.setColor(0, 0, 0);
-            scene.attachChild(text);
+            ComponentExtensions.setColor(text, 0, 0, 0, 1);
+            scene.plusAssign(text);
             return;
         }
 
-        scene.setOnSceneTouchListener((pScene, evt) -> {
-            if (evt.getX() < Config.getRES_WIDTH() / 5f * 2) {
-                return false;
-            }
-            switch (evt.getAction()) {
-                case (TouchEvent.ACTION_DOWN):
+        scrollbar = new ScrollBar(scene);
+
+        final Texture.Region songSelectTopTexture = ResourceManager.getInstance().getTexture("songselect-top");
+        final Sprite songSelectTop = new Sprite(songSelectTopTexture);
+        songSelectTop.setScaleType(ScaleType.Stretch);
+        songSelectTop.setSize(songSelectTopTexture.getDisplayWidth() * songSelectTopTexture.getDisplayHeight() / 184f, 184);
+        songSelectTop.setPosition(-1640, 0);
+        songSelectTop.setAlpha(0.6f);
+        frontLayer.plusAssign(songSelectTop);
+
+        beatmapMetadataText = ResourceManager.getInstance().getFont("font").createText("title");
+        beatmapMetadataText.setPosition(Utils.toRes(70), Utils.toRes(2));
+        ComponentExtensions.measureNow(beatmapMetadataText);
+        frontLayer.plusAssign(beatmapMetadataText);
+
+        beatmapCreatorText = ResourceManager.getInstance().getFont("middleFont").createText("mapper");
+        beatmapCreatorText.setPosition(Utils.toRes(70), Utils.toRes(2) + Components.getHeight(beatmapMetadataText) + Utils.toRes(2));
+        ComponentExtensions.measureNow(beatmapCreatorText);
+        frontLayer.plusAssign(beatmapCreatorText);
+
+        beatmapLengthText = new BeatmapStatisticToggleText(Utils.toRes(4), Components.getY(beatmapCreatorText) + Components.getHeight(beatmapCreatorText) + Utils.toRes(2),
+                "middleFont", "beatmapInfo");
+        frontLayer.plusAssign(beatmapLengthText);
+
+        beatmapHitObjectsText = new BeatmapStatisticToggleText(Utils.toRes(4), beatmapLengthText.getBottom() + Utils.toRes(2),
+                "middleFont", "beatmapInfo2");
+        frontLayer.plusAssign(beatmapHitObjectsText);
+
+        beatmapDifficultyText = new BeatmapStatisticToggleText(Utils.toRes(4), beatmapHitObjectsText.getBottom() + Utils.toRes(2),
+                "smallFont", "dimensionInfo");
+        frontLayer.plusAssign(beatmapDifficultyText);
+
+        loadButtons();
+    }
+
+    /**
+     * Scrolls the list with the touches no component took on the right of the screen, as the old engine's scene touch
+     * listener.
+     */
+    private boolean onSceneTouch(PointerEvent evt) {
+        var position = scene.toLocalSpaceFromScene(evt.getX(), evt.getY());
+        float evtX = position.getX(), evtY = position.getY();
+
+        if (evtX < Config.getRES_WIDTH() / 5f * 2) {
+            return false;
+        }
+        switch (evt.getAction()) {
+                case Down:
                     velocityY = 0;
-                    touchY = evt.getY();
-                    pointerId = evt.getPointerID();
+                    touchY = evtY;
+                    pointerId = evt.getPointerId();
                     tapTime = secPassed;
                     initalY = touchY;
                     break;
-                case (TouchEvent.ACTION_MOVE):
-                    if (pointerId != -1 && pointerId != evt.getPointerID()) {
+                case Move:
+                    if (pointerId != -1 && pointerId != evt.getPointerId()) {
                         break;
                     }
                     if (initalY == -1) {
                         velocityY = 0;
-                        touchY = evt.getY();
+                        touchY = evtY;
                         initalY = touchY;
                         tapTime = secPassed;
-                        pointerId = evt.getPointerID();
+                        pointerId = evt.getPointerId();
                     }
-                    final float dy = evt.getY() - touchY;
+                    final float dy = evtY - touchY;
 
                     camY -= dy;
-                    touchY = evt.getY();
+                    touchY = evtY;
                     if (camY <= -Config.getRES_HEIGHT() / 2f) {
                         camY = -Config.getRES_HEIGHT() / 2f;
                         velocityY = 0;
@@ -285,14 +335,14 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                     // velocityY = -3f * dy;
                     break;
                 default: {
-                    if (pointerId != -1 && pointerId != evt.getPointerID()) {
+                    if (pointerId != -1 && pointerId != evt.getPointerId()) {
                         break;
                     }
                     touchY = null;
                     if (secPassed - tapTime < 0.001f || initalY == -1) {
                         velocityY = 0;
                     } else {
-                        velocityY = (initalY - evt.getY())
+                        velocityY = (initalY - evtY)
                                 / (secPassed - tapTime);
                     }
                     pointerId = -1;
@@ -300,40 +350,11 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
 
                 }
                 break;
-            }
-            return true;
-        });
+        }
+        return true;
+    }
 
-        scene.registerUpdateHandler(this);
-
-        scrollbar = new ScrollBar(scene);
-
-        final TextureRegion songSelectTopTexture = ResourceManager.getInstance().getTexture("songselect-top");
-        final Sprite songSelectTop = new Sprite(0, 0, songSelectTopTexture);
-        songSelectTop.setSize(songSelectTopTexture.getWidth() * songSelectTopTexture.getHeight() / 184f, 184);
-        songSelectTop.setPosition(-1640, songSelectTop.getY());
-        songSelectTop.setAlpha(0.6f);
-        frontLayer.attachChild(songSelectTop);
-
-        beatmapMetadataText = new ChangeableText(Utils.toRes(70), Utils.toRes(2),
-                ResourceManager.getInstance().getFont("font"), "title", 1024);
-        frontLayer.attachChild(beatmapMetadataText);
-
-        beatmapCreatorText = new ChangeableText(Utils.toRes(70), beatmapMetadataText.getY() + beatmapMetadataText.getHeight() + Utils.toRes(2),
-                ResourceManager.getInstance().getFont("middleFont"), "mapper", 1024);
-        frontLayer.attachChild(beatmapCreatorText);
-
-        beatmapLengthText = new BeatmapStatisticToggleText(Utils.toRes(4), beatmapCreatorText.getY() + beatmapCreatorText.getHeight() + Utils.toRes(2),
-                ResourceManager.getInstance().getFont("middleFont"), "beatmapInfo", 1024);
-        frontLayer.attachChild(beatmapLengthText);
-
-        beatmapHitObjectsText = new BeatmapStatisticToggleText(Utils.toRes(4), beatmapLengthText.getY() + beatmapLengthText.getHeight() + Utils.toRes(2),
-                ResourceManager.getInstance().getFont("middleFont"), "beatmapInfo2", 1024);
-        frontLayer.attachChild(beatmapHitObjectsText);
-
-        beatmapDifficultyText = new BeatmapStatisticToggleText(Utils.toRes(4), beatmapHitObjectsText.getY() + beatmapHitObjectsText.getHeight() + Utils.toRes(2),
-                ResourceManager.getInstance().getFont("smallFont"), "dimensionInfo", 1024);
-        frontLayer.attachChild(beatmapDifficultyText);
+    private void loadButtons() {
 
         var clickShortSound = ResourceManager.getInstance().getSound("click-short");
         var clickShortConfirmSound = ResourceManager.getInstance().getSound("click-short-confirm");
@@ -347,7 +368,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         SkinLayout layoutOptions = OsuSkin.get().getLayout("OptionsButton");
         SkinLayout layoutRandom = OsuSkin.get().getLayout("RandomButton");
 
-        var backButton = new UIAnimatedSprite("menu-back", true, OsuSkin.get().getAnimationFramerate()) {
+        var backButton = new TouchAnimatedSprite(SkinTextures.skinFrames("menu-back", true), OsuSkin.get().getAnimationFramerate()) {
             boolean moved = false;
             float dx = 0, dy = 0;
             boolean scaleWhenHold = true;
@@ -357,14 +378,13 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                     scaleWhenHold = layoutBackButton.property.optBoolean("scaleWhenHold", true);
                 }
 
-                setScaleCenter(0f, 1f); // Bottom left corner
-                setSize(getWidth(), getHeight());
+                setScaleOrigin(Anchor.BottomLeft);
             }
 
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
                     if (currentPressedButton == null) {
                         currentPressedButton = this;
                         if (scaleWhenHold) setScale(1.25f);
@@ -378,7 +398,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                     }
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
                     if (currentPressedButton == this) {
                         currentPressedButton = null;
 
@@ -389,10 +409,8 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                     }
                     return true;
                 }
-                if (pSceneTouchEvent.isActionOutside()
-                        || pSceneTouchEvent.isActionMove()
-                        && (MathUtils.distance(dx, dy, pTouchAreaLocalX,
-                        pTouchAreaLocalY) > 50) && currentPressedButton == this) {
+                if (AreaTouch.isActionMove(pSceneTouchEvent)
+                        && Math.hypot(pTouchAreaLocalX - dx, pTouchAreaLocalY - dy) > 50 && currentPressedButton == this) {
                     currentPressedButton = null;
                     setScale(1f);
                     moved = true;
@@ -401,22 +419,21 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
             }
         };
 
-        UISprite modSelection = null;
+        Sprite modSelection = null;
 
         if (!Multiplayer.isMultiplayer)
-            modSelection = new UISprite() {
+            modSelection = new TouchSprite() {
                 boolean moved = false;
                 private float dx = 0, dy = 0;
 
                 {
                     setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("selection-mods"));
-                    setSize(getWidth(), getHeight());
                 }
 
                 @Override
-                public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+                public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                              final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                    if (pSceneTouchEvent.isActionDown()) {
+                    if (AreaTouch.isActionDown(pSceneTouchEvent)) {
                         if (currentPressedButton == null) {
                             currentPressedButton = this;
                             setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("selection-mods-over"));
@@ -426,7 +443,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                         }
                         return true;
                     }
-                    if (pSceneTouchEvent.isActionUp()) {
+                    if (AreaTouch.isActionUp(pSceneTouchEvent)) {
                         if (currentPressedButton == this) {
                             currentPressedButton = null;
 
@@ -441,10 +458,8 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                         }
                         return true;
                     }
-                    if (pSceneTouchEvent.isActionOutside()
-                            || pSceneTouchEvent.isActionMove()
-                            && (MathUtils.distance(dx, dy, pTouchAreaLocalX,
-                            pTouchAreaLocalY) > 50) && currentPressedButton == this) {
+                    if (AreaTouch.isActionMove(pSceneTouchEvent)
+                        && Math.hypot(pTouchAreaLocalX - dx, pTouchAreaLocalY - dy) > 50 && currentPressedButton == this) {
                         if (!moved && clickShortSound != null) {
                             clickShortSound.play();
                         }
@@ -457,19 +472,18 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                 }
             };
 
-        var optionSelection = new UISprite() {
+        var optionSelection = new TouchSprite() {
             boolean moved = false;
             private float dx = 0, dy = 0;
 
             {
                 setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("selection-options"));
-                setSize(getWidth(), getHeight());
             }
 
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
                     if (currentPressedButton == null) {
                         currentPressedButton = this;
                         setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("selection-options-over"));
@@ -479,7 +493,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                     }
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
                     if (currentPressedButton == this) {
                         currentPressedButton = null;
 
@@ -496,10 +510,8 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                     }
                     return true;
                 }
-                if (pSceneTouchEvent.isActionOutside()
-                        || pSceneTouchEvent.isActionMove()
-                        && (MathUtils.distance(dx, dy, pTouchAreaLocalX,
-                        pTouchAreaLocalY) > 50) && currentPressedButton == this) {
+                if (AreaTouch.isActionMove(pSceneTouchEvent)
+                        && Math.hypot(pTouchAreaLocalX - dx, pTouchAreaLocalY - dy) > 50 && currentPressedButton == this) {
                     if (!moved && clickShortSound != null) {
                         clickShortSound.play();
                     }
@@ -512,19 +524,18 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
             }
         };
 
-        var randomMap = new UISprite() {
+        var randomMap = new TouchSprite() {
             boolean moved = false;
             private float dx = 0, dy = 0;
 
             {
                 setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("selection-random"));
-                setSize(getWidth(), getHeight());
             }
 
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
                     if (currentPressedButton == null) {
                         currentPressedButton = this;
 
@@ -571,7 +582,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                     }
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
                     if (currentPressedButton == this) {
                         currentPressedButton = null;
 
@@ -586,7 +597,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                             if (items.size() <= 1) {
                                 return true;
                             }
-                            int rnd = MathUtils.random(0, items.size() - 1);
+                            int rnd = new Random().nextInt(items.size());
                             int index = 0;
                             while (rnd > 0) {
                                 rnd--;
@@ -614,10 +625,8 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
 
                     return true;
                 }
-                if (pSceneTouchEvent.isActionOutside()
-                        || pSceneTouchEvent.isActionMove()
-                        && (MathUtils.distance(dx, dy, pTouchAreaLocalX,
-                        pTouchAreaLocalY) > 50) && currentPressedButton == this) {
+                if (AreaTouch.isActionMove(pSceneTouchEvent)
+                        && Math.hypot(pTouchAreaLocalX - dx, pTouchAreaLocalY - dy) > 50 && currentPressedButton == this) {
                     if (!moved && clickShortSound != null) {
                         clickShortSound.play();
                     }
@@ -647,65 +656,58 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         if (isNewLayout && layoutBackButton != null) {
             layoutBackButton.apply(backButton, null, paddingBottom);
         } else {
-            backButton.setPosition(0, Config.getRES_HEIGHT() - backButton.getHeightScaled() - paddingBottom);
+            backButton.setPosition(0, Config.getRES_HEIGHT() - Components.getHeightScaled(backButton) - paddingBottom);
         }
 
         if (modSelection != null) {
             if (isNewLayout && layoutMods != null) {
                 layoutMods.apply(modSelection, backButton, paddingBottom);
             } else {
-                modSelection.setPosition(backButton.getX() + backButton.getWidthScaled(), Config.getRES_HEIGHT() - modSelection.getHeightScaled() - paddingBottom);
+                modSelection.setPosition(Components.getX(backButton) + Components.getWidthScaled(backButton), Config.getRES_HEIGHT() - Components.getHeightScaled(modSelection) - paddingBottom);
             }
         }
 
         if (isNewLayout && layoutOptions != null) {
             layoutOptions.apply(optionSelection, modSelection != null ? modSelection : backButton, paddingBottom);
         } else {
-            var prevButton = modSelection != null ? modSelection : backButton;
-            optionSelection.setPosition(prevButton.getX() + prevButton.getWidthScaled(), Config.getRES_HEIGHT() - optionSelection.getHeightScaled() - paddingBottom);
+            Sprite prevButton = modSelection != null ? modSelection : backButton;
+            optionSelection.setPosition(Components.getX(prevButton) + Components.getWidthScaled(prevButton), Config.getRES_HEIGHT() - Components.getHeightScaled(optionSelection) - paddingBottom);
         }
 
         if (isNewLayout && layoutRandom != null) {
             layoutRandom.apply(randomMap, optionSelection, paddingBottom);
         } else {
-            randomMap.setPosition(optionSelection.getX() + optionSelection.getWidthScaled(), Config.getRES_HEIGHT() - randomMap.getHeightScaled() - paddingBottom);
+            randomMap.setPosition(Components.getX(optionSelection) + Components.getWidthScaled(optionSelection), Config.getRES_HEIGHT() - Components.getHeightScaled(randomMap) - paddingBottom);
         }
 
-        frontLayer.attachChild(backButton);
-        scene.registerTouchArea(backButton);
+        frontLayer.plusAssign(backButton);
 
         if (modSelection != null)
         {
-            frontLayer.attachChild(modSelection);
-            scene.registerTouchArea(modSelection);
+            frontLayer.plusAssign(modSelection);
         }
-        frontLayer.attachChild(optionSelection);
-        scene.registerTouchArea(optionSelection);
-        frontLayer.attachChild(randomMap);
-        scene.registerTouchArea(randomMap);
+        frontLayer.plusAssign(optionSelection);
+        frontLayer.plusAssign(randomMap);
 
         if (OnlineScoring.getInstance().createSecondPanel() != null) {
             OnlinePanel panel = OnlineScoring.getInstance().getSecondPanel();
-            panel.detachSelf();
-            panel.setPosition(randomMap.getX() + randomMap.getWidthScaled() + 20, Config.getRES_HEIGHT() - 110 - paddingBottom);
+            panel.removeSelf();
+            panel.setPosition(Components.getX(randomMap) + Components.getWidthScaled(randomMap) + 20, Config.getRES_HEIGHT() - 110 - paddingBottom);
             OnlineScoring.getInstance().loadProfileAssets(false);
-            frontLayer.attachChild(panel);
+            frontLayer.plusAssign(panel);
 
-            scoringSwitcher = new UISprite() {
+            scoringSwitcher = new TouchSprite() {
                 @Override
-                public boolean onAreaTouched(TouchEvent pSceneTouchEvent, float pTouchAreaLocalX, float pTouchAreaLocalY) {
-                    if (!pSceneTouchEvent.isActionDown()) return false;
+                public boolean onAreaTouched(PointerEvent pSceneTouchEvent, float pTouchAreaLocalX, float pTouchAreaLocalY) {
+                    if (!AreaTouch.isActionDown(pSceneTouchEvent)) return false;
                     toggleScoringSwitcher();
                     return true;
                 }
             };
             scoringSwitcher.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("ranking_disabled"));
             scoringSwitcher.setPosition(10, 10);
-            if (!Multiplayer.isMultiplayer) {
-                scene.registerTouchArea(panel.rect);
-            }
-            scene.registerTouchArea(scoringSwitcher);
-            frontLayer.attachChild(scoringSwitcher);
+            panel.rect.setTouchEnabled(!Multiplayer.isMultiplayer);
+            frontLayer.plusAssign(scoringSwitcher);
         }
     }
 
@@ -731,7 +733,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         updateScoringSwitcherStatus(true);
     }
 
-    public UIScene getScene() {
+    public Scene getScene() {
         return scene;
     }
     public SearchBarFragment getSearchBar() { return searchBar; }
@@ -870,9 +872,9 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
     }
 
     public void increaseBackgroundLuminance(final float pSecondsElapsed) {
-        if (bg != null && bg.getRed() < 1) {
-            final float col = Math.min(1, bg.getRed() + pSecondsElapsed);
-            bg.setColor(col, col, col);
+        if (bg != null && bgLuminance < 1) {
+            bgLuminance = Math.min(1, bgLuminance + pSecondsElapsed);
+            ComponentExtensions.setColor(bg, bgLuminance, bgLuminance, bgLuminance, 1);
         }
     }
 
@@ -1003,7 +1005,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
 
         beatmapLengthText.setText(binfoStr);
 
-        String str = beatmapDifficultyText.getText();
+        String str = beatmapDifficultyText.getText().toString();
         String[] strs = str.split("Stars: ");
 
         beatmapDifficultyText.setText(
@@ -1130,7 +1132,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         }
         backgroundPath = beatmapInfo.getBackgroundPath();
         bg = null;
-        scene.setBackground(new ColorBackground(0, 0, 0));
+        scene.setBackground(new Background.Color(new Color3(0, 0, 0).alpha(1f)));
 
         if (backgroundLoadingJob != null) {
             backgroundLoadingJob.cancel(new CancellationException("Background loading has been cancelled."));
@@ -1139,34 +1141,29 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         backgroundLoadingJob = Execution.async(scope -> {
             JobKt.ensureActive(scope.getCoroutineContext());
 
-            TextureRegion tex = Config.isSafeBeatmapBg() || beatmapInfo.getBackgroundFilename() == null?
+            Texture.Region tex = Config.isSafeBeatmapBg() || beatmapInfo.getBackgroundFilename() == null?
                     ResourceManager.getInstance().getTexture("menu-background") :
                     ResourceManager.getInstance().loadBackground(backgroundPath);
 
+            Sprite newBg = null;
+
             if (tex != null) {
-                float height = tex.getHeight();
-                height *= Config.getRES_WIDTH()
-                        / (float) tex.getWidth();
-                bg = new Sprite(0,
-                        (Config.getRES_HEIGHT() - height) / 2, Config
-                        .getRES_WIDTH(), height, tex);
-                bg.setColor(0, 0, 0);
+                newBg = createBackgroundSprite(tex);
+                ComponentExtensions.setColor(newBg, 0, 0, 0, 1);
+                bgLuminance = 0;
             }
 
             JobKt.ensureActive(scope.getCoroutineContext());
 
-            if (bg == null) {
-                final TextureRegion tex1 = ResourceManager
+            if (newBg == null) {
+                final Texture.Region tex1 = ResourceManager
                         .getInstance().getTexture("menu-background");
-                float height = tex1.getHeight();
-                height *= Config.getRES_WIDTH()
-                        / (float) tex1.getWidth();
-                bg = new Sprite(
-                        0,
-                        (Config.getRES_HEIGHT() - height) / 2,
-                        Config.getRES_WIDTH(), height, tex1);
+                newBg = createBackgroundSprite(tex1);
+                bgLuminance = 1;
                 backgroundPath = "";
             }
+
+            bg = newBg;
 
             JobKt.ensureActive(scope.getCoroutineContext());
 
@@ -1175,7 +1172,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                     return;
                 }
 
-                scene.setBackground(new SpriteBackground(bg));
+                setSpriteBackground(bg);
             });
         });
     }
@@ -1604,7 +1601,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
             return;
         }
 
-        String str = beatmapDifficultyText.getText();
+        String str = beatmapDifficultyText.getText().toString();
         String[] strs = str.split("Stars: ");
         if (strs.length == 2) {
             beatmapDifficultyText.setText(strs[0] + "Stars: " + GameHelper.Round(star, 2));
@@ -1759,17 +1756,69 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
         MapSet, SingleDiff
     }
 
-    private class BeatmapStatisticToggleText extends ChangeableText {
-        public BeatmapStatisticToggleText(float pX, float pY, Font pFont, String pText, int pCharactersMaximum) {
-            super(pX, pY, pFont, pText, pCharactersMaximum);
+    /**
+     * The old engine's sprite background: the sprite drawn under the scene at the position and size it was given.
+     */
+    private void setSpriteBackground(Sprite sprite) {
+        sprite.removeSelf();
+        var container = new Container();
+        container.plusAssign(sprite);
+        scene.setBackground(new Background.Component(container));
+    }
+
+    /**
+     * A sprite of a background texture as wide as the screen, centered vertically.
+     */
+    private static Sprite createBackgroundSprite(Texture.Region tex) {
+        float height = tex.getDisplayHeight();
+        height *= Config.getRES_WIDTH() / tex.getDisplayWidth();
+
+        var sprite = new Sprite(tex);
+        sprite.setScaleType(ScaleType.Stretch);
+        sprite.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
+        sprite.setSize(Config.getRES_WIDTH(), height);
+        return sprite;
+    }
+
+    /**
+     * A text of the beatmap's statistics that shows its attributes when tapped.
+     */
+    private class BeatmapStatisticToggleText extends TouchContainer {
+
+        private final Text text;
+
+        public BeatmapStatisticToggleText(float pX, float pY, String fontName, String pText) {
+            text = ResourceManager.getInstance().getFont(fontName).createText(pText);
+            ComponentExtensions.measureNow(text);
+            plusAssign(text);
+            setPosition(pX, pY);
+        }
+
+        public CharSequence getText() {
+            return text.getText();
+        }
+
+        public void setText(String value) {
+            text.setText(value);
+        }
+
+        public void setColor(float red, float green, float blue) {
+            ComponentExtensions.setColor(text, red, green, blue, 1f);
+        }
+
+        /**
+         * The bottom of the text as it was measured when made, for the texts placed under it.
+         */
+        public float getBottom() {
+            return Components.getY(this) + Components.getHeight(text);
         }
 
         private boolean moved = false;
         private float dx = 0, dy = 0;
 
         @Override
-        public boolean onAreaTouched(TouchEvent pSceneTouchEvent, float pTouchAreaLocalX, float pTouchAreaLocalY) {
-            if (pSceneTouchEvent.isActionDown()) {
+        public boolean onAreaTouched(PointerEvent pSceneTouchEvent, float pTouchAreaLocalX, float pTouchAreaLocalY) {
+            if (AreaTouch.isActionDown(pSceneTouchEvent)) {
                 if (currentPressedButton == null) {
                     currentPressedButton = this;
                     moved = false;
@@ -1779,7 +1828,7 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                 return true;
             }
 
-            if (pSceneTouchEvent.isActionUp()) {
+            if (AreaTouch.isActionUp(pSceneTouchEvent)) {
                 if (currentPressedButton == this) {
                     currentPressedButton = null;
                     var selectedBeatmap = SongMenu.this.selectedBeatmap;
@@ -1792,21 +1841,13 @@ public class SongMenu implements IUpdateHandler, MenuItemListener,
                 return true;
             }
 
-            if (pSceneTouchEvent.isActionOutside()
-                    || pSceneTouchEvent.isActionMove()
-                    && (MathUtils.distance(dx, dy, pTouchAreaLocalX,
-                    pTouchAreaLocalY) > 50) && currentPressedButton == this) {
+            if (AreaTouch.isActionMove(pSceneTouchEvent)
+                    && Math.hypot(pTouchAreaLocalX - dx, pTouchAreaLocalY - dy) > 50 && currentPressedButton == this) {
                 currentPressedButton = null;
                 moved = true;
             }
 
             return false;
-        }
-
-        @Override
-        public void onAttached() {
-            scene.registerTouchArea(this);
-            super.onAttached();
         }
     }
 }

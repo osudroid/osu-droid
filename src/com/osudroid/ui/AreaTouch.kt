@@ -5,6 +5,7 @@ package com.osudroid.ui
 import com.reco1l.verktex.input.InputEvent
 import com.reco1l.verktex.input.PointerEvent
 import com.reco1l.verktex.graphics.Texture
+import com.reco1l.verktex.ui.AnimatedSprite
 import com.reco1l.verktex.ui.Component
 import com.reco1l.verktex.ui.Sprite
 import com.reco1l.verktex.ui.container.Container
@@ -83,8 +84,13 @@ open class TouchSprite(texture: Texture.Region? = null) : Sprite(texture) {
      */
     open fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean = false
 
+    /**
+     * Whether the sprite takes touches, as being a registered touch area of its scene did in the old engine.
+     */
+    var isTouchEnabled = true
+
     override fun onInputEvent(event: InputEvent): Boolean {
-        return areaTouch.handle(event) || super.onInputEvent(event)
+        return (isTouchEnabled && areaTouch.handle(event)) || super.onInputEvent(event)
     }
 }
 
@@ -101,7 +107,31 @@ open class TouchContainer : Container() {
      */
     open fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean = false
 
+    /**
+     * Whether the container takes touches, as being a registered touch area of its scene did in the old engine. Its
+     * children take theirs either way.
+     */
+    var isTouchEnabled = true
+
     override fun onInputEvent(event: InputEvent): Boolean {
-        return super.onInputEvent(event) || areaTouch.handle(event)
+        return super.onInputEvent(event) || (isTouchEnabled && areaTouch.handle(event))
+    }
+}
+
+/**
+ * An animated sprite getting its touches as the old engine's touch areas did, through [onAreaTouched].
+ */
+open class TouchAnimatedSprite(frames: List<Texture.Region>, framesPerSecond: Float) : AnimatedSprite(frames, framesPerSecond) {
+
+    private val areaTouch = AreaTouchHandler(this) { event, x, y -> onAreaTouched(event, x, y) }
+
+    /**
+     * Called with a press on the sprite, then the moves and the release of that pointer. Returns whether the event
+     * was consumed.
+     */
+    open fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean = false
+
+    override fun onInputEvent(event: InputEvent): Boolean {
+        return areaTouch.handle(event) || super.onInputEvent(event)
     }
 }

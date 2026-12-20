@@ -20,6 +20,20 @@ fun getX(component: Component) = component.position.x
 fun getY(component: Component) = component.position.y
 
 /**
+ * Sets the position on the X axis in pixels, keeping the one on the Y axis, as the old engine's `setX`.
+ */
+fun setX(component: Component, x: Float) {
+    component.setPosition(x, component.position.y)
+}
+
+/**
+ * Sets the position on the Y axis in pixels, keeping the one on the X axis, as the old engine's `setY`.
+ */
+fun setY(component: Component, y: Float) {
+    component.setPosition(component.position.x, y)
+}
+
+/**
  * The width in pixels, as the old engine's `getWidth`.
  */
 fun getWidth(component: Component) =

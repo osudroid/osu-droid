@@ -11,53 +11,45 @@ import android.net.Uri;
 import android.util.Log;
 
 import com.acivev.VibratorManager;
-import com.edlplan.framework.easing.Easing;
 import com.osudroid.beatmaps.BeatmapCache;
 import com.osudroid.utils.Execution;
-import com.reco1l.andengine.Anchor;
-import com.reco1l.andengine.UIScene;
-import com.reco1l.andengine.shape.UIBox;
-import com.reco1l.andengine.sprite.UISprite;
+import com.reco1l.verktex.data.Anchor;
 import com.osudroid.ui.BannerManager;
 import com.osudroid.ui.BannerManager.BannerSprite;
 import com.osudroid.data.BeatmapInfo;
 import com.osudroid.ui.MainMenu;
 
 import com.osudroid.beatmaplisting.BeatmapListing;
-import com.reco1l.andengine.ui.UIConfirmDialog;
-import com.reco1l.framework.Color4;
 import com.reco1l.osu.ui.HorizontalMessageDialog;
 import com.osudroid.beatmaps.timings.EffectControlPoint;
 import com.osudroid.beatmaps.timings.TimingControlPoint;
 
-import org.anddev.andengine.engine.handler.IUpdateHandler;
-import org.anddev.andengine.entity.IEntity;
-import org.anddev.andengine.entity.modifier.IEntityModifier;
-import org.anddev.andengine.entity.modifier.MoveXModifier;
-import org.anddev.andengine.entity.modifier.ParallelEntityModifier;
-import org.anddev.andengine.entity.modifier.RotationModifier;
-import org.anddev.andengine.entity.modifier.SequenceEntityModifier;
-import org.anddev.andengine.entity.particle.ParticleSystem;
-import org.anddev.andengine.entity.particle.emitter.PointParticleEmitter;
-import org.anddev.andengine.entity.particle.initializer.AccelerationInitializer;
-import org.anddev.andengine.entity.particle.initializer.RotationInitializer;
-import org.anddev.andengine.entity.particle.initializer.VelocityInitializer;
-import org.anddev.andengine.entity.particle.modifier.AlphaModifier;
-import org.anddev.andengine.entity.particle.modifier.ExpireModifier;
-import org.anddev.andengine.entity.particle.modifier.ScaleModifier;
-import org.anddev.andengine.entity.primitive.Rectangle;
-import org.anddev.andengine.entity.scene.background.ColorBackground;
-import org.anddev.andengine.entity.scene.background.SpriteBackground;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.entity.text.ChangeableText;
-import org.anddev.andengine.entity.text.Text;
-import org.anddev.andengine.input.touch.TouchEvent;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-import com.osudroid.utils.Debug;
-import org.anddev.andengine.util.HorizontalAlign;
-import org.anddev.andengine.util.modifier.IModifier;
-import org.anddev.andengine.util.modifier.ease.EaseBounceOut;
-import org.anddev.andengine.util.modifier.ease.EaseExponentialOut;
+import com.osudroid.ui.AreaTouch;
+import com.osudroid.ui.ComponentExtensions;
+import com.osudroid.ui.Components;
+import com.osudroid.ui.GameTransforms;
+import com.osudroid.ui.PositionTransforms;
+import com.osudroid.ui.StarSpout;
+import com.osudroid.ui.TouchContainer;
+import com.osudroid.ui.TouchSprite;
+import com.reco1l.verktex.data.Background;
+import com.reco1l.verktex.data.Color3;
+import com.reco1l.verktex.data.CornerRadius;
+import com.reco1l.verktex.data.DimensionKt;
+import com.reco1l.verktex.data.ScaleType;
+import com.reco1l.verktex.data.Vec2;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.input.PointerEvent;
+import com.reco1l.verktex.math.Easing;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.ui.Component;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.TransformsKt;
+import com.reco1l.verktex.ui.container.Container;
+import com.reco1l.verktex.ui.dialog.ConfirmDialog;
+import com.reco1l.verktex.ui.shape.Box;
+import com.reco1l.verktex.ui.text.Text;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -66,8 +58,6 @@ import java.util.TimerTask;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-
-import javax.microedition.khronos.opengles.GL10;
 
 import ru.nsu.ccfit.zuev.audio.BassSoundProvider;
 import ru.nsu.ccfit.zuev.audio.Status;
@@ -83,15 +73,16 @@ import ru.nsu.ccfit.zuev.osuplus.BuildConfig;
 /**
  * Created by Fuuko on 2015/4/24.
  */
-public class MainScene implements IUpdateHandler {
+public class MainScene {
     public LinearSongProgress progressBar;
     public BeatmapInfo beatmapInfo;
     private Context context;
     private Sprite logo, logoOverlay, background, lastBackground;
+    private float logoWidth, logoHeight;
     private Sprite music_nowplay;
-    private UIScene scene;
-    private ChangeableText musicInfoText;
-    private final Rectangle[] spectrum = new Rectangle[120];
+    private Scene scene;
+    private Text musicInfoText;
+    private final Box[] spectrum = new Box[120];
     private final float[] peakLevel = new float[120];
     private final float[] peakDownRate = new float[120];
     private final float[] peakAlpha = new float[120];
@@ -104,7 +95,7 @@ public class MainScene implements IUpdateHandler {
     private boolean particleEnabled = false;
     private boolean isContinuousKiai = false;
 
-    private final ParticleSystem[] particleSystem = new ParticleSystem[2];
+    private final StarSpout[] particleSystem = new StarSpout[2];
 
     private boolean musicStarted;
     private BassSoundProvider hitsound;
@@ -127,79 +118,88 @@ public class MainScene implements IUpdateHandler {
         this.context = context;
         Debug.i("Load: mainMenuLoaded()");
         VibratorManager.INSTANCE.init(context);
-        scene = new UIScene();
+        scene = new Scene() {
+            @Override
+            protected void onUpdate(FrameClock clock) {
+                super.onUpdate(clock);
+                MainScene.this.onUpdate(clock.getElapsedFrameTime());
+            }
+        };
 
-        final TextureRegion tex = ResourceManager.getInstance().getTexture("menu-background");
+        final Texture.Region tex = ResourceManager.getInstance().getTexture("menu-background");
 
         if (tex != null) {
-            float height = tex.getHeight();
+            float height = tex.getDisplayHeight();
             height *= Config.getRES_WIDTH()
-                    / (float) tex.getWidth();
-            final Sprite menuBg = new Sprite(
-                    0,
-                    (Config.getRES_HEIGHT() - height) / 2,
-                    Config.getRES_WIDTH(),
-                    height, tex);
-            scene.setBackground(new SpriteBackground(menuBg));
+                    / tex.getDisplayWidth();
+
+            // The old engine's sprite background, drawn under the scene at the size it was given.
+            final Container menuBg = new Container();
+            menuBg.plusAssign(stretchedSprite(tex, 0, (Config.getRES_HEIGHT() - height) / 2, Config.getRES_WIDTH(), height));
+            scene.setBackground(new Background.Component(menuBg));
         } else {
-            scene.setBackground(new ColorBackground(70 / 255f, 129 / 255f,
-                    252 / 255f));
+            scene.setBackground(new Background.Color(new Color3(70 / 255f, 129 / 255f, 252 / 255f).alpha(1f)));
         }
-        lastBackground = new Sprite(0, 0, Config.getRES_WIDTH(), Config.getRES_HEIGHT(), ResourceManager.getInstance().getTexture("emptyavatar"));
+        lastBackground = stretchedSprite(ResourceManager.getInstance().getTexture("emptyavatar"), 0, 0, Config.getRES_WIDTH(), Config.getRES_HEIGHT());
 
         addSnowfallWithPeriod(scene, context);
         addFireworksWithPeriod(scene, context);
 
-        final TextureRegion logotex = ResourceManager.getInstance().getTexture("logo");
-        logo = new Sprite((float) Config.getRES_WIDTH() / 2 - (float) logotex.getWidth() / 2, (float) Config.getRES_HEIGHT() / 2 - (float) logotex.getHeight() / 2, logotex) {
+        final Texture.Region logotex = ResourceManager.getInstance().getTexture("logo");
+        logoWidth = logotex.getDisplayWidth();
+        logoHeight = logotex.getDisplayHeight();
+        logo = new TouchSprite(logotex) {
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
                     if (hitsound != null) {
                         hitsound.play();
                     }
                     Debug.i("logo down");
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
                     Debug.i("logo up");
                     Debug.i("doMenuShow " + doMenuShow + " isMenuShowed " + isMenuShowed + " showPassTime " + showPassTime);
                     if (doMenuShow && isMenuShowed) {
                         showPassTime = 20000;
                     }
-                    if (!doMenuShow && !isMenuShowed && logo.getX() == (Config.getRES_WIDTH() - logo.getWidth()) / 2) {
+                    if (!doMenuShow && !isMenuShowed && Components.getX(logo) == (Config.getRES_WIDTH() - logoWidth) / 2) {
                         doMenuShow = true;
                         showPassTime = 0;
                     }
                     Debug.i("doMenuShow " + doMenuShow + " isMenuShowed " + isMenuShowed + " showPassTime " + showPassTime);
                     return true;
                 }
-                return super.onAreaTouched(pSceneTouchEvent, pTouchAreaLocalX,
-                        pTouchAreaLocalY);
+                return false;
             }
         };
 
-        logoOverlay = new Sprite((float) Config.getRES_WIDTH() / 2 - (float) logotex.getWidth() / 2, (float) Config.getRES_HEIGHT() / 2 - (float) logotex.getHeight() / 2, logotex);
+        logoOverlay = new Sprite(logotex);
         logoOverlay.setScale(1.07f);
         logoOverlay.setAlpha(0.2f);
 
         menu = new MainMenu(this);
 
-        UIBox box = new UIBox() {
+        TouchContainer box = new TouchContainer() {
 
             {
-                Text versionText = new Text(10f, 2f, ResourceManager.getInstance().getFont("smallFont"), "osu!droid " + BuildConfig.VERSION_NAME);
-                attachChild(versionText);
+                Text versionText = ResourceManager.getInstance().getFont("smallFont").createText("osu!droid " + BuildConfig.VERSION_NAME);
+                ComponentExtensions.measureNow(versionText);
+                versionText.setPosition(10f, 2f);
+                plusAssign(versionText);
 
-                setSize(versionText.getWidth() + 20f, versionText.getHeight() + 4f);
-                setPosition(10f, Config.getRES_HEIGHT() - getHeight() - 10f);
-                setColor(0f, 0f, 0f, 0.5f); // Black
-                setCornerRadius(12f);
+                float height = Components.getHeight(versionText) + 4f;
+                setSize(Components.getWidth(versionText) + 20f, height);
+                setPosition(10f, Config.getRES_HEIGHT() - height - 10f);
+                setBackground(new Background.Color(new Color3(0f, 0f, 0f).alpha(0.5f))); // Black
+                setRadius(new CornerRadius(DimensionKt.getPx(12f)));
             }
 
-            public boolean onAreaTouched(TouchEvent event, float localX, float localY) {
-                if (event.isActionUp()) {
+            @Override
+            public boolean onAreaTouched(PointerEvent event, float localX, float localY) {
+                if (AreaTouch.isActionUp(event)) {
                     new HorizontalMessageDialog()
                         .setTitle("About")
                         .setMessage(
@@ -237,22 +237,26 @@ public class MainScene implements IUpdateHandler {
                 return true;
             }
         };
-        scene.attachChild(box);
+        scene.plusAssign(box);
 
-        final Sprite music_prev = new Sprite(Config.getRES_WIDTH() - 50 * 6 + 35,
-                47, 40, 40, ResourceManager.getInstance().getTexture(
-                "music_prev")) {
+        final Sprite music_prev = new TouchSprite(ResourceManager.getInstance().getTexture("music_prev")) {
+            {
+                setPosition(Config.getRES_WIDTH() - 50 * 6 + 35, 47);
+                setSize(40, 40);
+                setScaleType(ScaleType.Stretch);
+            }
+
 
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
-                    setColor(0.7f, 0.7f, 0.7f);
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 0.7f, 0.7f, 0.7f, 1f);
                     doChange = true;
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
-                    setColor(1, 1, 1);
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 1, 1, 1, 1);
                     if (lastHit == 0) {
                         lastHit = System.currentTimeMillis();
                     } else {
@@ -264,89 +268,101 @@ public class MainScene implements IUpdateHandler {
                     musicControl(MusicOption.PREV);
                     return true;
                 }
-                return super.onAreaTouched(pSceneTouchEvent, pTouchAreaLocalX,
-                        pTouchAreaLocalY);
+                return false;
             }
         };
 
-        final Sprite music_play = new Sprite(Config.getRES_WIDTH() - 50 * 5 + 35,
-                47, 40, 40, ResourceManager.getInstance().getTexture(
-                "music_play")) {
+        final Sprite music_play = new TouchSprite(ResourceManager.getInstance().getTexture("music_play")) {
+            {
+                setPosition(Config.getRES_WIDTH() - 50 * 5 + 35, 47);
+                setSize(40, 40);
+                setScaleType(ScaleType.Stretch);
+            }
+
 
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
-                    setColor(0.7f, 0.7f, 0.7f);
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 0.7f, 0.7f, 0.7f, 1f);
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
-                    setColor(1, 1, 1);
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 1, 1, 1, 1);
                     musicControl(MusicOption.PLAY);
                     return true;
                 }
-                return super.onAreaTouched(pSceneTouchEvent, pTouchAreaLocalX,
-                        pTouchAreaLocalY);
+                return false;
             }
         };
 
-        final Sprite music_pause = new Sprite(Config.getRES_WIDTH() - 50 * 4 + 35,
-                47, 40, 40, ResourceManager.getInstance().getTexture(
-                "music_pause")) {
+        final Sprite music_pause = new TouchSprite(ResourceManager.getInstance().getTexture("music_pause")) {
+            {
+                setPosition(Config.getRES_WIDTH() - 50 * 4 + 35, 47);
+                setSize(40, 40);
+                setScaleType(ScaleType.Stretch);
+            }
+
 
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
-                    setColor(0.7f, 0.7f, 0.7f);
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 0.7f, 0.7f, 0.7f, 1f);
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
-                    setColor(1, 1, 1);
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 1, 1, 1, 1);
                     musicControl(MusicOption.PAUSE);
                     return true;
                 }
-                return super.onAreaTouched(pSceneTouchEvent, pTouchAreaLocalX,
-                        pTouchAreaLocalY);
+                return false;
             }
         };
 
-        final Sprite music_stop = new Sprite(Config.getRES_WIDTH() - 50 * 3 + 35,
-                47, 40, 40, ResourceManager.getInstance().getTexture(
-                "music_stop")) {
+        final Sprite music_stop = new TouchSprite(ResourceManager.getInstance().getTexture("music_stop")) {
+            {
+                setPosition(Config.getRES_WIDTH() - 50 * 3 + 35, 47);
+                setSize(40, 40);
+                setScaleType(ScaleType.Stretch);
+            }
+
 
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
-                    setColor(0.7f, 0.7f, 0.7f);
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 0.7f, 0.7f, 0.7f, 1f);
                     doStop = true;
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
-                    setColor(1, 1, 1);
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 1, 1, 1, 1);
                     musicControl(MusicOption.STOP);
                     return true;
                 }
-                return super.onAreaTouched(pSceneTouchEvent, pTouchAreaLocalX,
-                        pTouchAreaLocalY);
+                return false;
             }
         };
 
-        final Sprite music_next = new Sprite(Config.getRES_WIDTH() - 50 * 2 + 35,
-                47, 40, 40, ResourceManager.getInstance().getTexture(
-                "music_next")) {
+        final Sprite music_next = new TouchSprite(ResourceManager.getInstance().getTexture("music_next")) {
+            {
+                setPosition(Config.getRES_WIDTH() - 50 * 2 + 35, 47);
+                setSize(40, 40);
+                setScaleType(ScaleType.Stretch);
+            }
+
 
             @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
+            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
                                          final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
-                    setColor(0.7f, 0.7f, 0.7f);
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 0.7f, 0.7f, 0.7f, 1f);
                     doChange = true;
                     return true;
                 }
-                if (pSceneTouchEvent.isActionUp()) {
-                    setColor(1, 1, 1);
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 1, 1, 1, 1);
                     if (lastHit == 0) {
                         lastHit = System.currentTimeMillis();
                     } else {
@@ -358,81 +374,60 @@ public class MainScene implements IUpdateHandler {
                     musicControl(MusicOption.NEXT);
                     return true;
                 }
-                return super.onAreaTouched(pSceneTouchEvent, pTouchAreaLocalX,
-                        pTouchAreaLocalY);
+                return false;
             }
         };
 
-        musicInfoText = new ChangeableText(0, 0, ResourceManager.getInstance().getFont("font"), "", HorizontalAlign.RIGHT, 35);
+        musicInfoText = ResourceManager.getInstance().getFont("font").createText("");
+        musicInfoText.setAlignment(Anchor.TopRight);
 
-        final TextureRegion nptex = ResourceManager.getInstance().getTexture("music_np");
-        music_nowplay = new Sprite(Utils.toRes(Config.getRES_WIDTH() - 500), 0, (float) (40 * nptex.getWidth()) / nptex.getHeight(), 40, nptex);
+        final Texture.Region nptex = ResourceManager.getInstance().getTexture("music_np");
+        music_nowplay = stretchedSprite(nptex, Utils.toRes(Config.getRES_WIDTH() - 500), 0, 40 * nptex.getDisplayWidth() / nptex.getDisplayHeight(), 40);
 
         for (int i = 0; i < 120; i++) {
             final float pX = (float) Config.getRES_WIDTH() / 2;
             final float pY = (float) Config.getRES_HEIGHT() / 2;
 
-            spectrum[i] = new Rectangle(pX, pY, 260, 10);
-            spectrum[i].setRotationCenter(0, 5);
-            spectrum[i].setScaleCenter(0, 5);
-            spectrum[i].setRotation(-220 + i * 3f);
+            spectrum[i] = new Box();
+            spectrum[i].setPosition(pX, pY);
+            spectrum[i].setSize(260, 10);
+            spectrum[i].setRotationOrigin(Anchor.CenterLeft);
+            spectrum[i].setScaleOrigin(Anchor.CenterLeft);
+            spectrum[i].setRotationZ(-220 + i * 3f);
             spectrum[i].setAlpha(0.0f);
 
-            scene.attachChild(spectrum[i]);
+            scene.plusAssign(spectrum[i]);
         }
 
-        TextureRegion starRegion = ResourceManager.getInstance().getTexture("star");
+        Texture.Region starRegion = ResourceManager.getInstance().getTexture("star");
 
-        {
-            particleSystem[0] = new ParticleSystem(new PointParticleEmitter(-40, (float) (Config.getRES_HEIGHT() * 3) / 4), 32, 48, 128, starRegion);
-            particleSystem[0].setBlendFunction(GL10.GL_SRC_ALPHA, GL10.GL_ONE_MINUS_SRC_ALPHA);
+        particleSystem[0] = new StarSpout(starRegion, -40, (float) (Config.getRES_HEIGHT() * 3) / 4, 150, 430, -480, -520, 10, 30, 32, 48);
+        scene.plusAssign(particleSystem[0]);
 
-            particleSystem[0].addParticleInitializer(new VelocityInitializer(150, 430, -480, -520));
-            particleSystem[0].addParticleInitializer(new AccelerationInitializer(10, 30));
-            particleSystem[0].addParticleInitializer(new RotationInitializer(0.0f, 360.0f));
+        particleSystem[1] = new StarSpout(starRegion, Config.getRES_WIDTH(), (float) (Config.getRES_HEIGHT() * 3) / 4, -150, -430, -480, -520, -10, 30, 32, 48);
+        scene.plusAssign(particleSystem[1]);
 
-            particleSystem[0].addParticleModifier(new ScaleModifier(0.5f, 2.0f, 0.0f, 1.0f));
-            particleSystem[0].addParticleModifier(new AlphaModifier(1.0f, 0.0f, 0.0f, 1.0f));
-            particleSystem[0].addParticleModifier(new ExpireModifier(1.0f));
+        Texture.Region beatmapDownloaderTex = ResourceManager.getInstance().getTexture("beatmap_downloader");
+        Sprite beatmapDownloader = new TouchSprite(beatmapDownloaderTex) {
+            {
+                setPosition(Config.getRES_WIDTH() - beatmapDownloaderTex.getDisplayWidth(), (Config.getRES_HEIGHT() - beatmapDownloaderTex.getDisplayHeight()) / 2f);
+            }
 
-            particleSystem[0].setParticlesSpawnEnabled(false);
-
-            scene.attachChild(particleSystem[0]);
-        }
-
-        {
-            particleSystem[1] = new ParticleSystem(new PointParticleEmitter(Config.getRES_WIDTH(), (float) (Config.getRES_HEIGHT() * 3) / 4), 32, 48, 128, starRegion);
-            particleSystem[1].setBlendFunction(GL10.GL_SRC_ALPHA, GL10.GL_ONE_MINUS_SRC_ALPHA);
-
-            particleSystem[1].addParticleInitializer(new VelocityInitializer(-150, -430, -480, -520));
-            particleSystem[1].addParticleInitializer(new AccelerationInitializer(-10, 30));
-            particleSystem[1].addParticleInitializer(new RotationInitializer(0.0f, 360.0f));
-
-            particleSystem[1].addParticleModifier(new ScaleModifier(0.5f, 2.0f, 0.0f, 1.0f));
-            particleSystem[1].addParticleModifier(new AlphaModifier(1.0f, 0.0f, 0.0f, 1.0f));
-            particleSystem[1].addParticleModifier(new ExpireModifier(1.0f));
-
-            particleSystem[1].setParticlesSpawnEnabled(false);
-
-            scene.attachChild(particleSystem[1]);
-        }
-
-        TextureRegion beatmapDownloaderTex = ResourceManager.getInstance().getTexture("beatmap_downloader");
-        Sprite beatmapDownloader = new Sprite(Config.getRES_WIDTH() - beatmapDownloaderTex.getWidth(), (Config.getRES_HEIGHT() - beatmapDownloaderTex.getHeight()) / 2f, beatmapDownloaderTex) {
-            public boolean onAreaTouched(TouchEvent pSceneTouchEvent, float pTouchAreaLocalX, float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
-                    setColor(0.7f, 0.7f, 0.7f);
+            @Override
+            public boolean onAreaTouched(PointerEvent pSceneTouchEvent, float pTouchAreaLocalX, float pTouchAreaLocalY) {
+                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 0.7f, 0.7f, 0.7f, 1f);
                     doStop = true;
                     return true;
                 }
 
-                if (pSceneTouchEvent.isActionUp()) {
-                    setColor(1, 1, 1);
+                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
+                    ComponentExtensions.setColor(this, 1, 1, 1, 1);
                     new BeatmapListing().show();
                     return true;
                 }
 
-                return super.onAreaTouched(pSceneTouchEvent, pTouchAreaLocalX, pTouchAreaLocalY);
+                return false;
             }
         };
 
@@ -440,66 +435,61 @@ public class MainScene implements IUpdateHandler {
         menu.getSecond().setAlpha(0f);
         menu.getThird().setAlpha(0f);
 
-        logo.setPosition((Config.getRES_WIDTH() - logo.getWidth()) / 2, (Config.getRES_HEIGHT() - logo.getHeight()) / 2);
-        logoOverlay.setPosition((Config.getRES_WIDTH() - logo.getWidth()) / 2, (Config.getRES_HEIGHT() - logo.getHeight()) / 2);
+        logo.setPosition((Config.getRES_WIDTH() - logoWidth) / 2, (Config.getRES_HEIGHT() - logoHeight) / 2);
+        logoOverlay.setPosition((Config.getRES_WIDTH() - logoWidth) / 2, (Config.getRES_HEIGHT() - logoHeight) / 2);
 
         menu.getSecond().setScale(Config.getRES_WIDTH() / 1024f);
         menu.getFirst().setScale(Config.getRES_WIDTH() / 1024f);
         menu.getThird().setScale(Config.getRES_WIDTH() / 1024f);
 
-        menu.getSecond().setPosition(logo.getX() + logo.getWidth() - Config.getRES_WIDTH() / 2.5f, (Config.getRES_HEIGHT() - menu.getSecond().getHeight()) / 2);
-        menu.getFirst().setPosition(logo.getX() + logo.getWidth() - Config.getRES_WIDTH() / 2.5f, menu.getSecond().getY() - menu.getFirst().getHeight() - 40 * Config.getRES_WIDTH() / 1024f);
-        menu.getThird().setPosition(logo.getX() + logo.getWidth() - Config.getRES_WIDTH() / 2.5f, menu.getSecond().getY() + menu.getThird().getHeight() + 40 * Config.getRES_WIDTH() / 1024f);
+        final float logoX = (Config.getRES_WIDTH() - logoWidth) / 2;
+        final float secondY = (Config.getRES_HEIGHT() - Components.getHeight(menu.getSecond())) / 2;
+        menu.getSecond().setPosition(logoX + logoWidth - Config.getRES_WIDTH() / 2.5f, secondY);
+        menu.getFirst().setPosition(logoX + logoWidth - Config.getRES_WIDTH() / 2.5f, secondY - Components.getHeight(menu.getFirst()) - 40 * Config.getRES_WIDTH() / 1024f);
+        menu.getThird().setPosition(logoX + logoWidth - Config.getRES_WIDTH() / 2.5f, secondY + Components.getHeight(menu.getThird()) + 40 * Config.getRES_WIDTH() / 1024f);
 
-        menuBarX = menu.getFirst().getX();
+        menuBarX = logoX + logoWidth - Config.getRES_WIDTH() / 2.5f;
 
-        scene.attachChild(lastBackground, 0);
-        scene.attachChild(logo);
-        scene.attachChild(logoOverlay);
-        scene.attachChild(music_nowplay);
-        scene.attachChild(musicInfoText);
-        scene.attachChild(music_prev);
-        scene.attachChild(music_play);
-        scene.attachChild(music_pause);
-        scene.attachChild(music_stop);
-        scene.attachChild(music_next);
-        scene.attachChild(beatmapDownloader);
-
-        scene.registerTouchArea(logo);
-        scene.registerTouchArea(box);
-        scene.registerTouchArea(beatmapDownloader);
-        scene.registerTouchArea(music_prev);
-        scene.registerTouchArea(music_play);
-        scene.registerTouchArea(music_pause);
-        scene.registerTouchArea(music_stop);
-        scene.registerTouchArea(music_next);
+        scene.add(0, lastBackground);
+        scene.plusAssign(logo);
+        scene.plusAssign(logoOverlay);
+        scene.plusAssign(music_nowplay);
+        scene.plusAssign(musicInfoText);
+        scene.plusAssign(music_prev);
+        scene.plusAssign(music_play);
+        scene.plusAssign(music_pause);
+        scene.plusAssign(music_stop);
+        scene.plusAssign(music_next);
+        scene.plusAssign(beatmapDownloader);
 
         if (BuildConfig.DEBUG) {
             ResourceManager.getInstance().loadHighQualityAsset("dev-build-overlay", "dev-build-overlay.png");
 
-            UISprite debugOverlay = new UISprite(ResourceManager.getInstance().getTexture("dev-build-overlay"));
+            Texture.Region debugOverlayTexture = ResourceManager.getInstance().getTexture("dev-build-overlay");
+            Sprite debugOverlay = new Sprite(debugOverlayTexture);
             debugOverlay.setPosition(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT());
             debugOverlay.setOrigin(Anchor.BottomCenter);
-            scene.attachChild(debugOverlay);
+            scene.plusAssign(debugOverlay);
 
-            Text debugText = new Text(0, 0, ResourceManager.getInstance().getFont("smallFont"), "DEVELOPMENT BUILD");
-            debugText.setColor(1f, 237f / 255f, 0f);
-            debugText.setPosition((Config.getRES_WIDTH() - debugText.getWidth()) / 2f, Config.getRES_HEIGHT() - debugOverlay.getHeight() - 1f - debugText.getHeight());
+            Text debugText = ResourceManager.getInstance().getFont("smallFont").createText("DEVELOPMENT BUILD");
+            ComponentExtensions.measureNow(debugText);
+            float debugTextWidth = Components.getWidth(debugText), debugTextHeight = Components.getHeight(debugText);
+            ComponentExtensions.setColor(debugText, 1f, 237f / 255f, 0f, 1f);
+            debugText.setPosition((Config.getRES_WIDTH() - debugTextWidth) / 2f, Config.getRES_HEIGHT() - debugOverlayTexture.getDisplayHeight() - 1f - debugTextHeight);
 
-            Text debugTextShadow = new Text(0, 0, ResourceManager.getInstance().getFont("smallFont"), "DEVELOPMENT BUILD");
-            debugTextShadow.setColor(0f, 0f, 0f, 0.5f);
-            debugTextShadow.setPosition((Config.getRES_WIDTH() - debugText.getWidth()) / 2f + 2f, Config.getRES_HEIGHT() - debugOverlay.getHeight() - 1f - debugText.getHeight() + 2f);
+            Text debugTextShadow = ResourceManager.getInstance().getFont("smallFont").createText("DEVELOPMENT BUILD");
+            ComponentExtensions.setColor(debugTextShadow, 0f, 0f, 0f, 0.5f);
+            debugTextShadow.setPosition((Config.getRES_WIDTH() - debugTextWidth) / 2f + 2f, Config.getRES_HEIGHT() - debugOverlayTexture.getDisplayHeight() - 1f - debugTextHeight + 2f);
 
-            scene.attachChild(debugTextShadow);
-            scene.attachChild(debugText);
+            scene.plusAssign(debugTextShadow);
+            scene.plusAssign(debugText);
         }
 
         progressBar = new LinearSongProgress(scene, 0, 0, new PointF(Utils.toRes(Config.getRES_WIDTH() - 320), Utils.toRes(100)));
-        progressBar.setProgressRectColor(new Color4(0.9f, 0.9f, 0.9f));
+        progressBar.setProgressRectColor(new Color3(0.9f, 0.9f, 0.9f));
         progressBar.setProgressRectAlpha(0.8f);
 
         createOnlinePanel(scene);
-        scene.registerUpdateHandler(this);
 
         hitsound = ResourceManager.getInstance().loadSound("menuhit", "sfx/menuhit.ogg", false);
     }
@@ -514,11 +504,11 @@ public class MainScene implements IUpdateHandler {
         if (sprite != null) {
             sprite.setPosition(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
             sprite.setOrigin(Anchor.BottomRight);
-            scene.attachChild(sprite);
+            scene.plusAssign(sprite);
         }
     }
 
-    private void createOnlinePanel(UIScene scene) {
+    private void createOnlinePanel(Scene scene) {
         Config.loadOnlineConfig(context);
         OnlineManager.getInstance().init();
 
@@ -527,8 +517,7 @@ public class MainScene implements IUpdateHandler {
             OnlineScoring.getInstance().createPanel();
             final OnlinePanel panel = OnlineScoring.getInstance().getPanel();
             panel.setPosition(5, 5);
-            scene.attachChild(panel);
-            scene.registerTouchArea(panel.rect);
+            scene.plusAssign(panel);
         }
 
         OnlineScoring.getInstance().login();
@@ -537,7 +526,7 @@ public class MainScene implements IUpdateHandler {
     public void reloadOnlinePanel() {
         // IndexOutOfBoundsException 141 fix
         Execution.updateThread(() -> {
-            scene.detachChild(OnlineScoring.getInstance().getPanel());
+            scene.minusAssign(OnlineScoring.getInstance().getPanel());
             createOnlinePanel(scene);
         });
     }
@@ -618,12 +607,11 @@ public class MainScene implements IUpdateHandler {
         }
     }
 
-    @Override
-    public void onUpdate(final float pSecondsElapsed) {
+    private void onUpdate(final float pSecondsElapsed) {
         beatPassTime += pSecondsElapsed * 1000;
         if (isOnExitAnim) {
-            for (Rectangle specRectangle : spectrum) {
-                specRectangle.setWidth(0);
+            for (Box specRectangle : spectrum) {
+                Components.setWidth(specRectangle, 0);
                 specRectangle.setAlpha(0);
             }
             return;
@@ -634,22 +622,22 @@ public class MainScene implements IUpdateHandler {
         }
 
         if (doMenuShow && !isMenuShowed) {
-            logo.registerEntityModifier(new MoveXModifier(0.3f, (float) Config.getRES_WIDTH() / 2 - logo.getWidth() / 2, (float) Config.getRES_WIDTH() / 3 - logo.getWidth() / 2, EaseExponentialOut.getInstance()));
-            logoOverlay.registerEntityModifier(new MoveXModifier(0.3f, (float) Config.getRES_WIDTH() / 2 - logo.getWidth() / 2, (float) Config.getRES_WIDTH() / 3 - logo.getWidth() / 2, EaseExponentialOut.getInstance()));
-            for (Rectangle rectangle : spectrum) {
-                rectangle.registerEntityModifier(new MoveXModifier(0.3f, (float) Config.getRES_WIDTH() / 2, (float) Config.getRES_WIDTH() / 3, EaseExponentialOut.getInstance()));
+            moveX(logo, 0.3f, (float) Config.getRES_WIDTH() / 2 - logoWidth / 2, (float) Config.getRES_WIDTH() / 3 - logoWidth / 2, Easing.OutExpo);
+            moveX(logoOverlay, 0.3f, (float) Config.getRES_WIDTH() / 2 - logoWidth / 2, (float) Config.getRES_WIDTH() / 3 - logoWidth / 2, Easing.OutExpo);
+            for (Box rectangle : spectrum) {
+                moveX(rectangle, 0.3f, (float) Config.getRES_WIDTH() / 2, (float) Config.getRES_WIDTH() / 3, Easing.OutExpo);
             }
 
             menu.attachButtons();
             menu.showFirstMenu();
 
             for (var button : menu.getButtons()) {
-                button.clearEntityModifiers();
-                button.setX(menuBarX - 100);
+                TransformsKt.clearTransforms(button);
+                Components.setX(button, menuBarX - 100);
                 button.setAlpha(0f);
 
-                button.beginModifierSequence(sequence -> sequence
-                        .moveToX(menuBarX, 0.5f, Easing.OutElastic)
+                GameTransforms.beginSequence(button, sequence -> sequence
+                        .animate(PositionTransforms.getPositionXProperty(button), menuBarX, 0.5f, Easing.OutElastic)
                         .fadeTo(0.9f, 0.5f, Easing.OutCubic));
             }
 
@@ -663,24 +651,23 @@ public class MainScene implements IUpdateHandler {
 
                 for (var button : menu.getButtons()) {
                     // Do not allow the button to be pressed while it is disappearing.
-                    scene.unregisterTouchArea(button);
+                    button.setTouchEnabled(false);
 
-                    button.clearEntityModifiers();
-                    button.setX(menuBarX);
+                    TransformsKt.clearTransforms(button);
+                    Components.setX(button, menuBarX);
                     button.setAlpha(0.9f);
 
-                    button.beginModifierSequence(sequence -> sequence
-                            .moveToX(menuBarX - 50, 1f, Easing.OutExpo)
+                    GameTransforms.beginSequence(button, sequence -> sequence
+                            .animate(PositionTransforms.getPositionXProperty(button), menuBarX - 50, 1f, Easing.OutExpo)
                             .fadeOut(1f, Easing.OutExpo)
-                            .after(IEntity::detachSelf));
+                            .after(Component::removeSelf));
                 }
 
-                logo.registerEntityModifier(new MoveXModifier(1f, (float) Config.getRES_WIDTH() / 3 - logo.getWidth() / 2, (float) Config.getRES_WIDTH() / 2 - logo.getWidth() / 2,
-                        EaseBounceOut.getInstance()));
-                logoOverlay.registerEntityModifier(new MoveXModifier(1f, (float) Config.getRES_WIDTH() / 3 - logo.getWidth() / 2, (float) Config.getRES_WIDTH() / 2 - logo.getWidth() / 2, EaseBounceOut.getInstance()));
+                moveX(logo, 1f, (float) Config.getRES_WIDTH() / 3 - logoWidth / 2, (float) Config.getRES_WIDTH() / 2 - logoWidth / 2, Easing.OutBounce);
+                moveX(logoOverlay, 1f, (float) Config.getRES_WIDTH() / 3 - logoWidth / 2, (float) Config.getRES_WIDTH() / 2 - logoWidth / 2, Easing.OutBounce);
 
-                for (Rectangle rectangle : spectrum) {
-                    rectangle.registerEntityModifier(new MoveXModifier(1f, (float) Config.getRES_WIDTH() / 3, (float) Config.getRES_WIDTH() / 2, EaseBounceOut.getInstance()));
+                for (Box rectangle : spectrum) {
+                    moveX(rectangle, 1f, (float) Config.getRES_WIDTH() / 3, (float) Config.getRES_WIDTH() / 2, Easing.OutBounce);
                 }
                 isMenuShowed = false;
                 doMenuShow = false;
@@ -694,8 +681,12 @@ public class MainScene implements IUpdateHandler {
             beatPassTime %= bpmLength;
 
             if (logo != null) {
-                logo.registerEntityModifier(new SequenceEntityModifier(new org.anddev.andengine.entity.modifier.ScaleModifier((float) (bpmLength / 1000 * 0.9f), 1f, 1.07f),
-                        new org.anddev.andengine.entity.modifier.ScaleModifier((float) (bpmLength / 1000 * 0.07f), 1.07f, 1f)));
+                final float beatLength = (float) (bpmLength / 1000);
+                logo.setScale(1f);
+                GameTransforms.beginSequence(logo, sequence -> sequence
+                        .scaleTo(1.07f, beatLength * 0.9f)
+                        .then()
+                        .scaleTo(1f, beatLength * 0.07f));
             }
         }
 
@@ -736,8 +727,8 @@ public class MainScene implements IUpdateHandler {
                     }
 
                     if (!isContinuousKiai && currentEffectPoint.isKiai) {
-                        for (ParticleSystem particleSpout : particleSystem) {
-                            particleSpout.setParticlesSpawnEnabled(true);
+                        for (StarSpout particleSpout : particleSystem) {
+                            particleSpout.setSpawnEnabled(true);
                         }
                         particleBeginTime = position;
                         particleEnabled = true;
@@ -747,8 +738,8 @@ public class MainScene implements IUpdateHandler {
                 }
 
                 if (particleEnabled && (position - particleBeginTime > 2000)) {
-                    for (ParticleSystem particleSpout : particleSystem) {
-                        particleSpout.setParticlesSpawnEnabled(false);
+                    for (StarSpout particleSpout : particleSystem) {
+                        particleSpout.setSpawnEnabled(false);
                     }
                     particleEnabled = false;
                 }
@@ -782,12 +773,12 @@ public class MainScene implements IUpdateHandler {
                         peakAlpha[i] = Math.max(peakAlpha[i] - initialAlpha / gradient, 0f);
                     }
 
-                    spectrum[i].setWidth(250f + peakLevel[i]);
+                    Components.setWidth(spectrum[i], 250f + peakLevel[i]);
                     spectrum[i].setAlpha(peakAlpha[i]);
                 }
             } else {
-                for (Rectangle specRectangle : spectrum) {
-                    specRectangle.setWidth(0);
+                for (Box specRectangle : spectrum) {
+                    Components.setWidth(specRectangle, 0);
                     specRectangle.setAlpha(0);
                 }
                 if (!doChange && !doStop && GlobalManager.getInstance().getSongService() != null && GlobalManager.getInstance().getSongService().getPosition() >= GlobalManager.getInstance().getSongService().getLength()) {
@@ -795,11 +786,6 @@ public class MainScene implements IUpdateHandler {
                 }
             }
         }
-    }
-
-    @Override
-    public void reset() {
-
     }
 
     public void loadBeatmap() {
@@ -814,15 +800,18 @@ public class MainScene implements IUpdateHandler {
             beatmapInfo = LibraryManager.getCurrentBeatmapSet().getBeatmap(0);
 
             if (musicInfoText == null) {
-                musicInfoText = new ChangeableText(Utils.toRes(Config.getRES_WIDTH() - 500), Utils.toRes(3),
-                        ResourceManager.getInstance().getFont("font"), "None...", HorizontalAlign.RIGHT, 35);
+                musicInfoText = ResourceManager.getInstance().getFont("font").createText("None...");
+                musicInfoText.setPosition(Utils.toRes(Config.getRES_WIDTH() - 500), Utils.toRes(3));
+                musicInfoText.setAlignment(Anchor.TopRight);
             }
 
-            musicInfoText.setText(beatmapInfo.getArtistText() + " - " + beatmapInfo.getTitleText(), true);
+            musicInfoText.setText(beatmapInfo.getArtistText() + " - " + beatmapInfo.getTitleText());
 
             try {
-                musicInfoText.setPosition(Utils.toRes(Config.getRES_WIDTH() - 500 + 470 - musicInfoText.getWidth()), musicInfoText.getY());
-                music_nowplay.setPosition(Utils.toRes(Config.getRES_WIDTH() - 500 + 470 - musicInfoText.getWidth() - 130), 0);
+                ComponentExtensions.measureNow(musicInfoText);
+                float musicInfoWidth = Components.getWidth(musicInfoText);
+                musicInfoText.setPosition(Utils.toRes(Config.getRES_WIDTH() - 500 + 470 - musicInfoWidth), Components.getY(musicInfoText));
+                music_nowplay.setPosition(Utils.toRes(Config.getRES_WIDTH() - 500 + 470 - musicInfoWidth - 130), 0);
             } catch (NullPointerException e) {
                 musicInfoText.setPosition(Utils.toRes(Config.getRES_WIDTH() - 500 + 470 - 200), 5);
                 music_nowplay.setPosition(Utils.toRes(Config.getRES_WIDTH() - 500 + 470 - 200 - 130), 0);
@@ -835,35 +824,32 @@ public class MainScene implements IUpdateHandler {
             return;
         }
 
-        for (ParticleSystem particleSpout : particleSystem) {
-            particleSpout.setParticlesSpawnEnabled(false);
+        for (StarSpout particleSpout : particleSystem) {
+            particleSpout.setSpawnEnabled(false);
         }
         particleEnabled = false;
         GlobalManager.getInstance().setSelectedBeatmap(beatmapInfo);
         if (beatmapInfo.getBackgroundFilename() != null) {
             try {
-                final TextureRegion tex = Config.isSafeBeatmapBg() ?
+                final Texture.Region tex = Config.isSafeBeatmapBg() ?
                         ResourceManager.getInstance().getTexture("menu-background") :
                         ResourceManager.getInstance().loadBackground(beatmapInfo.getBackgroundPath());
 
                 if (tex != null) {
-                    float height = tex.getHeight();
+                    float height = tex.getDisplayHeight();
                     height *= Config.getRES_WIDTH()
-                            / (float) tex.getWidth();
-                    background = new Sprite(0,
+                            / tex.getDisplayWidth();
+                    background = stretchedSprite(tex, 0,
                             (Config.getRES_HEIGHT() - height) / 2, Config
-                            .getRES_WIDTH(), height, tex);
-                    lastBackground.registerEntityModifier(new org.anddev.andengine.entity.modifier.AlphaModifier(1.5f, 1, 0, new IEntityModifier.IEntityModifierListener() {
-                        @Override
-                        public void onModifierStarted(IModifier<IEntity> pModifier, IEntity pItem) {
-                            scene.attachChild(background, 0);
-                        }
+                            .getRES_WIDTH(), height);
 
-                        @Override
-                        public void onModifierFinished(IModifier<IEntity> pModifier, final IEntity pItem) {
-                            GlobalManager.getInstance().getMainActivity().runOnUpdateThread(pItem::detachSelf);
-                        }
-                    }));
+                    final Sprite previousBackground = lastBackground;
+                    final Sprite nextBackground = background;
+                    Execution.updateThread(() -> {
+                        scene.add(0, nextBackground);
+                        previousBackground.setAlpha(1);
+                        TransformsKt.fadeTo(previousBackground, 0, 1.5f).after(Component::removeSelf);
+                    });
                     lastBackground = background;
                 }
             } catch (Exception e) {
@@ -933,12 +919,12 @@ public class MainScene implements IUpdateHandler {
             return;
         }
 
-        var exitDialog = new UIConfirmDialog();
+        var exitDialog = new ConfirmDialog();
         exitDialog.setTitle("Exit");
         exitDialog.setText(context.getString(com.osudroid.resources.R.string.dialog_exit_message));
         exitDialog.setOnConfirm(() -> {
             exit();
-            return null;
+            return kotlin.Unit.INSTANCE;
         });
         exitDialog.show();
     }
@@ -958,19 +944,22 @@ public class MainScene implements IUpdateHandler {
             exitsound.play();
         }
 
-        Rectangle bg = new Rectangle(0, 0, Config.getRES_WIDTH(),
-                Config.getRES_HEIGHT());
-        bg.setColor(0, 0, 0, 1.0f);
-        bg.registerEntityModifier(new org.anddev.andengine.entity.modifier.AlphaModifier(3.0f, 0, 1));
-        scene.attachChild(bg);
-        logo.registerEntityModifier(new ParallelEntityModifier(
-                new RotationModifier(3.0f, 0, -15),
-                new org.anddev.andengine.entity.modifier.ScaleModifier(3.0f, 1f, 0.8f)
-        ));
-        logoOverlay.registerEntityModifier(new ParallelEntityModifier(
-                new RotationModifier(3.0f, 0, -15),
-                new org.anddev.andengine.entity.modifier.ScaleModifier(3.0f, 1f, 0.8f)
-        ));
+        Execution.updateThread(() -> {
+            Box bg = new Box();
+            bg.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
+            ComponentExtensions.setColor(bg, 0, 0, 0, 0);
+            TransformsKt.fadeTo(bg, 1, 3.0f);
+            scene.plusAssign(bg);
+
+            for (Sprite sprite : new Sprite[]{logo, logoOverlay}) {
+                TransformsKt.clearTransforms(sprite);
+                sprite.setRotationZ(0f);
+                sprite.setScale(1f);
+                GameTransforms.beginSequence(sprite, sequence -> sequence
+                        .rotateTo(-15, 3.0f)
+                        .scaleTo(0.8f, 3.0f));
+            }
+        });
 
         if (GlobalManager.getInstance().getSongService() != null) {
             GlobalManager.getInstance().getSongService().stop();
@@ -985,8 +974,24 @@ public class MainScene implements IUpdateHandler {
         }, 3000, TimeUnit.MILLISECONDS);
     }
 
-    public UIScene getScene() {
+    public Scene getScene() {
         return scene;
+    }
+
+    /**
+     * Moves a component's X from one position to another, as the old engine's move modifier.
+     */
+    private static void moveX(Component component, float duration, float from, float to, Easing easing) {
+        Components.setX(component, from);
+        PositionTransforms.positionXTo(component, to, duration, easing);
+    }
+
+    private static Sprite stretchedSprite(Texture.Region texture, float x, float y, float width, float height) {
+        var sprite = new Sprite(texture);
+        sprite.setPosition(x, y);
+        sprite.setSize(width, height);
+        sprite.setScaleType(ScaleType.Stretch);
+        return sprite;
     }
 
     public BeatmapInfo getBeatmapInfo() {

@@ -198,6 +198,8 @@ class MainMenu(val main: MainScene) {
 
 
     fun attachButtons() {
+        buttons.forEach { it.isTouchEnabled = true }
+
         if (first.parent == null) {
             main.scene.add(1, first)
         }
