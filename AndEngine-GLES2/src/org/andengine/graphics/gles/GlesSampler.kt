@@ -13,7 +13,7 @@ class GlesSampler(
     override val label: String
 ) : Sampler, GlesRestorable {
 
-    /** The GL sampler; 0 while there is none. */
+    /** The GL sampler. 0 while there is none. */
     var samplerId = 0
         private set
 

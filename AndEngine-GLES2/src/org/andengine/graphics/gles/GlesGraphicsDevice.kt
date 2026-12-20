@@ -19,7 +19,7 @@ import org.andengine.graphics.TextureWrap
 
 /**
  * [GraphicsDevice] on top of [GlesBackend]. Creating resources and reading [capabilities] needs a
- * current context (GL thread, after [GlesBackend.onContextCreated]); the instance itself can be
+ * current context (GL thread, after [GlesBackend.onContextCreated]). The instance itself can be
  * obtained at any time.
  */
 class GlesGraphicsDevice private constructor() : GraphicsDevice {

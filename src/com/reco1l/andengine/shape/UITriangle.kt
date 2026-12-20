@@ -30,7 +30,7 @@ open class UITriangle : UIBufferedComponent<TriangleVBO>(batchesShape = true) {
         requestBufferUpdate()
     }
 
-    // The batch needs no buffer; it is only built when the triangle cannot be batched (see canBatchShape()).
+    // The batch needs no buffer. It is only built when the triangle cannot be batched (see canBatchShape()).
     override fun onCreateBuffer(): TriangleVBO? {
         return if (canBatchShape()) null else TriangleVBO()
     }

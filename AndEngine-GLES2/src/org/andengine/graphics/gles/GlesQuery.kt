@@ -5,14 +5,14 @@ import android.opengl.GLES32
 import org.andengine.graphics.GpuQuery
 
 /**
- * GPU timer query (`GL_TIME_ELAPSED_EXT` from `GL_EXT_disjoint_timer_query`); only creatable when
+ * GPU timer query (`GL_TIME_ELAPSED_EXT` from `GL_EXT_disjoint_timer_query`). Only creatable when
  * [GlesCapabilities.hasTimerQuery]. A result is dropped when the GPU reports a disjoint event
  * (e.g. a frequency change) at the time it is read. A context loss drops a running or pending
  * measurement. GL thread only.
  */
 class GlesQuery(override val label: String) : GpuQuery, GlesRestorable {
 
-    /** The GL query; 0 while there is none. */
+    /** The GL query. 0 while there is none. */
     var queryId = 0
         private set
 

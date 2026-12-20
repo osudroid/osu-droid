@@ -35,7 +35,7 @@ public class TextureManager {
 	// ===========================================================
 
 	/**
-	 * Bytes of prepared pixels uploaded per frame. A full 2048x2048 page (16 MiB) goes alone; small
+	 * Bytes of prepared pixels uploaded per frame. A full 2048x2048 page (16 MiB) goes alone. Small
 	 * textures share a frame up to this amount. At least one texture is uploaded per frame, whatever its size.
 	 */
 	public static final long UPLOAD_BYTES_PER_FRAME_DEFAULT = 8L * 1024 * 1024;
@@ -46,7 +46,7 @@ public class TextureManager {
 	 */
 	public static final long PREPARED_BYTES_IN_FLIGHT_DEFAULT = 64L * 1024 * 1024;
 
-	/** Returned by {@link #startPreparation(ITexture, HashMap)} while the in-flight limit is reached; compared by identity, never run. */
+	/** Returned by {@link #startPreparation(ITexture, HashMap)} while the in-flight limit is reached. Compared by identity, never run. */
 	private static final AtlasPixelLoader WAITING = new AtlasPixelLoader(new ArrayList<RawPixelSource>(), 0, 0);
 
 	// ===========================================================
@@ -139,7 +139,7 @@ public class TextureManager {
 
 		if(!this.mTexturesToBeUnloaded.isEmpty()) {
 			this.mTexturesManaged.removeAll(this.mTexturesToBeUnloaded); // TODO Check if removeAll uses iterator internally!
-			/* Their names are gone with the old context; they only release what is not GL. */
+			/* Their names are gone with the old context. They only release what is not GL. */
 			for(int i = 0; i < this.mTexturesToBeUnloaded.size(); i++) {
 				this.mTexturesToBeUnloaded.get(i).onDroppedWithoutUnload();
 			}
@@ -175,7 +175,7 @@ public class TextureManager {
 		this.mTexturesToBeLoaded.clear();
 		this.notifyIfNoLoadPending();
 		if(this.mPreparationExecutorOwned) {
-			/* Injected executors belong to the caller; only the own worker is stopped. It is recreated on demand. */
+			/* Injected executors belong to the caller. Only the own worker is stopped. It is recreated on demand. */
 			((ExecutorService)this.mPreparationExecutor).shutdown();
 			this.mPreparationExecutor = null;
 			this.mPreparationExecutorOwned = false;
@@ -287,7 +287,7 @@ public class TextureManager {
 				if(!this.mTexturesToBeUnloaded.contains(pTexture)) {
 					this.mTexturesToBeUnloaded.add(pTexture);
 				}
-				/* Its pending reload is not prepared any more; the request itself stays until the unload happens,
+				/* Its pending reload is not prepared any more. The request itself stays until the unload happens,
 				 * so loadTexture rescuing it from the unload still reloads it the requested way. */
 				this.cancelReloadPreparation(pTexture);
 			} else if(this.mTexturesToBeLoaded.remove(pTexture)) {
@@ -339,7 +339,7 @@ public class TextureManager {
 		long uploadedBytes = 0;
 
 		/* First load pending Textures, oldest first. An atlas whose pixels can be prepared in the background
-		 * stays queued (not loaded, so it is not drawn) until they are ready; then only its upload runs here,
+		 * stays queued (not loaded, so it is not drawn) until they are ready. Then only its upload runs here,
 		 * within the upload budget of the frame. Everything else is loaded right away. Loads go
 		 * before reloads: a reloaded texture is still drawn meanwhile, a queued one is missing until loaded. */
 		boolean loadsWaiting = false;
@@ -413,7 +413,7 @@ public class TextureManager {
 				continue;
 			}
 			if(texturesToBeUnloaded.contains(textureToBeReloaded)) {
-				/* A texture unloaded below in this frame is not uploaded again first; loading it later writes it anew. */
+				/* A texture unloaded below in this frame is not uploaded again first. Loading it later writes it anew. */
 				continue;
 			}
 			AtlasPixelLoader preparation = null;
@@ -495,7 +495,7 @@ public class TextureManager {
 	}
 
 	/**
-	 * Nothing needs to wait for reloads; tests use this to observe them.
+	 * Nothing needs to wait for reloads. Tests use this to observe them.
 	 *
 	 * @return whether a reload requested by {@link #reloadLoadedTextures()} has not reached the GPU yet. The
 	 * old texture stays loaded and drawn meanwhile, so unlike {@link #hasPendingTextureLoads()} nothing is missing.
@@ -541,8 +541,8 @@ public class TextureManager {
 	/**
 	 * Submits the background preparation of {@code pTexture}'s pixels and records it in {@code pPreparations}.
 	 *
-	 * @return the preparation (failed if it could not be submitted); {@code null} if the texture cannot be
-	 * prepared in the background, so it loads synchronously; {@link #WAITING} while too many pixels are in flight.
+	 * @return the preparation (failed if it could not be submitted). {@code null} if the texture cannot be
+	 * prepared in the background, so it loads synchronously. {@link #WAITING} while too many pixels are in flight.
 	 */
 	private AtlasPixelLoader startPreparation(final ITexture pTexture, final HashMap<ITexture, AtlasPixelLoader> pPreparations) {
 		if(!(pTexture instanceof BitmapTextureAtlas)) {
@@ -581,7 +581,7 @@ public class TextureManager {
 	 * The preparation a requested reload of {@code pTexture} uses in this frame.
 	 *
 	 * @param pMayStart whether a new preparation may be submitted now (not while queued loads wait for room in flight).
-	 * @return {@link #WAITING} to keep the old texture for now; {@code null} to reload synchronously; otherwise a
+	 * @return {@link #WAITING} to keep the old texture for now. {@code null} to reload synchronously. Otherwise a
 	 * ready or failed preparation.
 	 */
 	private AtlasPixelLoader getReloadPreparation(final ITexture pTexture, final boolean pMayStart) {
@@ -610,7 +610,7 @@ public class TextureManager {
 		this.mTexturesToBeReloaded.remove(pTexture);
 	}
 
-	/** Cancels the reload preparation of {@code pTexture}; the reload itself stays requested. */
+	/** Cancels the reload preparation of {@code pTexture}. The reload itself stays requested. */
 	private void cancelReloadPreparation(final ITexture pTexture) {
 		this.cancelPreparation(this.mReloadPreparations.remove(pTexture));
 	}
@@ -634,7 +634,7 @@ public class TextureManager {
 			preparation.cancel();
 		}
 		this.mReloadPreparations.clear();
-		/* After a context loss every texture is loaded anew from its sources; after destroy none is. */
+		/* After a context loss every texture is loaded anew from its sources. After destroy none is. */
 		this.mTexturesToBeReloaded.clear();
 		this.purgeFinishedPreparations();
 	}

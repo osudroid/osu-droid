@@ -23,7 +23,7 @@ object GlesDebugOutput {
 
     private val POLL_MODES = arrayOf(Mode.POLL_BYTES, Mode.POLL_STRINGS)
 
-    /** Most `glGetError` calls per [poll] in the fallback, read by tests; the error queue is drained up to this. */
+    /** Most `glGetError` calls per [poll] in the fallback, read by tests. The error queue is drained up to this. */
     const val MAX_ERRORS_PER_POLL = 8
 
     /** Minimum time between two log lines for the same `glGetError` code, read by tests. */
@@ -47,10 +47,10 @@ object GlesDebugOutput {
     /** Strong reference to the registered callback, so the object stays alive as long as GL may call it. */
     private var callback: GLES32.DebugProc? = null
 
-    /** The GL that [poll] drains; non-null only in a polling [mode]. */
+    /** The GL that [poll] drains. Non-null only in a polling [mode]. */
     private var pollGl: GL32? = null
 
-    /** The GL that [poll] checks with `glGetError`; non-null only in the fallback. */
+    /** The GL that [poll] checks with `glGetError`. Non-null only in the fallback. */
     private var errorGl: GL32? = null
 
     @JvmStatic
@@ -83,8 +83,8 @@ object GlesDebugOutput {
      * Enables synchronous debug output on the current context and picks the first delivery path the
      * Android bindings implement: the callback, then polling with either `glGetDebugMessageLog`
      * overload (each probed once here). When none works, debug output is disabled again and, if
-     * [GlesDebugOptions.debugOutput] is set, [poll] checks `glGetError` instead. Once per context;
-     * never throws because of an unimplemented binding.
+     * [GlesDebugOptions.debugOutput] is set, [poll] checks `glGetError` instead. Once per context.
+     * Never throws because of an unimplemented binding.
      */
     @JvmStatic
     fun install(gl32: GL32) {
@@ -133,7 +133,7 @@ object GlesDebugOutput {
         startErrorPolling(gl32)
     }
 
-    /** Stops delivering messages; called for a context without debug output. */
+    /** Stops delivering messages. Called for a context without debug output. */
     @JvmStatic
     fun uninstall() {
         pollGl = null
@@ -181,7 +181,7 @@ object GlesDebugOutput {
         }
     }
 
-    /** Rate limit per error code; a code seen for the first time is always logged. */
+    /** Rate limit per error code. A code seen for the first time is always logged. */
     private fun shouldLogError(error: Int, now: Long): Boolean {
         for (i in 0 until errorCodeCount) {
             if (errorCodes[i] != error) continue
@@ -249,7 +249,7 @@ object GlesDebugOutput {
         return count
     }
 
-    /** Allocates the returned array on every call; only used when the byte[] overload is missing. */
+    /** Allocates the returned array on every call. Only used when the byte[] overload is missing. */
     private fun drainStrings(gl: GL32): Int {
         val messages = gl.glGetDebugMessageLog(POLL_BATCH, sources, 0, types, 0, ids, 0, severities, 0)
             ?: return 0

@@ -77,7 +77,7 @@ class StoryboardTexturePoolPixelTest {
 
     @Test
     fun storyboardPages_regionsUnchanged() {
-        // Sorted by (height, width): b (10x10), a (30x20), c (50x40); shelf-packed with a 2 px margin.
+        // Sorted by (height, width): b (10x10), a (30x20), c (50x40). Shelf-packed with a 2 px margin.
         writeImage("a.png", 30, 20, 255, 0, 0, 255)
         writeImage("b.png", 10, 10, 0, 255, 0, 255)
         writeImage("c.png", 50, 40, 0, 0, 255, 255)

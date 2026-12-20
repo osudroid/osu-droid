@@ -128,7 +128,7 @@ public class SplashScene implements IUpdateHandler {
     @Override
     public void onUpdate(float pSecondsElapsed) {
         if (progressText == null || infoText == null || mLoading == null) {
-            // initialize() has not been called yet; nothing to update.
+            // initialize() has not been called yet. Nothing to update.
             return;
         }
         float progress = GlobalManager.getInstance().getLoadingProgress();

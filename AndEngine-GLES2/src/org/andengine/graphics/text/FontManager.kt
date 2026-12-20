@@ -25,7 +25,7 @@ open class FontManager {
         mFontsManaged.clear()
     }
 
-    /** Registers the font once; loading an already managed font again changes nothing. */
+    /** Registers the font once. Loading an already managed font again changes nothing. */
     @Synchronized
     open fun loadFont(pFont: Font) {
         if (!mFontsManaged.contains(pFont)) {

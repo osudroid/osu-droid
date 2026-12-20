@@ -115,7 +115,7 @@ object GlesBackend {
     /**
      * Starts a frame: clears the depth buffer, so depth values left by the previous frame (slider
      * bodies) never affect this one. `glClear` honours the depth mask, which a batch flush may have
-     * left off, so it is turned on first. GL thread only; does not allocate.
+     * left off, so it is turned on first. GL thread only. Does not allocate.
      */
     @JvmStatic
     fun beginFrame() {

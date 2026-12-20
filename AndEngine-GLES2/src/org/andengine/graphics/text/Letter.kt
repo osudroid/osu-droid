@@ -13,7 +13,7 @@ open class Letter private constructor(
     /** The fill image of this glyph in the shared glyph atlas, or `null` for whitespace. */
     @JvmField val mGlyph: GlyphSlot?,
     /**
-     * The outline image of this glyph in the shared glyph atlas; only set by [StrokeFont]. It has its own
+     * The outline image of this glyph in the shared glyph atlas. Only set by [StrokeFont]. It has its own
      * position in the atlas (and its own texture coordinates), only the pen placement and size
      * ([mOffsetX], [mOffsetY], [mWidth], [mHeight]) are shared with [mGlyph].
      */

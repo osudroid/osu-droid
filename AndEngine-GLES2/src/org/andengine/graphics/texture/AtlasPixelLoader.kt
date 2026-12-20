@@ -32,7 +32,7 @@ class AtlasPixelLoader @JvmOverloads constructor(
     private var preparedBytes = 0L
 
     /**
-     * Loads the pixels of every source; runs on the worker thread. Never throws: any failure (also an
+     * Loads the pixels of every source. Runs on the worker thread. Never throws: any failure (also an
      * [Error]) is logged and marks the loader failed, so the atlas loads on the synchronous path and
      * the worker keeps running.
      */
@@ -87,16 +87,16 @@ class AtlasPixelLoader @JvmOverloads constructor(
     val isFailed: Boolean get() = synchronized(this) { state == State.FAILED }
     val isCancelled: Boolean get() = synchronized(this) { state == State.CANCELLED }
 
-    /** Whether [run] has returned (or will never run); a cancelled loader holds memory until then. */
+    /** Whether [run] has returned (or will never run). A cancelled loader holds memory until then. */
     val isFinished: Boolean get() = synchronized(this) { finished }
 
     /** Bytes of the loaded pixels, once [isReady]. */
     val bytes: Long get() = synchronized(this) { preparedBytes }
 
     /**
-     * Hands the pixels over for the upload and forgets them; `null` unless [isReady]. Also `null`
+     * Hands the pixels over for the upload and forgets them. `null` unless [isReady]. Also `null`
      * when [current] (the atlas' sources at upload time) no longer matches the snapshot, e.g. a source
-     * was added or moved meanwhile; the atlas then loads on the synchronous path.
+     * was added or moved meanwhile. The atlas then loads on the synchronous path.
      */
     fun take(current: List<IBitmapTextureAtlasSource>): Array<Pixels?>? = synchronized(this) {
         if (state != State.READY) return null

@@ -192,7 +192,7 @@ public class MainActivity extends BaseGameActivity implements
         reportGlesVersion();
 
         Config.loadConfig(this);
-        // Fonts rasterize in physical pixels; Config measured the real display width in the same call.
+        // Fonts rasterize in physical pixels. Config measured the real display width in the same call.
         FontManager.setRasterScale(Config.getRealDisplayWidth() / (float) Math.max(1, Config.getRES_WIDTH()));
         StringTable.setContext(this);
         ToastLogger.init(this);
@@ -244,7 +244,7 @@ public class MainActivity extends BaseGameActivity implements
         opt.setWakeLockOptions(WakeLockOptions.SCREEN_DIM);
         final boolean fullColorDepth = Config.getBoolean("fullColorDepth", true);
         opt.getRenderOptions().setColorDepth(fullColorDepth ? ColorDepth.RGB888 : ColorDepth.RGB565);
-        // Dithering hides the banding of 16-bit color; with full color depth there is none to hide.
+        // Dithering hides the banding of 16-bit color. With full color depth there is none to hide.
         opt.getRenderOptions().setDithering(!fullColorDepth);
 
         GlobalManager.getInstance().setCamera(mCamera);
@@ -458,7 +458,7 @@ public class MainActivity extends BaseGameActivity implements
                     GlobalManager.getInstance().setLoadingProgress(100);
                     ResourceManager.getInstance().loadFont("font", null, 28, Color.WHITE);
 
-                    // Skin textures prepare their pixels in the background; show the menu once they are on
+                    // Skin textures prepare their pixels in the background. Show the menu once they are on
                     // the GPU, but never let a stuck load keep the splash screen up.
                     try {
                         if (!GlobalManager.getInstance().getEngine().getTextureManager().awaitPendingTextureLoads(TEXTURE_WAIT_TIMEOUT_MS)) {
@@ -802,7 +802,7 @@ public class MainActivity extends BaseGameActivity implements
     /**
      * Debug builds only: lets adb destroy and recreate the GL context and switch the GL debug options,
      * e.g. {@code adb shell am broadcast -a ru.nsu.ccfit.zuev.osuplus.DEBUG_GL --ez recreate true -p <package>}.
-     * Extras: {@code recreate}, {@code es30} (simulate ES 3.0) and {@code debugOutput}; changing an
+     * Extras: {@code recreate}, {@code es30} (simulate ES 3.0) and {@code debugOutput}. Changing an
      * option also recreates the context so that it takes effect.
      */
     private void registerDebugGlReceiver() {

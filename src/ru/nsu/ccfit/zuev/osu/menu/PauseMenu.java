@@ -74,7 +74,7 @@ public class PauseMenu implements IOnAreaTouchListener {
                     back();
                     return;
                 }
-                // Speed-up the fade-in animation (original was 1 s; 2.5× makes it ~0.4 s).
+                // Speed-up the fade-in animation (original was 1 s, 2.5× makes it ~0.4 s).
                 super.onManagedUpdate(pSecondsElapsed * 2.5f);
             }
         };

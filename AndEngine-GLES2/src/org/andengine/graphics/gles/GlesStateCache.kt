@@ -13,15 +13,15 @@ import org.andengine.graphics.debug.RenderStats
  * after [invalidate] the next call always reaches GL. GL thread only.
  *
  * Drawing that is queued instead of issued at once (the quad batch) hooks into
- * [beforeExternalChange], so it is drawn before anything changes the state it depends on; the
+ * [beforeExternalChange], so it is drawn before anything changes the state it depends on. The
  * scissor has its own hook, [beforeScissorChange], since not all queued work depends on it.
  */
 class GlesStateCache(private val gl: GL30) {
 
     /**
      * Runs once right before a state change that really reaches GL (a skipped duplicate does not
-     * count; the scissor has [beforeScissorChange] instead), before a clear, and before an object
-     * is forgotten as deleted; it is cleared before it runs, so it is never re-entered. Used to
+     * count. The scissor has [beforeScissorChange] instead), before a clear, and before an object
+     * is forgotten as deleted. It is cleared before it runs, so it is never re-entered. Used to
      * draw queued work first: the callee must leave every value this cache tracks as it found it
      * (see [saveDrawState]), because the change that triggered it goes on with values read before.
      * Null while nothing waits.
@@ -140,7 +140,7 @@ class GlesStateCache(private val gl: GL30) {
         hook.run()
     }
 
-    /** Marks everything unknown; the next call of every setter goes to GL. */
+    /** Marks everything unknown. The next call of every setter goes to GL. */
     fun invalidate() {
         program = UNKNOWN
         arrayBuffer = UNKNOWN
@@ -234,7 +234,7 @@ class GlesStateCache(private val gl: GL30) {
 
     /**
      * Binds [id] to the indexed uniform block [index] (`glBindBufferBase`), which also makes it the
-     * generic `GL_UNIFORM_BUFFER` binding. Indices 0 until 16 are tracked; others pass through.
+     * generic `GL_UNIFORM_BUFFER` binding. Indices 0 until 16 are tracked. Others pass through.
      */
     fun bindUniformBufferBase(index: Int, id: Int) {
         if (index in 0 until UNIFORM_BINDINGS) {
@@ -315,7 +315,7 @@ class GlesStateCache(private val gl: GL30) {
     /**
      * Records a texture binding made by someone else behind the cache's back, such as
      * `SurfaceTexture.updateTexImage()` binding its OES texture on the active unit, so the next
-     * [bindTexture] is not wrongly skipped. Applies to the active unit; when that unit is unknown,
+     * [bindTexture] is not wrongly skipped. Applies to the active unit. When that unit is unknown,
      * [target] is forgotten on every unit instead.
      */
     fun noteTextureBound(target: Int, id: Int) {
@@ -340,7 +340,7 @@ class GlesStateCache(private val gl: GL30) {
         else -> -1
     }
 
-    /** @param unit zero-based texture unit; 0 unbinds, so the texture's own parameters apply. */
+    /** @param unit zero-based texture unit. 0 unbinds, so the texture's own parameters apply. */
     fun bindSampler(unit: Int, id: Int) {
         val tracked = unit in 0 until unitCount
         if (tracked && samplers[unit] == id) return
@@ -522,7 +522,7 @@ class GlesStateCache(private val gl: GL30) {
         gl.glViewport(x, y, width, height)
     }
 
-    /** Attribute indices 0 until 32 are tracked; others pass through uncached. */
+    /** Attribute indices 0 until 32 are tracked. Others pass through uncached. */
     fun enableVertexAttribArray(index: Int) {
         if (index !in 0 until 32) {
             runBeforeExternalChange()
@@ -583,7 +583,7 @@ class GlesStateCache(private val gl: GL30) {
     }
 
     /**
-     * Clears [buffers]; the depth mask is turned on for a depth clear, which a depth mask left off
+     * Clears [buffers]. The depth mask is turned on for a depth clear, which a depth mask left off
      * would ignore.
      */
     fun clear(buffers: ClearBuffers) {
@@ -640,7 +640,7 @@ class GlesStateCache(private val gl: GL30) {
 
     /** Sets the known values [saveScissorState] wrote into [saved] from [offset] on again. */
     fun restoreScissorState(saved: IntArray, offset: Int) {
-        // The box is set as a whole, so either all four are known or none; a width is never -1.
+        // The box is set as a whole, so either all four are known or none. A width is never -1.
         if (saved[offset + 3] != UNKNOWN) scissor(saved[offset + 1], saved[offset + 2], saved[offset + 3], saved[offset + 4])
         val enabled = saved[offset]
         if (enabled != UNKNOWN) setScissorEnabled(enabled == 1)

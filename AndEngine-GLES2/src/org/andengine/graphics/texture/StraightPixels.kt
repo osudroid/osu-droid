@@ -22,8 +22,8 @@ class Pixels @JvmOverloads constructor(
 
 /**
  * Decodes images into [Pixels]. By default alpha is not premultiplied, so colors at partial alpha
- * stay as they are in the file; the premultiplied variant keeps the bytes of the platform's
- * premultiplied decoding as they are. The intermediate bitmap is recycled before returning; only the
+ * stay as they are in the file. The premultiplied variant keeps the bytes of the platform's
+ * premultiplied decoding as they are. The intermediate bitmap is recycled before returning. Only the
  * direct buffer of the result remains.
  */
 object StraightPixels {
@@ -140,7 +140,7 @@ object StraightPixels {
 
     /**
      * Android stores ARGB_8888 as R, G, B, A. Desktop builds of the graphics library (as used by
-     * host-side tests) store B, G, R, A instead; this is detected once and corrected in place.
+     * host-side tests) store B, G, R, A instead. This is detected once and corrected in place.
      */
     private val blueFirstInMemory: Boolean by lazy {
         val probe = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
@@ -162,7 +162,7 @@ object StraightPixels {
     private fun normalize(data: ByteBuffer, swap: Boolean, clearTransparent: Boolean) {
         val ints = data.duplicate().order(ByteOrder.nativeOrder()).asIntBuffer()
         val littleEndian = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN
-        // Byte 3 is alpha; bytes 0 and 2 are the channels to swap.
+        // Byte 3 is alpha. Bytes 0 and 2 are the channels to swap.
         val alphaMask = if (littleEndian) -0x1000000 else 0xFF
         val byte0Shift = if (littleEndian) 0 else 24
         val byte2Shift = if (littleEndian) 16 else 8

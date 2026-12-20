@@ -27,7 +27,7 @@ object OffscreenRenderer {
     private val pending = ArrayList<Job>()
     private val running = ArrayList<Job>()
 
-    /** Changes with every loss of the GL context; offscreen content of another generation is gone. */
+    /** Changes with every loss of the GL context. Offscreen content of another generation is gone. */
     @JvmStatic
     var contentGeneration = 0
         private set
@@ -44,7 +44,7 @@ object OffscreenRenderer {
 
     private val clearColor = FloatArray(4)
 
-    /** Runs [job] once at the start of the next drawn frame; a job requested twice runs once. Any thread. */
+    /** Runs [job] once at the start of the next drawn frame. A job requested twice runs once. Any thread. */
     @JvmStatic
     fun request(job: Job) {
         synchronized(pending) {
@@ -61,7 +61,7 @@ object OffscreenRenderer {
     }
 
     /**
-     * Runs the requested jobs; called by the engine on the GL thread before it draws the scene.
+     * Runs the requested jobs. Called by the engine on the GL thread before it draws the scene.
      * The framebuffer and viewport found before are restored afterwards.
      */
     @JvmStatic

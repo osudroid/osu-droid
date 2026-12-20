@@ -310,7 +310,7 @@ class UIShapeBatchingTest {
             val quads = gl.lastQuadCorners()
 
             assertEquals(segments - 1, quads.size)
-            // Buffer layout: center, then the arc points; fan triangle i is (center, point i, point i + 1).
+            // Buffer layout: center, then the arc points. Fan triangle i is (center, point i, point i + 1).
             for ((i, q) in quads.withIndex()) {
                 assertEquals(buffer.data[0], q[0][0], 1e-3f)
                 assertEquals(buffer.data[1], q[0][1], 1e-3f)
@@ -376,7 +376,7 @@ class UIShapeBatchingTest {
         assertEquals(listOf(0f, 0f, 20f, 10f), gl.lastQuads()[0].toList())
         assertNull(box.buffer)
 
-        // Corners are top-left, top-right, bottom-right, bottom-left; the packed color is at byte 16.
+        // Corners are top-left, top-right, bottom-right, bottom-left. The packed color is at byte 16.
         val buffer = gl.lastUpload()
         val stride = QuadBatcher.VERTEX_SIZE_BYTES
         val alphas = IntArray(4) { corner -> (buffer.getInt(corner * stride + 16) ushr 24) and 0xFF }

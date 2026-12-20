@@ -120,8 +120,8 @@ class VideoTextureTest {
 
         assertEquals(0, playerCalls.count { it == "release" })
         assertEquals(2, playerCalls.count { it == "setSurface" })
-        // The old surface is detached from the player while still valid, before the new one is set;
-        // releasing it while attached would abandon the decoder's output and stop playback.
+        // The old surface is detached from the player while still valid, before the new one is set.
+        // Releasing it while attached would abandon the decoder's output and stop playback.
         assertEquals(listOf("setSurface", "detachSurface", "setSurface"),
             playerCalls.filter { it == "setSurface" || it == "detachSurface" })
         assertEquals(listOf(true), surfacesValidWhenDetached)
@@ -142,7 +142,7 @@ class VideoTextureTest {
         manager.updateTextures()
         idleMain()
 
-        // Leaving the beatmap queues the unload; the context is lost before the next frame runs it.
+        // Leaving the beatmap queues the unload. The context is lost before the next frame runs it.
         manager.unloadTexture(texture)
         manager.onReload()
         repeat(2) {

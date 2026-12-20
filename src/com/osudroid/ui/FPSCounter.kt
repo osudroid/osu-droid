@@ -32,7 +32,7 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager.getInstance as getGlobal
 class FPSCounter @JvmOverloads constructor(
     private val clockSource: () -> ThrottledFrameClock = { UIEngine.current.clock },
     private val refreshRateSource: RefreshRateSource = RefreshRateSource { getGlobal().mainActivity.refreshRate },
-    /** Whether the render thread time ("R") is shown; a developer aid, so only in debug builds by default. */
+    /** Whether the render thread time ("R") is shown. A developer aid, so only in debug builds by default. */
     private val showRenderTime: Boolean = BuildConfig.DEBUG,
     private val presentedClockSource: () -> PresentedFrameClock = { UIEngine.current.presentedClock },
     private val presentedFrameTracking: PresentedFrameTracking =

@@ -15,7 +15,7 @@ import org.andengine.graphics.debug.RenderStats
 /**
  * Immutable-storage texture (`glTexStorage2D`, or `glTexStorage3D` with `GL_TEXTURE_2D_ARRAY` when
  * [layers] > 1). With a [source], the content is loaded at creation and after every context loss
- * (into layer 0); if the source fails, [textureId] points to [GlesPlaceholderTexture]. Without a
+ * (into layer 0). If the source fails, [textureId] points to [GlesPlaceholderTexture]. Without a
  * source, the texture comes back empty after a context loss. GL thread only.
  */
 class GlesTexture(
@@ -35,7 +35,7 @@ class GlesTexture(
 
     private val levels = if (filter == TextureFilter.LinearMipmapLinear) mipLevels(width, height) else 1
 
-    /** The GL texture owned by this object; 0 while there is none. */
+    /** The GL texture owned by this object. 0 while there is none. */
     var ownTextureId = 0
         private set
 
@@ -144,7 +144,7 @@ class GlesTexture(
         }
         if (singleByte) gl.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, GlesTextures.UNPACK_ALIGNMENT_DEFAULT)
         if (levels > 1) gl.glGenerateMipmap(glTarget)
-        // The own texture has content again; [textureId] stops pointing at the placeholder, so
+        // The own texture has content again. [textureId] stops pointing at the placeholder, so
         // the next bind picks up the real texture.
         usesPlaceholder = false
 

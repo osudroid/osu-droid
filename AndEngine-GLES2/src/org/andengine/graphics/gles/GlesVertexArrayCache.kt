@@ -25,7 +25,7 @@ class GlesVertexArrayCache : GlesRestorable {
 
     override val restorePhase: RestorePhase get() = RestorePhase.VertexArrays
 
-    /** The VAO for the combination; the buffers must not be disposed. May bind other state. */
+    /** The VAO for the combination. The buffers must not be disposed. May bind other state. */
     fun obtain(layout: VertexLayout, vertexBuffer: GlesBuffer, indexBuffer: GlesBuffer?): Int {
         for (i in entries.indices) {
             val e = entries[i]

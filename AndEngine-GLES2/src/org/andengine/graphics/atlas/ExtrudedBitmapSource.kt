@@ -78,7 +78,7 @@ class ExtrudedBitmapSource @JvmOverloads constructor(
         val extruded = AtlasEdgeExtrusion.extrude(pixels, width, height, padding)
 
         val out = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888)
-        // getPixels() returned unpremultiplied colors; store them back the way the original held them.
+        // getPixels() returned unpremultiplied colors. Store them back the way the original held them.
         out.isPremultiplied = premultiplied
         out.setPixels(extruded, 0, outWidth, 0, 0, outWidth, outHeight)
 
@@ -91,7 +91,7 @@ class ExtrudedBitmapSource @JvmOverloads constructor(
     override fun toString(): String = "${javaClass.simpleName}($source, padding=$padding, rotated=$rotated)"
 
     private companion object {
-        /** [src] is [width]x[height]; returns it turned 90° clockwise ([height]x[width]). */
+        /** [src] is [width]x[height]. Returns it turned 90° clockwise ([height]x[width]). */
         fun rotateClockwise(src: IntArray, width: Int, height: Int): IntArray {
             val out = IntArray(src.size)
             for (y in 0 until height) {

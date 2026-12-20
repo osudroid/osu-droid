@@ -4,7 +4,7 @@ import android.opengl.GLES30
 import org.andengine.graphics.GpuFence
 
 /**
- * GL sync object. A context loss drops the fence; it then counts as signaled since the commands
+ * GL sync object. A context loss drops the fence. It then counts as signaled since the commands
  * it waited for are gone. Not labelled: sync objects need `glObjectPtrLabel`. GL thread only.
  */
 class GlesFence(override val label: String) : GpuFence, GlesRestorable {

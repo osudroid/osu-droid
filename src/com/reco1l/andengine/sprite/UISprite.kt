@@ -172,7 +172,7 @@ open class UISprite(textureRegion: TextureRegion? = null) : UIBufferedComponent<
 
     override fun doDraw(drawContext: DrawContext, pCamera: Camera) {
         // A texture that is not on the GPU yet (e.g. an atlas page still waiting for upload) would
-        // bind the invalid id and sample whatever is still bound; skip the frame before touching state.
+        // bind the invalid id and sample whatever is still bound. Skip the frame before touching state.
         val region = textureRegion
         val texture = region?.texture
         if (texture != null && !texture.isLoadedToHardware) {
@@ -185,8 +185,8 @@ open class UISprite(textureRegion: TextureRegion? = null) : UIBufferedComponent<
     }
 
     /**
-     * Adds this sprite to the [QuadBatcher] if it can be drawn there; false leaves it to the
-     * buffer path. Same geometry, texture coordinates and color as the buffer path; the blend
+     * Adds this sprite to the [QuadBatcher] if it can be drawn there. False leaves it to the
+     * buffer path. Same geometry, texture coordinates and color as the buffer path. The blend
      * function is the one the buffer path would set, for color and alpha alike.
      */
     private fun drawBatched(gl: DrawContext, region: TextureRegion): Boolean {
@@ -337,7 +337,7 @@ open class UISprite(textureRegion: TextureRegion? = null) : UIBufferedComponent<
     private companion object {
         const val SPRITE_VERTICES = 4
 
-        // x, y, u, v per vertex for the mesh renderer; GL thread only, shared by all sprites.
+        // x, y, u, v per vertex for the mesh renderer. GL thread only, shared by all sprites.
         val texturedScratch = FloatArray(SPRITE_VERTICES * 4)
     }
 

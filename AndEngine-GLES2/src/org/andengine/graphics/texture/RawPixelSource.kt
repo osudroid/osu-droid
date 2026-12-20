@@ -20,7 +20,7 @@ interface RawPixelSource : IBitmapTextureAtlasSource {
     fun onLoadPixels(premultiplied: Boolean): Pixels? = if (premultiplied) null else onLoadPixels()
 
     /**
-     * Whether [onLoadPixels] can deliver the given variant at all; if not, an atlas of that variant loads
+     * Whether [onLoadPixels] can deliver the given variant at all. If not, an atlas of that variant loads
      * this source through [onLoadBitmap] right away. Must not depend on state that changes between loads.
      */
     fun canLoadPixels(premultiplied: Boolean): Boolean = !premultiplied

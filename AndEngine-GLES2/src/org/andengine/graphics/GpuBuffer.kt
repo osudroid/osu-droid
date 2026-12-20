@@ -23,7 +23,7 @@ interface GpuBuffer : GpuResource {
      * its current position). Draws already issued keep reading the old storage, so this never waits
      * for them, unlike an [update] of a buffer that queued draws still use. For data rewritten for
      * every draw. Afterwards the storage is exactly [byteCount] bytes, so a later [update] must stay
-     * within it; stream buffers are meant to be only replaced.
+     * within it. Stream buffers are meant to be only replaced.
      *
      * @throws IllegalStateException unless the buffer is [BufferUsage.Stream].
      */

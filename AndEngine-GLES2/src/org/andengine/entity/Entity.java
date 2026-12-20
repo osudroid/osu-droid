@@ -1210,8 +1210,8 @@ public class Entity implements IEntity {
 	 * Made non-final so subclasses can wrap or replace the visibility/culling guard.
 	 * <p>
 	 * <b>Subclasses overriding this method must either call {@code super.onDraw}
-	 * or replicate the {@code mVisible} / {@code mCullingEnabled} check</b>;
-	 * otherwise hidden or culled entities will still be drawn.
+	 * or replicate the {@code mVisible} / {@code mCullingEnabled} check</b>.
+	 * Otherwise hidden or culled entities will still be drawn.
 	 */
 	@Override
 	public void onDraw(final DrawContext pDrawContext, final Camera pCamera) {
@@ -1316,7 +1316,7 @@ public class Entity implements IEntity {
 
 	/**
 	 * @return <code>false</code> to skip {@link #preDraw}, {@link #draw} and {@link #postDraw} of this
-	 * entity for the current frame; its children are still drawn.
+	 * entity for the current frame. Its children are still drawn.
 	 */
 	protected boolean isSelfDrawable() {
 		return true;
@@ -1459,7 +1459,7 @@ public class Entity implements IEntity {
 
 				{ /* Draw children in front of this Entity. */
 					for(; i < childCount; i++) {
-						// Defensive: see note above; child list may shrink mid-iteration.
+						// Defensive: see note above. Child list may shrink mid-iteration.
 						if(i >= children.size()) break;
 						children.get(i).onDraw(pDrawContext, pCamera);
 					}

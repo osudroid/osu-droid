@@ -7,7 +7,7 @@ import kotlin.math.min
 
 /**
  * Nested clip rectangles in surface pixels (origin bottom-left, as `glScissor` takes them). Each
- * [push] intersects with the rectangle below it; the top rectangle is set as the GL scissor for
+ * [push] intersects with the rectangle below it. The top rectangle is set as the GL scissor for
  * direct draws and as the clip of the [QuadBatcher]. The first push enables the scissor test and the
  * last [pop] restores the state found then. GL thread only.
  */
@@ -49,14 +49,14 @@ object ClipStack {
         val o = size * 4
         rects[o] = left
         rects[o + 1] = bottom
-        // Disjoint rectangles intersect in nothing; GL rejects a negative size.
+        // Disjoint rectangles intersect in nothing. GL rejects a negative size.
         rects[o + 2] = max(0f, right - left)
         rects[o + 3] = max(0f, top - bottom)
         size++
         applyTop()
     }
 
-    /** Removes the last [push]; does nothing without one. */
+    /** Removes the last [push]. Does nothing without one. */
     @JvmStatic
     fun pop() {
         if (size == 0) {

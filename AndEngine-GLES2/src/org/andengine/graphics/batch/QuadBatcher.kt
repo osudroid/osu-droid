@@ -32,22 +32,22 @@ import org.andengine.graphics.text.GlyphSlot
  */
 object QuadBatcher {
 
-    /** Most quads in one draw; 16-bit indices reach 4 * 4096 vertices. */
+    /** Most quads in one draw. 16-bit indices reach 4 * 4096 vertices. */
     const val MAX_QUADS = 4096
 
     /**
-     * float2 position + float2 UV + 4 normalized bytes color + UShort layer + 2 bytes padding;
-     * sprite vertices carry the layer [SPRITE_LAYER].
+     * float2 position + float2 UV + 4 normalized bytes color + UShort layer + 2 bytes padding.
+     * Sprite vertices carry the layer [SPRITE_LAYER].
      */
     const val VERTEX_SIZE_BYTES = 24
 
     /** Layer of sprite vertices: they sample the sprite texture instead of a glyph layer. */
     const val SPRITE_LAYER = 0xFFFF
 
-    /** Texture slot of the sprite texture; legacy code expects this unit to be active. */
+    /** Texture slot of the sprite texture. Legacy code expects this unit to be active. */
     const val SPRITE_UNIT = 0
 
-    /** Texture slot of the glyph array; a sampler of another type, so another unit. */
+    /** Texture slot of the glyph array. A sampler of another type, so another unit. */
     const val GLYPH_UNIT = 1
 
     /**
@@ -77,11 +77,11 @@ object QuadBatcher {
     @JvmField
     val DEFAULT_COUNTER_REGISTRATION = CounterRegistration { RenderStats.registerCounter(it) }
 
-    /** How the "batch.quads" counter is registered, at the first flush; replaceable for tests. */
+    /** How the "batch.quads" counter is registered, at the first flush. Replaceable for tests. */
     @JvmField
     var counterRegistration = DEFAULT_COUNTER_REGISTRATION
 
-    // Counters are registered at the first flush that needs them; -1 until then, and for good when
+    // Counters are registered at the first flush that needs them. -1 until then, and for good when
     // RenderStats has no free slot (RenderStats.count ignores -1).
     private var quadCounter = -1
     private var quadCounterRegistered = false
@@ -100,7 +100,7 @@ object QuadBatcher {
     private var reasonCountersRegistered = false
 
     /**
-     * Index of the [RenderStats] counter of the quads drawn; -1 before the first flush or if no
+     * Index of the [RenderStats] counter of the quads drawn. -1 before the first flush or if no
      * counter slot was free (then nothing is counted).
      */
     val quadCounterIndex: Int get() = quadCounter
@@ -163,10 +163,10 @@ void main() {
     private val vertices = IntArray(MAX_QUADS * INTS_PER_QUAD)
     private var quadCount = 0
 
-    /** The 2D texture of the pending sprites; null while no sprite is pending. */
+    /** The 2D texture of the pending sprites. Null while no sprite is pending. */
     private var texture: Texture? = null
 
-    /** The array of the pending glyphs; null while no glyph is pending. */
+    /** The array of the pending glyphs. Null while no glyph is pending. */
     private var glyphArray: GlyphArray? = null
     private var blend: BlendMode? = null
 
@@ -177,7 +177,7 @@ void main() {
     private var pendingScissorWidth = 0
     private var pendingScissorHeight = 0
 
-    /** The clip rectangle in GL window pixels; see [setClip]. */
+    /** The clip rectangle in GL window pixels. See [setClip]. */
     private var clipActive = false
     private var clipX = 0
     private var clipY = 0
@@ -185,8 +185,8 @@ void main() {
     private var clipHeight = 0
 
     /**
-     * The clip in the coordinates of the corners (the projection's input); only valid while
-     * [clipInWorld]. Computed for the surface size [clipSurfaceWidth] x [clipSurfaceHeight]; a
+     * The clip in the coordinates of the corners (the projection's input). Only valid while
+     * [clipInWorld]. Computed for the surface size [clipSurfaceWidth] x [clipSurfaceHeight]. A
      * width of -1 makes the next clipped quad compute it again.
      */
     private var clipMinX = 0f
@@ -220,7 +220,7 @@ void main() {
         0f, 0f, 0f, 1f
     )
 
-    // The color int is ABGR (red in the low byte); in memory the bytes must be R, G, B, A.
+    // The color int is ABGR (red in the low byte). In memory the bytes must be R, G, B, A.
     private val littleEndian = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN
 
     /** [SPRITE_LAYER] as the last int of a vertex. */
@@ -231,14 +231,14 @@ void main() {
     private var indexBuffer: GpuBuffer? = null
     private val pipelines = HashMap<BlendMode, Pipeline>()
 
-    /** The state found by an outside flush, set again after it; see [GlesStateCache.saveDrawState]. */
+    /** The state found by an outside flush, set again after it. See [GlesStateCache.saveDrawState]. */
     private val savedState = IntArray(GlesStateCache.DRAW_STATE_SIZE)
 
-    /** Flushes before a foreign state change; armed on the state cache while quads wait. */
+    /** Flushes before a foreign state change. Armed on the state cache while quads wait. */
     private val flushBeforeChange = Runnable { flush() }
     private var armedState: GlesStateCache? = null
 
-    /** Staging for the vertex upload; CPU memory, kept across [releaseResources]. */
+    /** Staging for the vertex upload. CPU memory, kept across [releaseResources]. */
     private var uploadBytes: ByteBuffer? = null
     private var uploadInts: IntBuffer? = null
 
@@ -251,7 +251,7 @@ void main() {
 
     /**
      * Sets the projection (column-major 4x4) for the following quads. A matrix with different
-     * content flushes the pending quads first; the values are copied.
+     * content flushes the pending quads first. The values are copied.
      */
     @JvmStatic
     fun setProjection(m: FloatArray) {
@@ -275,9 +275,9 @@ void main() {
      * window pixels (origin bottom-left, as `glScissor`), until [clearClip] or the next call. Does
      * not flush: quads added before keep the clip they were added with. The pixels are mapped to
      * the corners' coordinates through the projection and the surface size, as the glyph pixel
-     * snapping does; without a surface size or with a projection that is not a plain orthographic
+     * snapping does. Without a surface size or with a projection that is not a plain orthographic
      * scale and offset, clipped quads are drawn with the GL scissor instead. The viewport is assumed
-     * to cover the whole surface; inside a pass onto a target of another size the clip would be wrong.
+     * to cover the whole surface. Inside a pass onto a target of another size the clip would be wrong.
      */
     @JvmStatic
     fun setClip(x: Int, y: Int, width: Int, height: Int) {
@@ -290,7 +290,7 @@ void main() {
         clipSurfaceWidth = -1
     }
 
-    /** Stops cutting the following quads; see [setClip]. Does not flush. */
+    /** Stops cutting the following quads. See [setClip]. Does not flush. */
     @JvmStatic
     fun clearClip() {
         clipActive = false
@@ -366,10 +366,10 @@ void main() {
     /**
      * [addQuad] with the corners passed as values, for callers that add many quads in a row
      * (storyboards, particles): the corners ([x0], [y0]) to ([x3], [y3]) in local coordinates in
-     * the order of [addQuad], transformed by the 2D part of the column-major model-view [matrix];
-     * the texture rectangle ([u0], [v0])-([u1], [v1]) runs from corner 0 to corner 2 (swap the
+     * the order of [addQuad], transformed by the 2D part of the column-major model-view [matrix].
+     * The texture rectangle ([u0], [v0])-([u1], [v1]) runs from corner 0 to corner 2 (swap the
      * ends to mirror). A quad that continues the pending batch (same texture and blend mode, no
-     * clip, room left) is written straight away; any other goes the general way of [addQuad].
+     * clip, room left) is written straight away. Any other goes the general way of [addQuad].
      */
     @JvmStatic
     fun addQuad(
@@ -424,7 +424,7 @@ void main() {
      * [matrix] like [add], with the UVs and layer of [slot] and the ABGR packed color [rgba]. Only
      * the alpha of the glyph image is used. The transformed top-left corner is then rounded to a
      * whole physical pixel (through the current projection and the surface size) and all corners
-     * move by the same amount, so the size stays; without a surface size nothing is rounded.
+     * move by the same amount, so the size stays. Without a surface size nothing is rounded.
      */
     @JvmStatic
     fun addGlyph(slot: GlyphSlot, blend: BlendMode, matrix: FloatArray, x0: Float, y0: Float, x1: Float, y1: Float, rgba: Int) {
@@ -595,7 +595,7 @@ void main() {
         }
     }
 
-    /** The [sourceColor]s weighted per byte, rounded; all ABGR. */
+    /** The [sourceColor]s weighted per byte, rounded. All ABGR. */
     private fun mixColor(w0: Float, w1: Float, w2: Float, w3: Float): Int {
         val c = sourceColor
         var result = 0
@@ -642,7 +642,7 @@ void main() {
     @JvmStatic
     fun flush() = flushFor(REASON_FOREIGN)
 
-    /** [flush] for the end of a frame; counted as the "batch.flush.frame" reason. */
+    /** [flush] for the end of a frame. Counted as the "batch.flush.frame" reason. */
     @JvmStatic
     fun flushFrame() {
         flushFor(REASON_FRAME)
@@ -670,7 +670,7 @@ void main() {
     }
 
     /**
-     * Arms [flushBeforeChange] on the current state cache, which is new after a context loss; for
+     * Arms [flushBeforeChange] on the current state cache, which is new after a context loss. For
      * [scissored] quads also before a scissor change.
      */
     private fun arm(scissored: Boolean) {
@@ -693,7 +693,7 @@ void main() {
         if (state.beforeScissorChange === flushBeforeChange) state.beforeScissorChange = null
     }
 
-    /** Draws the pending quads; the batch's own state changes must not flush again. */
+    /** Draws the pending quads. The batch's own state changes must not flush again. */
     private fun drawPending(reason: Int) {
         val count = quadCount
         if (count == 0) return
@@ -737,7 +737,7 @@ void main() {
             context.setPipeline(pipeline)
             context.setUniformMatrix4(pipeline.program.uniformLocation("uProjection"), projection)
             // Glyphs first, so the sprite unit ends up active. A unit without quads of its kind in
-            // this batch keeps what is bound there; it is not sampled.
+            // this batch keeps what is bound there. It is not sampled.
             if (array != null) context.setTexture(GLYPH_UNIT, array.texture, null)
             if (spriteTexture != null) context.setTexture(SPRITE_UNIT, spriteTexture, null)
             context.setVertexBuffer(vb)
@@ -761,7 +761,7 @@ void main() {
         RenderStats.count(quadCounter, count)
     }
 
-    /** Counts one flush that draws, for [reason]; free while [RenderStats] is disabled. */
+    /** Counts one flush that draws, for [reason]. Free while [RenderStats] is disabled. */
     private fun countFlush(reason: Int) {
         if (!RenderStats.enabled) return
         if (!reasonCountersRegistered) {
@@ -773,13 +773,13 @@ void main() {
 
     /**
      * Index of the [RenderStats] counter of the flushes for [reason] (one of the REASON_*
-     * values: texture, blend, foreign, full, frame, scissor); -1 before the first counted flush or
+     * values: texture, blend, foreign, full, frame, scissor). -1 before the first counted flush or
      * if no counter slot was free.
      */
     fun flushCounterIndex(reason: Int): Int = reasonCounters[reason]
 
     /**
-     * Drops the pending quads and disposes the GPU resources; the next flush creates them again.
+     * Drops the pending quads and disposes the GPU resources. The next flush creates them again.
      * For shutdown and tests.
      */
     @JvmStatic

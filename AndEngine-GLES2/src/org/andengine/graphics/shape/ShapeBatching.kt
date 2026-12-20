@@ -14,15 +14,15 @@ import org.andengine.graphics.text.FontManager
  * Breaks UI shapes (rectangles, rounded rectangles, outlines, lines, triangles, circles) into
  * quads over the coverage masks of [ShapeMasks] and adds them to the [QuadBatcher] as glyph quads,
  * so shapes and text share draws. Geometry is in virtual units in the local coordinates of
- * `matrix` (column-major 4x4, only its 2D part is used); mask sizes are derived from it with
+ * `matrix` (column-major 4x4, only its 2D part is used). Mask sizes are derived from it with
  * [FontManager.getRasterScale]. Shapes are not snapped to pixels. A color with alpha 0 (top byte of
  * the ABGR int, see [QuadBatcher.packColor]) adds nothing. The caller sets the projection. GL thread
- * only; allocation-free once the masks exist.
+ * only. Allocation-free once the masks exist.
  */
 object ShapeBatching {
 
     /**
-     * The masks to use; null means [ShapeMasks.shared]. Set only on the GL thread before use (tests).
+     * The masks to use. Null means [ShapeMasks.shared]. Set only on the GL thread before use (tests).
      */
     @JvmField
     var masks: ShapeMasks? = null
@@ -62,7 +62,7 @@ object ShapeBatching {
         QuadBatcher.addGlyphQuad(slot, blend, m, qx, qy, qu, qv, qc)
     }
 
-    /** Solid fill of a rectangle; empty rectangles are skipped. */
+    /** Solid fill of a rectangle. Empty rectangles are skipped. */
     private fun fill(slot: GlyphSlot, blend: BlendMode, m: FloatArray, x0: Float, y0: Float, x1: Float, y1: Float, rgba: Int) {
         if (x1 <= x0 || y1 <= y0) return
         val u = ShapeMasks.centerU(slot)
@@ -71,7 +71,7 @@ object ShapeBatching {
     }
 
     /**
-     * A corner mask in the box ([x0], [y0])-([x1], [y1]); the mask has coverage toward its bottom
+     * A corner mask in the box ([x0], [y0])-([x1], [y1]). The mask has coverage toward its bottom
      * right, [flipX] / [flipY] mirror it so that the coverage points to the circle center.
      */
     private fun maskBox(
@@ -139,7 +139,7 @@ object ShapeBatching {
 
     /**
      * The outline lies inside the box. By design it is never thicker than the corner radius, and an
-     * outline without radius is limited to half the box; [lineWidth] is clamped accordingly.
+     * outline without radius is limited to half the box. [lineWidth] is clamped accordingly.
      */
     @JvmStatic
     fun roundedOutline(

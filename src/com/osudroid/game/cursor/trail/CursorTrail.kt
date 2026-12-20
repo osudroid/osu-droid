@@ -49,7 +49,7 @@ class CursorTrail(
     private var currentY = 0f
 
     // Corners of the part being drawn, in the projection's coordinates (top-left, top-right,
-    // bottom-right, bottom-left); the texture coordinates are the same for all parts.
+    // bottom-right, bottom-left). The texture coordinates are the same for all parts.
     private val cornerX = FloatArray(4)
     private val cornerY = FloatArray(4)
     private val cornerU = FloatArray(4)
@@ -169,7 +169,7 @@ class CursorTrail(
         cornerU[3] = u; cornerV[3] = v2
 
         val texture = BatchTexture.of(textureRegion.texture)
-        // "Attached" trails (the skin has cursormiddle) glow additively; "disjoint" ones use normal alpha.
+        // "Attached" trails (the skin has cursormiddle) glow additively. "disjoint" ones use normal alpha.
         val blend = if (disjointTrail) BlendMode.AlphaAllChannels else BlendMode.AdditiveAllChannels
 
         val modelView = drawContext.modelViewGLMatrix

@@ -15,7 +15,7 @@ import org.andengine.opengl.util.GLMatrixStack
  * What drawing code gets while it draws: the model-view and projection matrix stacks (kept on the
  * CPU) and the few pieces of render state it switches itself, the scissor test, the depth test and
  * the line width. State changes go through the backend's state cache, so queued batches are drawn
- * before a change they depend on. Render thread only; nothing here allocates.
+ * before a change they depend on. Render thread only. Nothing here allocates.
  */
 class DrawContext {
 

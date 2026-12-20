@@ -169,7 +169,7 @@ class UISpriteBatchingTest {
     @Test
     fun flippedSprite_sameCornersAsBuffer() {
         val gravities = listOf(Anchor.TopLeft, Anchor.Center, Anchor.BottomRight)
-        // Batch corner order: (x0,y0), (x1,y0), (x1,y1), (x0,y1); buffer order: TL, BL, TR, BR.
+        // Batch corner order: (x0,y0), (x1,y0), (x1,y1), (x0,y1). Buffer order: TL, BL, TR, BR.
         val bufferVertexOfBatchCorner = intArrayOf(0, 2, 3, 1)
 
         for (flipH in listOf(false, true)) for (flipV in listOf(false, true)) for (scale in ScaleType.entries) for (gravity in gravities) {

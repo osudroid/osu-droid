@@ -27,7 +27,7 @@ import java.util.Arrays;
 /**
  * The body of a slider as legacy skins draw it: shadow, border, a body with a gradient and the optional hint. The
  * layers are drawn into an offscreen texture without blending, so where the slider overlaps itself every pixel holds
- * the part nearest to its own center line; the texture is then drawn with the alpha of this entity. The texture is
+ * the part nearest to its own center line. The texture is then drawn with the alpha of this entity. The texture is
  * only drawn again when the slider changes, at the start of the frame (see {@link OffscreenRenderer}).
  */
 public class SliderBody extends UIContainer {
@@ -101,7 +101,7 @@ public class SliderBody extends UIContainer {
     private float lastFastStartLength = Float.NaN;
 
     // The offscreen texture and the part of it the layers were drawn into, in local coordinates and texture
-    // coordinates; null and empty until the first draw.
+    // coordinates. Null and empty until the first draw.
     private RenderTargetLease lease;
     private boolean hasContent;
     private float regionLeft;
@@ -117,7 +117,7 @@ public class SliderBody extends UIContainer {
     private int renderedGeneration;
     private boolean contentDirty = true;
 
-    // Local coordinates map onto surface pixels as origin + scale * local, axis by axis; see measureSurface().
+    // Local coordinates map onto surface pixels as origin + scale * local, axis by axis. See measureSurface().
     private float surfaceOriginX;
     private float surfaceOriginY;
     private float surfaceScaleX;
@@ -129,7 +129,7 @@ public class SliderBody extends UIContainer {
 
     private final OffscreenRenderer.Job releaseJob = (drawContext, camera) -> releaseTarget();
 
-    // What drawLayers draws with; only set during renderOffscreen(), so no lambda is created per render.
+    // What drawLayers draws with. Only set during renderOffscreen(), so no lambda is created per render.
     private DrawContext layerDrawContext;
     private Camera layerCamera;
 

@@ -182,7 +182,7 @@ class GlesDebugOutputTest {
         gl.calls.clear()
         GlesDebugOutput.poll()
 
-        // Drained until GL_NO_ERROR; the repeated code is logged once.
+        // Drained until GL_NO_ERROR. The repeated code is logged once.
         assertEquals(4, gl.calls.count { it == "glGetError()" })
         assertEquals(
             listOf("glGetError: GL_INVALID_OPERATION (0x502)", "glGetError: GL_INVALID_ENUM (0x500)"),

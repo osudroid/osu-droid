@@ -29,7 +29,7 @@ class RenderThread(
     private val vsyncWaiterFactory: () -> VsyncWaiter = { VsyncWaiter() }
 ) : Thread(THREAD_NAME) {
 
-    /** Read once when the thread starts; set it before [start]. */
+    /** Read once when the thread starts. Set it before [start]. */
     @Volatile
     var frameWorkListener: FrameWorkListener? = null
 
@@ -192,7 +192,7 @@ class RenderThread(
             try {
                 workListener?.onRenderThreadStarted(Process.myTid())
             } catch (e: RuntimeException) {
-                // Only the listener's own bookkeeping is missing; the frames are drawn regardless.
+                // Only the listener's own bookkeeping is missing. The frames are drawn regardless.
                 EngineDebug.w("Frame work listener failed on start: $e")
             }
             while (!exiting) {

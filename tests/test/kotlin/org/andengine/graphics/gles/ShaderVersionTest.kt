@@ -80,7 +80,7 @@ class ShaderVersionTest {
         )
     }
 
-    /** Whether [segment] holds GLSL ES 1.00 source; [inRawString] when it lies inside a raw string. */
+    /** Whether [segment] holds GLSL ES 1.00 source. [inRawString] when it lies inside a raw string. */
     private fun isEs100Source(segment: String, inRawString: Boolean): Boolean {
         if (inRawString) return ES_100.containsMatchIn(segment)
 

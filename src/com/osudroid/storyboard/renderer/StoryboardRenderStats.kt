@@ -9,8 +9,8 @@ import org.andengine.graphics.debug.RenderStats
 object StoryboardRenderStats {
 
     /**
-     * Total CPU time of drawing the storyboard: evaluation and handing the quads to the quad batch;
-     * the batch's draws are counted by the engine.
+     * Total CPU time of drawing the storyboard: evaluation and handing the quads to the quad batch.
+     * The batch's draws are counted by the engine.
      */
     val TIME_TOTAL = RenderStats.registerTimer("sb")
 

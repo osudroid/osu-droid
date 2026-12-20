@@ -19,7 +19,7 @@ interface GraphicsDevice {
 
     /**
      * [samplerUnits] maps sampler uniform names to the texture slot (see [RenderContext.setTexture])
-     * each one reads; set once when the program is built (and again after a context loss). Samplers
+     * each one reads. Set once when the program is built (and again after a context loss). Samplers
      * not listed read slot 0.
      *
      * @throws IllegalStateException if the source needs a shading language version the device does

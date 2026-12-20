@@ -314,7 +314,7 @@ class QuadBatcherTest {
 
     @Test
     fun addQuadWithMatrix_transformsCorners() {
-        // Scale x by 2, y by 3, then translate by (10, 20); column-major.
+        // Scale x by 2, y by 3, then translate by (10, 20). Column-major.
         val matrix = floatArrayOf(
             2f, 0f, 0f, 0f,
             0f, 3f, 0f, 0f,
@@ -412,7 +412,7 @@ class QuadBatcherTest {
         QuadBatcher.flush()
 
         assertEquals(gl.calls.toString(), 1, gl.draws())
-        // The registry restored the index buffer from its CPU copy; the batcher did not create a
+        // The registry restored the index buffer from its CPU copy. The batcher did not create a
         // second set of resources.
         assertTrue(gl.bufferDataBytes.any { it.size == QuadBatcher.MAX_QUADS * 6 * 2 })
         assertEquals(0, gl.bufferSubDataBytes.count { it.size == QuadBatcher.MAX_QUADS * 6 * 2 })

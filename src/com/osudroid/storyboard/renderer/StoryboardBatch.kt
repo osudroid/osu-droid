@@ -96,7 +96,7 @@ class StoryboardBatch {
         val y = spaceOffsetY + sprite.y * spaceScale
         val scale = spaceScale
 
-        // Straight (non-premultiplied) vertex color; the alpha is applied by the blend function.
+        // Straight (non-premultiplied) vertex color. The alpha is applied by the blend function.
         val rgba = QuadBatcher.packColor(
             sprite.red * colorMultiplier,
             sprite.green * colorMultiplier,

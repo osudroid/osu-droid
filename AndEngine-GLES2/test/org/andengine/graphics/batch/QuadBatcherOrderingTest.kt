@@ -82,7 +82,7 @@ class QuadBatcherOrderingTest {
 
     @Test
     fun meshDraw_afterQuads_leavesStateFoundBeforeThem() {
-        // The first mesh draw creates its buffer; the state below is set up after that.
+        // The first mesh draw creates its buffer. The state below is set up after that.
         drawMesh()
         gl.calls.clear()
         // Set up by someone else before the quad was added: the flush and the mesh both put it back.
@@ -180,7 +180,7 @@ class QuadBatcherOrderingTest {
         try {
             GlesBackend.state.setScissorEnabled(true)
 
-            // The batch enables the scissor for its own draw as well; the change asked for is the last.
+            // The batch enables the scissor for its own draw as well. The change asked for is the last.
             val draw = indexOfBatchDraw()
             assertTrue(gl.calls.toString(), draw in 0 until gl.calls.lastIndexOf("glEnable(${GLES20.GL_SCISSOR_TEST})"))
             assertFalse(QuadBatcher.hasPending)
@@ -247,7 +247,7 @@ class QuadBatcherOrderingTest {
         val lock = engine.engineLock
         val notifyCanDraw = Engine.EngineLock::class.java.getDeclaredMethod("notifyCanDraw")
         notifyCanDraw.isAccessible = true
-        // Normally the update thread allows the draw; signalling needs the lock.
+        // Normally the update thread allows the draw. Signalling needs the lock.
         lock.lock()
         try {
             notifyCanDraw.invoke(lock)

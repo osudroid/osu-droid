@@ -23,7 +23,7 @@ class GlesRenderTarget(
         width, height, TextureFormat.RGBA8, 1, TextureFilter.Linear, TextureWrap.Clamp, null, "$label.color"
     )
 
-    /** The GL framebuffer; 0 while there is none. */
+    /** The GL framebuffer. 0 while there is none. */
     var framebufferId = 0
         private set
 

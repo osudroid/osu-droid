@@ -12,7 +12,7 @@ import org.andengine.graphics.debug.RenderStats
 
 /**
  * [RenderContext] that executes immediately on the current GL context. All state goes through
- * [GlesBackend.state]; pipeline state and the VAO are applied lazily at the next draw, and only
+ * [GlesBackend.state]. Pipeline state and the VAO are applied lazily at the next draw, and only
  * when the pipeline, a buffer or the GL context changed, or a new pass began (a new pass re-applies
  * only the pipeline). [endPass] unbinds the VAO so code outside the render context cannot change
  * the cached VAOs, and resets texture unit 0 and the samplers it bound, which legacy code assumes.
@@ -37,7 +37,7 @@ class GlesRenderContext private constructor() : RenderContext {
     /** Highest texture slot [setTexture] touched since the last [endPass], or -1. */
     private var highestTextureSlot = -1
 
-    /** The state cache the pipeline and VAO were applied to; a new one means a new context. */
+    /** The state cache the pipeline and VAO were applied to. A new one means a new context. */
     private var appliedState: GlesStateCache? = null
 
     init {
@@ -52,7 +52,7 @@ class GlesRenderContext private constructor() : RenderContext {
         syncContext(state)
 
         // Code outside the render context may have changed program/blend/depth/cull between
-        // passes; the state cache dedups, so re-applying at the next draw is cheap.
+        // passes. The state cache dedups, so re-applying at the next draw is cheap.
         pipelineDirty = true
 
         if (target == null) {
@@ -81,7 +81,7 @@ class GlesRenderContext private constructor() : RenderContext {
             mask = mask or GLES20.GL_COLOR_BUFFER_BIT
         }
         if (clearDepth) {
-            // glClear honours the depth mask; the pipeline sets its own again at the next draw.
+            // glClear honours the depth mask. The pipeline sets its own again at the next draw.
             state.depthMask(true)
             state.clearDepth(1f)
             mask = mask or GLES20.GL_DEPTH_BUFFER_BIT
@@ -180,7 +180,7 @@ class GlesRenderContext private constructor() : RenderContext {
         if (location < 0) return
         val program = p.program as GlesProgram
         check(!program.isDisposed) { "Pipeline uses the disposed program '${program.label}'" }
-        // Uniform calls go to the program in use; the draw applies the same program again (deduped).
+        // Uniform calls go to the program in use. The draw applies the same program again (deduped).
         program.use()
         GlesBackend.gl.glUniformMatrix4fv(location, 1, false, matrix, 0)
     }
@@ -270,7 +270,7 @@ class GlesRenderContext private constructor() : RenderContext {
             vaoId = vertexArrays.obtain(p.layout, vb, if (ib != null && ib.isDisposed) null else ib)
             vaoDirty = false
         }
-        // Cheap when unchanged; also rebinds after something bound VAO 0 (e.g. an index upload).
+        // Cheap when unchanged. Also rebinds after something bound VAO 0 (e.g. an index upload).
         state.bindVertexArray(vaoId)
     }
 

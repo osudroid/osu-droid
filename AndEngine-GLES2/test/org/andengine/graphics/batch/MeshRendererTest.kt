@@ -263,7 +263,7 @@ class MeshRendererTest {
 
     @Test
     fun drawTextured_bindsTextureOnUnit0() {
-        // The newest texture is the one the cache sees bound; draw with an older one.
+        // The newest texture is the one the cache sees bound. Draw with an older one.
         val other = GlesGraphicsDevice.instance.createTexture(4, 4, TextureFormat.RGBA8, label = "o") as GlesTexture
         try {
             gl.calls.clear()

@@ -35,7 +35,7 @@ class ShapeMasks(private val atlas: GlyphAtlas) : GlesRestorable {
      * circle center lies at (radiusPx, radiusPx) in texel space, so coverage is 1 at the bottom right
      * and 0 at the top left. Other corners are made by flipping the UVs. The image has one extra
      * column and row at the right and bottom that repeat the last real ones, so sampling right at
-     * the center edge does not blend with the atlas border; map the area from [slot].u to
+     * the center edge does not blend with the atlas border. Map the area from [slot].u to
      * [innerU] and [slot].v to [innerV], not to u2/v2.
      */
     fun corner(radiusPx: Int): GlyphSlot = get(KIND_CORNER, clampSize(radiusPx), 0)
@@ -61,7 +61,7 @@ class ShapeMasks(private val atlas: GlyphAtlas) : GlesRestorable {
         }
     }
 
-    /** Removes this instance from the registry; for owners other than [shared], such as tests. */
+    /** Removes this instance from the registry. For owners other than [shared], such as tests. */
     fun dispose() {
         GlesBackend.registry.unregister(this)
     }
@@ -117,7 +117,7 @@ class ShapeMasks(private val atlas: GlyphAtlas) : GlesRestorable {
     companion object {
         const val SOLID_SIZE = 4
 
-        /** Largest mask radius; bigger shapes magnify the mask. */
+        /** Largest mask radius. Bigger shapes magnify the mask. */
         const val MAX_MASK_PX = 512
 
         /**
@@ -140,7 +140,7 @@ class ShapeMasks(private val atlas: GlyphAtlas) : GlesRestorable {
         @JvmStatic
         val shared: ShapeMasks by lazy { ShapeMasks(GlyphAtlas.shared) }
 
-        /** U in the middle of [slot]; for the solid area this stays clear of the zero border. */
+        /** U in the middle of [slot]. For the solid area this stays clear of the zero border. */
         @JvmStatic
         fun centerU(slot: GlyphSlot): Float = (slot.u + slot.u2) * 0.5f
 

@@ -46,7 +46,7 @@ class GlesBuffer(
 
     private val keepsShadow = usage != BufferUsage.Stream
 
-    /** The GL buffer; 0 while there is none. */
+    /** The GL buffer. 0 while there is none. */
     var bufferId = 0
         private set
 
@@ -92,7 +92,7 @@ class GlesBuffer(
         when (target) {
             BufferTarget.Vertex -> state.bindArrayBuffer(bufferId)
             BufferTarget.Index -> {
-                // The element binding belongs to the bound VAO; do not change some VAO's indices.
+                // The element binding belongs to the bound VAO. Do not change some VAO's indices.
                 state.bindVertexArray(0)
                 state.bindElementBuffer(bufferId)
             }

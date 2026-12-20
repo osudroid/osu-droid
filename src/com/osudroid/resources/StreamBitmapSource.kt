@@ -29,11 +29,11 @@ abstract class StreamBitmapSource(
 
     /**
      * Pixels decoded by [preload], handed out once by the next [onLoadPixels] of the same variant
-     * ([Pixels.premultiplied]); a load of the other variant drops them.
+     * ([Pixels.premultiplied]). A load of the other variant drops them.
      */
     private var preloadedPixels: Pixels? = null
 
-    /** Opens the encoded image; every decode opens it anew. */
+    /** Opens the encoded image. Every decode opens it anew. */
     @Throws(IOException::class)
     abstract fun openInputStream(): InputStream
 

@@ -33,7 +33,7 @@ interface RenderContext {
 
     fun setPipeline(p: Pipeline)
 
-    /** Binds [texture] to [slot]; [sampler] overrides the texture's own filter/wrap, `null` uses them. */
+    /** Binds [texture] to [slot]. [sampler] overrides the texture's own filter/wrap, `null` uses them. */
     fun setTexture(slot: Int, texture: Texture, sampler: Sampler?)
 
     /** A [BufferTarget.Vertex] buffer laid out as the pipeline's [VertexLayout]. */
@@ -54,7 +54,7 @@ interface RenderContext {
     /**
      * Sets the `float`, `vec2`, `vec3` or `vec4` uniform at [location] of the current pipeline's
      * program to the first [components] (1..4) values of [values] from [offset] on. Like
-     * [setUniformMatrix4], the value belongs to the program; a [location] of -1 is ignored.
+     * [setUniformMatrix4], the value belongs to the program. A [location] of -1 is ignored.
      *
      * @throws IllegalStateException without a pipeline.
      */

@@ -39,7 +39,7 @@ class FancyCursorTrailTest {
         endOpenPass()
     }
 
-    /** A trail with [points] control points; the cursor moves 10 units to the right per step. */
+    /** A trail with [points] control points. The cursor moves 10 units to the right per step. */
     private fun trail(points: Int): FancyCursorTrail {
         val trail = FancyCursorTrail()
         trail.cursorX = 100f
@@ -76,7 +76,7 @@ class FancyCursorTrailTest {
         trail.doDraw(drawContext, camera)
 
         val upload = gl.lastUpload()
-        // Alpha is the top byte of the packed color; older pieces fade first.
+        // Alpha is the top byte of the packed color. Older pieces fade first.
         val first = upload.get(MeshRenderer.VERTEX_SIZE_BYTES * 0 + 11).toInt() and 0xFF
         val last = upload.get(MeshRenderer.VERTEX_SIZE_BYTES * 3 + 11).toInt() and 0xFF
         assertTrue("first=$first last=$last", first < last)

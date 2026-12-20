@@ -4,10 +4,10 @@ import java.nio.ByteBuffer
 
 /** Size and placement of one glyph image, in raster pixels. */
 class GlyphMetrics {
-    /** Width of the glyph image; 0 for glyphs without pixels. */
+    /** Width of the glyph image. 0 for glyphs without pixels. */
     @JvmField var width: Int = 0
 
-    /** Height of the glyph image; 0 for glyphs without pixels. */
+    /** Height of the glyph image. 0 for glyphs without pixels. */
     @JvmField var height: Int = 0
 
     /** Left edge of the image relative to the pen position. */
@@ -22,7 +22,7 @@ class GlyphMetrics {
 
 /**
  * Produces glyph images for a font at a fixed raster size. All values are in raster pixels.
- * Layer 0 is the fill; layer 1 is the stroke, which only stroked fonts provide. Every layer of a
+ * Layer 0 is the fill. Layer 1 is the stroke, which only stroked fonts provide. Every layer of a
  * glyph has the size and placement reported by [measure].
  */
 interface GlyphRasterizer {

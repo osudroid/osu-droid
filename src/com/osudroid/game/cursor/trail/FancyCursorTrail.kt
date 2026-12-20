@@ -15,7 +15,7 @@ class FancyCursorTrail : UIComponent() {
     /** Half-width of the ribbon at its newest (widest) point, in screen pixels. */
     var trailWidth = 8f
 
-    /** Current cursor position; update this every frame before calling [update]. */
+    /** Current cursor position. Update this every frame before calling [update]. */
     var cursorX = 0f
     var cursorY = 0f
 
@@ -45,7 +45,7 @@ class FancyCursorTrail : UIComponent() {
     private val tempRgb = FloatArray(3)
 
     init {
-        // GameScene drives updates manually; skip the engine's automatic pass.
+        // GameScene drives updates manually. Skip the engine's automatic pass.
         isIgnoreUpdate = true
     }
 

@@ -73,7 +73,7 @@ class MeshProgram(
     }
 
     /**
-     * Stores the value of [uniform] (one of the names given at construction); only as many
+     * Stores the value of [uniform] (one of the names given at construction). Only as many
      * components as the uniform has are used. Applied at the next draw.
      */
     fun set(uniform: String, x: Float, y: Float = 0f, z: Float = 0f, w: Float = 0f) {
@@ -121,7 +121,7 @@ class MeshProgram(
         return pipeline
     }
 
-    /** Sends the stored uniform values; the pipeline of this program must be set on [context]. */
+    /** Sends the stored uniform values. The pipeline of this program must be set on [context]. */
     fun applyUniforms(context: RenderContext) {
         val p = program ?: return
         for (i in names.indices) {
@@ -129,7 +129,7 @@ class MeshProgram(
         }
     }
 
-    /** Disposes the GL program; the next draw creates it again. For shutdown and tests. */
+    /** Disposes the GL program. The next draw creates it again. For shutdown and tests. */
     fun releaseResources() {
         pipelines.clear()
         pipelineCount = 0

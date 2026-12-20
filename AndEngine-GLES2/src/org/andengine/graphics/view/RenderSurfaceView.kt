@@ -32,7 +32,7 @@ open class RenderSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
 
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
 
-    /** The frame pacing of the render thread; kept across the threads started for this view. */
+    /** The frame pacing of the render thread. Kept across the threads started for this view. */
     val framePacing = FramePacing()
 
     /** See [FramePacing.vsyncEnabled]. */
@@ -50,11 +50,11 @@ open class RenderSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
         framePacing.choreographerPacingEnabled = enabled
     }
 
-    /** Tracks which frames of the render thread reach the display; kept across the threads started for this view. */
+    /** Tracks which frames of the render thread reach the display. Kept across the threads started for this view. */
     val presentedFrameTracker = PresentedFrameTracker(NativeFrameTimestampSource(), LongSupplier { System.nanoTime() })
 
     /**
-     * Sets whether the frames that reach the display are tracked. May be called from any thread; the render thread
+     * Sets whether the frames that reach the display are tracked. May be called from any thread. The render thread
      * applies the change on its next frame.
      */
     fun setPresentedFrameTrackingEnabled(enabled: Boolean) {
@@ -63,7 +63,7 @@ open class RenderSurfaceView : SurfaceView, SurfaceHolder.Callback2 {
 
     /**
      * Makes presented frame tracking start over, which also retries after tracking gave up. May be called from any
-     * thread; the render thread applies it on its next frame.
+     * thread. The render thread applies it on its next frame.
      */
     fun resetPresentedFrameTracking() {
         presentedFrameTracker.reset()

@@ -12,8 +12,8 @@ import org.andengine.graphics.gles.GlesGraphicsDevice
 
 /**
  * One R8 texture array of the [GlyphAtlas]. The GPU texture is created on first access of [texture],
- * which must happen on the GL thread; allocating slots never touches the GPU. The texture comes back
- * empty after a context loss (it has no source to restore from); fonts upload their glyphs again.
+ * which must happen on the GL thread. Allocating slots never touches the GPU. The texture comes back
+ * empty after a context loss (it has no source to restore from). Fonts upload their glyphs again.
  */
 class GlyphArray(
     private val device: GraphicsDevice,
@@ -64,7 +64,7 @@ class GlyphSlot(
      * True once the image of this slot was written to the current GPU texture by [GlyphAtlas.upload].
      * Cleared by [Font.invalidateLetters][org.andengine.graphics.text.Font.invalidateLetters] and by
      * [ShapeMasks.onContextLost][org.andengine.graphics.shape.ShapeMasks.onContextLost] when
-     * the atlas textures were lost; drawing skips slots that are not uploaded, because the texels
+     * the atlas textures were lost. Drawing skips slots that are not uploaded, because the texels
      * of a fresh texture are undefined.
      */
     @Volatile
@@ -74,8 +74,8 @@ class GlyphSlot(
 
 /**
  * Shared atlas for glyph images: R8 layers of [layerSize], [layersPerArray] layers per texture array,
- * [padding] empty pixels around every glyph. Layers fill one after another; freed space is not reused.
- * [allocate] is CPU-only and thread-safe; [upload] needs the GL thread.
+ * [padding] empty pixels around every glyph. Layers fill one after another. Freed space is not reused.
+ * [allocate] is CPU-only and thread-safe. [upload] needs the GL thread.
  */
 class GlyphAtlas(
     private val device: GraphicsDevice,
@@ -132,8 +132,8 @@ class GlyphAtlas(
      * Writes tightly packed R8 [pixels] (width*height bytes, from its position) into [slot] and marks
      * the slot uploaded. The image is written with a 1 texel border of zeros around it, i.e. as
      * (width+2) x (height+2) texels at (x-1, y-1), so bilinear sampling at the content edge never
-     * reads undefined storage. Needs a [padding] of at least 1; the padding rings of different
-     * slots never overlap. GL thread only; does not allocate once the scratch buffer has grown.
+     * reads undefined storage. Needs a [padding] of at least 1. The padding rings of different
+     * slots never overlap. GL thread only. Does not allocate once the scratch buffer has grown.
      */
     fun upload(slot: GlyphSlot, pixels: ByteBuffer) {
         val w = slot.width

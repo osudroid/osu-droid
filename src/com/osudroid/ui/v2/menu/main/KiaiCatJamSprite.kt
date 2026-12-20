@@ -81,7 +81,7 @@ void main() {
         // Shared by all cat sprites.
         private val program = SharedMeshProgram("kiai-cat", FRAGMENT_SHADER, listOf(RADIUS))
 
-        /** Disposes the shared GL program; the next draw creates it again. Tests call it to reset between cases. */
+        /** Disposes the shared GL program. The next draw creates it again. Tests call it to reset between cases. */
         fun releaseProgram() = program.release()
     }
 }

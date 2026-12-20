@@ -37,7 +37,7 @@ class CursorTrailBatchingTest {
     @Test
     fun trailParts_oneDraw() {
         val region = TextureRegion(Page(7), 0f, 0f, 16f, 16f)
-        // The cursor sprite looks its texture up in the resource manager; hand it one without assets.
+        // The cursor sprite looks its texture up in the resource manager. Hand it one without assets.
         val resources = ResourceManager.getInstance()
         val store = ResourceManager::class.java.getDeclaredField("textureStore").apply { isAccessible = true }.get(resources) as TextureStore
         store.put("cursor", region)

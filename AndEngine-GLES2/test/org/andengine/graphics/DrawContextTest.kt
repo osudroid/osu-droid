@@ -158,7 +158,7 @@ class DrawContextTest {
         assertEquals(listOf("scissor", "glDisable(${GLES20.GL_SCISSOR_TEST})"), gl.calls)
         assertEquals(listOf("scissor", "scissor"), hooks)
 
-        // The line width does not flush; it only skips duplicates.
+        // The line width does not flush. It only skips duplicates.
         gl.calls.clear()
         context.lineWidth(3f)
         context.lineWidth(3f)

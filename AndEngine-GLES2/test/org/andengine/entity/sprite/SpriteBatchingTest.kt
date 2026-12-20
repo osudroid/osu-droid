@@ -59,7 +59,7 @@ class SpriteBatchingTest {
         assertEquals(1, gl.draws())
 
         val v = gl.lastVertices()
-        // Corners in order around the quad: (x,y), (x,y2), (x2,y2), (x2,y); 24 bytes per vertex,
+        // Corners in order around the quad: (x,y), (x,y2), (x2,y2), (x2,y). 24 bytes per vertex,
         // position at +0, UV at +8, color at +16, the sprite layer marker at +20.
         assertEquals(10f, v.getFloat(0), 0f)
         assertEquals(0f, v.getFloat(4), 0f)
