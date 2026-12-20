@@ -5,24 +5,26 @@ import com.edlplan.framework.support.graphics.BaseCanvas;
 import com.edlplan.framework.support.graphics.BlendType;
 import com.edlplan.framework.support.graphics.GLWrapped;
 import com.edlplan.framework.support.graphics.SupportCanvas;
+import com.reco1l.verktex.graphics.Renderer;
+import com.reco1l.verktex.ui.Canvas;
 
-import org.anddev.andengine.engine.camera.Camera;
-import org.anddev.andengine.entity.Entity;
-import org.anddev.andengine.opengl.util.GLHelper;
-
-import javax.microedition.khronos.opengles.GL10;
-
-public class SupportSprite extends Entity {
+/**
+ * Draws through the storyboard's batches, which flush their quads into the renderer of the frame
+ * (see {@link com.edlplan.framework.support.batch.QuadBatchRenderer}), in its own space of
+ * {@code width} x {@code height}, the component's size.
+ */
+public class SupportSprite extends Canvas {
 
     private OnSupportDraw draw;
 
     private SupportCanvas canvas;
 
-    private float width, height;
+    private final float width, height;
 
     public SupportSprite(float width, float height) {
         this.width = width;
         this.height = height;
+        setSize(width, height);
     }
 
     public OnSupportDraw getDraw() {
@@ -40,9 +42,9 @@ public class SupportSprite extends Entity {
     }
 
     @Override
-    protected void doDraw(GL10 pGL, Camera pCamera) {
+    protected void onDraw(Renderer renderer) {
+        BatchEngine.renderer = renderer;
         SupportState.setUsingSupportCamera(true);
-        BatchEngine.pGL = pGL;
 
         GLWrapped.blend.setBlendType(BlendType.Normal);
         GLWrapped.blend.apply();
@@ -67,7 +69,7 @@ public class SupportSprite extends Entity {
         canvas.unprepare();
 
         SupportState.setUsingSupportCamera(false);
-        GLHelper.blendFunction(pGL, BlendType.Normal.srcTypePreM, BlendType.Normal.dstTypePreM);
+        BatchEngine.renderer = null;
     }
 
     public interface OnSupportDraw {

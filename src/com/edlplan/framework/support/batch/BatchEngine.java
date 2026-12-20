@@ -3,11 +3,20 @@ package com.edlplan.framework.support.batch;
 import com.edlplan.framework.support.graphics.Camera;
 import com.edlplan.framework.support.graphics.ShaderGlobals;
 
-import javax.microedition.khronos.opengles.GL10;
+import com.reco1l.verktex.graphics.BlendMode;
+import com.reco1l.verktex.graphics.Renderer;
 
 public class BatchEngine {
 
-    public static GL10 pGL;
+    /**
+     * The renderer of the frame being drawn, set by {@link com.edlplan.framework.support.SupportSprite}.
+     */
+    public static Renderer renderer;
+
+    /**
+     * The blend mode the next flushed quads are drawn with, see {@link com.edlplan.framework.support.graphics.BlendProperty}.
+     */
+    public static BlendMode blendMode = BlendMode.Alpha.INSTANCE;
     public static ShaderGlobals shaderGlobals = new ShaderGlobals();
     private static AbstractBatch<?> savedbatch = null;
     private static boolean flushing = false;

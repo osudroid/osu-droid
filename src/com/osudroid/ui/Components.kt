@@ -54,3 +54,11 @@ fun setWidth(component: Component, width: Float) {
 fun setHeight(component: Component, height: Float) {
     component.height = height.px
 }
+
+/**
+ * Sets the color and the alpha from one of the game's colors, as the old engine's `setColor4`.
+ */
+fun setColor4(component: Component, color: com.reco1l.framework.Color4) {
+    component.color = color.toColor3()
+    component.alpha = color.alpha
+}

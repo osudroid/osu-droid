@@ -1,63 +1,73 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.trail;
 
-import org.anddev.andengine.entity.particle.ParticleSystem;
-import org.anddev.andengine.entity.particle.emitter.PointParticleEmitter;
-import org.anddev.andengine.entity.particle.initializer.ScaleInitializer;
-import org.anddev.andengine.entity.particle.modifier.AlphaModifier;
-import org.anddev.andengine.entity.particle.modifier.ExpireModifier;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-
-import javax.microedition.khronos.opengles.GL10;
+import com.reco1l.verktex.data.Color4;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.ui.ParticleSystem;
 
 import ru.nsu.ccfit.zuev.osu.game.GameHelper;
 import ru.nsu.ccfit.zuev.osu.game.cursor.main.CursorSprite;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 
+/**
+ * The cursor's trail: particles emitted at the cursor's position, {@code spawnRate} a second while
+ * spawning is enabled, each fading out in 0.1 seconds.
+ */
 public class CursorTrail extends ParticleSystem {
-    private final CursorSprite cursor;
+    private static final float FADE_DURATION = 0.1f;
 
-    public CursorTrail(
-            PointParticleEmitter emitter,
-            int spawnRate,
-            TextureRegion pTextureRegion,
-            CursorSprite cursor
-    ) {
-        super(emitter, spawnRate, spawnRate, spawnRate, pTextureRegion);
+    private final CursorSprite cursor;
+    private final int spawnRate;
+    private float spawnAccumulator;
+    private boolean spawnEnabled;
+    private float centerX, centerY;
+
+    public CursorTrail(int spawnRate, Texture.Region pTextureRegion, CursorSprite cursor) {
+        // As many particles as the old system kept, one second of them.
+        super(Math.max(1, spawnRate));
 
         this.cursor = cursor;
+        this.spawnRate = spawnRate;
+        setTexture(pTextureRegion);
+    }
 
-        // Cancelling the speed multiplier for the trail.
-        addParticleModifier(new ExpireModifier(0.1f * GameHelper.getSpeedMultiplier()));
-        addParticleModifier(new AlphaModifier(GameHelper.getSpeedMultiplier(), 0.0f, 0f, 0.10f));
+    public void setParticlesSpawnEnabled(boolean enabled) {
+        spawnEnabled = enabled;
+        if (!enabled) {
+            spawnAccumulator = 0;
+        }
+    }
 
-        setBlendFunction(GL10.GL_SRC_ALPHA, GL10.GL_ONE_MINUS_SRC_ALPHA);
-        addParticleInitializer(new ScaleInitializer(cursor.baseSize));
-        setParticlesSpawnEnabled(false);
-        prewarm();
-        updateRotation();
+    public void setCenter(float x, float y) {
+        centerX = x;
+        centerY = y;
     }
 
     public void update() {
-        updateRotation();
+        // The rotation is given to each particle as it's emitted.
     }
 
-    private void prewarm() {
-        setParticlesSpawnEnabled(true);
-        // Fill every particle slot with one large-delta update.
-        onManagedUpdate(10.0f);
-        // Drain the spawn accumulator (rate * 10 - max) back to ~0.
-        // Each 0.3 s pass spawns a batch and lets it fully expire, consuming
-        // the surplus without leaving a burst on the first real gameplay frame.
-        // 20 passes covers all realistic spawn rates and speed multipliers.
-        for (int i = 0; i < 20; i++) {
-            onManagedUpdate(0.3f);
-        }
-        setParticlesSpawnEnabled(false);
-    }
+    @Override
+    protected void onUpdate(FrameClock clock) {
+        if (spawnEnabled) {
+            spawnAccumulator += clock.getElapsedFrameTime() * spawnRate;
 
-    private void updateRotation() {
-        if (OsuSkin.get().isRotateCursorTrail()) {
-            setRotation(cursor.getRotation());
+            int count = (int) spawnAccumulator;
+            spawnAccumulator -= count;
+
+            // Cancelling the speed multiplier for the trail: the alpha goes from the speed multiplier to 0 in
+            // 0.1 seconds, and particles expire after 0.1 seconds times the speed multiplier.
+            float speed = GameHelper.getSpeedMultiplier();
+            float lifetime = Math.min(FADE_DURATION * speed, FADE_DURATION);
+            float endAlpha = Math.max(0f, speed * (1 - lifetime / FADE_DURATION));
+            float scale = cursor.baseSize;
+            float rotation = OsuSkin.get().isRotateCursorTrail() ? cursor.getRotationZ() : 0f;
+
+            for (int i = 0; i < count; i++) {
+                emit(centerX, centerY, lifetime, 0f, 0f, 0f, 0f, scale, scale, speed, endAlpha, rotation, 0f, Color4.White);
+            }
         }
+
+        super.onUpdate(clock);
     }
 }

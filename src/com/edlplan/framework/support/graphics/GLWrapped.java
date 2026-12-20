@@ -1,7 +1,5 @@
 package com.edlplan.framework.support.graphics;
 
-import android.opengl.GLES10;
-import android.util.Log;
 
 import com.edlplan.framework.math.Color4;
 import com.edlplan.framework.support.batch.BatchEngine;
@@ -13,18 +11,7 @@ import java.util.Stack;
 public class GLWrapped {
 
     public static final
-    BooleanSetting depthTest = new BooleanSetting(t -> {
-        BatchEngine.flush();
-        if (t) {
-            GLES10.glEnable(GLES10.GL_DEPTH_TEST);
-        } else {
-            GLES10.glDisable(GLES10.GL_DEPTH_TEST);
-        }
-    },
-            false).initial();
-    public static int GL_SHORT = GLES10.GL_SHORT;
-    public static int GL_UNSIGNED_SHORT = GLES10.GL_UNSIGNED_SHORT;
-    public static int GL_TRIANGLES = GLES10.GL_TRIANGLES;
+    BooleanSetting depthTest = new BooleanSetting(t -> BatchEngine.flush(), false).initial();
     public static int GL_MAX_TEXTURE_SIZE;
     public static BlendSetting blend = new BlendSetting().setUp();
     private static boolean enable = true;
@@ -47,12 +34,12 @@ public class GLWrapped {
     }
 
     public static void drawArrays(int mode, int offset, int count) {
-        if (enable) GLES10.glDrawArrays(mode, offset, count);
+        // Drawn through Verktex's renderer, which owns the context.
         drawCalls++;
     }
 
     public static void drawElements(int mode, int count, int type, Buffer b) {
-        if (enable) GLES10.glDrawElements(mode, count, type, b);
+        // Drawn through Verktex's renderer, which owns the context.
         drawCalls++;
     }
 
@@ -61,7 +48,7 @@ public class GLWrapped {
     }
 
     public static void setViewport(int x1, int y1, int w, int h) {
-        GLES10.glViewport(x1, y1, w, h);
+        // Drawn through Verktex's renderer, which owns the context.
         px1 = x1;
         pw = w;
         py1 = y1;
@@ -69,19 +56,19 @@ public class GLWrapped {
     }
 
     public static void setClearColor(float r, float g, float b, float a) {
-        GLES10.glClearColor(r, g, b, a);
+        // Drawn through Verktex's renderer, which owns the context.
     }
 
     public static void clearColorBuffer() {
-        if (enable) GLES10.glClear(GLES10.GL_COLOR_BUFFER_BIT);
+        // Drawn through Verktex's renderer, which owns the context.
     }
 
     public static void clearDepthBuffer() {
-        if (enable) GLES10.glClear(GLES10.GL_DEPTH_BUFFER_BIT);
+        // Drawn through Verktex's renderer, which owns the context.
     }
 
     public static void clearDepthAndColorBuffer() {
-        if (enable) GLES10.glClear(GLES10.GL_COLOR_BUFFER_BIT | GLES10.GL_DEPTH_BUFFER_BIT);
+        // Drawn through Verktex's renderer, which owns the context.
     }
 
     public static void setClearColor(Color4 c) {
@@ -93,17 +80,11 @@ public class GLWrapped {
     }
 
     public static int getIntegerValue(int key) {
-        int[] b = new int[1];
-        GLES10.glGetIntegerv(key, b, 0);
-        return b[0];
+        return 0;
     }
 
     public static void checkGlError(String op) {
-        int error;
-        while ((error = GLES10.glGetError()) != GLES10.GL_NO_ERROR) {
-            Log.e("ES20_ERROR", op + ": glError " + error);
-            throw new GLException(op + ": glError " + error);
-        }
+
     }
 
     protected static void prepareCanvas(BaseCanvas canvas) {

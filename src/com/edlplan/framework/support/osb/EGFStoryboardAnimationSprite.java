@@ -3,7 +3,7 @@ package com.edlplan.framework.support.osb;
 import com.edlplan.edlosbsupport.elements.StoryboardAnimationSprite;
 import com.edlplan.framework.support.batch.object.MultipleFlippableTextureQuad;
 
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.reco1l.verktex.graphics.Texture;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +37,7 @@ public class EGFStoryboardAnimationSprite extends EGFStoryboardSprite {
         StoryboardAnimationSprite sprite = (StoryboardAnimationSprite) this.sprite;
         MultipleFlippableTextureQuad textureQuad = new MultipleFlippableTextureQuad();
 
-        List<TextureRegion> paths = new ArrayList<>(sprite.frameCount);
+        List<Texture.Region> paths = new ArrayList<>(sprite.frameCount);
         for (int i = 0; i < sprite.frameCount; i++) {
             paths.add(context.texturePool.get(sprite.buildPath(i)));
         }

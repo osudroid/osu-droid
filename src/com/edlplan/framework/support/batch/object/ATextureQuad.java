@@ -1,10 +1,10 @@
 package com.edlplan.framework.support.batch.object;
 
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.reco1l.verktex.graphics.Texture;
 
 public abstract class ATextureQuad {
 
-    public TextureRegion texture;
+    public Texture.Region texture;
 
     public abstract void write(float[] ary, int offset);
 

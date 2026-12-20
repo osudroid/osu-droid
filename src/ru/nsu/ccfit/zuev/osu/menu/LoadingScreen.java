@@ -1,28 +1,26 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.osudroid.ui.Components;
 import com.osudroid.ui.Scenes;
 import android.annotation.SuppressLint;
 
-import com.reco1l.andengine.sprite.UISprite;
-import com.reco1l.andengine.Anchor;
-
-import org.anddev.andengine.engine.handler.IUpdateHandler;
-import org.anddev.andengine.entity.modifier.LoopEntityModifier;
-import org.anddev.andengine.entity.modifier.RotationByModifier;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.scene.background.ColorBackground;
-import org.anddev.andengine.entity.scene.background.SpriteBackground;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.entity.text.ChangeableText;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.reco1l.verktex.data.Anchor;
+import com.reco1l.verktex.data.Color3;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.data.Background;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.text.Text;
 
 import java.util.ArrayList;
 
 import ru.nsu.ccfit.zuev.osu.*;
 
-public class LoadingScreen implements IUpdateHandler {
+public class LoadingScreen {
     private final LoadingScene scene;
-    private final ChangeableText logText;
+    private final Text logText;
+    private final Sprite circle;
     private float percentage;
 
     public LoadingScreen() {
@@ -32,44 +30,36 @@ public class LoadingScreen implements IUpdateHandler {
             toastLoggerLog.clear();
         }
 
-        scene = new LoadingScene();
+        scene = new LoadingScene(this);
 
-        final TextureRegion tex = ResourceManager.getInstance().getTexture("menu-background");
+        final Texture.Region tex = ResourceManager.getInstance().getTexture("menu-background");
         if (tex != null) {
-            float height = tex.getHeight();
+            float height = tex.getDisplayHeight();
             height *= Config.getRES_WIDTH()
-                    / (float) tex.getWidth();
-            final Sprite menuBg = new Sprite(
-                    0,
-                    (Config.getRES_HEIGHT() - height) / 2,
-                    Config.getRES_WIDTH(),
-                    height, tex);
-            scene.setBackground(new SpriteBackground(menuBg));
+                    / tex.getDisplayWidth();
+            final Sprite menuBg = new Sprite(tex);
+            menuBg.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
+            menuBg.setSize(Config.getRES_WIDTH(), height);
+            scene.plusAssign(menuBg);
         } else {
-            scene.setBackground(new ColorBackground(70 / 255f, 129 / 255f,
-                    252 / 255f));
+            scene.setBackground(new Background.Color(new Color3(70 / 255f, 129 / 255f, 252 / 255f).alpha(1f)));
         }
 
-        final TextureRegion loadingTexture = ResourceManager.getInstance()
+        final Texture.Region loadingTexture = ResourceManager.getInstance()
                 .getTexture("loading-title");
-        final Sprite loadingTitle = new Sprite(0, 0,
-                Config.getRES_WIDTH(), loadingTexture.getHeight(), loadingTexture);
-        scene.attachChild(loadingTitle);
+        final Sprite loadingTitle = new Sprite(loadingTexture);
+        loadingTitle.setSize(Config.getRES_WIDTH(), loadingTexture.getDisplayHeight());
+        scene.plusAssign(loadingTitle);
 
-        logText = new ChangeableText(0, 0, ResourceManager.getInstance()
-                .getFont("logFont"), "", 5);
-        scene.attachChild(logText);
+        logText = ResourceManager.getInstance().getFont("logFont").createText("");
+        scene.plusAssign(logText);
         ToastLogger.setPercentage(-1);
         percentage = -1;
 
-        var circle = new UISprite();
+        circle = new Sprite(ResourceManager.getInstance().getTexture("loading"));
         circle.setOrigin(Anchor.Center);
         circle.setPosition(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT() / 2f);
-        circle.setTextureRegion(ResourceManager.getInstance().getTexture("loading"));
-        circle.registerEntityModifier(new LoopEntityModifier(new RotationByModifier(2.0f, 360)));
-        scene.attachChild(circle);
-
-        scene.registerUpdateHandler(this);
+        scene.plusAssign(circle);
     }
 
     public Scene getScene() {
@@ -82,10 +72,13 @@ public class LoadingScreen implements IUpdateHandler {
 
     @SuppressLint("DefaultLocale")
     public void onUpdate(final float pSecondsElapsed) {
+        // A turn every 2 seconds.
+        circle.setRotationZ((circle.getRotationZ() + 180f * pSecondsElapsed) % 360f);
+
         if (ToastLogger.getPercentage() != percentage) {
             percentage = ToastLogger.getPercentage();
             logText.setText(String.format("%d%%", (int) percentage));
-            logText.setPosition(Config.getRES_WIDTH() / 2f - logText.getWidth()
+            logText.setPosition(Config.getRES_WIDTH() / 2f - Components.getWidth(logText)
                     / 2, Config.getRES_HEIGHT() - Utils.toRes(100));
         }
     }
@@ -96,5 +89,17 @@ public class LoadingScreen implements IUpdateHandler {
     }
 
 
-    public static class LoadingScene extends Scene { }
+    public static class LoadingScene extends Scene {
+        private final LoadingScreen screen;
+
+        public LoadingScene(LoadingScreen screen) {
+            this.screen = screen;
+        }
+
+        @Override
+        protected void onUpdate(FrameClock clock) {
+            super.onUpdate(clock);
+            screen.onUpdate(clock.getElapsedFrameTime());
+        }
+    }
 }

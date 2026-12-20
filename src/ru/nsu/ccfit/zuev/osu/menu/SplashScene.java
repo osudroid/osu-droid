@@ -1,14 +1,18 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import static com.reco1l.verktex.ui.TransformsKt.fadeIn;
+import static com.reco1l.verktex.ui.TransformsKt.fadeOut;
+import static com.reco1l.verktex.ui.TransformsKt.scaleYTo;
+
+import com.osudroid.ui.Components;
 import com.osudroid.utils.Execution;
+import com.reco1l.verktex.data.Anchor;
+import com.reco1l.verktex.math.Easing;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.text.Text;
 
-import org.anddev.andengine.engine.handler.IUpdateHandler;
-import org.anddev.andengine.entity.modifier.*;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.entity.text.ChangeableText;
-
-import org.anddev.andengine.util.HorizontalAlign;
 import ru.nsu.ccfit.zuev.osu.Config;
 import ru.nsu.ccfit.zuev.osu.GlobalManager;
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
@@ -16,42 +20,47 @@ import ru.nsu.ccfit.zuev.osu.ResourceManager;
 /**
  * Created by Fuuko on 2015/4/25.
  */
-public class SplashScene implements IUpdateHandler {
+public class SplashScene {
 
     public static final SplashScene INSTANCE = new SplashScene();
     private final Scene scene;
-    private ChangeableText infoText;
-    private ChangeableText progressText;
+    private Text infoText;
+    private Text progressText;
     private Sprite mLoading;
     private boolean mStarting = true;
 
     public SplashScene() {
-        scene = new Scene();
+        scene = new Scene() {
+            @Override
+            protected void onUpdate(FrameClock clock) {
+                super.onUpdate(clock);
+                SplashScene.this.onUpdate(clock.getElapsedFrameTime());
+            }
+        };
         initializeLoading();
         initializeProgress();
         initializeInfo();
-        scene.registerUpdateHandler(this);
     }
 
     private void initializeLoading() {
         var loadTex = ResourceManager.getInstance().getTexture("loading_start");
 
-        mLoading = new Sprite(0, 0, loadTex);
-        mLoading.setPosition((Config.getRES_WIDTH() - mLoading.getWidth()) / 2f, (Config.getRES_HEIGHT() - mLoading.getHeight()) / 2f);
-        mLoading.setRotationCenter(mLoading.getWidth() / 2f, mLoading.getHeight() / 2f);
+        mLoading = new Sprite(loadTex);
+        mLoading.setPosition((Config.getRES_WIDTH() - loadTex.getDisplayWidth()) / 2f, (Config.getRES_HEIGHT() - loadTex.getDisplayHeight()) / 2f);
+        mLoading.setRotationOrigin(Anchor.Center);
         mLoading.setScale(0.4f);
         mLoading.setAlpha(0);
 
-        mLoading.registerEntityModifier(new LoopEntityModifier(new RotationByModifier(2f, 360)));
-        scene.attachChild(mLoading);
+        scene.plusAssign(mLoading);
     }
 
     private void initializeInfo() {
-        infoText = new ChangeableText(0, 0, ResourceManager.getInstance().getFont("font"), "", HorizontalAlign.CENTER, 1024);
-        infoText.setPosition((Config.getRES_WIDTH() - infoText.getWidth()) / 2, Config.getRES_HEIGHT() - infoText.getHeight() - 20);
+        infoText = ResourceManager.getInstance().getFont("font").createText("");
+        infoText.setAlignment(Anchor.TopCenter);
+        infoText.setPosition((Config.getRES_WIDTH() - Components.getWidth(infoText)) / 2, Config.getRES_HEIGHT() - Components.getHeight(infoText) - 20);
         infoText.setAlpha(0);
         infoText.setScale(0.6f);
-        scene.attachChild(infoText);
+        scene.plusAssign(infoText);
     }
 
     public Scene getScene() { return scene; }
@@ -60,12 +69,12 @@ public class SplashScene implements IUpdateHandler {
     {
         mStarting = false;
 
-        mLoading.registerEntityModifier(new FadeOutModifier(0.2f));
+        Execution.updateThread(() -> fadeOut(mLoading, 0.2f));
 
         // ChangeableText isn't compatible with animations unfortunately
         Execution.updateThread(() -> {
-            infoText.detachSelf();
-            progressText.detachSelf();
+            infoText.removeSelf();
+            progressText.removeSelf();
         });
 
         try
@@ -77,56 +86,53 @@ public class SplashScene implements IUpdateHandler {
         }
 
         var welcomeTex = ResourceManager.getInstance().getTexture("welcome");
-        var welcomeSprite = new Sprite(0, 0, ResourceManager.getInstance().getTexture("welcome"));
+        var welcomeSprite = new Sprite(welcomeTex);
 
         var welcomeSound = ResourceManager.getInstance().getSound("welcome");
         var welcomePiano = ResourceManager.getInstance().getSound("welcome_piano");
 
-        welcomeSprite.setPosition((Config.getRES_WIDTH() - welcomeTex.getWidth()) / 2f, (Config.getRES_HEIGHT() - welcomeTex.getHeight()) / 2f);
+        welcomeSprite.setPosition((Config.getRES_WIDTH() - welcomeTex.getDisplayWidth()) / 2f, (Config.getRES_HEIGHT() - welcomeTex.getDisplayHeight()) / 2f);
         welcomeSprite.setAlpha(0);
         welcomeSprite.setScaleY(0);
-        scene.attachChild(welcomeSprite);
+
+        Execution.updateThread(() -> {
+            scene.plusAssign(welcomeSprite);
+
+            fadeIn(welcomeSprite, 2.5f);
+            scaleYTo(welcomeSprite, 1f, 0.25f)
+                    .then()
+                    .scaleTo(1.1f, 2.25f, Easing.None);
+        });
+
         welcomeSound.play();
         welcomePiano.play();
-
-        welcomeSprite.registerEntityModifier(new ParallelEntityModifier(
-                new FadeInModifier(2.5f),
-                new SequenceEntityModifier(
-                        new ScaleModifier(0.25f, 1f, 1f, 0f, 1f),
-                        new ScaleModifier(2.25f, 1f, 1.1f)
-                )
-        ));
     }
 
     private void initializeProgress() {
-        progressText = new ChangeableText(0, 0, ResourceManager.getInstance().getFont("font"), "0 %", HorizontalAlign.CENTER, 10);
-        progressText.setPosition((Config.getRES_WIDTH() - progressText.getWidth()) / 2f, (Config.getRES_HEIGHT() + mLoading.getHeight()) / 2f - mLoading.getHeight() / 4f);
+        progressText = ResourceManager.getInstance().getFont("font").createText("0 %");
+        progressText.setAlignment(Anchor.TopCenter);
+        progressText.setPosition((Config.getRES_WIDTH() - Components.getWidth(progressText)) / 2f, (Config.getRES_HEIGHT() + Components.getHeight(mLoading)) / 2f - Components.getHeight(mLoading) / 4f);
         progressText.setAlpha(0);
         progressText.setScale(0.5f);
-        scene.attachChild(progressText);
+        scene.plusAssign(progressText);
     }
 
-    @Override
     public void onUpdate(float pSecondsElapsed) {
+        // A turn every 2 seconds.
+        mLoading.setRotationZ((mLoading.getRotationZ() + 180f * pSecondsElapsed) % 360f);
+
         float progress = GlobalManager.getInstance().getLoadingProgress();
         if (mStarting)
         {
-            mLoading.setAlpha(mLoading.getAlpha() + 0.1f);
+            mLoading.setAlpha(Math.min(1f, mLoading.getAlpha() + 0.1f));
         }
 
         progressText.setText(String.format("%.0f %%", progress));
-        progressText.setPosition((Config.getRES_WIDTH() - progressText.getWidth()) / 2f, (Config.getRES_HEIGHT() + mLoading.getHeight()) / 2f - mLoading.getHeight() / 4f);
+        progressText.setPosition((Config.getRES_WIDTH() - Components.getWidth(progressText)) / 2f, (Config.getRES_HEIGHT() + Components.getHeight(mLoading)) / 2f - Components.getHeight(mLoading) / 4f);
 
         if (GlobalManager.getInstance().getInfo() != null) {
             infoText.setText(GlobalManager.getInstance().getInfo());
-            infoText.setPosition((Config.getRES_WIDTH() - infoText.getWidth()) / 2, Config.getRES_HEIGHT() - infoText.getHeight() - 20);
+            infoText.setPosition((Config.getRES_WIDTH() - Components.getWidth(infoText)) / 2, Config.getRES_HEIGHT() - Components.getHeight(infoText) - 20);
         }
     }
-
-    @Override
-    public void reset()
-    {
-
-    }
 }
-

@@ -120,6 +120,7 @@ public class ResourceManager {
     /**
      * A transparent region of one pixel, given for textures that don't exist as AndEngine's blank region was.
      */
+    private Texture.Region blackRegion;
     private Texture.Region blankRegion;
 
     private FontFamily defaultFontFamily;
@@ -487,6 +488,16 @@ public class ResourceManager {
             blankRegion = skinStore.load("::blank", new PixelsSource(1, 1, new byte[4]), false, null, 1f);
         }
         return blankRegion;
+    }
+
+    /**
+     * An opaque black pixel, which the storyboard dims its background with.
+     */
+    public Texture.Region getBlackRegion() {
+        if (blackRegion == null) {
+            blackRegion = skinStore.load("::black", new PixelsSource(1, 1, new byte[]{0, 0, 0, (byte) 255}), false, null, 1f);
+        }
+        return blackRegion;
     }
 
     public Texture.Region loadTexture(final String resname, final String file,

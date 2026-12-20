@@ -55,6 +55,8 @@ def oldEngineSources = [
     'com/rian/andengine/**',
     'com/edlplan/andengine/TextureHelper.java',
     'com/edlplan/andengine/TriangleRenderer.java',
+    // Unused, replaced by Verktex's TextButton.
+    'ru/nsu/ccfit/zuev/osu/helper/TextButton.java',
     // AndEngine bitmap sources, replaced by Verktex's texture stores (Provider.createTextureSource).
     'ru/nsu/ccfit/zuev/osu/helper/QualityAssetBitmapSource.java',
     'ru/nsu/ccfit/zuev/osu/helper/QualityFileBitmapSource.java',

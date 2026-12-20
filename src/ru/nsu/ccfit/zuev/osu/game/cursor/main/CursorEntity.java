@@ -1,44 +1,34 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.main;
 
-import com.reco1l.andengine.component.UIComponent;
-
-import org.anddev.andengine.entity.particle.emitter.PointParticleEmitter;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.osudroid.ui.Components;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.ui.container.Container;
 
 import ru.nsu.ccfit.zuev.osu.Config;
 import ru.nsu.ccfit.zuev.osu.GlobalManager;
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
 import ru.nsu.ccfit.zuev.osu.game.cursor.trail.CursorTrail;
 
-public class CursorEntity extends UIComponent {
+public class CursorEntity extends Container {
     protected final CursorSprite cursorSprite;
     private CursorTrail trail = null;
-    private PointParticleEmitter emitter = null;
     private boolean isShowing = false;
-    private float particleOffsetX, particleOffsetY;
 
     public CursorEntity() {
         cursorSprite = new CursorSprite();
 
         if (Config.isUseParticles()) {
-            TextureRegion trailTex = ResourceManager.getInstance().getTexture("cursortrail");
-
-            particleOffsetX = -trailTex.getWidth() / 2f;
-            particleOffsetY = -trailTex.getHeight() / 2f;
+            Texture.Region trailTex = ResourceManager.getInstance().getTexture("cursortrail");
 
             var spawnRate = (int) (GlobalManager.getInstance().getMainActivity().getRefreshRate() * 2);
 
-            emitter = new PointParticleEmitter(particleOffsetX, particleOffsetY);
-            trail = new CursorTrail(emitter, spawnRate, trailTex, cursorSprite);
+            trail = new CursorTrail(spawnRate, trailTex, cursorSprite);
             trail.setParticlesSpawnEnabled(false);
         }
 
-        attachChild(cursorSprite);
+        plusAssign(cursorSprite);
         setVisible(false);
-
-        // Not necessary to update by itself since it's done by GameScene.
-        setIgnoreUpdate(true);
     }
 
     public void setShowing(boolean showing) {
@@ -60,22 +50,22 @@ public class CursorEntity extends UIComponent {
                 trail.update();
             }
         }
-
-        super.onManagedUpdate(pSecondsElapsed);
     }
 
-    public void attachToScene(Scene fgScene) {
+    public void attachToScene(Container fgScene) {
         if (trail != null) {
-            fgScene.attachChild(trail);
+            fgScene.plusAssign(trail);
         }
-        fgScene.attachChild(this);
+        fgScene.plusAssign(this);
     }
 
     @Override
-    public void setPosition(float pX, float pY) {
-        if (emitter != null)
-            emitter.setCenter(pX + particleOffsetX, pY + particleOffsetY);
+    protected void onUpdate(FrameClock clock) {
+        super.onUpdate(clock);
 
-        super.setPosition(pX, pY);
+        // The trail follows the cursor wherever it's moved from, including the auto cursor's transforms.
+        if (trail != null) {
+            trail.setCenter(Components.getX(this), Components.getY(this));
+        }
     }
 }

@@ -1,8 +1,6 @@
 package com.edlplan.framework.support.osb;
 
-import android.graphics.Color;
 
-import com.edlplan.andengine.TextureHelper;
 import com.edlplan.edlosbsupport.OsuStoryboard;
 import com.edlplan.edlosbsupport.OsuStoryboardLayer;
 import com.edlplan.edlosbsupport.elements.IStoryboardElement;
@@ -20,7 +18,8 @@ import com.edlplan.framework.support.graphics.texture.TexturePool;
 import com.edlplan.framework.support.util.Tracker;
 import com.edlplan.framework.utils.functionality.SmartIterator;
 
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.reco1l.verktex.graphics.Texture;
+import ru.nsu.ccfit.zuev.osu.ResourceManager;
 
 import java.io.File;
 import java.util.HashMap;
@@ -91,7 +90,7 @@ public class StoryboardSprite extends SupportSprite {
     }
 
     public void setBrightness(float brightness) {
-        TextureRegion region = TextureHelper.create1xRegion(Color.argb(255, 0, 0, 0));
+        Texture.Region region = ResourceManager.getInstance().getBlackRegion();
         backgroundQuad = new TextureQuad();
         backgroundQuad.anchor = Anchor.TopLeft;
         backgroundQuad.setTextureAndSize(region);

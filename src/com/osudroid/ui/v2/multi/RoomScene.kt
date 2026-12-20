@@ -1310,7 +1310,7 @@ class RoomScene(
 
                 back()
 
-                MessageDialog().apply dialog@{
+                com.reco1l.verktex.ui.dialog.MessageDialog().apply dialog@{
                     this@dialog.title = StringTable.get(R.string.multiplayer_room_kicked_title)
                     this@dialog.text = StringTable.get(R.string.multiplayer_room_kicked_message)
 

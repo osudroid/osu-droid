@@ -3,7 +3,9 @@
 package com.osudroid.ui
 
 import com.reco1l.verktex.data.Color3
+import com.reco1l.verktex.Verktex
 import com.reco1l.verktex.ui.Component
+import com.reco1l.verktex.ui.Theme
 
 /**
  * What the old engine's themes gave its components, from Verktex's theme.

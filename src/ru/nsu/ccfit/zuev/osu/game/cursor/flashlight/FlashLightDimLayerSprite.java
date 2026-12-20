@@ -1,15 +1,17 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.flashlight;
 
-import android.graphics.Color;
-import com.edlplan.andengine.TextureHelper;
+import static com.reco1l.verktex.ui.TransformsKt.fadeTo;
+
+import ru.nsu.ccfit.zuev.osu.ResourceManager;
 
 public class FlashLightDimLayerSprite extends FlashlightAreaSizedSprite {
     public final float BASE_SLIDER_DIM_ALPHA = 0.8f;
     private boolean isTrackingSliders;
 
     public FlashLightDimLayerSprite() {
-        super(TextureHelper.create1xRegion(Color.BLACK));
-        setScale(MainFlashLightSprite.TEXTURE_WIDTH, MainFlashLightSprite.TEXTURE_HEIGHT);
+        super(ResourceManager.getInstance().getBlackRegion());
+        setScaleX(MainFlashLightSprite.TEXTURE_WIDTH);
+        setScaleY(MainFlashLightSprite.TEXTURE_HEIGHT);
         setAlpha(0);
     }
 
@@ -20,7 +22,6 @@ public class FlashLightDimLayerSprite extends FlashlightAreaSizedSprite {
 
         this.isTrackingSliders = isTrackingSliders;
 
-        clearEntityModifiers();
-        fadeTo(isTrackingSliders ? BASE_SLIDER_DIM_ALPHA : 0, 0.05f);
+        fadeTo(this, isTrackingSliders ? BASE_SLIDER_DIM_ALPHA : 0, 0.05f);
     }
 }

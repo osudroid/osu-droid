@@ -1,48 +1,46 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.main;
 
-import com.reco1l.andengine.Anchor;
-import com.reco1l.andengine.sprite.UISprite;
-import com.rian.andengine.modifier.ModifierType;
-import com.rian.andengine.modifier.OnModifierFinished;
-import com.rian.andengine.modifier.UniversalModifierSequence;
+import static com.reco1l.verktex.ui.TransformsKt.rotateTo;
+import static com.reco1l.verktex.ui.TransformsKt.scaleTo;
 
-import java.util.function.Consumer;
+import com.reco1l.verktex.data.Anchor;
+import com.reco1l.verktex.math.Easing;
+import com.reco1l.verktex.ui.OnTransformFinished;
+import com.reco1l.verktex.ui.Sprite;
+
 import ru.nsu.ccfit.zuev.osu.Config;
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
 import ru.nsu.ccfit.zuev.osu.game.ISliderListener;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 
-public class CursorSprite extends UISprite implements ISliderListener {
+public class CursorSprite extends Sprite implements ISliderListener {
     public final float baseSize = Config.getCursorSize() * 2;
     private final float clickAnimationTime = 0.25f;
 
-    private final OnModifierFinished rotationModifierFinished = e -> {
-        setRotation(0);
-        startRotationModifierLoop();
+    private final OnTransformFinished rotationFinished = c -> {
+        setRotationZ(0);
+        startRotationLoop();
     };
 
-    private final Consumer<UniversalModifierSequence> clickSequence = sequence ->
-        sequence.scaleTo(baseSize * 1.25f, clickAnimationTime)
-                .then()
-                .scaleTo(baseSize, clickAnimationTime);
-
     public CursorSprite() {
-        super();
+        super(ResourceManager.getInstance().getTexture("cursor"));
 
         setAnchor(Anchor.Center);
         setOrigin(Anchor.Center);
         setScale(baseSize);
-        setTextureRegion(ResourceManager.getInstance().getTexture("cursor"));
     }
 
     @Override
-    protected void onLoadComplete() {
-        startRotationModifierLoop();
+    public void onAttached() {
+        super.onAttached();
+        startRotationLoop();
     }
 
     public void handleClick() {
         setScale(baseSize);
-        beginModifierSequence(clickSequence);
+        scaleTo(this, baseSize * 1.25f, clickAnimationTime)
+                .then()
+                .scaleTo(baseSize, clickAnimationTime, Easing.None);
     }
 
     public void update(float pSecondsElapsed) {
@@ -59,18 +57,18 @@ public class CursorSprite extends UISprite implements ISliderListener {
     @Override
     public void onSliderTracking() {
         setScale(baseSize);
-        scaleTo(baseSize * 1.25f, clickAnimationTime);
+        scaleTo(this, baseSize * 1.25f, clickAnimationTime);
     }
 
     @Override
     public void onSliderEnd() {
         setScale(baseSize * 1.25f);
-        scaleTo(baseSize, clickAnimationTime);
+        scaleTo(this, baseSize, clickAnimationTime);
     }
 
-    private void startRotationModifierLoop() {
+    private void startRotationLoop() {
         if (OsuSkin.get().isRotateCursor()) {
-            rotateTo(360, 14).after(rotationModifierFinished);
+            rotateTo(this, 360, 14).after(rotationFinished);
         }
     }
 }

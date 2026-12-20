@@ -1,19 +1,18 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.flashlight;
 
-import com.rian.andengine.modifier.UniversalModifier;
+import static com.reco1l.verktex.ui.TransformsKt.scaleTo;
 
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.reco1l.verktex.graphics.Texture;
 
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
 
 
 public class MainFlashLightSprite extends FlashlightAreaSizedSprite {
-    private static final TextureRegion DEFAULT_TEXTURE = ResourceManager.getInstance().getTexture("flashlight_cursor");
-    public static final int TEXTURE_WIDTH = DEFAULT_TEXTURE.getWidth();
-    public static final int TEXTURE_HEIGHT = DEFAULT_TEXTURE.getHeight();
+    private static final Texture.Region DEFAULT_TEXTURE = ResourceManager.getInstance().getTexture("flashlight_cursor");
+    public static final float TEXTURE_WIDTH = DEFAULT_TEXTURE.getDisplayWidth();
+    public static final float TEXTURE_HEIGHT = DEFAULT_TEXTURE.getDisplayHeight();
     public final float AREA_CHANGE_FADE_DURATION = 0.8f;
     public float currentSize = BASE_SIZE;
-    private UniversalModifier modifier;
     private final float sizeMultiplier;
     private final boolean comboBasedSize;
     private boolean isBreak;
@@ -26,14 +25,9 @@ public class MainFlashLightSprite extends FlashlightAreaSizedSprite {
     }
 
     private void changeArea(float fromScale, float toScale) {
-        if (modifier != null) {
-            removeModifier(modifier);
-        }
-
+        // The new transform replaces the running one.
         setScale(fromScale * sizeMultiplier);
-        modifier = scaleTo(toScale * sizeMultiplier, AREA_CHANGE_FADE_DURATION)
-                .after(e -> modifier = null)
-                .aborted(e -> modifier = null);
+        scaleTo(this, toScale * sizeMultiplier, AREA_CHANGE_FADE_DURATION);
     }
 
     public void onUpdate(int combo) {
