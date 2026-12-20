@@ -76,6 +76,11 @@ public class AutoCursor extends CursorEntity implements ISliderListener {
         doAutoMove(movePositionX, movePositionY, deltaT, listener);
     }
 
+    /** Updates this cursor for the given gameplay time. */
+    public void update(float secondsElapsed, float secPassed, GameObjectListener listener) {
+        update(secondsElapsed);
+    }
+
     @Override
     public void onSliderStart() {
         cursorSprite.onSliderStart();

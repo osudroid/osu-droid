@@ -1279,7 +1279,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         }
 
         if (GameHelper.isAutoplay() || GameHelper.isAutopilot()) {
-            autoCursor = GameHelper.isDanceCursor() ? new AutoDanceCursor() : new AutoCursor();
+            autoCursor = GameHelper.isDanceCursor() ? new AutoDanceCursor(playableBeatmap) : new AutoCursor();
             autoCursor.attachToScene(fgScene);
         }
 
@@ -1786,7 +1786,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         }
 
         if (GameHelper.isAutoplay() || GameHelper.isAutopilot()) {
-            autoCursor.update(dt);
+            autoCursor.update(dt, gameplayClock.getCurrentTime(), this);
         } else if (cursorSprites != null) {
             for (int i = 0; i < cursorSprites.length; i++) {
                 var sprite = cursorSprites[i];
