@@ -23,7 +23,6 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.math.Vec2
 import com.osudroid.ui.v2.hud.elements.HUDLeaderboard
 import org.json.JSONArray
 import org.json.JSONObject

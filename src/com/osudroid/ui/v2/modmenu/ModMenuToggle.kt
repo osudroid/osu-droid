@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.mods.*
 import com.osudroid.multiplayer.*
 import com.osudroid.utils.searchContiguously
@@ -35,18 +37,18 @@ class ModMenuToggle(var mod: Mod): Button() {
     init {
         orientation = Orientation.Horizontal
         width = fill()
-        spacing = 8f
+        spacing = 8f.px
         cullingMode = CullingMode.CameraBounds
 
         background = Box().apply {
-            cornerRadius = 12f
+            radius = CornerRadius((12f).px)
             // Sharing the same VBO across all toggles to reduce memory usage.
             buffer = sharedButtonVBO
         }
 
         +ModIcon(mod).apply {
-            width = 38f
-            height = 38f
+            width = 38f.px
+            height = 38f.px
             anchor = Anchor.CenterLeft
             origin = Anchor.CenterLeft
         }
@@ -67,7 +69,7 @@ class ModMenuToggle(var mod: Mod): Button() {
                 width = fill()
                 font = ResourceManager.getInstance().getFont("xs")
                 text = mod.description
-                clipToBounds = true
+                clipping = ClipMode.Bounds
                 alpha = 0.75f
                 buffer = sharedTextCB
             }

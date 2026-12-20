@@ -1,6 +1,7 @@
 package com.osudroid.ui.v2.modmenu
 
-import com.edlplan.framework.easing.Easing
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.GameMode
 import com.osudroid.beatmaps.BeatmapCache
 import com.osudroid.data.BeatmapInfo
@@ -116,20 +117,19 @@ object ModMenu : Scene() {
             +Container().apply {
                 width = fill()
                 height = wrap()
-                padding = Vec4(60f, 12f)
+                padding = Padding(60f.px, 12f.px)
 
                 +LinearContainer().apply {
                     orientation = Orientation.Horizontal
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    spacing = 10f
-
+                    spacing = 10f.px
                     +TextButton().apply {
                         text = "Back"
                         leadingIcon = Sprite().apply {
                             textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
-                            width = 28f
-                            height = 28f
+                            width = 28f.px
+                            height = 28f.px
                         }
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
@@ -143,8 +143,8 @@ object ModMenu : Scene() {
                         isEnabled = false
                         leadingIcon = Sprite().apply {
                             textureRegion = ResourceManager.getInstance().getTexture("tune")
-                            width = 28f
-                            height = 28f
+                            width = 28f.px
+                            height = 28f.px
                         }
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
@@ -166,8 +166,8 @@ object ModMenu : Scene() {
                         background?.color = Color4(0xFF342121)
                         leadingIcon = Sprite().apply {
                             textureRegion = ResourceManager.getInstance().getTexture("backspace")
-                            width = 28f
-                            height = 28f
+                            width = 28f.px
+                            height = 28f.px
                         }
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
@@ -177,12 +177,12 @@ object ModMenu : Scene() {
                     }
 
                     +ScrollableContainer().apply {
-                        width = 340f
+                        width = 340f.px
                         height = wrap()
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
-                        scrollAxes = Axes.X
-                        clipToBounds = true
+                        scrollAxes = Axis.X
+                        clipping = ClipMode.Bounds
 
                         selectedModsIndicator = ModsIndicator()
                         +selectedModsIndicator
@@ -195,7 +195,7 @@ object ModMenu : Scene() {
                     height = fill()
 
                     searchInput = ModMenuSearchInput().apply {
-                        width = 400f
+                        width = 400f.px
                         height = fill()
                         onSearchTermUpdate = { searchTerm ->
                             modSections.forEach { it.onSearchTermUpdate(searchTerm) }
@@ -221,15 +221,15 @@ object ModMenu : Scene() {
             +ScrollableContainer().apply {
                 width = fill()
                 height = fill()
-                scrollAxes = Axes.X
+                scrollAxes = Axis.X
                 flexRules { grow = 1f }
 
                 +LinearContainer().apply {
                     orientation = Orientation.Horizontal
                     width = wrap()
                     height = fill()
-                    spacing = 16f
-                    padding = Vec4(60f, 0f)
+                    spacing = 16f.px
+                    padding = Padding(60f.px, 0f.px)
 
                     modPresetsSection = ModMenuPresetsSection()
                     +modPresetsSection
@@ -257,7 +257,7 @@ object ModMenu : Scene() {
             +Container().apply {
                 width = fill()
                 height = wrap()
-                padding = Vec4(60f, 12f)
+                padding = Padding(60f.px, 12f.px)
 
                 onUpdateTick = {
                     val buttonHeight = Multiplayer.roomScene?.chat?.buttonHeight ?: 0f
@@ -269,8 +269,7 @@ object ModMenu : Scene() {
                     orientation = Orientation.Horizontal
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    spacing = 10f
-
+                    spacing = 10f.px
                     arBadge = StatisticsBadge().apply {
                         label = "AR"
                         value = "0.00"
@@ -307,8 +306,7 @@ object ModMenu : Scene() {
                     orientation = Orientation.Horizontal
                     anchor = Anchor.CenterRight
                     origin = Anchor.CenterRight
-                    spacing = 10f
-
+                    spacing = 10f.px
                     starRatingBadge = StarRatingBadge()
                     +starRatingBadge
 
@@ -583,13 +581,15 @@ object ModMenu : Scene() {
         }
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
+        counter.onUpdate(clock.elapsedFrameTime)
+        val deltaTimeSec = clock.elapsedFrameTime
 
         if (modChangeQueue.isNotEmpty()) {
             onModsChanged()
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     private fun onModsChanged() = synchronized(modChangeQueue) {
@@ -687,7 +687,6 @@ object ModMenu : Scene() {
         }
 
         init {
-            registerUpdateHandler(counter)
         }
 
         fun updateValue(initialValue: Float, finalValue: Float) {
@@ -705,12 +704,12 @@ object ModMenu : Scene() {
             }), counter.rollingDuration, counter.rollingEasing)
         }
 
-        override fun onManagedUpdate(deltaTimeSec: Float) {
+        override fun onUpdate(clock: FrameClock) {
             if (counter.isRolling) {
                 valueEntity.text = formatter(counter.currentValue)
             }
 
-            super.onManagedUpdate(deltaTimeSec)
+            super.onUpdate(clock)
         }
     }
 

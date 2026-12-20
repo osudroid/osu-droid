@@ -90,9 +90,8 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
 
         init {
             setBlendFunction(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-            width = 140f
-            height = 100f
-
+            width = 140f.px
+            height = 100f.px
             text.text = """
                 ${stats.playerName}
                 ${getNumberInstance(US).format(stats.totalScoreWithMultiplier)}
@@ -104,12 +103,12 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
             }
             """.trimIndent()
             text.setScaleCenter(0f, 0f)
-            text.setScale(0.65f)
+            text.scale = 0.65f
 
             rank.setBlendFunction(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
             rank.text = "#${index + 1}"
             rank.setScaleCenter(0f, 0f)
-            rank.setScale(1.7f)
+            rank.scale = 1.7f
             rank.setPosition(100 - rank.width, 30f)
 
             this.attachChild(rank)

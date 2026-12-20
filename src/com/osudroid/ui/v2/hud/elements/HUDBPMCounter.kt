@@ -11,9 +11,6 @@ class HUDBPMCounter : HUDStatisticCounter("BPM") {
 
     private val counter = RollingIntCounter(0).apply { rollingDuration = 0.375f }
 
-    init {
-        registerUpdateHandler(counter)
-    }
 
     override fun onGameplayUpdate(gameScene: GameScene, secondsElapsed: Float) {
         val beatmap = gameScene.playableBeatmap ?: return
@@ -29,9 +26,10 @@ class HUDBPMCounter : HUDStatisticCounter("BPM") {
         counter.targetValue = bpm.roundToInt()
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
+        counter.onUpdate(clock.elapsedFrameTime)
         displayedValue = counter.currentValue
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 }

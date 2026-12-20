@@ -17,8 +17,6 @@ import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.osudroid.utils.*
 import com.osudroid.beatmaps.constants.HitObjectType
-import org.anddev.andengine.engine.camera.*
-import javax.microedition.khronos.opengles.*
 import kotlin.math.abs
 
 class HUDBarHitErrorMeter : HUDHitErrorMeter() {
@@ -26,52 +24,30 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
     private val expiredIndicators = SynchronizedPool<Indicator>(20)
     private val activeIndicators = mutableListOf<Indicator>()
 
-    // Using a shared box for drawing indicators to reduce memory usage.
-    private val indicatorBox = Box().apply {
-        anchor = Anchor.Center
-        origin = Anchor.Center
-        setSize(INDICATOR_WIDTH, INDICATOR_HEIGHT - 2f)
-
-        // Used to get anchor working properly.
-        parent = this@HUDBarHitErrorMeter
-    }
-
 
     init {
         setSize(WIDTH, INDICATOR_HEIGHT)
 
-        val mehWindow = Box().apply {
-            anchor = Anchor.Center
-            origin = Anchor.Center
-            color = mehColor
-            cornerRadius = BAR_HEIGHT / 2
-            setSize(WIDTH, BAR_HEIGHT)
+        // Upstream drew the windows over each other, the inner ones clearing the depth buffer so that the outer ones
+        // weren't drawn under them. Here each window is drawn only where the inner one isn't, on both sides.
+        val greatWidth = WIDTH * (hitWindow.greatWindow / hitWindow.mehWindow).toFloat()
+        val okWidth = WIDTH * (hitWindow.okWindow / hitWindow.mehWindow).toFloat()
 
-            depthInfo = DepthInfo.Default
+        +(windowBox(greatColor, -greatWidth / 2f, greatWidth, CornerRadius.Zero))
+
+        for (side in arrayOf(-1f, 1f)) {
+            val okSideWidth = (okWidth - greatWidth) / 2f
+            val mehSideWidth = (WIDTH - okWidth) / 2f
+            val corner = (BAR_HEIGHT / 2).px
+
+            +(windowBox(okColor, if (side < 0) -okWidth / 2f else greatWidth / 2f, okSideWidth, CornerRadius.Zero))
+            +(windowBox(
+                mehColor,
+                if (side < 0) -WIDTH / 2f else okWidth / 2f,
+                mehSideWidth,
+                if (side < 0) CornerRadius(topLeft = corner, bottomLeft = corner) else CornerRadius(topRight = corner, bottomRight = corner)
+            ))
         }
-
-        val okWindow = Box().apply {
-            anchor = Anchor.Center
-            origin = Anchor.Center
-            color = okColor
-            setSize(WIDTH * (hitWindow.okWindow / hitWindow.mehWindow).toFloat(), BAR_HEIGHT)
-
-            depthInfo = DepthInfo.Default
-        }
-
-        val greatWindow = Box().apply {
-            anchor = Anchor.Center
-            origin = Anchor.Center
-            setSize(WIDTH * (hitWindow.greatWindow / hitWindow.mehWindow).toFloat(), BAR_HEIGHT)
-            color = greatColor
-
-            clearInfo = ClearInfo.ClearDepthBuffer
-            depthInfo = DepthInfo.Less
-        }
-
-        +(mehWindow)
-        +(okWindow, 0)
-        +(greatWindow, 0)
 
         // Indicator
         +(Box().apply {
@@ -79,13 +55,20 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
             origin = Anchor.Center
             setSize(INDICATOR_WIDTH / 2, INDICATOR_HEIGHT)
         })
-
-        mehWindow.alpha = 0.6f
-        okWindow.alpha = 0.6f
-        greatWindow.alpha = 0.6f
     }
 
-    override fun addResult(type: HitObjectType, accuracy: Float, color: Color4) {
+    // A window's box, from the center at offsetX, in pixels.
+    private fun windowBox(color: Color3, offsetX: Float, width: Float, radius: CornerRadius) = Box().apply {
+        anchor = Anchor.Center
+        origin = Anchor.CenterLeft
+        this.color = color
+        this.radius = radius
+        alpha = 0.6f
+        setSize(width, BAR_HEIGHT)
+        x = offsetX.px
+    }
+
+    override fun addResult(type: HitObjectType, accuracy: Float, color: Color3) {
         if (type == HitObjectType.Spinner) {
             return
         }
@@ -96,12 +79,15 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
             return
         }
 
-        val indicator = expiredIndicators.acquire() ?: Indicator(0f, 0f, Color4.White)
+        val indicator = expiredIndicators.acquire() ?: Indicator()
 
-        indicator.x = (WIDTH / 2f) * (accuracyMs / hitWindow.mehWindow.toFloat())
+        indicator.x = ((WIDTH / 2f) * (accuracyMs / hitWindow.mehWindow.toFloat())).px
         indicator.alpha = 1f
         indicator.color = color
 
+        if (indicator.parent == null) {
+            +indicator
+        }
         activeIndicators.add(indicator)
     }
 
@@ -110,46 +96,46 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
         // active is possible, it is not worth the complexity.
         activeIndicators.forEach {
             if (!it.isRecycled) {
+                it.removeSelf()
                 expiredIndicators.release(it)
             }
         }
         activeIndicators.clear()
     }
 
-    //region Indicator update & draw
+    //region Indicator update
 
-    override fun onDrawChildren(gl: GL10, camera: Camera) {
-        super.onDrawChildren(gl, camera)
-        activeIndicators.forEach {
-            indicatorBox.x = it.x
-            indicatorBox.color = it.color
-            indicatorBox.alpha = it.alpha
-            indicatorBox.onDraw(gl, camera)
+    override fun onUpdate(clock: FrameClock) {
+        // Iterating a copy as expired indicators remove themselves.
+        for (i in activeIndicators.indices.reversed()) {
+            activeIndicators.getOrNull(i)?.updateIndicator()
         }
-    }
-
-    override fun onManagedUpdate(deltaTimeSec: Float) {
-        activeIndicators.forEach(Indicator::update)
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     //endregion
 
 
-    private inner class Indicator(var x: Float, var alpha: Float, var color: Color4) : IPoolable {
+    // Upstream drew one shared box for every indicator, each is a box of its own here.
+    private inner class Indicator : Box(), IPoolable {
         override var isRecycled = false
 
-        fun update() {
+        init {
+            anchor = Anchor.Center
+            origin = Anchor.Center
+            setSize(INDICATOR_WIDTH, INDICATOR_HEIGHT - 2f)
+        }
+
+        fun updateIndicator() {
             if (alpha > 0f) {
                 alpha -= 0.005f
             }
 
             if (alpha <= 0f) {
                 alpha = 0f
+                removeSelf()
                 expiredIndicators.release(this)
-                updateThread {
-                    activeIndicators.remove(this)
-                }
+                activeIndicators.remove(this)
             }
         }
     }

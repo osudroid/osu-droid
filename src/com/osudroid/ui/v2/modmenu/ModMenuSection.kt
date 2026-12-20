@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
 import com.reco1l.verktex.math.*
@@ -25,13 +27,13 @@ open class ModMenuSection(name: String, private val toggles: List<Button> = list
 
     init {
         orientation = Orientation.Vertical
-        width = 340f
+        width = 340f.px
         height = fill()
         cullingMode = CullingMode.CameraBounds
 
         background = Box().apply {
             applyTheme = { color = it.accentColor * 0.1f }
-            cornerRadius = 16f
+            radius = CornerRadius((16f).px)
         }
 
         +Text().apply {
@@ -39,7 +41,7 @@ open class ModMenuSection(name: String, private val toggles: List<Button> = list
             text = name
             alignment = Anchor.Center
             font = ResourceManager.getInstance().getFont("smallFont")
-            padding = Vec4(12f)
+            padding = Padding(12f.px)
             applyTheme = {
                 color = it.accentColor
                 alpha = 0.75f
@@ -47,16 +49,16 @@ open class ModMenuSection(name: String, private val toggles: List<Button> = list
         }
 
         +ScrollableContainer().apply {
-            scrollAxes = Axes.Y
+            scrollAxes = Axis.Y
             width = fill()
             height = fill()
-            clipToBounds = true
+            clipping = ClipMode.Bounds
 
             +LinearContainer().apply {
                 width = fill()
                 orientation = Orientation.Vertical
-                padding = Vec4(12f, 0f, 12f, 12f)
-                spacing = 16f
+                padding = Padding(12f.px, 0f.px, 12f.px, 12f.px)
+                spacing = 16f.px
                 toggleContainer = this
 
                 toggles.forEach { +it }

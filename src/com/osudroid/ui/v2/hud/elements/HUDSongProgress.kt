@@ -38,10 +38,10 @@ class HUDLinearSongProgress : HUDSongProgress() {
 
         anchor = Anchor.BottomLeft
         origin = Anchor.BottomLeft
-        relativeSizeAxes = Axes.X
-        setSize(1f, BAR_HEIGHT)
+        width = fill()
+        height = BAR_HEIGHT.px
 
-        color = Color4.Black
+        color = Colors.Black
         alpha = 0.3f
     }
 
@@ -71,7 +71,7 @@ class HUDLinearSongProgress : HUDSongProgress() {
             progressRect.setColor(1f, 1f, 150f / 255f)
         }
 
-        progressRect.width = width * progress
+        progressRect.width = (bounds.width * progress).px
     }
 
 
@@ -92,27 +92,16 @@ class HUDPieSongProgress : HUDSongProgress() {
 
         // Reference: https://github.com/ppy/osu/blob/6455c0583b5e607baeca7f584410bc63515aa619/osu.Game/Skinning/LegacySongProgress.cs
 
-        Circle().also { clear ->
+        // Upstream drew a white circle with its center cleared through the depth buffer: a ring.
+        Arc().also { ring ->
 
-            clear.setSize(30f, 30f)
-            clear.anchor = Anchor.Center
-            clear.origin = Anchor.Center
-            clear.color = Color4.Transparent
-            clear.clearInfo = ClearInfo.ClearDepthBuffer
-            clear.depthInfo = DepthInfo.Less
+            ring.setSize(33f, 33f)
+            ring.anchor = Anchor.Center
+            ring.origin = Anchor.Center
+            ring.thickness = 1.5f
+            ring.color = Colors.White
 
-            +(clear)
-        }
-
-        Circle().also { background ->
-
-            background.setSize(33f, 33f)
-            background.anchor = Anchor.Center
-            background.origin = Anchor.Center
-            background.color = Color4.White
-            background.depthInfo = DepthInfo.Default
-
-            +(background)
+            +(ring)
         }
 
         circularProgress = Circle().also { progress ->
@@ -131,12 +120,12 @@ class HUDPieSongProgress : HUDSongProgress() {
             dot.setSize(4f, 4f)
             dot.anchor = Anchor.Center
             dot.origin = Anchor.Center
-            dot.color = Color4.White
+            dot.color = Colors.White
 
             +(dot)
         }
 
-        onContentChanged()
+        invalidateMeasure()
     }
 
 

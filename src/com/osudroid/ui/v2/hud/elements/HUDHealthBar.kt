@@ -1,6 +1,5 @@
 package com.osudroid.ui.v2.hud.elements
 
-import com.edlplan.framework.easing.*
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
 import com.reco1l.verktex.math.*
@@ -17,7 +16,6 @@ import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.osudroid.ui.v2.hud.HUDElement
-import org.anddev.andengine.opengl.texture.region.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.game.GameScene
 import ru.nsu.ccfit.zuev.osu.scoring.*
@@ -26,7 +24,9 @@ import ru.nsu.ccfit.zuev.skins.*
 class HUDHealthBar : HUDElement() {
 
     private val fill: AnimatedSprite
-    private val fillClear: Box
+
+    // Upstream hid the part of the fill past the health with a box clearing the depth buffer, it's clipped here.
+    private val fillClip: Container
 
     private val marker: Sprite
     private val explode: Sprite
@@ -37,6 +37,11 @@ class HUDHealthBar : HUDElement() {
 
     private val isNewStyle: Boolean
 
+    private val fillWidth: Float
+    private val fillHeight: Float
+
+    // The width of the fill that is hidden.
+    private var clearWidth = 0f
 
     private var lastHP = 0f
 
@@ -47,36 +52,40 @@ class HUDHealthBar : HUDElement() {
         val markerTexture = ResourceManager.getInstance().getTextureIfLoaded("scorebar-marker")
 
         // the marker lookup to decide which display style must be performed on the source of the bg, which is the most common element.
-        isNewStyle = backgroundTexture !is BlankTextureRegion && markerTexture != null
+        isNewStyle = backgroundTexture !== ResourceManager.getInstance().blankRegion && markerTexture != null
 
         // background implementation is the same for both versions.
         +(Sprite().apply { textureRegion = backgroundTexture })
 
-        fillClear = Box()
-        fillClear.origin = Anchor.TopRight
-        fillClear.clearInfo = ClearInfo.ClearDepthBuffer
-        fillClear.depthInfo = DepthInfo.Less
-        fillClear.alpha = 0f
-        +(fillClear)
+        val frames = skinFrames("scorebar-colour", true)
 
-        fill = AnimatedSprite("scorebar-colour", true, OsuSkin.get().animationFramerate)
-        fill.depthInfo = DepthInfo.Default
-        fill.width = fill.width // Preserve the first frame width.
-        +(fill)
+        fill = AnimatedSprite(frames, OsuSkin.get().animationFramerate)
+        fill.scaleType = ScaleType.Stretch
+
+        // Preserve the first frame size.
+        fillWidth = frames.firstOrNull()?.displayWidth ?: 0f
+        fillHeight = frames.firstOrNull()?.displayHeight ?: 0f
+        fill.setSize(fillWidth, fillHeight)
+
+        fillClip = Container()
+        fillClip.clipping = ClipMode.Bounds
+        fillClip.setSize(fillWidth, fillHeight)
+        fillClip += fill
+        +(fillClip)
 
         marker = Sprite()
         marker.origin = Anchor.Center
-        marker.blendInfo = BlendInfo.Additive
+        marker.blendMode = BlendMode.Additive
         +(marker)
 
         explode = Sprite()
         explode.origin = Anchor.Center
-        explode.blendInfo = BlendInfo.Additive
+        explode.blendMode = BlendMode.Additive
         explode.alpha = 0f
         +(explode)
 
         if (isNewStyle) {
-            fill.setPosition(7.5f * 1.6f, 7.8f * 1.6f)
+            fillClip.setPosition(7.5f * 1.6f, 7.8f * 1.6f)
 
             marker.textureRegion = markerTexture
             explode.textureRegion = markerTexture
@@ -85,7 +94,7 @@ class HUDHealthBar : HUDElement() {
             markerDangerTexture = null
             markerSuperDangerTexture = null
         } else {
-            fill.setPosition(3f * 1.6f, 10f * 1.6f)
+            fillClip.setPosition(3f * 1.6f, 10f * 1.6f)
 
             markerNormalTexture = ResourceManager.getInstance().getTextureIfLoaded("scorebar-ki")
             markerDangerTexture = ResourceManager.getInstance().getTextureIfLoaded("scorebar-kidanger")
@@ -95,23 +104,21 @@ class HUDHealthBar : HUDElement() {
             explode.textureRegion = markerNormalTexture
         }
 
-        fillClear.width = 0f
-        fillClear.height = fill.height
-        fillClear.setPosition(fill.x + fill.width, fill.y)
-
-        onContentChanged()
+        invalidateMeasure()
     }
 
 
     override fun onGameplayUpdate(game: GameScene, secondsElapsed: Float) {
         val hp = game.stat.hp
 
-        fillClear.width = Interpolation.floatAt(secondsElapsed.coerceIn(0f, 0.2f), fillClear.width, (1f - hp) * fill.width, 0f, 0.2f, Easing.OutQuint)
+        clearWidth = Interpolation.floatAt(secondsElapsed.coerceIn(0f, 0.2f), clearWidth, (1f - hp) * fillWidth, 0f, 0.2f, Easing.OutQuint)
+        fillClip.setSize(fillWidth - clearWidth, fillHeight)
 
-        marker.x = fill.x + fill.width - fillClear.width
-        marker.y = fill.y + (if (isNewStyle) fill.height / 2 else 0f)
+        val fillX = fillClip.position.x
+        val fillY = fillClip.position.y
 
-        explode.setPosition(marker)
+        marker.setPosition(fillX + fillWidth - clearWidth, fillY + (if (isNewStyle) fillHeight / 2 else 0f))
+        explode.setPosition(fillX + fillWidth - clearWidth, fillY + (if (isNewStyle) fillHeight / 2 else 0f))
 
         if (hp > lastHP) {
             bulge()
@@ -122,7 +129,7 @@ class HUDHealthBar : HUDElement() {
         if (isNewStyle) {
 
             applyFillColor(hp)
-            marker.blendInfo = if (hp < EPIC_CUTOFF) BlendInfo.Inherit else BlendInfo.Additive
+            marker.blendMode = if (hp < EPIC_CUTOFF) BlendMode.Alpha else BlendMode.Additive
 
         } else {
 
@@ -140,7 +147,7 @@ class HUDHealthBar : HUDElement() {
     }
 
     override fun onBreakStateChange(isBreak: Boolean) {
-        isChildrenVisible = !isBreak
+        forEach { it.isVisible = !isBreak }
     }
 
 
@@ -151,9 +158,9 @@ class HUDHealthBar : HUDElement() {
         bulge()
 
         explode.clearTransforms()
-        explode.blendInfo = if (isEpic) BlendInfo.Additive else BlendInfo.Inherit
+        explode.blendMode = if (isEpic) BlendMode.Additive else BlendMode.Alpha
         explode.alpha = 1f
-        explode.setScale(1f)
+        explode.scale = 1f
 
         explode.scaleTo(if (isEpic) 2f else 1.6f, 0.12f)
         explode.fadeOut(0.12f)
@@ -161,8 +168,8 @@ class HUDHealthBar : HUDElement() {
 
     private fun bulge() {
         marker.clearTransforms()
-        marker.setScale(1.4f)
-        marker.scaleTo(1f, 0.2f, Easing.Out)
+        marker.scale = 1.4f
+        marker.scaleTo(1f, 0.2f, Easing.OutQuad)
     }
 
     private fun applyFillColor(hp: Float) {
@@ -190,8 +197,8 @@ class HUDHealthBar : HUDElement() {
             }
         }
 
-        fill.setColor(red, greenBlue, greenBlue, 1f)
-        marker.setColor(red, greenBlue, greenBlue, 1f)
+        fill.setColor(red, greenBlue, greenBlue)
+        marker.setColor(red, greenBlue, greenBlue)
     }
 
     companion object {

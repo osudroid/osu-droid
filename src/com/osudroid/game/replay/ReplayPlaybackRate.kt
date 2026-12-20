@@ -1,5 +1,7 @@
 package com.osudroid.game.replay
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
 import com.reco1l.verktex.math.*
@@ -41,15 +43,15 @@ class ReplayPlaybackRate : LinearContainer() {
         +slider
 
         linearContainer {
-            spacing = 10f
-            padding = Vec4(0f, 16f)
+            spacing = 10f.px
+            padding = Padding(0f.px, 16f.px)
             anchor = Anchor.TopCenter
             origin = Anchor.TopCenter
 
             fun addStepButton(step: Float) = textButton {
                 text = "%+.2f".format(step)
-                height = 42f
-                padding = Vec4(12f, 0f)
+                height = 42f.px
+                padding = Padding(12f.px, 0f.px)
                 onActionUp = { slider.value += step }
             }
 

@@ -28,15 +28,15 @@ class HUDAccuracyCounter : HUDElement() {
 
     private val sprite = SpriteFont(OsuSkin.get().scorePrefix).apply {
         val digitRange = '0'..'9'
-        val maxDigitWidth = digitRange.maxOfOrNull { characters[it]?.width?.toFloat() ?: 0f } ?: 0f
+        val maxDigitWidth = digitRange.maxOfOrNull { characters[it]?.displayWidth ?: 0f } ?: 0f
 
         fixedCharWidths = buildMap {
             for (c in digitRange) {
                 put(c, maxDigitWidth)
             }
 
-            characters['.']?.let { put('.', it.width.toFloat()) }
-            characters['%']?.let { put('%', it.width.toFloat()) }
+            characters['.']?.let { put('.', it.displayWidth) }
+            characters['%']?.let { put('%', it.displayWidth) }
         }
 
         measureText = "100.00%"
@@ -56,9 +56,8 @@ class HUDAccuracyCounter : HUDElement() {
     private val counter = RollingFloatCounter(1f).apply { rollingDuration = 1f }
 
     init {
-        registerUpdateHandler(counter)
         +(sprite)
-        onContentChanged()
+        invalidateMeasure()
     }
 
     override fun setSkinData(data: HUDElementSkinData?) {
@@ -75,9 +74,10 @@ class HUDAccuracyCounter : HUDElement() {
         counter.targetValue = gameScene.stat.accuracy
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
+        counter.onUpdate(clock.elapsedFrameTime)
         value = counter.currentValue
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 }

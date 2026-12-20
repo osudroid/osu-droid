@@ -14,6 +14,7 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
+import com.reco1l.framework.Color4
 import com.osudroid.ui.v2.SpriteFont
 import com.reco1l.framework.*
 import ru.nsu.ccfit.zuev.osu.*

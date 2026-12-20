@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.multiplayer.Multiplayer
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
@@ -25,14 +27,13 @@ import ru.nsu.ccfit.zuev.osu.ResourceManager
 class ModCustomizationMenu : Modal(
 
     card = ScrollableContainer().apply {
-        scrollAxes = Axes.Y
-        relativeSizeAxes = Axes.Both
-        width = 0.475f
-        height = 0.75f
-        x = 60f
-        y = 90f
-        scaleCenter = Anchor.TopCenter
-        clipToBounds = true
+        scrollAxes = Axis.Y
+        width = fill(0.475f)
+        height = fill(0.75f)
+        x = 60f.px
+        y = 90f.px
+        scaleOrigin = Anchor.TopCenter
+        clipping = ClipMode.Bounds
         scrollPadding = Vec2(0f, 300f)
 
         +LinearContainer().apply {
@@ -138,24 +139,24 @@ class ModCustomizationMenu : Modal(
         init {
             orientation = Orientation.Vertical
             width = fill()
-            padding = Vec4(0f, 0f, 0f, 16f)
+            padding = Padding(0f.px, 0f.px, 0f.px, 16f.px)
 
             +LinearContainer().apply {
                 orientation = Orientation.Horizontal
                 width = fill()
-                padding = Vec4(20f, 14f)
-                spacing = 12f
+                padding = Padding(20f.px, 14f.px)
+                spacing = 12f.px
                 background = Box().apply {
                     color = Color4.Black
                     alpha = 0.05f
-                    cornerRadius = 12f
+                    radius = CornerRadius((12f).px)
                 }
 
                 +ModIcon(mod).apply {
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    width = 34f
-                    height = 34f
+                    width = 34f.px
+                    height = 34f.px
                 }
 
                 +Text().apply {

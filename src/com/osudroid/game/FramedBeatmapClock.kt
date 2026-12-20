@@ -1,5 +1,6 @@
 package com.osudroid.game
 
+import com.reco1l.verktex.time.IFrameProcessableClock
 import com.reco1l.verktex.time.Clock
 import com.reco1l.verktex.time.DecouplingFrameClock
 import com.reco1l.verktex.time.FrameClock
@@ -64,28 +65,28 @@ class FramedBeatmapClock @JvmOverloads constructor(
     override val isRunning by finalClockSource::isRunning
 
     override fun processFrame() {
-        finalClockSource.processFrame()
+        (finalClockSource as IFrameProcessableClock).processFrame()
     }
 
     // IAdjustable / ISourceChangeable delegation to decoupledTrack
     override fun reset() {
         decoupledTrack.reset()
-        finalClockSource.processFrame()
+        (finalClockSource as IFrameProcessableClock).processFrame()
     }
 
     override fun start() {
         decoupledTrack.start()
-        finalClockSource.processFrame()
+        (finalClockSource as IFrameProcessableClock).processFrame()
     }
 
     override fun pause() {
         decoupledTrack.pause()
-        finalClockSource.processFrame()
+        (finalClockSource as IFrameProcessableClock).processFrame()
     }
 
     override fun seek(to: Float): Boolean {
         val success = decoupledTrack.seek(to - totalAppliedOffset)
-        finalClockSource.processFrame()
+        (finalClockSource as IFrameProcessableClock).processFrame()
 
         return success
     }

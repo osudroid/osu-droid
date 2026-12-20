@@ -113,7 +113,10 @@ object BannerManager {
         }
 
 
-        override fun onManagedUpdate(deltaTimeSec: Float) {
+        override fun onUpdate(clock: FrameClock) {
+
+
+            val deltaTimeSec = clock.elapsedFrameTime
             if (banners.size > 1) {
 
                 if (elapsedTimeSinceLastChange > BANNER_DURATION) {
@@ -131,7 +134,7 @@ object BannerManager {
                 }
                 elapsedTimeSinceLastChange += deltaTimeSec
             }
-            super.onManagedUpdate(deltaTimeSec)
+            super.onUpdate(clock)
         }
 
         override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {

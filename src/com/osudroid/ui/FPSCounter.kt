@@ -1,6 +1,5 @@
 package com.osudroid.ui
 
-import com.edlplan.framework.easing.Easing
 import com.reco1l.framework.Color4
 import com.osudroid.math.Interpolation
 import com.reco1l.verktex.*
@@ -88,13 +87,13 @@ class FPSCounter : Text() {
 
     init {
         font = ResourceManager.getInstance().getFont("smallFont")
-        padding = Vec4(6f, 4f)
+        padding = Padding(6f.px, 4f.px)
         anchor = Anchor.BottomRight
         origin = Anchor.BottomRight
         alignment = Anchor.Center
 
         background = Box().apply {
-            cornerRadius = 8f
+            radius = CornerRadius((8f).px)
             applyTheme = {
                 color = it.accentColor * 0.1f
                 alpha = 0.8f
@@ -102,7 +101,7 @@ class FPSCounter : Text() {
         }
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
         isVisible = Config.isShowFPS()
 
         updatePresentedFrameTracking()
@@ -125,7 +124,7 @@ class FPSCounter : Text() {
             wasVisible = false
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     private fun requestDisplay() {

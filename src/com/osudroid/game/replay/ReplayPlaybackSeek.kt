@@ -1,5 +1,7 @@
 package com.osudroid.game.replay
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
 import com.reco1l.verktex.math.*
@@ -80,15 +82,15 @@ class ReplayPlaybackSeek : LinearContainer() {
         +seekBar
 
         linearContainer {
-            spacing = 10f
-            padding = Vec4(0f, 16f)
+            spacing = 10f.px
+            padding = Padding(0f.px, 16f.px)
             anchor = Anchor.TopCenter
             origin = Anchor.TopCenter
 
             fun addSeekButton(delta: Float) = textButton {
                 text = "%+d s".format(delta.toInt())
-                height = 42f
-                padding = Vec4(12f, 0f)
+                height = 42f.px
+                padding = Padding(12f.px, 0f.px)
                 onActionUp = { onSeek?.invoke((seekBar.value + delta).coerceIn(minDuration, totalDuration)) }
             }
 
@@ -98,8 +100,8 @@ class ReplayPlaybackSeek : LinearContainer() {
             iconButton {
                 val resourceManager = ResourceManager.getInstance()
 
-                height = 42f
-                padding = Vec4(12f, 0f)
+                height = 42f.px
+                padding = Padding(12f.px, 0f.px)
                 icon = resourceManager.getTexture("music_pause")
 
                 onActionUp = {

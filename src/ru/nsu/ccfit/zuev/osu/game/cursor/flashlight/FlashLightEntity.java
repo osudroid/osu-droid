@@ -1,6 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.flashlight;
 
-import com.edlplan.framework.easing.Easing;
+import com.reco1l.verktex.math.Easing;
 import com.edlplan.framework.math.FMath;
 import com.osudroid.mods.ModFlashlight;
 import com.reco1l.andengine.component.UIComponent;
@@ -64,7 +64,7 @@ public class FlashLightEntity extends UIComponent {
     }
 
     private float getInterpolatedPosition(float deltaTime, float current, float next) {
-        return Interpolation.floatAt(Math.min(deltaTime, followDelay), current, next, 0, followDelay, Easing.Out);
+        return Interpolation.floatAt(Math.min(deltaTime, followDelay), current, next, 0, followDelay, Easing.OutQuad);
     }
 }
 

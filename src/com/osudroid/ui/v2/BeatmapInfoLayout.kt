@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.util.Log
 import com.osudroid.GameMode
 import com.osudroid.beatmaps.BeatmapCache
@@ -63,8 +65,7 @@ class BeatmapInfoLayout : LinearContainer() {
     init {
         width = fill()
         orientation = Orientation.Vertical
-        spacing = 6f
-
+        spacing = 6f.px
         flexContainer {
             width = fill()
 
@@ -73,14 +74,14 @@ class BeatmapInfoLayout : LinearContainer() {
                     grow = 1f
                 }
                 orientation = Orientation.Vertical
-                padding = Vec4(0f, 0f, 12f, 0f)
+                padding = Padding(0f.px, 0f.px, 12f.px, 0f.px)
 
                 artistText = text {
                     width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
                     applyTheme = { color = it.accentColor * 0.9f }
-                    clipToBounds = true
+                    clipping = ClipMode.Bounds
                 }
 
                 titleText = text {
@@ -88,7 +89,7 @@ class BeatmapInfoLayout : LinearContainer() {
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "No selected beatmap"
                     applyTheme = { color = it.accentColor }
-                    clipToBounds = true
+                    clipping = ClipMode.Bounds
                 }
 
                 versionText = text {
@@ -96,7 +97,7 @@ class BeatmapInfoLayout : LinearContainer() {
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
                     applyTheme = { color = it.accentColor * 0.8f }
-                    clipToBounds = true
+                    clipping = ClipMode.Bounds
                 }
 
                 creatorText = text {
@@ -112,12 +113,10 @@ class BeatmapInfoLayout : LinearContainer() {
 
         linearContainer {
             orientation = Orientation.Vertical
-            spacing = 4f
-
+            spacing = 4f.px
             linearContainer {
                 orientation = Orientation.Horizontal
-                spacing = 4f
-
+                spacing = 4f.px
                 circlesBadge = labeledBadge {
                     label = "Circles"
                     value = "0"
@@ -142,8 +141,7 @@ class BeatmapInfoLayout : LinearContainer() {
 
             linearContainer {
                 orientation = Orientation.Horizontal
-                spacing = 4f
-
+                spacing = 4f.px
                 arText = labeledBadge {
                     label = "AR"
                     value = "0.00"

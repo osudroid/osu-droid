@@ -16,12 +16,9 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
-import com.reco1l.framework.Color4
-import com.reco1l.framework.math.Vec2
 import com.osudroid.ui.v2.hud.editor.HUDElementOverlay
 import com.osudroid.beatmaps.constants.HitObjectType
 import com.osudroid.beatmaps.hitobjects.HitObject
-import org.anddev.andengine.input.touch.TouchEvent
 import kotlin.math.abs
 import kotlin.reflect.KClass
 import ru.nsu.ccfit.zuev.osu.Config
@@ -100,6 +97,16 @@ abstract class HUDElement : Container(), IGameplayEvents {
 
     private var connectionLine: Line? = null
 
+    // The opacity of the background shown in edit mode, which upstream faded as a box of its own.
+    private val editBackgroundAlpha = animatableFloat({ editBackgroundOpacity }) {
+        editBackgroundOpacity = it
+        background = Background.Color(EDIT_BACKGROUND_COLOR.alpha(EDIT_BACKGROUND_COLOR_ALPHA * it))
+    }
+
+    private var editBackgroundOpacity = 0f
+
+    private val areaTouch = AreaTouchHandler(this) { event, x, y -> onAreaTouched(event, x, y) }
+
 
     //region Skinning
 
@@ -113,7 +120,7 @@ abstract class HUDElement : Container(), IGameplayEvents {
 
         anchor = data.anchor
         origin = data.origin
-        setScale(data.scale)
+        scale = data.scale
         setPosition(data.position.x, data.position.y)
 
         // When the element is restored it's usually selected so we need to update the connection line.
@@ -130,8 +137,8 @@ abstract class HUDElement : Container(), IGameplayEvents {
         type = this::class,
         anchor = anchor,
         origin = origin,
-        scale = (mScaleX + mScaleY) / 2f,
-        position = Vec2(x, y)
+        scale = (scaleX + scaleY) / 2f,
+        position = position
     )
 
     /**
@@ -152,10 +159,7 @@ abstract class HUDElement : Container(), IGameplayEvents {
         isInEditMode = value
 
         if (value) {
-            background = Box().apply {
-                color = Color4(0x29F27272)
-                alpha = 0.15f
-            }
+            editBackgroundAlpha.value = 0.15f
             editorOverlay = HUDElementOverlay(this)
 
             parent!!.plusAssign(editorOverlay!!)
@@ -164,7 +168,7 @@ abstract class HUDElement : Container(), IGameplayEvents {
             editorOverlay?.removeSelf()
 
             connectionLine = null
-            background = null
+            background = Background.None
             editorOverlay = null
         }
     }
@@ -174,8 +178,7 @@ abstract class HUDElement : Container(), IGameplayEvents {
      */
     open fun onSelectionStateChange(isSelected: Boolean) {
 
-        background?.clearTransforms()
-        background?.fadeTo(if (isSelected) 0.5f else 0.15f, 0.1f)
+        animate(editBackgroundAlpha, if (isSelected) 0.5f else 0.15f, 0.1f)
 
         editorOverlay?.clearTransforms()
         editorOverlay?.fadeTo(if (isSelected) 1f else 0f, 0.1f)
@@ -221,13 +224,18 @@ abstract class HUDElement : Container(), IGameplayEvents {
     private var wasMoved = false
 
 
-    override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+    override fun onInputEvent(event: InputEvent): Boolean {
+        return super.onInputEvent(event) || areaTouch.handle(event)
+    }
+
+    protected open fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
 
         if (isInEditMode) {
             val hud = parent as GameplayHUD
 
-            val parentLocalX = absoluteX + localX
-            val parentLocalY = absoluteY + localY
+            val parentLocal = hud.toLocalSpaceFromScene(event.x, event.y)
+            val parentLocalX = parentLocal.x
+            val parentLocalY = parentLocal.y
 
             val deltaX = parentLocalX - initialX
             val deltaY = parentLocalY - initialY
@@ -259,7 +267,7 @@ abstract class HUDElement : Container(), IGameplayEvents {
                 if (wasSelected && isSelected && !wasMoved) {
                     hud.forEachElement { element ->
 
-                        if (element != this && element.contains(parentLocalX, parentLocalY)) {
+                        if (element != this && element.containsScenePoint(event.x, event.y)) {
                             hud.selected = element
                             return@forEachElement
                         }
@@ -272,9 +280,13 @@ abstract class HUDElement : Container(), IGameplayEvents {
         return false
     }
 
-    override fun onInvalidateTransformations() {
-        super.onInvalidateTransformations()
-        editorOverlay?.onInvalidateTransformations()
+    override fun onUpdate(clock: FrameClock) {
+        super.onUpdate(clock)
+
+        // Upstream updated the line as the scale was set, Verktex's scale can't be overridden.
+        if (isSelected && connectionLine != null) {
+            updateConnectionLine()
+        }
     }
 
     //endregion
@@ -319,8 +331,8 @@ abstract class HUDElement : Container(), IGameplayEvents {
 
         if (connectionLine == null) {
             connectionLine = Line().apply {
-                color = Color4(0xFFF27272)
-                lineWidth = 10f
+                color = Color3(0xF27272)
+                lineWidth = 10f.px
                 alpha = 0f
             }
             parent!!.plusAssign(connectionLine!!)
@@ -330,31 +342,10 @@ abstract class HUDElement : Container(), IGameplayEvents {
         connectionLine!!.toPoint = (editorOverlay?.outlinePosition ?: Vec2.Zero) + size * scale * origin
     }
 
-    override fun setScaleX(pScaleX: Float) {
-        super.setScaleX(pScaleX)
-        updateConnectionLine()
-    }
-
-    override fun setScaleY(pScaleY: Float) {
-        super.setScaleY(pScaleY)
-        updateConnectionLine()
-    }
-
-    override fun setScale(pScale: Float) {
-        super.setScale(pScale)
-        updateConnectionLine()
-    }
-
-    override fun setScale(pScaleX: Float, pScaleY: Float) {
-        super.setScale(pScaleX, pScaleY)
-        updateConnectionLine()
-    }
-
-    override fun removeSelf(): Boolean {
+    override fun onDetached() {
+        super.onDetached()
         editorOverlay?.removeSelf()
         connectionLine?.removeSelf()
-
-        return super.removeSelf()
     }
 
     /**
@@ -375,4 +366,9 @@ abstract class HUDElement : Container(), IGameplayEvents {
     }
 
     //endregion
+
+    private companion object {
+        val EDIT_BACKGROUND_COLOR = Color3(0xF27272)
+        const val EDIT_BACKGROUND_COLOR_ALPHA = 0x29 / 255f
+    }
 }

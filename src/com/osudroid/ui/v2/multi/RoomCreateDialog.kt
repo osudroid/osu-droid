@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.resources.R.string
 import com.osudroid.multiplayer.api.*
 import com.osudroid.multiplayer.api.data.*
@@ -24,10 +26,10 @@ import ru.nsu.ccfit.zuev.osu.menu.*
 import ru.nsu.ccfit.zuev.osu.online.*
 
 class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<ScrollableContainer>(ScrollableContainer().apply {
-    scrollAxes = Axes.Y
+    scrollAxes = Axis.Y
     width = fill()
-    height = 360f
-    clipToBounds = true
+    height = 360f.px
+    clipping = ClipMode.Bounds
 }) {
     init {
 

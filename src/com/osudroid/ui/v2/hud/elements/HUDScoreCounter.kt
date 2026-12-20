@@ -28,23 +28,22 @@ class HUDScoreCounter : HUDElement() {
         sprite.spacing = -OsuSkin.get().scoreOverlap
 
         val digitRange = '0'..'9'
-        val maxDigitWidth = digitRange.maxOfOrNull { sprite.characters[it]?.width?.toFloat() ?: 0f } ?: 0f
+        val maxDigitWidth = digitRange.maxOfOrNull { sprite.characters[it]?.displayWidth ?: 0f } ?: 0f
 
         sprite.fixedCharWidths = digitRange.associateWith { maxDigitWidth }
         sprite.text = format.format(0)
-
-        registerUpdateHandler(counter)
         attachChild(sprite)
-        onContentChanged()
+        invalidateMeasure()
     }
 
     override fun onGameplayUpdate(game: GameScene, secondsElapsed: Float) {
         counter.targetValue = game.stat.totalScoreWithMultiplier
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
+        counter.onUpdate(clock.elapsedFrameTime)
         value = counter.currentValue
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 }

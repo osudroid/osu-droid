@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.hud.editor
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
 import com.reco1l.verktex.math.*
@@ -40,9 +42,8 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
         anchor = Anchor.TopCenter
         origin = Anchor.BottomCenter
         orientation = Orientation.Horizontal
-        spacing = 4f
-        y = -10f
-
+        spacing = 4f.px
+        y = (-10f).px
         // Toolbar buttons:
 
         +(Button("delete", Color4(0xFF260000)) {
@@ -114,7 +115,7 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
         return false
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
         updateOutline()
 
         // Ensure that the toolbar does not go out of the screen.
@@ -133,7 +134,7 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 
@@ -151,9 +152,9 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 color = Color4(0xFFF27272)
-                cornerRadius = TIP_SIZE
-                relativeSizeAxes = Axes.Both
-                setSize(0.5f, 0.5f)
+                radius = CornerRadius((TIP_SIZE).px)
+                width = fill(0.5f)
+                height = fill(0.5f)
             })
         }
 
@@ -203,21 +204,21 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
 
         init {
             setSize(BUTTON_SIZE, BUTTON_SIZE)
-            scaleCenter = Anchor.Center
+            scaleOrigin = Anchor.Center
 
             +(Box().apply {
-                cornerRadius = 12f
+                radius = CornerRadius((12f).px)
                 color = back
-                relativeSizeAxes = Axes.Both
-                setSize(1f, 1f)
+                width = fill()
+                height = fill()
             })
 
             +(Sprite().apply {
                 textureRegion = ResourceManager.getInstance().getTexture(texture)
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                relativeSizeAxes = Axes.Both
-                setSize(0.8f, 0.8f)
+                width = fill(0.8f)
+                height = fill(0.8f)
             })
         }
 
@@ -225,7 +226,7 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
             if (event.isActionUp) {
                 action()
                 clearTransforms()
-                beginModifierSequence {
+                transformSequence {
                     scaleTo(0.9f, 0.1f)
                     then()
                     scaleTo(1f, 0.1f)

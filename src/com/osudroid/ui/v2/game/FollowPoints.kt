@@ -158,7 +158,8 @@ object FollowPointConnection {
             fp.transformsAt(fadeInTime) {
                 fadeIn(endFadeInTime)
                 scaleTo(scale, endFadeInTime, Easing.OutQuad)
-                moveTo(pointEndX, pointEndY, endFadeInTime, Easing.OutQuad)
+                // Verktex moves the translation: from the start position to the end one.
+                moveTo(pointEndX - pointStartX, pointEndY - pointStartY, endFadeInTime, Easing.OutQuad)
 
                 delay(fadeOutTime - fadeInTime)
                 fadeOut(endFadeInTime)
@@ -178,8 +179,7 @@ object FollowPointConnection {
         override var isRecycled = false
 
         override fun reset() {
-            clearTransforms()
-            alpha = 1f
+            resetAnimatedState()
         }
     }
 
@@ -190,8 +190,7 @@ object FollowPointConnection {
         override var isRecycled = false
 
         override fun reset() {
-            clearTransforms()
-            alpha = 1f
+            resetAnimatedState()
             stop()
             play()
         }

@@ -1,5 +1,7 @@
 package com.osudroid.game.replay
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.math.Precision
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
@@ -46,15 +48,15 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
     private val elementContainer = ScrollableContainer().apply {
         x = BUTTON_WIDTH
 
-        scrollAxes = Axes.Y
+        scrollAxes = Axis.Y
         width = PANEL_WIDTH
         height = fill()
         showVerticalIndicator = false
 
         linearContainer {
             width = fill()
-            spacing = 20f
-            padding = Vec4(0f, 20f)
+            spacing = 20f.px
+            padding = Padding(0f.px, 20f.px)
             orientation = Orientation.Vertical
 
             addControls()
@@ -120,13 +122,12 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
     private inner class ReplaySettingsPanelButton : Container() {
         init {
             background = Box().apply {
-                cornerRadius = BUTTON_RADIUS
+                radius = CornerRadius((BUTTON_RADIUS).px)
                 color = Color4(0xFF181825)
             }
 
             setSize(BUTTON_WIDTH, 150f)
-            y = -125f
-
+            y = (-125f).px
             anchor = Anchor.CenterLeft
             origin = Anchor.CenterLeft
 

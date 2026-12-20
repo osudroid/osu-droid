@@ -1,10 +1,10 @@
 package com.osudroid.game
 
 import ru.nsu.ccfit.zuev.osu.game.GameObject
-import org.anddev.andengine.input.touch.TouchEvent
+import com.reco1l.verktex.input.PointerEvent
 
 /**
- * The outcome of checking [GameObject]s against pressing [CursorEvent]s (those with [TouchEvent.ACTION_DOWN]) of the current frame.
+ * The outcome of checking [GameObject]s against pressing [CursorEvent]s (those with [PointerEvent.Action.Down]) of the current frame.
  */
 sealed interface PressResult {
     /**

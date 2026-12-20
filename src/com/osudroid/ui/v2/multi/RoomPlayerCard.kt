@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.edlplan.ui.fragment.WebViewFragment
 import com.osudroid.multiplayer.Multiplayer
 import com.osudroid.multiplayer.api.RoomAPI
@@ -44,13 +46,11 @@ class RoomPlayerCard : LinearContainer() {
     init {
         width = fill()
         orientation = Orientation.Horizontal
-        padding = Vec4(12f, 8f)
-        spacing = 12f
-
+        padding = Padding(12f.px, 8f.px)
+        spacing = 12f.px
         teamColorBar = Button().apply {
             applyTheme = {}
-            relativeSizeAxes = Axes.X
-            width = 0.025f
+            width = fill(0.025f)
             height = fill()
         }
 
@@ -63,7 +63,7 @@ class RoomPlayerCard : LinearContainer() {
 
         if (room.isTeamVersus) {
             if (!teamColorBar.hasParent()) {
-                +(teamColorBar, 0)
+                add(0, teamColorBar)
             }
 
             teamColorBar.background?.color = when (player.team) {
@@ -89,8 +89,7 @@ class RoomPlayerCard : LinearContainer() {
 
     private fun showTeamDropdown() {
         Dropdown(teamColorBar).apply dropdown@{
-            width = 100f
-
+            width = 100f.px
             addButton {
                 text = "Red"
                 onActionUp = {
@@ -127,7 +126,7 @@ class RoomPlayerCard : LinearContainer() {
             private set
 
         private val defaultBackground = Box().apply {
-            cornerRadius = 12f
+            radius = CornerRadius((12f).px)
             color = Theme.current.accentColor * 0.15f
             alpha = 0.5f
         }
@@ -159,15 +158,15 @@ class RoomPlayerCard : LinearContainer() {
         init {
             width = fill()
             orientation = Orientation.Horizontal
-            spacing = 12f
-            padding = Vec4(12f, 8f)
+            spacing = 12f.px
+            padding = Padding(12f.px, 8f.px)
 
             bannerSprite = Sprite().apply {
                 inheritAncestorsColor = false
 
                 shape = object : Box() {
                     init {
-                        cornerRadius = 12f
+                        radius = CornerRadius((12f).px)
                         color = Color4.Transparent
                     }
 
@@ -189,7 +188,7 @@ class RoomPlayerCard : LinearContainer() {
 
                 shape = object : Box() {
                     init {
-                        cornerRadius = 8f
+                        radius = CornerRadius((8f).px)
                         color = Color4.Transparent
                     }
 
@@ -206,7 +205,7 @@ class RoomPlayerCard : LinearContainer() {
             background = defaultBackground
 
             foreground = Box().apply {
-                cornerRadius = 12f
+                radius = CornerRadius((12f).px)
                 paintStyle = PaintStyle.Outline
             }
 
@@ -223,7 +222,7 @@ class RoomPlayerCard : LinearContainer() {
                     inheritAncestorsColor = false
 
                     nameText = compoundText {
-                        spacing = 6f
+                        spacing = 6f.px
                         applyTheme = { color = it.accentColor }
                     }
                 }
@@ -295,8 +294,7 @@ class RoomPlayerCard : LinearContainer() {
 
             onActionLongPress = {
                 Dropdown(this@RoomPlayerButton).apply dropdown@{
-                    maxWidth = 260f
-
+                    maxWidth = 260f.px
                     addButton {
                         setText(R.string.multiplayer_room_player_menu_view_profile)
                         onActionUp = {
@@ -448,8 +446,7 @@ class RoomPlayerCard : LinearContainer() {
 
             nameText.trailingIcon = LinearContainer().apply {
                 orientation = Orientation.Horizontal
-                spacing = 6f
-
+                spacing = 6f.px
                 if (player.id == room.host) {
                     +hostIcon
                 }

@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.BuildSettings
 import java.util.concurrent.atomic.AtomicBoolean
 import com.osudroid.beatmaplisting.BeatmapDownloader
@@ -152,11 +154,11 @@ class RoomScene(
         container {
             width = fill()
             height = fill()
-            padding = Vec4(80f, 0f)
+            padding = Padding(80f.px, 0f.px)
 
             onUpdateTick = {
                 if (padding.bottom != chat.buttonHeight) {
-                    padding = Vec4(80f, 0f, 80f, chat.buttonHeight + 12f)
+                    padding = Padding(80f.px, 0f.px, 80f.px, (chat.buttonHeight + 12f).px)
                 }
             }
 
@@ -188,8 +190,8 @@ class RoomScene(
 
                     linearContainer {
                         orientation = Orientation.Vertical
-                        spacing = 8f
-                        padding = Vec4(0f, 18f)
+                        spacing = 8f.px
+                        padding = Padding(0f.px, 18f.px)
 
                         nameText = text {
                             text = room.name
@@ -198,8 +200,7 @@ class RoomScene(
                         }
 
                         linearContainer {
-                            spacing = 8f
-
+                            spacing = 8f.px
                             teamModeBadge = badge {
                                 sizeVariant = SizeVariant.Small
                             }
@@ -246,14 +247,13 @@ class RoomScene(
                     width = fill()
                     height = fill()
                     gap = 24f
-                    padding = Vec4(0f, 12f)
+                    padding = Padding(0f.px, 12f.px)
 
                     fun LinearContainer.Section(title: Int, block: LinearContainer.() -> Unit) {
                         linearContainer {
                             orientation = Orientation.Vertical
                             height = fill()
-                            spacing = 8f
-
+                            spacing = 8f.px
                             flexRules {
                                 grow = 1f
                                 basis = 0f
@@ -272,15 +272,14 @@ class RoomScene(
 
                         scrollableContainer {
                             width = fill()
-                            relativeSizeAxes = Axes.Y
-                            height = 0.75f
-                            scrollAxes = Axes.Y
-                            clipToBounds = true
+                            height = fill(0.75f)
+                            scrollAxes = Axis.Y
+                            clipping = ClipMode.Bounds
 
                             linearContainer {
                                 orientation = Orientation.Vertical
                                 width = fill()
-                                spacing = 4f
+                                spacing = 4f.px
                                 padding = Vec4.One
                                 playersContainer = this
                             }
@@ -290,9 +289,9 @@ class RoomScene(
                     Section(R.string.multiplayer_room_beatmap) {
 
                         +BeatmapInfoLayout().apply {
-                            padding = Vec4(16f)
+                            padding = Padding(16f.px)
                             background = Box().apply {
-                                cornerRadius = 12f
+                                radius = CornerRadius((12f).px)
                                 applyTheme = {
                                     color = it.accentColor * 0.1f
                                     alpha = 0.6f
@@ -304,10 +303,10 @@ class RoomScene(
 
                         beatmapInfoAlert = text {
                             width = fill()
-                            padding = Vec4(16f)
+                            padding = Padding(16f.px)
                             alignment = Anchor.Center
                             background = Box().apply {
-                                cornerRadius = 12f
+                                radius = CornerRadius((12f).px)
                                 applyTheme = {
                                     color = it.accentColor * 0.1f
                                     alpha = 0.6f
@@ -317,8 +316,7 @@ class RoomScene(
 
                         linearContainer {
                             width = fill()
-                            spacing = 8f
-
+                            spacing = 8f.px
                             changeBeatmapButton = textButton {
                                 leadingIcon = Sprite(ResourceManager.getInstance().getTexture("swap"))
                                 alignment = Anchor.CenterLeft
@@ -354,8 +352,7 @@ class RoomScene(
             linearContainer {
                 origin = Anchor.BottomLeft
                 anchor = Anchor.BottomLeft
-                spacing = 8f
-
+                spacing = 8f.px
                 textButton {
                     leadingIcon = Sprite(ResourceManager.getInstance().getTexture("logout"))
                     setText(R.string.multiplayer_room_leave)
@@ -373,12 +370,12 @@ class RoomScene(
             }
 
             linearContainer {
-                width = 300f
+                width = 300f.px
                 orientation = Orientation.Vertical
                 origin = Anchor.BottomRight
                 anchor = Anchor.BottomRight
-                spacing = 8f
-                padding = Vec4(0f, 12f)
+                spacing = 8f.px
+                padding = Padding(0f.px, 12f.px)
 
                 textButton {
                     width = fill()
@@ -755,7 +752,7 @@ class RoomScene(
         allowAutomaticPlaybackRestart = true
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
         if (Config.isPlayMusicPreview() && allowAutomaticPlaybackRestart) {
             val selectedBeatmap = GlobalManager.getInstance().selectedBeatmap
 
@@ -769,7 +766,7 @@ class RoomScene(
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 

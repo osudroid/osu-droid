@@ -50,8 +50,8 @@ sealed class HUDStatisticCounter(label: String) : HUDElement() {
         +(valueText)
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
-        valueText.y = labelText.height
+    override fun onUpdate(clock: FrameClock) {
+        valueText.y = labelText.bounds.height.px
 
         val innerAnchor = when (anchor.x) {
             0f -> Anchor.TopLeft
@@ -64,11 +64,11 @@ sealed class HUDStatisticCounter(label: String) : HUDElement() {
         valueText.anchor = innerAnchor
         valueText.origin = innerAnchor
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 }
 
-sealed class HUDHitStatisticCounter(label: String, tint: Color4) : HUDStatisticCounter(label) {
+sealed class HUDHitStatisticCounter(label: String, tint: Color3) : HUDStatisticCounter(label) {
 
     init {
         labelText.color = tint
@@ -87,18 +87,18 @@ sealed class HUDHitStatisticCounter(label: String, tint: Color4) : HUDStatisticC
     }
 }
 
-class HUDGreatCounter : HUDHitStatisticCounter("Great", Color4(0xFF46b4dc)) {
+class HUDGreatCounter : HUDHitStatisticCounter("Great", Color3(0x46b4dc)) {
     override fun getValue(statistics: StatisticV2) = statistics.hit300
 }
 
-class HUDOkCounter : HUDHitStatisticCounter("Ok", Color4(0xFF64DC28)) {
+class HUDOkCounter : HUDHitStatisticCounter("Ok", Color3(0x64DC28)) {
     override fun getValue(statistics: StatisticV2) = statistics.hit100
 }
 
-class HUDMehCounter : HUDHitStatisticCounter("Meh", Color4(0xFFc8b46e)) {
+class HUDMehCounter : HUDHitStatisticCounter("Meh", Color3(0xc8b46e)) {
     override fun getValue(statistics: StatisticV2) = statistics.hit50
 }
 
-class HUDMissCounter : HUDHitStatisticCounter("Miss", Color4.Red) {
+class HUDMissCounter : HUDHitStatisticCounter("Miss", Color3(0xFF0000)) {
     override fun getValue(statistics: StatisticV2) = statistics.misses
 }

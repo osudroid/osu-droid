@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.hud.editor
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.graphics.PointF
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
@@ -42,7 +44,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
 
     private val elementList = ScrollableContainer().apply {
 
-        scrollAxes = Axes.Y
+        scrollAxes = Axis.Y
         height = fill()
         width = SELECTOR_WIDTH
 
@@ -52,8 +54,8 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
 
         +(LinearContainer().apply {
             width = fill()
-            padding = Vec4(16f)
-            spacing = 12f
+            padding = Padding(16f.px)
+            spacing = 12f.px
             orientation = Orientation.Vertical
 
             elements.forEach { element ->
@@ -74,7 +76,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
 
             init {
                 background = Box().apply {
-                    cornerRadius = BUTTON_RADIUS
+                    radius = CornerRadius((BUTTON_RADIUS).px)
                     color = Color4(0xFF181825)
                 }
 

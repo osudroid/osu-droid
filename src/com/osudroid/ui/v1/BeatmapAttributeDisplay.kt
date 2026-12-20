@@ -1,5 +1,7 @@
 package com.osudroid.ui.v1
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.ui.OsuColors
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
@@ -133,12 +135,10 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
                              metrics: Array<Metric> = emptyArray(), additionalInfo: Array<String> = emptyArray()) {
         modalCard += LinearContainer().apply {
             orientation = Orientation.Vertical
-            spacing = 10f
-
+            spacing = 10f.px
             +LinearContainer().apply {
                 orientation = Orientation.Vertical
-                spacing = 5f
-
+                spacing = 5f.px
                 +Text().apply {
                     font = ResourceManager.getInstance().getFont("font")
                     text = name
@@ -190,18 +190,17 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
 
     private inner class BeatmapAttributeModal : Modal(
         ScrollableContainer().apply {
-            scrollAxes = Axes.Y
-            relativeSizeAxes = Axes.Both
-            width = 0.8f
-            height = 0.75f
+            scrollAxes = Axis.Y
+            width = fill(0.8f)
+            height = fill(0.75f)
             anchor = Anchor.Center
             origin = Anchor.Center
-            clipToBounds = true
+            clipping = ClipMode.Bounds
 
             +LinearContainer().apply {
                 orientation = Orientation.Vertical
-                padding = Vec4(20f)
-                spacing = 25f
+                padding = Padding(20f.px)
+                spacing = 25f.px
             }
         }
     ) {

@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.util.Log
 import com.osudroid.multiplayer.*
 import com.reco1l.verktex.*
@@ -56,7 +58,7 @@ class LobbyScene : Scene() {
             orientation = Orientation.Vertical
             width = fill()
             height = fill()
-            padding = Vec4(80f, 0f)
+            padding = Padding(80f.px, 0f.px)
 
             background = Sprite().apply {
                 scaleType = ScaleType.Crop
@@ -76,12 +78,11 @@ class LobbyScene : Scene() {
 
             container {
                 width = fill()
-                padding = Vec4(0f, 20f)
+                padding = Padding(0f.px, 20f.px)
 
                 linearContainer {
                     orientation = Orientation.Horizontal
-                    spacing = 12f
-
+                    spacing = 12f.px
                     textButton {
                         leadingIcon = Sprite(ResourceManager.getInstance().getTexture("back-arrow"))
                         setText(string.multiplayer_lobby_back)
@@ -112,7 +113,7 @@ class LobbyScene : Scene() {
 
                         init {
                             key = "search"
-                            width = 500f
+                            width = 500f.px
                             height = fill()
                             placeholder = StringTable.get(string.multiplayer_lobby_search_rooms)
                         }
@@ -140,22 +141,22 @@ class LobbyScene : Scene() {
 
                 messageContainer = linearContainer {
                     orientation = Orientation.Vertical
-                    spacing = 8f
+                    spacing = 8f.px
                     anchor = Anchor.Center
                     origin = Anchor.Center
                 }
 
                 scrollableContainer {
-                    scrollAxes = Axes.Y
+                    scrollAxes = Axis.Y
                     width = fill()
                     height = fill()
-                    clipToBounds = true
+                    clipping = ClipMode.Bounds
 
                     roomContainer = linearContainer {
                         orientation = Orientation.Vertical
-                        spacing = 8f
+                        spacing = 8f.px
                         width = fill()
-                        scaleCenter = Anchor.Center
+                        scaleOrigin = Anchor.Center
                     }
                 }
             }
@@ -163,7 +164,7 @@ class LobbyScene : Scene() {
         }
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
 
         val currentTimeMillis = System.currentTimeMillis()
 
@@ -175,7 +176,7 @@ class LobbyScene : Scene() {
             fetchRooms()
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 

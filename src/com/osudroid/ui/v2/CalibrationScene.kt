@@ -1,8 +1,9 @@
 package com.osudroid.ui.v2
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.text.InputType
 import androidx.annotation.IdRes
-import com.edlplan.framework.easing.Easing
 import com.osudroid.ui.v1.SettingsFragment
 import com.osudroid.utils.mainThread
 import com.osudroid.utils.updateThread
@@ -98,13 +99,13 @@ object CalibrationScene : Scene() {
         textButton {
             anchor = Anchor.TopLeft
             origin = Anchor.TopLeft
-            translationX = 60f
-            translationY = 12f
+            translationX = 60f.px
+            translationY = 12f.px
             text = "Back"
             leadingIcon = Sprite().apply {
                 textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
-                width = 28f
-                height = 28f
+                width = 28f.px
+                height = 28f.px
             }
             onActionUp = {
                 playShortClickConfirmSound()
@@ -160,8 +161,8 @@ object CalibrationScene : Scene() {
                 origin = Anchor.Center
                 paintStyle = PaintStyle.Outline
                 lineWidth = 6f
-                scaleCenter = Anchor.Center
-                setScale(APPROACH_SCALE_START)
+                scaleOrigin = Anchor.Center
+                scale = APPROACH_SCALE_START
                 applyTheme = { color = it.accentColor * 0.85f }
                 approachCircle = this
             }
@@ -173,7 +174,7 @@ object CalibrationScene : Scene() {
                 origin = Anchor.Center
                 paintStyle = PaintStyle.Outline
                 lineWidth = 6f
-                scaleCenter = Anchor.Center
+                scaleOrigin = Anchor.Center
                 alpha = 0f
                 applyTheme = { color = it.accentColor }
                 rippleCircle = this
@@ -188,7 +189,7 @@ object CalibrationScene : Scene() {
             anchor = Anchor.Center
             origin = Anchor.BottomCenter
             translationY = -(CIRCLE_DIAMETER / 2 + 20f)
-            scaleCenter = Anchor.Center
+            scaleOrigin = Anchor.Center
             alpha = 0f
             judgementText = this
         }
@@ -208,7 +209,7 @@ object CalibrationScene : Scene() {
             anchor = Anchor.Center
             origin = Anchor.TopCenter
             translationY = CIRCLE_DIAMETER / 2 + 56f
-            scaleCenter = Anchor.Center
+            scaleOrigin = Anchor.Center
             streakText = this
         }
 
@@ -218,23 +219,23 @@ object CalibrationScene : Scene() {
             alignment = Anchor.BottomCenter
             anchor = Anchor.BottomCenter
             origin = Anchor.BottomCenter
-            translationY = -28f
+            translationY = (-28f).px
             applyTheme = { color = it.accentColor * 0.45f }
         }
 
         flexContainer {
-            width = 300f
+            width = 300f.px
             height = wrap()
             anchor = Anchor.CenterRight
             origin = Anchor.CenterRight
-            translationX = -20f
+            translationX = (-20f).px
             direction = FlexDirection.Column
             justifyContent = JustifyContent.Center
             gap = 20f
-            padding = Vec4(24f)
+            padding = Padding(24f.px)
 
             background = Box().apply {
-                cornerRadius = 16f
+                radius = CornerRadius((16f).px)
                 applyTheme = { color = it.accentColor * 0.15f }
             }
 
@@ -249,7 +250,7 @@ object CalibrationScene : Scene() {
 
             box {
                 width = fill()
-                height = 1f
+                height = 1f.px
                 applyTheme = { color = it.accentColor * 0.2f }
             }
 
@@ -266,8 +267,7 @@ object CalibrationScene : Scene() {
                 orientation = Orientation.Horizontal
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                spacing = 12f
-
+                spacing = 12f.px
                 textButton {
                     leadingIcon = Icon(Icon.CaretDown).apply {
                         applyTheme = { color = it.accentColor }
@@ -279,9 +279,9 @@ object CalibrationScene : Scene() {
                 textButton {
                     text = currentBpm.toString()
                     alignment = Anchor.Center
-                    minWidth = 110f
+                    minWidth = 110f.px
                     background = Box().apply {
-                        cornerRadius = 8f
+                        radius = CornerRadius((8f).px)
                         applyTheme = { color = it.accentColor * 0.12f }
                     }
                     applyTheme = { color = it.accentColor }
@@ -300,7 +300,7 @@ object CalibrationScene : Scene() {
 
             box {
                 width = fill()
-                height = 1f
+                height = 1f.px
                 applyTheme = { color = it.accentColor * 0.2f }
             }
 
@@ -317,8 +317,7 @@ object CalibrationScene : Scene() {
                 orientation = Orientation.Horizontal
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                spacing = 12f
-
+                spacing = 12f.px
                 textButton {
                     leadingIcon = Icon(Icon.CaretDown).apply {
                         applyTheme = { color = it.accentColor }
@@ -330,9 +329,9 @@ object CalibrationScene : Scene() {
                 textButton {
                     text = formatOffset(pendingOffset)
                     alignment = Anchor.Center
-                    minWidth = 110f
+                    minWidth = 110f.px
                     background = Box().apply {
-                        cornerRadius = 8f
+                        radius = CornerRadius((8f).px)
                         applyTheme = { color = it.accentColor * 0.12f }
                     }
                     applyTheme = { color = it.accentColor }
@@ -383,19 +382,19 @@ object CalibrationScene : Scene() {
         }
 
         flexContainer {
-            width = 400f
+            width = 400f.px
             height = wrap()
             anchor = Anchor.BottomLeft
             origin = Anchor.BottomLeft
-            translationX = 20f
-            translationY = -20f
+            translationX = 20f.px
+            translationY = (-20f).px
             direction = FlexDirection.Column
             justifyContent = JustifyContent.Center
             gap = 8f
-            padding = Vec4(14f)
+            padding = Padding(14f.px)
 
             background = Box().apply {
-                cornerRadius = 16f
+                radius = CornerRadius((16f).px)
                 applyTheme = { color = it.accentColor * 0.15f }
             }
 
@@ -412,7 +411,7 @@ object CalibrationScene : Scene() {
             // Divider
             box {
                 width = fill()
-                height = 1f
+                height = 1f.px
                 applyTheme = { color = it.accentColor * 0.2f }
             }
 
@@ -421,7 +420,7 @@ object CalibrationScene : Scene() {
                 orientation = Orientation.Horizontal
                 anchor = Anchor.TopLeft
                 origin = Anchor.TopLeft
-                spacing = 8f
+                spacing = 8f.px
                 width = fill()
 
                 text {
@@ -448,7 +447,7 @@ object CalibrationScene : Scene() {
                 setText(string.opt_highPrecisionInput_summary)
                 font = ResourceManager.getInstance().getFont("smallFont")
                 width = fill()
-                clipToBounds = true
+                clipping = ClipMode.Bounds
                 alignment = Anchor.TopLeft
                 anchor = Anchor.TopLeft
                 origin = Anchor.TopLeft
@@ -490,14 +489,16 @@ object CalibrationScene : Scene() {
         super.back()
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
-        super.onManagedUpdate(deltaTimeSec)
+    override fun onUpdate(clock: FrameClock) {
+
+        val deltaTimeSec = clock.elapsedFrameTime
+        super.onUpdate(clock)
 
         metronomeTime += deltaTimeSec.toDouble()
         beatTimer += deltaTimeSec
 
         val progress = (beatTimer / beatInterval).coerceIn(0f, 1f)
-        approachCircle.setScale(Interpolation.linear(APPROACH_SCALE_START, 1f, progress))
+        approachCircle.scale = Interpolation.linear(APPROACH_SCALE_START, 1f, progress)
 
         while (beatTimer >= beatInterval) {
             beatTimer -= beatInterval
@@ -515,7 +516,7 @@ object CalibrationScene : Scene() {
         hitCircleFill.apply {
             clearModifiers(ModifierType.Alpha)
             alpha = 0.7f
-            fadeTo(0.35f, beatInterval * 0.5f, Easing.Out)
+            fadeTo(0.35f, beatInterval * 0.5f, Easing.OutQuad)
         }
     }
 
@@ -579,12 +580,12 @@ object CalibrationScene : Scene() {
             clearModifiers(false, ModifierType.Alpha, ModifierType.ScaleXY)
             setText(judgement.label)
             color = judgement.color
-            setScale(0.7f)
+            scale = 0.7f
             alpha = 1f
 
-            scaleTo(1.1f, 0.1f, Easing.Out).after {
+            scaleTo(1.1f, 0.1f, Easing.OutQuad).after {
                 scaleTo(1f, 0.05f)
-                fadeOut(0.45f, Easing.In)
+                fadeOut(0.45f, Easing.InQuad)
             }
         }
     }
@@ -594,7 +595,7 @@ object CalibrationScene : Scene() {
         rippleCircle.apply {
             clearModifiers(false, ModifierType.Alpha, ModifierType.ScaleXY)
             color = judgement.color
-            setScale(1f)
+            scale = 1f
             alpha = 0.75f
 
             scaleTo(1.5f, 0.2f)
@@ -606,10 +607,9 @@ object CalibrationScene : Scene() {
     private fun punchCircle() {
         circleContainer.apply {
             clearModifiers(ModifierType.ScaleXY)
-            setScale(1f)
-
-            scaleTo(1.12f, 0.08f, Easing.Out).after {
-                scaleTo(1f, 0.12f, Easing.In)
+            scale = 1f
+            scaleTo(1.12f, 0.08f, Easing.OutQuad).after {
+                scaleTo(1f, 0.12f, Easing.InQuad)
             }
         }
     }
@@ -625,8 +625,8 @@ object CalibrationScene : Scene() {
                     // tiny pulse on milestone
                     if (judgement != null && successfulTapStreak % 10 == 0) {
                         clearModifiers(ModifierType.ScaleXY)
-                        scaleTo(1.3f, 0.1f, Easing.Out).after {
-                            scaleTo(1f, 0.1f, Easing.In)
+                        scaleTo(1.3f, 0.1f, Easing.OutQuad).after {
+                            scaleTo(1f, 0.1f, Easing.InQuad)
                         }
                     }
                 }

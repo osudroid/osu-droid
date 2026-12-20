@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.data.*
 import com.osudroid.ui.v2.*
 import com.osudroid.ui.v2.modmenu.ModMenu.addMod
@@ -31,8 +33,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
 
 
     init {
-        width = 300f
-
+        width = 300f.px
         addButton = TextButton().apply {
             width = fill()
             text = "Add preset"
@@ -98,7 +99,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
 
         init {
             orientation = Orientation.Vertical
-            spacing = 8f
+            spacing = 8f.px
             width = fill()
             cullingMode = CullingMode.CameraBounds
 

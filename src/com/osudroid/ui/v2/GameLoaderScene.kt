@@ -1,6 +1,7 @@
 package com.osudroid.ui.v2
 
-import com.edlplan.framework.easing.*
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.data.*
 import com.osudroid.multiplayer.*
 import com.osudroid.multiplayer.api.RoomAPI
@@ -69,21 +70,20 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
             alpha = 0f
             scaleX = 0.9f
             scaleY = 0.9f
-            scaleCenter = Anchor.Center
+            scaleOrigin = Anchor.Center
 
             if (beatmapInfo.epilepsyWarning) {
                 ResourceManager.getInstance().loadHighQualityAsset("warning", "warning.png")
 
                 linearContainer {
-                    x = 60f
-                    y = 60f
+                    x = 60f.px
+                    y = 60f.px
                     color = Color4(0xFFFFA726)
-                    spacing = 6f
-
+                    spacing = 6f.px
                     sprite {
-                        width = 24f
-                        height = 24f
-                        y = 2f
+                        width = 24f.px
+                        height = 24f.px
+                        y = 2f.px
                         textureRegion = ResourceManager.getInstance().getTexture("warning")
                     }
 
@@ -96,17 +96,16 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
 
             linearContainer {
                 orientation = Orientation.Vertical
-                spacing = 10f
+                spacing = 10f.px
                 anchor = Anchor.CenterLeft
                 origin = Anchor.CenterLeft
-                x = 60f
-
+                x = 60f.px
                 // Title
                 text {
                     font = ResourceManager.getInstance().getFont("bigFont")
                     text = beatmapInfo.titleText
-                    width = 700f
-                    clipToBounds = true
+                    width = 700f.px
+                    clipping = ClipMode.Bounds
                     autoScrollSpeed = 30f
                     applyTheme = { color = it.accentColor }
                 }
@@ -115,8 +114,8 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 text {
                     font = ResourceManager.getInstance().getFont("middleFont")
                     text = beatmapInfo.version
-                    width = 700f
-                    clipToBounds = true
+                    width = 700f.px
+                    clipping = ClipMode.Bounds
                     applyTheme = { color = it.accentColor }
                 }
 
@@ -137,13 +136,12 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 orientation = Orientation.Vertical
                 anchor = Anchor.BottomLeft
                 origin = Anchor.BottomLeft
-                x = 60f
-                y = -30f
-                spacing = 30f
-
+                x = 60f.px
+                y = (-30f).px
+                spacing = 30f.px
                 +CircularProgressBar().apply {
-                    width = 32f
-                    height = 32f
+                    width = 32f.px
+                    height = 32f.px
                 }
 
                 +TextButton().apply {
@@ -151,8 +149,8 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
 
                     leadingIcon = Sprite().apply {
                         textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
-                        width = 28f
-                        height = 28f
+                        width = 28f.px
+                        height = 28f.px
                     }
 
                     onActionUp = {
@@ -206,7 +204,9 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
         mainContainer.scaleTo(1f, 0.2f, Easing.OutCubic)
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
+
+        val deltaTimeSec = clock.elapsedFrameTime
 
         if (!isStarting) {
 
@@ -243,7 +243,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                             alpha = 0f
                             scaleX = 0.9f
                             scaleY = 0.9f
-                            scaleCenter = Anchor.Center
+                            scaleOrigin = Anchor.Center
 
                             scaleTo(1f, 0.2f, Easing.OutCubic)
                             fadeIn(0.1f, Easing.OutExpo)
@@ -258,7 +258,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 
@@ -267,16 +267,16 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
         init {
             anchor = Anchor.CenterRight
             origin = Anchor.CenterRight
-            width = 460f
+            width = 460f.px
             height = fill()
-            x = -20f
-            scrollAxes = Axes.Y
+            x = (-20f).px
+            scrollAxes = Axis.Y
             alpha = 0.5f
 
             linearContainer {
                 width = fill()
-                spacing = 20f
-                padding = Vec4(0f, 20f)
+                spacing = 20f.px
+                padding = Padding(0f.px, 20f.px)
                 orientation = Orientation.Vertical
 
                 collapsibleCard {
@@ -300,16 +300,16 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                         +offsetSlider
 
                         linearContainer {
-                            spacing = 10f
-                            padding = Vec4(0f, 16f)
+                            spacing = 10f.px
+                            padding = Padding(0f.px, 16f.px)
                             anchor = Anchor.TopCenter
                             origin = Anchor.TopCenter
 
                             fun StepButton(step: Int) = textButton {
                                 text = abs(step).toString()
-                                height = 42f
-                                spacing = 2f
-                                padding = Vec4(12f, 0f, 24f, 0f)
+                                height = 42f.px
+                                spacing = 2f.px
+                                padding = Padding(12f.px, 0f.px, 24f.px, 0f.px)
 
                                 leadingIcon = Sprite(ResourceManager.getInstance().getTexture(if (step < 0) "minus" else "plus"))
                                 leadingIcon!!.height = 20f
@@ -409,7 +409,9 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
             return super.onAreaTouched(event, localX, localY)
         }
 
-        override fun onManagedUpdate(deltaTimeSec: Float) {
+        override fun onUpdate(clock: FrameClock) {
+
+            val deltaTimeSec = clock.elapsedFrameTime
 
             val elapsed = System.currentTimeMillis() - lastTimeTouched
 
@@ -417,7 +419,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 alpha -= deltaTimeSec * 1.5f
             }
 
-            super.onManagedUpdate(deltaTimeSec)
+            super.onUpdate(clock)
         }
 
     }

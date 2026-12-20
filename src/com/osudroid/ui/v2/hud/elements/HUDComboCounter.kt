@@ -1,6 +1,5 @@
 package com.osudroid.ui.v2.hud.elements
 
-import com.edlplan.framework.easing.*
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
 import com.reco1l.verktex.math.*
@@ -40,10 +39,10 @@ class HUDComboCounter : HUDElement() {
         it.text = "0x"
         it.spacing = -OsuSkin.get().comboOverlap
 
-        +(it, 0)
+        add(0, it)
     }
 
-    private val updateDisplayedCount = OnModifierFinished {
+    private val updateDisplayedCount = OnTransformFinished {
         displayedCountTextSprite.text = "${current}x"
     }
 
@@ -52,7 +51,7 @@ class HUDComboCounter : HUDElement() {
 
 
     init {
-        onContentChanged()
+        invalidateMeasure()
     }
 
 
@@ -79,17 +78,17 @@ class HUDComboCounter : HUDElement() {
 
         popOutCount.text = "${current}x"
         popOutCount.alpha = 0.6f
-        popOutCount.setScale(1.56f)
+        popOutCount.scale = 1.56f
 
         popOutCount.scaleTo(1f, BIG_POP_OUT_DURATION)
         popOutCount.fadeOut(BIG_POP_OUT_DURATION).after(updateDisplayedCount)
 
-        displayedCountTextSprite.setScale(1f)
+        displayedCountTextSprite.scale = 1f
 
-        displayedCountTextSprite.beginModifierSequence {
-            scaleTo(1.1f, SMALL_POP_OUT_DURATION / 2f, Easing.In)
+        displayedCountTextSprite.transformSequence {
+            scaleTo(1.1f, SMALL_POP_OUT_DURATION / 2f, Easing.InQuad)
             then()
-            scaleTo(1f, SMALL_POP_OUT_DURATION / 2f, Easing.Out)
+            scaleTo(1f, SMALL_POP_OUT_DURATION / 2f, Easing.OutQuad)
         }
     }
 
@@ -98,14 +97,12 @@ class HUDComboCounter : HUDElement() {
         setCombo(game.stat.combo)
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
 
-        popOutCount?.scaleCenterX = anchor.x
-        popOutCount?.scaleCenterY = anchor.y
-        displayedCountTextSprite.scaleCenterX = anchor.x
-        displayedCountTextSprite.scaleCenterY = anchor.y
+        popOutCount?.scaleOrigin = anchor
+        displayedCountTextSprite.scaleOrigin = anchor
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 

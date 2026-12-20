@@ -1,6 +1,5 @@
 package com.osudroid.ui.v2
 
-import com.edlplan.framework.easing.Easing
 import com.osudroid.ui.OsuColors
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*

@@ -82,14 +82,14 @@ class GameplayHUD : Container(), IGameplayEvents {
     }
 
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
         if (UIEngine.current.scene != GlobalManager.getInstance().gameScene?.scene) {
             // Detach on the next tick to ensure that parent's entity list stays stable throughout this tick.
             updateThread { removeSelf() }
             return
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 

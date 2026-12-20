@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.resources.R.string
 import com.osudroid.multiplayer.*
 import com.osudroid.multiplayer.api.*
@@ -44,12 +46,11 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
 
             linearContainer {
                 orientation = Orientation.Vertical
-                spacing = 8f
+                spacing = 8f.px
                 inheritAncestorsColor = false
 
                 linearContainer {
-                    spacing = 4f
-
+                    spacing = 4f.px
                     sprite {
                         origin = Anchor.CenterLeft
                         anchor = Anchor.CenterLeft
@@ -79,8 +80,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                 }
 
                 linearContainer {
-                    spacing = 8f
-
+                    spacing = 8f.px
                     badge {
                         sizeVariant = SizeVariant.Small
                         setText(when (room.teamMode) {
@@ -129,7 +129,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                 origin = Anchor.TopRight
                 anchor = Anchor.TopRight
                 font = ResourceManager.getInstance().getFont("smallFont")
-                setScale(0.85f)
+                scale = 0.85f
                 setText(when (room.status) {
                     RoomStatus.ChangingBeatmap -> string.multiplayer_room_status_changing_beatmap
                     RoomStatus.Playing -> string.multiplayer_room_status_playing

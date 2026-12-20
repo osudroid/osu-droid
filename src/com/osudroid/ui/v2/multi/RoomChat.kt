@@ -1,7 +1,8 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.icu.text.SimpleDateFormat
-import com.edlplan.framework.easing.Easing
 import com.osudroid.multiplayer.*
 import com.osudroid.multiplayer.api.*
 import com.osudroid.multiplayer.api.data.*
@@ -100,14 +101,14 @@ class RoomChat : LinearContainer() {
             +button
             +body.apply {
                 width = fill()
-                height = 0f
+                height = 0f.px
                 orientation = Orientation.Vertical
 
                 scrollableContainer {
                     width = fill()
                     height = body_height - 84f // Input height based of button height plus padding
-                    scrollAxes = Axes.Y
-                    clipToBounds = true
+                    scrollAxes = Axis.Y
+                    clipping = ClipMode.Bounds
 
                     messageContainer = linearContainer {
                         width = fill()
@@ -121,7 +122,7 @@ class RoomChat : LinearContainer() {
 
                 flexContainer {
                     width = fill()
-                    padding = Vec4(80f, 12f)
+                    padding = Padding(80f.px, 12f.px)
                     gap = 8f
 
                     +TextInput("").apply {
@@ -213,7 +214,7 @@ class RoomChat : LinearContainer() {
                 clearModifiers(ModifierType.Height)
 
                 if (immediate) {
-                    height = 0f
+                    height = 0f.px
                 } else {
                     heightTo(0f, 0.4f, Easing.OutExpo)
                 }
@@ -246,7 +247,7 @@ class RoomChat : LinearContainer() {
         collapse(true)
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
 
         if (messagesChanged) {
             messagesChanged = false
@@ -257,7 +258,7 @@ class RoomChat : LinearContainer() {
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
@@ -291,8 +292,8 @@ class RoomChat : LinearContainer() {
         init {
             width = fill()
             orientation = Orientation.Horizontal
-            padding = Vec4(80f, 18f)
-            spacing = 12f
+            padding = Padding(80f.px, 18f.px)
+            spacing = 12f.px
             background = Box().apply {
                 applyTheme = {
                     color = it.accentColor * 0.15f
@@ -323,7 +324,7 @@ class RoomChat : LinearContainer() {
                 messageText = text {
                     width = fill()
                     height = fill()
-                    clipToBounds = true
+                    clipping = ClipMode.Bounds
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
                     applyTheme = { color = it.accentColor }
@@ -392,8 +393,8 @@ class RoomChat : LinearContainer() {
 
         init {
             width = fill()
-            padding = Vec4(80f, 0f)
-            spacing = 12f
+            padding = Padding(80f.px, 0f.px)
+            spacing = 12f.px
             orientation = Orientation.Horizontal
             cullingMode = CullingMode.ParentBounds
             background = Box().apply {
@@ -406,7 +407,7 @@ class RoomChat : LinearContainer() {
         }
 
 
-        override fun onManagedUpdate(deltaTimeSec: Float) {
+        override fun onUpdate(clock: FrameClock) {
 
             if (messageChanged) {
                 messageChanged = false
@@ -425,7 +426,7 @@ class RoomChat : LinearContainer() {
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
                         text = message.content
-                        padding = Vec4(12f)
+                        padding = Padding(12f.px)
                         color = message.color
                         alignment = Anchor.Center
                     }
@@ -436,8 +437,7 @@ class RoomChat : LinearContainer() {
                         || (messages[messageIndex - 1] as PlayerMessage).player.id != message.player.id
 
                     flexContainer {
-                        relativeSizeAxes = Axes.X
-                        width = 0.25f
+                        width = fill(0.25f)
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
                         direction = FlexDirection.Row
@@ -470,7 +470,7 @@ class RoomChat : LinearContainer() {
                 }
             }
 
-            super.onManagedUpdate(deltaTimeSec)
+            super.onUpdate(clock)
         }
 
     }

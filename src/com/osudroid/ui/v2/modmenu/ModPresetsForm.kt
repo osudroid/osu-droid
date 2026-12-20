@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.ui.v2.*
 import com.reco1l.verktex.*
 import com.reco1l.verktex.data.*
@@ -37,7 +39,7 @@ class ModPresetsForm(section: ModMenuPresetsSection) : UIDialog<LinearContainer>
 
             +ModsIndicator().apply {
                 mods = ModMenu.enabledMods.values
-                padding = Vec4(24f, 24f, 24f, 12f)
+                padding = Padding(24f.px, 24f.px, 24f.px, 12f.px)
             }
         }
 

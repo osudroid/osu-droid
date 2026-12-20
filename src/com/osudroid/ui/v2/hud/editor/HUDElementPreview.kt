@@ -39,14 +39,14 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
 
     init {
         width = fill()
-        height = 120f
-        padding = Vec4(12f)
+        height = 120f.px
+        padding = Padding(12f.px)
         scaleCenterX = 0.5f
         scaleCenterY = 0.5f
 
         background = Box().apply {
             color = Color4(0xFF363653)
-            cornerRadius = 12f
+            radius = CornerRadius((12f).px)
         }
 
         +(element)
@@ -66,7 +66,7 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
         element.setScaleCenter(0f, 0f)
 
         if (element.width > element.height) {
-            element.setScale(min(1f, innerWidth / element.width))
+            element.scale = min(1f, innerWidth / element.width)
         } else {
             element.setScale(min(1f, (innerHeight - label.height) / element.height))
         }
@@ -90,7 +90,7 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
 
             if (abs(localX - initialX) < 1f && abs(localY - initialY) < 1f) {
                 clearTransforms()
-                beginModifierSequence {
+                transformSequence {
                     scaleTo(0.9f, 0.1f)
                     then()
                     scaleTo(1f, 0.1f)

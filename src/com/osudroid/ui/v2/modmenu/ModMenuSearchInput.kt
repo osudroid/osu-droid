@@ -35,13 +35,13 @@ class ModMenuSearchInput : TextInput("") {
         super.onValueChanged()
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
         if (lastValueChange != Long.MAX_VALUE && System.currentTimeMillis() - lastValueChange >= DEBOUNCE_MS) {
             onSearchTermUpdate(value)
             lastValueChange = Long.MAX_VALUE
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     companion object {

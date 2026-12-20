@@ -58,7 +58,7 @@ abstract class ScrollableList : Component(), IScrollDetectorListener
 
     override fun onManagedUpdate(secondsElapsed: Float)
     {
-        super.onManagedUpdate(secondsElapsed)
+        super.onUpdate(clock)
 
         secPassed += secondsElapsed
 
