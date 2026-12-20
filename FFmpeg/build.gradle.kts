@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
@@ -12,8 +11,6 @@ android {
 
     defaultConfig {
         minSdk = 24
-        //noinspection ExpiredTargetSdkVersion
-        targetSdk = 29
 
         ndk {
             abiFilters += listOf("x86", "x86_64", "armeabi-v7a", "arm64-v8a")
