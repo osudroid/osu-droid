@@ -1,14 +1,20 @@
 package com.osudroid.ui.v1
 
 import com.osudroid.ui.OsuColors
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.Axes
-import com.reco1l.andengine.UIScene
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.container.UIScrollableContainer
-import com.reco1l.andengine.text.UIText
-import com.reco1l.andengine.ui.UIModal
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.reco1l.framework.math.roundBy
@@ -28,19 +34,19 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
 /**
- * A [UIScene] containing a [UIModal] that shows the attributes of a beatmap, adjusted for the given mods.
+ * A [Scene] containing a [Modal] that shows the attributes of a beatmap, adjusted for the given mods.
  *
  * @param difficulty The base [BeatmapDifficulty] of the beatmap.
  * @param mods The [Mod]s to adjust the [BeatmapDifficulty] with.
  */
-open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable<Mod>) : UIScene() {
+open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable<Mod>) : Scene() {
     private val modal = BeatmapAttributeModal()
-    private val modalCard: UILinearContainer = modal.card[0]!!
+    private val modalCard: LinearContainer = modal.card[0]!!
 
     init {
         isBackgroundEnabled = false
 
-        attachChild(modal)
+        +(modal)
 
         val nonRateAdjustedDifficulty = difficulty.clone()
         val rateAdjustedDifficulty = difficulty.clone()
@@ -125,32 +131,32 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
 
     private fun addAttribute(name: String, description: String, originalValue: Float, adjustedValue: Float,
                              metrics: Array<Metric> = emptyArray(), additionalInfo: Array<String> = emptyArray()) {
-        modalCard += UILinearContainer().apply {
+        modalCard += LinearContainer().apply {
             orientation = Orientation.Vertical
             spacing = 10f
 
-            +UILinearContainer().apply {
+            +LinearContainer().apply {
                 orientation = Orientation.Vertical
                 spacing = 5f
 
-                +UIText().apply {
+                +Text().apply {
                     font = ResourceManager.getInstance().getFont("font")
                     text = name
                     applyTheme = { color = it.accentColor }
                 }
 
-                +UIText().apply {
+                +Text().apply {
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = description
                     applyTheme = { color = it.accentColor }
                 }
             }
 
-            +UILinearContainer().apply {
+            +LinearContainer().apply {
                 orientation = Orientation.Vertical
 
                 metrics.forEach { metric ->
-                    +UIText().apply {
+                    +Text().apply {
                         font = ResourceManager.getInstance().getFont("smallFont")
                         text = "${metric.name}: ${metric.value}"
                         applyTheme = { color = metric.color ?: (it.accentColor * 0.8f) }
@@ -159,11 +165,11 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
             }
 
             if (originalValue != adjustedValue || additionalInfo.isNotEmpty()) {
-                +UILinearContainer().apply {
+                +LinearContainer().apply {
                     orientation = Orientation.Vertical
 
                     if (originalValue != adjustedValue) {
-                        +UIText().apply {
+                        +Text().apply {
                             font = ResourceManager.getInstance().getFont("smallFont")
                             text = "This value is being adjusted by mods (${originalValue.roundBy(2)} ➜ ${adjustedValue.roundBy(2)})."
                             applyTheme = { color = it.accentColor * 0.6f }
@@ -171,7 +177,7 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
                     }
 
                     additionalInfo.forEach { info ->
-                        +UIText().apply {
+                        +Text().apply {
                             font = ResourceManager.getInstance().getFont("smallFont")
                             text = info
                             applyTheme = { color = it.accentColor * 0.6f }
@@ -182,8 +188,8 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
         }
     }
 
-    private inner class BeatmapAttributeModal : UIModal(
-        UIScrollableContainer().apply {
+    private inner class BeatmapAttributeModal : Modal(
+        ScrollableContainer().apply {
             scrollAxes = Axes.Y
             relativeSizeAxes = Axes.Both
             width = 0.8f
@@ -192,7 +198,7 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
             origin = Anchor.Center
             clipToBounds = true
 
-            +UILinearContainer().apply {
+            +LinearContainer().apply {
                 orientation = Orientation.Vertical
                 padding = Vec4(20f)
                 spacing = 25f

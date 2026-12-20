@@ -3,12 +3,23 @@ package com.osudroid.ui
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import com.reco1l.andengine.sprite.UISprite
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.net.JsonArrayRequest
 import com.reco1l.framework.net.WebRequest
-import com.rian.andengine.modifier.ModifierType
 import org.anddev.andengine.input.touch.TouchEvent
-import org.anddev.andengine.opengl.texture.region.TextureRegion
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
@@ -80,10 +91,10 @@ object BannerManager {
 
     data class Banner(
         val url: String,
-        val image: TextureRegion,
+        val image: Texture.Region,
     )
 
-    class BannerSprite(private val banners: List<Banner>) : UISprite() {
+    class BannerSprite(private val banners: List<Banner>) : Sprite() {
 
 
         private var currentBannerIndex = 0

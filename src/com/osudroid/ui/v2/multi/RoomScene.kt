@@ -33,34 +33,20 @@ import com.osudroid.utils.mainThread
 import com.osudroid.utils.runSafe
 import com.osudroid.utils.updateThread
 import com.osudroid.resources.R
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.Axes
-import com.reco1l.andengine.UIEngine
-import com.reco1l.andengine.UIScene
-import com.reco1l.andengine.badge
-import com.reco1l.andengine.component.UIComponent.Companion.FillParent
-import com.reco1l.andengine.component.forEach
-import com.reco1l.andengine.component.setText
-import com.reco1l.andengine.container
-import com.reco1l.andengine.container.JustifyContent
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UIFlexContainer
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.flexContainer
-import com.reco1l.andengine.labeledBadge
-import com.reco1l.andengine.linearContainer
-import com.reco1l.andengine.scrollableContainer
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.sprite.ScaleType
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.text
-import com.reco1l.andengine.text.UIText
-import com.reco1l.andengine.textButton
-import com.reco1l.andengine.ui.SizeVariant
-import com.reco1l.andengine.ui.UIBadge
-import com.reco1l.andengine.ui.UILabeledBadge
-import com.reco1l.andengine.ui.UIMessageDialog
-import com.reco1l.andengine.ui.UITextButton
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.reco1l.osu.ui.MessageDialog
@@ -80,7 +66,7 @@ class RoomScene(
      * be reused and update its current state accordingly.
      */
     var room: Room
-) : UIScene(), IRoomEventListener, IPlayerEventListener {
+) : Scene(), IRoomEventListener, IPlayerEventListener {
     /**
      * Indicates that the host can change beatmap. **This must be `false` when waiting for a beatmap change request**.
      *
@@ -126,21 +112,21 @@ class RoomScene(
     }
 
 
-    private lateinit var backgroundSprite: UISprite
+    private lateinit var backgroundSprite: Sprite
     private lateinit var beatmapInfoLayout: BeatmapInfoLayout
-    private lateinit var beatmapInfoAlert: UIText
-    private lateinit var modsButton: UITextButton
-    private lateinit var startButton: UITextButton
-    private lateinit var statusButton: UITextButton
-    private lateinit var nameText: UIText
-    private lateinit var teamModeBadge: UIBadge
-    private lateinit var freeModsBadge: UIBadge
-    private lateinit var winConditionBadge: UIBadge
+    private lateinit var beatmapInfoAlert: Text
+    private lateinit var modsButton: TextButton
+    private lateinit var startButton: TextButton
+    private lateinit var statusButton: TextButton
+    private lateinit var nameText: Text
+    private lateinit var teamModeBadge: Badge
+    private lateinit var freeModsBadge: Badge
+    private lateinit var winConditionBadge: Badge
     private lateinit var playersBadge: UILabeledBadge
     private lateinit var modsIndicator: ModsIndicator
-    private lateinit var playersContainer: UILinearContainer
-    private lateinit var changeBeatmapButton: UITextButton
-    private lateinit var downloadBeatmapButton: UITextButton
+    private lateinit var playersContainer: LinearContainer
+    private lateinit var changeBeatmapButton: TextButton
+    private lateinit var downloadBeatmapButton: TextButton
 
 
     private var currentPlayers = LongArray(0)
@@ -164,8 +150,8 @@ class RoomScene(
         chat = RoomChat()
 
         container {
-            width = FillParent
-            height = FillParent
+            width = fill()
+            height = fill()
             padding = Vec4(80f, 0f)
 
             onUpdateTick = {
@@ -174,7 +160,7 @@ class RoomScene(
                 }
             }
 
-            background = UISprite().apply {
+            background = Sprite().apply {
                 scaleType = ScaleType.Crop
                 textureRegion = ResourceManager.getInstance().getTexture("menu-background")
                 backgroundSprite = this
@@ -183,7 +169,7 @@ class RoomScene(
                     textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
                 }
 
-                foreground = UIBox().apply {
+                foreground = Box().apply {
                     applyTheme = {
                         color = it.accentColor * 0.1f
                         alpha = 0.9f
@@ -193,11 +179,11 @@ class RoomScene(
 
             linearContainer {
                 orientation = Orientation.Vertical
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
 
                 flexContainer {
-                    width = FillParent
+                    width = fill()
                     justifyContent = JustifyContent.SpaceBetween
 
                     linearContainer {
@@ -246,7 +232,7 @@ class RoomScene(
                     }
 
                     textButton {
-                        leadingIcon = UISprite(ResourceManager.getInstance().getTexture("settings-icon"))
+                        leadingIcon = Sprite(ResourceManager.getInstance().getTexture("settings-icon"))
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
                         onActionUp = {
@@ -257,15 +243,15 @@ class RoomScene(
                 }
 
                 flexContainer {
-                    width = FillParent
-                    height = FillParent
+                    width = fill()
+                    height = fill()
                     gap = 24f
                     padding = Vec4(0f, 12f)
 
-                    fun UIFlexContainer.Section(title: Int, block: UILinearContainer.() -> Unit) {
+                    fun LinearContainer.Section(title: Int, block: LinearContainer.() -> Unit) {
                         linearContainer {
                             orientation = Orientation.Vertical
-                            height = FillParent
+                            height = fill()
                             spacing = 8f
 
                             flexRules {
@@ -285,7 +271,7 @@ class RoomScene(
                     Section(R.string.multiplayer_room_players) {
 
                         scrollableContainer {
-                            width = FillParent
+                            width = fill()
                             relativeSizeAxes = Axes.Y
                             height = 0.75f
                             scrollAxes = Axes.Y
@@ -293,7 +279,7 @@ class RoomScene(
 
                             linearContainer {
                                 orientation = Orientation.Vertical
-                                width = FillParent
+                                width = fill()
                                 spacing = 4f
                                 padding = Vec4.One
                                 playersContainer = this
@@ -305,7 +291,7 @@ class RoomScene(
 
                         +BeatmapInfoLayout().apply {
                             padding = Vec4(16f)
-                            background = UIBox().apply {
+                            background = Box().apply {
                                 cornerRadius = 12f
                                 applyTheme = {
                                     color = it.accentColor * 0.1f
@@ -317,10 +303,10 @@ class RoomScene(
                         }
 
                         beatmapInfoAlert = text {
-                            width = FillParent
+                            width = fill()
                             padding = Vec4(16f)
                             alignment = Anchor.Center
-                            background = UIBox().apply {
+                            background = Box().apply {
                                 cornerRadius = 12f
                                 applyTheme = {
                                     color = it.accentColor * 0.1f
@@ -330,11 +316,11 @@ class RoomScene(
                         }
 
                         linearContainer {
-                            width = FillParent
+                            width = fill()
                             spacing = 8f
 
                             changeBeatmapButton = textButton {
-                                leadingIcon = UISprite(ResourceManager.getInstance().getTexture("swap"))
+                                leadingIcon = Sprite(ResourceManager.getInstance().getTexture("swap"))
                                 alignment = Anchor.CenterLeft
                                 setText(R.string.multiplayer_room_change_beatmap)
                                 onActionUp = {
@@ -355,7 +341,7 @@ class RoomScene(
                             }
 
                             downloadBeatmapButton = textButton {
-                                leadingIcon = UISprite(ResourceManager.getInstance().getTexture("download"))
+                                leadingIcon = Sprite(ResourceManager.getInstance().getTexture("download"))
                                 alignment = Anchor.CenterLeft
                                 isVisible = false
                             }
@@ -371,7 +357,7 @@ class RoomScene(
                 spacing = 8f
 
                 textButton {
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("logout"))
+                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("logout"))
                     setText(R.string.multiplayer_room_leave)
                     color = Color4(0xFFFFBFBF)
                     background?.color = Color4(0xFF342121)
@@ -380,7 +366,7 @@ class RoomScene(
                 }
 
                 modsButton = textButton {
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("mods"))
+                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("mods"))
                     setText(R.string.multiplayer_room_mods)
                     onActionUp = { ModMenu.show() }
                 }
@@ -395,7 +381,7 @@ class RoomScene(
                 padding = Vec4(0f, 12f)
 
                 textButton {
-                    width = FillParent
+                    width = fill()
                     setText(R.string.multiplayer_room_start_game)
                     isSelected = true
                     onActionUp = callback@{
@@ -434,7 +420,7 @@ class RoomScene(
                 }
 
                 textButton {
-                    width = FillParent
+                    width = fill()
                     setText(R.string.multiplayer_room_not_ready)
                     onActionUp = callback@{
 
@@ -542,7 +528,7 @@ class RoomScene(
         playersContainer.apply {
 
             if (shouldReload) {
-                detachChildren()
+                clearChildren()
 
                 players.forEach {
                     +RoomPlayerCard().apply {
@@ -637,13 +623,13 @@ class RoomScene(
 
                 if (roomBeatmap.parentSetID == null) {
                     isEnabled = false
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("download_off"))
+                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("download_off"))
                     setText(R.string.multiplayer_room_not_available_beatmap)
                     return@apply
                 }
 
                 isEnabled = true
-                leadingIcon = UISprite(ResourceManager.getInstance().getTexture("download"))
+                leadingIcon = Sprite(ResourceManager.getInstance().getTexture("download"))
                 setText(R.string.multiplayer_room_download_beatmap)
                 onActionUp = {
                     val url = BeatmapListing.mirror.download.request(

@@ -6,17 +6,26 @@ import com.osudroid.ui.v2.modmenu.ModMenu.addMod
 import com.osudroid.ui.v2.modmenu.ModMenu.removeMod
 import com.osudroid.utils.deserializeMods
 import com.osudroid.utils.searchContiguously
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.sprite.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.*
 
 class ModMenuPresetsSection : ModMenuSection("Presets") {
 
 
-    private val addButton: UITextButton
+    private val addButton: TextButton
 
     private var modPresets = listOf<ModPreset>()
 
@@ -24,10 +33,10 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
     init {
         width = 300f
 
-        addButton = UITextButton().apply {
-            width = FillParent
+        addButton = TextButton().apply {
+            width = fill()
             text = "Add preset"
-            leadingIcon = UISprite(ResourceManager.getInstance().getTexture("plus"))
+            leadingIcon = Sprite(ResourceManager.getInstance().getTexture("plus"))
             onActionUp = {
                 ModPresetsForm(this@ModMenuPresetsSection).show()
             }
@@ -85,12 +94,12 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
         }
     }
 
-    inner class ModPresetToggle(val preset: ModPreset) : UIButton() {
+    inner class ModPresetToggle(val preset: ModPreset) : Button() {
 
         init {
             orientation = Orientation.Vertical
             spacing = 8f
-            width = FillParent
+            width = fill()
             cullingMode = CullingMode.CameraBounds
 
             onActionUp = {
@@ -115,7 +124,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
                     title = "Delete preset"
                     text = "Delete preset \"${preset.name}\"?"
 
-                    addButton(UITextButton().apply {
+                    addButton(TextButton().apply {
                         text = "Delete"
                         isSelected = true
                         onActionUp = {
@@ -125,7 +134,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
                         }
                     })
 
-                    addButton(UITextButton().apply {
+                    addButton(TextButton().apply {
                         text = "Cancel"
                         onActionUp = {
                             hide()

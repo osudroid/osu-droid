@@ -1,13 +1,22 @@
 package com.osudroid.ui.v2.hud.elements
 
 import com.edlplan.framework.easing.*
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.sprite.*
-import com.reco1l.andengine.texture.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.osudroid.ui.v2.hud.HUDElement
-import com.reco1l.andengine.component.*
 import org.anddev.andengine.opengl.texture.region.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.game.GameScene
@@ -16,15 +25,15 @@ import ru.nsu.ccfit.zuev.skins.*
 
 class HUDHealthBar : HUDElement() {
 
-    private val fill: UIAnimatedSprite
-    private val fillClear: UIBox
+    private val fill: AnimatedSprite
+    private val fillClear: Box
 
-    private val marker: UISprite
-    private val explode: UISprite
+    private val marker: Sprite
+    private val explode: Sprite
 
-    private val markerNormalTexture: TextureRegion?
-    private val markerDangerTexture: TextureRegion?
-    private val markerSuperDangerTexture: TextureRegion?
+    private val markerNormalTexture: Texture.Region?
+    private val markerDangerTexture: Texture.Region?
+    private val markerSuperDangerTexture: Texture.Region?
 
     private val isNewStyle: Boolean
 
@@ -41,30 +50,30 @@ class HUDHealthBar : HUDElement() {
         isNewStyle = backgroundTexture !is BlankTextureRegion && markerTexture != null
 
         // background implementation is the same for both versions.
-        attachChild(UISprite().apply { textureRegion = backgroundTexture })
+        +(Sprite().apply { textureRegion = backgroundTexture })
 
-        fillClear = UIBox()
+        fillClear = Box()
         fillClear.origin = Anchor.TopRight
         fillClear.clearInfo = ClearInfo.ClearDepthBuffer
         fillClear.depthInfo = DepthInfo.Less
         fillClear.alpha = 0f
-        attachChild(fillClear)
+        +(fillClear)
 
-        fill = UIAnimatedSprite("scorebar-colour", true, OsuSkin.get().animationFramerate)
+        fill = AnimatedSprite("scorebar-colour", true, OsuSkin.get().animationFramerate)
         fill.depthInfo = DepthInfo.Default
         fill.width = fill.width // Preserve the first frame width.
-        attachChild(fill)
+        +(fill)
 
-        marker = UISprite()
+        marker = Sprite()
         marker.origin = Anchor.Center
         marker.blendInfo = BlendInfo.Additive
-        attachChild(marker)
+        +(marker)
 
-        explode = UISprite()
+        explode = Sprite()
         explode.origin = Anchor.Center
         explode.blendInfo = BlendInfo.Additive
         explode.alpha = 0f
-        attachChild(explode)
+        +(explode)
 
         if (isNewStyle) {
             fill.setPosition(7.5f * 1.6f, 7.8f * 1.6f)
@@ -141,7 +150,7 @@ class HUDHealthBar : HUDElement() {
 
         bulge()
 
-        explode.clearEntityModifiers()
+        explode.clearTransforms()
         explode.blendInfo = if (isEpic) BlendInfo.Additive else BlendInfo.Inherit
         explode.alpha = 1f
         explode.setScale(1f)
@@ -151,7 +160,7 @@ class HUDHealthBar : HUDElement() {
     }
 
     private fun bulge() {
-        marker.clearEntityModifiers()
+        marker.clearTransforms()
         marker.setScale(1.4f)
         marker.scaleTo(1f, 0.2f, Easing.Out)
     }

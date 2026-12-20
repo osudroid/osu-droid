@@ -7,17 +7,22 @@ import com.osudroid.multiplayer.api.*
 import com.osudroid.multiplayer.api.data.*
 import com.osudroid.utils.*
 import com.osudroid.resources.R
-import com.reco1l.andengine.*
-import com.reco1l.andengine.buffered.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
-import com.rian.andengine.modifier.ModifierType
 import org.anddev.andengine.input.touch.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
@@ -33,7 +38,7 @@ private val DEVELOPERS = longArrayOf(
 )
 
 
-class RoomChat : UILinearContainer() {
+class RoomChat : LinearContainer() {
 
     /**
      * Height of the chat button.
@@ -56,17 +61,17 @@ class RoomChat : UILinearContainer() {
     private val timestampFormat = SimpleDateFormat("HH:mm:ss")
 
     private val button = ChatButton()
-    private val body = UILinearContainer()
+    private val body = LinearContainer()
 
     //region Buffers
     private val messageTimestampBuffer = UITextCompoundBuffer(8).asSharedDynamically()
     private val messagePlayerTagBuffer = UITextCompoundBuffer(32).asSharedDynamically()
     private val messageTextBuffer = UITextCompoundBuffer(128).asSharedDynamically()
-    private val messageBackgroundBuffer = UIBox.BoxVBO(0f, 0, PaintStyle.Fill).asSharedDynamically()
+    private val messageBackgroundBuffer = Box.BoxVBO(0f, 0, PaintStyle.Fill).asSharedDynamically()
     //endregion
 
-    private lateinit var input: UITextInput
-    private lateinit var messageContainer: UILinearContainer
+    private lateinit var input: TextInput
+    private lateinit var messageContainer: LinearContainer
 
     private var messagesChanged = false
 
@@ -77,15 +82,15 @@ class RoomChat : UILinearContainer() {
 
         // Force the main container to fill the entire screen so that the chat can be closed by
         // tapping outside of it (see onAreaTouched).
-        width = FillParent
-        height = FillParent
+        width = fill()
+        height = fill()
 
         linearContainer {
-            width = FillParent
+            width = fill()
             orientation = Orientation.Vertical
             anchor = Anchor.BottomCenter
             origin = Anchor.BottomCenter
-            background = UIBox().apply {
+            background = Box().apply {
                 applyTheme = {
                     color = it.accentColor * 0.1f
                     alpha = 0.9f
@@ -94,33 +99,33 @@ class RoomChat : UILinearContainer() {
 
             +button
             +body.apply {
-                width = FillParent
+                width = fill()
                 height = 0f
                 orientation = Orientation.Vertical
 
                 scrollableContainer {
-                    width = FillParent
+                    width = fill()
                     height = body_height - 84f // Input height based of button height plus padding
                     scrollAxes = Axes.Y
                     clipToBounds = true
 
                     messageContainer = linearContainer {
-                        width = FillParent
+                        width = fill()
                         orientation = Orientation.Vertical
 
                         repeat(max_messages) {
-                            attachChild(MessageComponent())
+                            +(MessageComponent())
                         }
                     }
                 }
 
                 flexContainer {
-                    width = FillParent
+                    width = fill()
                     padding = Vec4(80f, 12f)
                     gap = 8f
 
-                    +UITextInput("").apply {
-                        height = FillParent
+                    +TextInput("").apply {
+                        height = fill()
                         maxCharacters = 200
                         placeholder = "Type a message..."
                         onConfirm = { sendMessage() }
@@ -132,7 +137,7 @@ class RoomChat : UILinearContainer() {
                     }
 
                     textButton {
-                        trailingIcon = UISprite(ResourceManager.getInstance().getTexture("send"))
+                        trailingIcon = Sprite(ResourceManager.getInstance().getTexture("send"))
                         isSelected = true
                         setText(R.string.multiplayer_room_chat_send)
                         onActionUp = { sendMessage() }
@@ -180,12 +185,12 @@ class RoomChat : UILinearContainer() {
 
     fun show() {
         if (!hasParent()) {
-            overlay.attachChild(this)
+            overlay.plusAssign(this)
         }
     }
 
     fun hide() {
-        detachSelf()
+        removeSelf()
     }
 
     fun expand() {
@@ -276,19 +281,19 @@ class RoomChat : UILinearContainer() {
     }
 
 
-    inner class ChatButton : UILinearContainer() {
+    inner class ChatButton : LinearContainer() {
 
-        private lateinit var tagText: UIText
-        private lateinit var messageText: UIText
+        private lateinit var tagText: Text
+        private lateinit var messageText: Text
         private var isPressed = false
 
 
         init {
-            width = FillParent
+            width = fill()
             orientation = Orientation.Horizontal
             padding = Vec4(80f, 18f)
             spacing = 12f
-            background = UIBox().apply {
+            background = Box().apply {
                 applyTheme = {
                     color = it.accentColor * 0.15f
                     alpha = 0.5f
@@ -304,8 +309,8 @@ class RoomChat : UILinearContainer() {
             }
 
             linearContainer {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
                 orientation = Orientation.Horizontal
 
                 tagText = text {
@@ -316,8 +321,8 @@ class RoomChat : UILinearContainer() {
                 }
 
                 messageText = text {
-                    width = FillParent
-                    height = FillParent
+                    width = fill()
+                    height = fill()
                     clipToBounds = true
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
@@ -371,7 +376,7 @@ class RoomChat : UILinearContainer() {
     }
 
 
-    inner class MessageComponent : UILinearContainer() {
+    inner class MessageComponent : LinearContainer() {
 
         var message: Message? = null
             set(value) {
@@ -386,12 +391,12 @@ class RoomChat : UILinearContainer() {
 
 
         init {
-            width = FillParent
+            width = fill()
             padding = Vec4(80f, 0f)
             spacing = 12f
             orientation = Orientation.Horizontal
             cullingMode = CullingMode.ParentBounds
-            background = UIBox().apply {
+            background = Box().apply {
                 buffer = messageBackgroundBuffer
                 applyTheme = {
                     color = it.accentColor * 0.09f
@@ -406,7 +411,7 @@ class RoomChat : UILinearContainer() {
             if (messageChanged) {
                 messageChanged = false
 
-                detachChildren()
+                clearChildren()
 
                 val message = message ?: return
                 val messageIndex = messages.indexOf(message)
@@ -416,7 +421,7 @@ class RoomChat : UILinearContainer() {
                 if (message is SystemMessage) {
                     text {
                         buffer = messageTextBuffer
-                        width = FillParent
+                        width = fill()
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
                         text = message.content
@@ -455,7 +460,7 @@ class RoomChat : UILinearContainer() {
 
                     text {
                         buffer = messageTextBuffer
-                        width = FillParent
+                        width = fill()
                         applyTheme = { color = it.accentColor }
                         text = message.content
                     }

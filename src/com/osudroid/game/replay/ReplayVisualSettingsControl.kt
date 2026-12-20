@@ -1,7 +1,19 @@
 package com.osudroid.game.replay
 
-import com.reco1l.andengine.ui.UICard
-import com.reco1l.andengine.ui.form.FormSlider
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import kotlin.math.roundToInt
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
@@ -9,7 +21,7 @@ import ru.nsu.ccfit.zuev.osu.helper.StringTable
 /**
  * Controls visual settings of gameplay when replaying.
  */
-class ReplayVisualSettingsControl : UICard() {
+class ReplayVisualSettingsControl : Card() {
     /**
      * The default background brightness.
      *
@@ -24,7 +36,7 @@ class ReplayVisualSettingsControl : UICard() {
             brightnessSlider.value = sliderValue
         }
 
-    private val brightnessSlider = FormSlider(defaultBackgroundBrightness * 100).apply {
+    private val brightnessSlider = FormSeekBar(defaultBackgroundBrightness * 100).apply {
         label = StringTable.get(com.osudroid.resources.R.string.opt_bgbrightness_title)
         control.min = 0f
         control.max = 100f
@@ -38,7 +50,7 @@ class ReplayVisualSettingsControl : UICard() {
     var onBackgroundBrightnessChanged: ((Float) -> Unit)? = null
 
     init {
-        width = FillParent
+        width = fill()
         title = "Visual Settings"
 
         content += brightnessSlider

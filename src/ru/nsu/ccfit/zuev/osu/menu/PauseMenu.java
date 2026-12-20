@@ -1,17 +1,17 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
-import com.reco1l.andengine.UIEngine;
+import androidx.annotation.NonNull;
 
-import org.anddev.andengine.engine.Engine;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.scene.menu.MenuScene;
-import org.anddev.andengine.entity.scene.menu.MenuScene.IOnMenuItemClickListener;
-import org.anddev.andengine.entity.scene.menu.item.IMenuItem;
-import org.anddev.andengine.entity.scene.menu.item.SpriteMenuItem;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.input.touch.TouchEvent;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-import org.anddev.andengine.util.MathUtils;
+import com.reco1l.verktex.Verktex;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.input.InputEvent;
+import com.reco1l.verktex.input.PointerEvent;
+import com.reco1l.verktex.time.FrameClock;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.data.Padding;
+
+import java.util.ArrayList;
 
 import ru.nsu.ccfit.zuev.audio.BassSoundProvider;
 import ru.nsu.ccfit.zuev.osu.Config;
@@ -20,135 +20,169 @@ import ru.nsu.ccfit.zuev.osu.ResourceManager;
 import ru.nsu.ccfit.zuev.osu.ToastLogger;
 import ru.nsu.ccfit.zuev.osu.game.GameScene;
 
-public class PauseMenu implements IOnMenuItemClickListener {
+/**
+ * The pause and fail menus, shown over the game as an overlay. Its items are laid out and faded in as AndEngine's
+ * menu scene did with its default animator: centered, one pixel apart, faded in over a second played 2.5 times
+ * faster.
+ */
+public class PauseMenu {
     static final int ITEM_SAVE_REPLAY = 0;
     static final int ITEM_CONTINUE = 1;
     static final int ITEM_RETRY = 2;
     static final int ITEM_BACK = 3;
+
+    private static final float ITEM_SPACING = 1f;
+    private static final float FADE_IN_DURATION = 1f / 2.5f;
+
     private final MenuScene scene;
     private final GameScene game;
     private final boolean fail;
     private boolean replaySaved;
 
-    // MenuScene handles touch events differently from what is used across the game.
-    // Normally, an item should only be selected on touch down, but MenuScene also selects it on touch move with no way
-    // of canceling it.
-    // Rationale of addressing it here instead of directly in MenuScene is to avoid engine changes whenever possible.
-    private boolean itemSelected;
+    // An item is only selected on touch down, and unselected once the pointer moved away from where it was pressed.
+    private int selectedItem = -1;
+    private int selectedPointerId = -1;
     private float initialSelectX, initialSelectY;
 
     // The menu is only removed on its next update.
     private boolean closed;
 
-    public PauseMenu(final Engine engine, final GameScene game, final boolean fail) {
+    private final ArrayList<Sprite> items = new ArrayList<>();
+    private final ArrayList<Integer> itemIds = new ArrayList<>();
+
+    public PauseMenu(final GameScene game, final boolean fail) {
         this.game = game;
         this.fail = fail;
         replaySaved = false;
-        scene = new MenuScene(engine.getCamera()) {
-            @Override
-            public boolean onSceneTouchEvent(Scene pScene, TouchEvent pSceneTouchEvent) {
-                super.onSceneTouchEvent(pScene, pSceneTouchEvent);
+        scene = new MenuScene();
 
-                // Intercept touch event to prevent it from being passed to the game scene during pause.
-                return true;
-            }
-
-            @Override
-            public boolean onAreaTouched(TouchEvent pSceneTouchEvent, ITouchArea pTouchArea, float pTouchAreaLocalX, float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
-                    itemSelected = true;
-                    initialSelectX = pTouchAreaLocalX;
-                    initialSelectY = pTouchAreaLocalY;
-                } else if (pSceneTouchEvent.isActionMove() && itemSelected &&
-                        MathUtils.distance(initialSelectX, initialSelectY, pTouchAreaLocalX, pTouchAreaLocalY) > 50) {
-                    itemSelected = false;
-                }
-
-                return super.onAreaTouched(pSceneTouchEvent, pTouchArea, pTouchAreaLocalX, pTouchAreaLocalY);
-            }
-
-            @Override
-            protected void onManagedUpdate(float pSecondsElapsed) {
-
-                if (UIEngine.getCurrent().getScene() != game.getScene()) {
-                    back();
-                    return;
-                }
-
-                // The fade in animation duration is 1 second. We want to speed it up.
-                super.onManagedUpdate(pSecondsElapsed * 2.5f);
-            }
-        };
-
-        final SpriteMenuItem saveFailedReplay = new SpriteMenuItem(ITEM_SAVE_REPLAY,
-                ResourceManager.getInstance().getTexture("pause-save-replay"));
-        scene.addMenuItem(saveFailedReplay);
-        final SpriteMenuItem itemContinue = new SpriteMenuItem(ITEM_CONTINUE,
-                ResourceManager.getInstance().getTexture("pause-continue"));
-        scene.addMenuItem(itemContinue);
-        final SpriteMenuItem itemRetry = new SpriteMenuItem(ITEM_RETRY,
-                ResourceManager.getInstance().getTexture("pause-retry"));
-        scene.addMenuItem(itemRetry);
-        final SpriteMenuItem itemBack = new SpriteMenuItem(ITEM_BACK,
-                ResourceManager.getInstance().getTexture("pause-back"));
-        scene.addMenuItem(itemBack);
-        scene.setBackgroundEnabled(false);
-        TextureRegion tex;
+        Texture.Region tex;
         if (fail) {
-            itemContinue.setVisible(false);
             tex = ResourceManager.getInstance().getTexture("fail-background");
-            if (game.getReplaying()){
-                saveFailedReplay.setVisible(false);
-            }
         } else {
-            saveFailedReplay.setVisible(false);
             tex = ResourceManager.getInstance().getTexture("pause-overlay");
         }
 
         if (tex != null) {
-            float height = tex.getHeight();
-            height *= Config.getRES_WIDTH() / (float) (tex.getWidth());
-            final Sprite bg = new Sprite(0,
-                    (Config.getRES_HEIGHT() - height) / 2,
-                    Config.getRES_WIDTH(), height, tex);
-            scene.attachChild(bg, 0);
+            float height = tex.getDisplayHeight();
+            height *= Config.getRES_WIDTH() / tex.getDisplayWidth();
+            final Sprite bg = new Sprite(tex);
+            bg.setScaleType(com.reco1l.verktex.data.ScaleType.Stretch);
+            bg.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
+            bg.setSize(Config.getRES_WIDTH(), height);
+            scene.plusAssign(bg);
         }
 
-        scene.buildAnimations();
-        scene.setOnMenuItemClickListener(this);
+        final Sprite saveFailedReplay = addMenuItem(ITEM_SAVE_REPLAY, "pause-save-replay");
+        final Sprite itemContinue = addMenuItem(ITEM_CONTINUE, "pause-continue");
+        addMenuItem(ITEM_RETRY, "pause-retry");
+        addMenuItem(ITEM_BACK, "pause-back");
+
+        if (fail) {
+            itemContinue.setVisible(false);
+            if (game.getReplaying()) {
+                saveFailedReplay.setVisible(false);
+            }
+        } else {
+            saveFailedReplay.setVisible(false);
+        }
+
+        layoutItems();
     }
 
-    public MenuScene getScene() {
+    private Sprite addMenuItem(final int id, final String texture) {
+        var region = ResourceManager.getInstance().getTexture(texture);
+        var item = new Sprite(region);
+        if (region != null) {
+            item.setSize(region.getDisplayWidth(), region.getDisplayHeight());
+        }
+        item.setAlpha(0);
+        items.add(item);
+        itemIds.add(id);
+        scene.plusAssign(item);
+        return item;
+    }
+
+    private void layoutItems() {
+        float maximumWidth = Float.MIN_VALUE;
+        float overallHeight = 0;
+
+        for (var item : items) {
+            var region = item.getTextureRegion();
+            float width = region != null ? region.getDisplayWidth() : 0;
+            float height = region != null ? region.getDisplayHeight() : 0;
+            maximumWidth = Math.max(maximumWidth, width);
+            overallHeight += height;
+        }
+        overallHeight += (items.size() - 1) * ITEM_SPACING;
+
+        final float baseY = (Config.getRES_HEIGHT() - overallHeight) * 0.5f;
+        float offsetY = 0;
+
+        for (var item : items) {
+            var region = item.getTextureRegion();
+            float width = region != null ? region.getDisplayWidth() : 0;
+            float height = region != null ? region.getDisplayHeight() : 0;
+
+            item.setPosition((Config.getRES_WIDTH() - width) * 0.5f, baseY + offsetY);
+            com.reco1l.verktex.ui.TransformsKt.fadeTo(item, 1f, FADE_IN_DURATION, com.reco1l.verktex.math.Easing.None);
+
+            offsetY += height + ITEM_SPACING;
+        }
+    }
+
+    /**
+     * Shows the menu over the game.
+     */
+    public void show() {
+        Verktex.addOverlay(scene);
+    }
+
+    /**
+     * Removes the menu.
+     */
+    public void back() {
+        Verktex.removeOverlay(scene);
+    }
+
+    public Scene getScene() {
         return scene;
     }
 
+    private int findItemAt(float x, float y) {
+        for (int i = items.size() - 1; i >= 0; i--) {
+            var item = items.get(i);
+            if (item.isVisible() && item.containsScenePoint(x, y)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
-    public boolean onMenuItemClicked(final MenuScene pMenuScene,
-                                     final IMenuItem pMenuItem, final float pMenuItemLocalX,
-                                     final float pMenuItemLocalY) {
-        if (!itemSelected || closed) {
-            return false;
+    private void onMenuItemClicked(final int id) {
+        if (closed) {
+            return;
         }
 
         BassSoundProvider playSnd;
-        switch (pMenuItem.getID()) {
+        switch (id) {
             case ITEM_SAVE_REPLAY:
-                if(fail && !replaySaved && !game.getReplaying() && game.saveFailedReplay()){
+                if (fail && !replaySaved && !game.getReplaying() && game.saveFailedReplay()) {
                     ToastLogger.showText(com.osudroid.resources.R.string.message_save_replay_successful, true);
                     replaySaved = true;
                 }
-                return true;
+                break;
 
             case ITEM_CONTINUE:
                 if (fail) {
-                    return false;
+                    return;
                 }
                 playSnd = ResourceManager.getInstance().getSound("menuback");
                 if (playSnd != null) {
                     playSnd.play();
                 }
                 game.resume();
-                return true;
+                break;
 
             case ITEM_BACK:
                 closed = true;
@@ -158,7 +192,7 @@ public class PauseMenu implements IOnMenuItemClickListener {
                     playSnd.play();
                 }
                 game.quit();
-                return true;
+                break;
 
             case ITEM_RETRY:
                 closed = true;
@@ -168,8 +202,65 @@ public class PauseMenu implements IOnMenuItemClickListener {
                     playSnd.play();
                 }
                 game.restartGame();
-                return true;
+                break;
         }
-        return false;
+    }
+
+    private class MenuScene extends Scene {
+
+        MenuScene() {
+            setPadding(Padding.Companion.getZero());
+            setInterceptingInput(true);
+        }
+
+        @Override
+        public void onUpdate(@NonNull FrameClock clock) {
+            super.onUpdate(clock);
+
+            if (Verktex.getScene() != game.getScene()) {
+                back();
+            }
+        }
+
+        @Override
+        public boolean onInputEvent(@NonNull InputEvent event) {
+            // Touches never pass through to the game while it's paused.
+            if (!(event instanceof PointerEvent pointer)) {
+                return super.onInputEvent(event);
+            }
+
+            switch (pointer.getAction()) {
+                case Down -> {
+                    selectedItem = findItemAt(pointer.getX(), pointer.getY());
+                    selectedPointerId = pointer.getPointerId();
+                    var local = toLocalSpaceFromScene(pointer.getX(), pointer.getY());
+                    initialSelectX = local.getX();
+                    initialSelectY = local.getY();
+                }
+                case Move -> {
+                    if (selectedItem >= 0 && pointer.getPointerId() == selectedPointerId) {
+                        var local = toLocalSpaceFromScene(pointer.getX(), pointer.getY());
+                        float dx = local.getX() - initialSelectX;
+                        float dy = local.getY() - initialSelectY;
+                        if (Math.sqrt(dx * dx + dy * dy) > 50) {
+                            selectedItem = -1;
+                        }
+                    }
+                }
+                case Up -> {
+                    if (selectedItem >= 0 && pointer.getPointerId() == selectedPointerId
+                            && findItemAt(pointer.getX(), pointer.getY()) == selectedItem) {
+                        int id = itemIds.get(selectedItem);
+                        selectedItem = -1;
+                        onMenuItemClicked(id);
+                    } else if (pointer.getPointerId() == selectedPointerId) {
+                        selectedItem = -1;
+                    }
+                }
+                case Cancel -> selectedItem = -1;
+                default -> {}
+            }
+            return true;
+        }
     }
 }

@@ -8,11 +8,20 @@ import com.osudroid.multiplayer.api.data.*
 import com.osudroid.ui.v2.modmenu.*
 import com.osudroid.utils.async
 import com.osudroid.utils.updateThread
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.sprite.*
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.Vec4
 import com.reco1l.framework.math.roundBy
 import com.osudroid.utils.applyMods
@@ -25,15 +34,15 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 
-class BeatmapInfoLayout : UILinearContainer() {
+class BeatmapInfoLayout : LinearContainer() {
 
 
-    private lateinit var titleText: UIText
-    private lateinit var artistText: UIText
-    private lateinit var creatorText: UIText
+    private lateinit var titleText: Text
+    private lateinit var artistText: Text
+    private lateinit var creatorText: Text
 
-    private lateinit var lengthBadge: UIBadge
-    private lateinit var bpmBadge: UIBadge
+    private lateinit var lengthBadge: Badge
+    private lateinit var bpmBadge: Badge
 
     private lateinit var arText: UILabeledBadge
     private lateinit var csText: UILabeledBadge
@@ -45,19 +54,19 @@ class BeatmapInfoLayout : UILinearContainer() {
     private lateinit var spinnersBadge: UILabeledBadge
 
     private lateinit var starRatingBadge: StarRatingBadge
-    private lateinit var versionText: UIText
+    private lateinit var versionText: Text
 
     private var calculationJob: Job? = null
     private var displayedBeatmap: BeatmapInfo? = null
 
 
     init {
-        width = FillParent
+        width = fill()
         orientation = Orientation.Vertical
         spacing = 6f
 
         flexContainer {
-            width = FillParent
+            width = fill()
 
             linearContainer {
                 flexRules {
@@ -67,7 +76,7 @@ class BeatmapInfoLayout : UILinearContainer() {
                 padding = Vec4(0f, 0f, 12f, 0f)
 
                 artistText = text {
-                    width = FillParent
+                    width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
                     applyTheme = { color = it.accentColor * 0.9f }
@@ -75,7 +84,7 @@ class BeatmapInfoLayout : UILinearContainer() {
                 }
 
                 titleText = text {
-                    width = FillParent
+                    width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "No selected beatmap"
                     applyTheme = { color = it.accentColor }
@@ -83,7 +92,7 @@ class BeatmapInfoLayout : UILinearContainer() {
                 }
 
                 versionText = text {
-                    width = FillParent
+                    width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
                     applyTheme = { color = it.accentColor * 0.8f }
@@ -125,7 +134,7 @@ class BeatmapInfoLayout : UILinearContainer() {
                     sizeVariant = SizeVariant.Small
                 }
                 lengthBadge = badge {
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("clock"))
+                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("clock"))
                     text = "00:00"
                     sizeVariant = SizeVariant.Small
                 }
@@ -156,7 +165,7 @@ class BeatmapInfoLayout : UILinearContainer() {
                     sizeVariant = SizeVariant.Small
                 }
                 bpmBadge = badge {
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("bpm"))
+                    leadingIcon = Sprite(ResourceManager.getInstance().getTexture("bpm"))
                     text = "0"
                     font = ResourceManager.getInstance().getFont("xs")
                     sizeVariant = SizeVariant.Small

@@ -6,11 +6,20 @@ import com.osudroid.multiplayer.api.*
 import com.osudroid.multiplayer.api.data.*
 import com.osudroid.ui.v2.*
 import com.osudroid.utils.async
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.ui.*
-import com.reco1l.andengine.ui.form.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
 import ru.nsu.ccfit.zuev.osu.*
@@ -18,10 +27,10 @@ import ru.nsu.ccfit.zuev.osu.helper.*
 import ru.nsu.ccfit.zuev.osu.menu.*
 import ru.nsu.ccfit.zuev.osu.online.*
 
-class RoomButton(val lobbyScene: LobbyScene, val room: Room) : UIButton() {
+class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
 
     init {
-        width = FillParent
+        width = fill()
         background?.apply {
             color = Color4.Black
             alpha = 0.25f
@@ -31,7 +40,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : UIButton() {
         applyTheme = {}
 
         container {
-            width = FillParent
+            width = fill()
 
             linearContainer {
                 orientation = Orientation.Vertical
@@ -136,12 +145,12 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : UIButton() {
                 val form: FormContainer
 
                 object : UIDialog<FormContainer>(FormContainer().apply {
-                    width = FillParent
+                    width = fill()
                     form = this
 
                     +FormInput().apply {
                         key = "password"
-                        width = FillParent
+                        width = fill()
                         label = StringTable.get(string.multiplayer_lobby_room_password)
                     }
 
@@ -152,13 +161,13 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : UIButton() {
                     init {
                         title = StringTable.get(string.multiplayer_lobby_join_room)
 
-                        addButton(UITextButton().apply {
+                        addButton(TextButton().apply {
                             setText(string.multiplayer_lobby_join_room_accept)
                             isSelected = true
                             onActionUp = { form.submit() }
                         })
 
-                        addButton(UITextButton().apply {
+                        addButton(TextButton().apply {
                             setText(string.multiplayer_lobby_join_room_cancel)
                             onActionUp = { hide() }
                         })

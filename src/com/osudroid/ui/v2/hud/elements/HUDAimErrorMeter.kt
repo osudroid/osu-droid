@@ -5,13 +5,20 @@ import com.edlplan.framework.easing.Easing
 import com.osudroid.math.toRadians
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.utils.*
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.box
-import com.reco1l.andengine.circle
-import com.reco1l.andengine.container
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.shape.PaintStyle
-import com.reco1l.andengine.shape.UIBox
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import org.anddev.andengine.engine.camera.Camera
 import javax.microedition.khronos.opengles.GL10
@@ -36,7 +43,7 @@ class HUDAimErrorMeter : HUDElement() {
     private val activeIndicators = mutableListOf<Indicator>()
 
     // Shared shape reused to draw every "X" hit marker at different positions, colors and alpha.
-    private val markerBar = UIBox().apply {
+    private val markerBar = Box().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
         setSize(HIT_MARKER_SIZE, HIT_MARKER_THICKNESS)
@@ -48,7 +55,7 @@ class HUDAimErrorMeter : HUDElement() {
 
     // Still attached as a normal child (so its `moveTo` modifier keeps ticking via the regular update
     // traversal), but manually re-drawn after the hit indicators in `onDrawChildren` - see there for why.
-    private val averageMarker = UIContainer().apply {
+    private val averageMarker = Container().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
         setSize(AVERAGE_MARKER_SIZE, AVERAGE_MARKER_SIZE)
@@ -156,7 +163,7 @@ class HUDAimErrorMeter : HUDElement() {
         +averageMarker
     }
 
-    private fun createCrossGuide(rotationDegrees: Float, thickness: Float, guideAlpha: Float) = UIBox().apply {
+    private fun createCrossGuide(rotationDegrees: Float, thickness: Float, guideAlpha: Float) = Box().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
         setSize(thickness, SIZE * INNER_PORTION * 0.9f)
@@ -252,7 +259,7 @@ class HUDAimErrorMeter : HUDElement() {
         hasLastObjectPosition = false
 
         // Snap back to center immediately rather than animating from the pre-seek position (which is now stale).
-        averageMarker.clearEntityModifiers()
+        averageMarker.clearTransforms()
         averageMarker.x = 0f
         averageMarker.y = 0f
     }

@@ -1,8 +1,20 @@
 package com.osudroid.ui.v2.hud.elements
 
 import com.osudroid.ui.v2.SpriteFont
-import com.reco1l.andengine.*
-import com.reco1l.andengine.text.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.osudroid.ui.v2.hud.HUDElement
 import ru.nsu.ccfit.zuev.osu.ResourceManager
@@ -13,7 +25,7 @@ import ru.nsu.ccfit.zuev.skins.*
 @Suppress("LeakingThis")
 sealed class HUDStatisticCounter(label: String) : HUDElement() {
 
-    protected val labelText = UIText().apply {
+    protected val labelText = Text().apply {
         font = ResourceManager.getInstance().getFont("smallFont")
         text = label
     }
@@ -34,8 +46,8 @@ sealed class HUDStatisticCounter(label: String) : HUDElement() {
         }
 
     init {
-        attachChild(labelText)
-        attachChild(valueText)
+        +(labelText)
+        +(valueText)
     }
 
     override fun onManagedUpdate(deltaTimeSec: Float) {

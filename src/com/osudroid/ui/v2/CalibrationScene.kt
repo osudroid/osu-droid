@@ -7,32 +7,20 @@ import com.osudroid.ui.v1.SettingsFragment
 import com.osudroid.utils.mainThread
 import com.osudroid.utils.updateThread
 import com.osudroid.resources.R.string
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.UIEngine
-import com.reco1l.andengine.UIScene
-import com.reco1l.andengine.box
-import com.reco1l.andengine.circle
-import com.reco1l.andengine.component.UIComponent.Companion.FillParent
-import com.reco1l.andengine.component.UIComponent.Companion.MatchContent
-import com.reco1l.andengine.component.scaleCenter
-import com.reco1l.andengine.component.setText
-import com.reco1l.andengine.container.FlexDirection
-import com.reco1l.andengine.container.JustifyContent
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.flexContainer
-import com.reco1l.andengine.linearContainer
-import com.reco1l.andengine.shape.PaintStyle
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.shape.UICircle
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.text
-import com.reco1l.andengine.text.FontAwesomeIcon
-import com.reco1l.andengine.text.UIText
-import com.reco1l.andengine.textButton
-import com.reco1l.andengine.theme.Icon
-import com.reco1l.andengine.ui.UICheckbox
-import com.reco1l.andengine.ui.UITextButton
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.reco1l.osu.ui.PromptDialog
@@ -40,7 +28,6 @@ import com.osudroid.beatmaps.DroidHitWindow
 import com.osudroid.math.Interpolation
 import com.osudroid.utils.median
 import com.osudroid.utils.standardDeviation
-import com.rian.andengine.modifier.ModifierType
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -51,7 +38,7 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 
-object CalibrationScene : UIScene() {
+object CalibrationScene : Scene() {
     internal var OFFSET_MIN = -500
     internal var OFFSET_MAX = 500
 
@@ -83,16 +70,16 @@ object CalibrationScene : UIScene() {
      */
     internal var settingsFragment: SettingsFragment? = null
 
-    private lateinit var approachCircle: UICircle
-    private lateinit var hitCircleFill: UICircle
-    private lateinit var rippleCircle: UICircle
-    private var circleContainer: UIContainer
-    private lateinit var bpmValueText: UITextButton
-    private lateinit var offsetValueText: UITextButton
-    private lateinit var tapFeedbackText: UIText
-    private lateinit var judgementText: UIText
-    private lateinit var streakText: UIText
-    private lateinit var highPrecisionToggle: UICheckbox
+    private lateinit var approachCircle: Circle
+    private lateinit var hitCircleFill: Circle
+    private lateinit var rippleCircle: Circle
+    private var circleContainer: Container
+    private lateinit var bpmValueText: TextButton
+    private lateinit var offsetValueText: TextButton
+    private lateinit var tapFeedbackText: Text
+    private lateinit var judgementText: Text
+    private lateinit var streakText: Text
+    private lateinit var highPrecisionToggle: Checkbox
 
     init {
         ResourceManager.getInstance().loadHighQualityAsset("back-arrow", "back-arrow.png")
@@ -101,8 +88,8 @@ object CalibrationScene : UIScene() {
 
         // Background
         box {
-            width = FillParent
-            height = FillParent
+            width = fill()
+            height = fill()
             applyTheme = { color = it.accentColor * 0.08f }
         }
 
@@ -114,7 +101,7 @@ object CalibrationScene : UIScene() {
             translationX = 60f
             translationY = 12f
             text = "Back"
-            leadingIcon = UISprite().apply {
+            leadingIcon = Sprite().apply {
                 textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
                 width = 28f
                 height = 28f
@@ -126,7 +113,7 @@ object CalibrationScene : UIScene() {
             onActionCancel = { playShortClickSound() }
         }
 
-        circleContainer = object : UIContainer() {
+        circleContainer = object : Container() {
             override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
                 if (event.isActionDown) {
                     val cx = tapAreaSize / 2f
@@ -148,8 +135,8 @@ object CalibrationScene : UIScene() {
             origin = Anchor.Center
 
             circle {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 applyTheme = { color = it.accentColor * 0.35f }
@@ -157,8 +144,8 @@ object CalibrationScene : UIScene() {
             }
 
             circle {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 paintStyle = PaintStyle.Outline
@@ -167,8 +154,8 @@ object CalibrationScene : UIScene() {
             }
 
             circle {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 paintStyle = PaintStyle.Outline
@@ -180,8 +167,8 @@ object CalibrationScene : UIScene() {
             }
 
             circle {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 paintStyle = PaintStyle.Outline
@@ -193,7 +180,7 @@ object CalibrationScene : UIScene() {
             }
         }
 
-        attachChild(circleContainer)
+        +(circleContainer)
 
         text {
             font = ResourceManager.getInstance().getFont("smallFont")
@@ -237,7 +224,7 @@ object CalibrationScene : UIScene() {
 
         flexContainer {
             width = 300f
-            height = MatchContent
+            height = wrap()
             anchor = Anchor.CenterRight
             origin = Anchor.CenterRight
             translationX = -20f
@@ -246,7 +233,7 @@ object CalibrationScene : UIScene() {
             gap = 20f
             padding = Vec4(24f)
 
-            background = UIBox().apply {
+            background = Box().apply {
                 cornerRadius = 16f
                 applyTheme = { color = it.accentColor * 0.15f }
             }
@@ -261,7 +248,7 @@ object CalibrationScene : UIScene() {
             }
 
             box {
-                width = FillParent
+                width = fill()
                 height = 1f
                 applyTheme = { color = it.accentColor * 0.2f }
             }
@@ -282,7 +269,7 @@ object CalibrationScene : UIScene() {
                 spacing = 12f
 
                 textButton {
-                    leadingIcon = FontAwesomeIcon(Icon.CaretDown).apply {
+                    leadingIcon = Icon(Icon.CaretDown).apply {
                         applyTheme = { color = it.accentColor }
                     }
                     onActionUp = { changeBpm(-STEP_BPM) }
@@ -293,7 +280,7 @@ object CalibrationScene : UIScene() {
                     text = currentBpm.toString()
                     alignment = Anchor.Center
                     minWidth = 110f
-                    background = UIBox().apply {
+                    background = Box().apply {
                         cornerRadius = 8f
                         applyTheme = { color = it.accentColor * 0.12f }
                     }
@@ -303,7 +290,7 @@ object CalibrationScene : UIScene() {
                 }
 
                 textButton {
-                    leadingIcon = FontAwesomeIcon(Icon.CaretUp).apply {
+                    leadingIcon = Icon(Icon.CaretUp).apply {
                         applyTheme = { color = it.accentColor }
                     }
                     onActionUp = { changeBpm(STEP_BPM) }
@@ -312,7 +299,7 @@ object CalibrationScene : UIScene() {
             }
 
             box {
-                width = FillParent
+                width = fill()
                 height = 1f
                 applyTheme = { color = it.accentColor * 0.2f }
             }
@@ -333,7 +320,7 @@ object CalibrationScene : UIScene() {
                 spacing = 12f
 
                 textButton {
-                    leadingIcon = FontAwesomeIcon(Icon.CaretDown).apply {
+                    leadingIcon = Icon(Icon.CaretDown).apply {
                         applyTheme = { color = it.accentColor }
                     }
                     onActionUp = { changeOffset(-STEP_MS) }
@@ -344,7 +331,7 @@ object CalibrationScene : UIScene() {
                     text = formatOffset(pendingOffset)
                     alignment = Anchor.Center
                     minWidth = 110f
-                    background = UIBox().apply {
+                    background = Box().apply {
                         cornerRadius = 8f
                         applyTheme = { color = it.accentColor * 0.12f }
                     }
@@ -354,7 +341,7 @@ object CalibrationScene : UIScene() {
                 }
 
                 textButton {
-                    leadingIcon = FontAwesomeIcon(Icon.CaretUp).apply {
+                    leadingIcon = Icon(Icon.CaretUp).apply {
                         applyTheme = { color = it.accentColor }
                     }
                     onActionUp = { changeOffset(STEP_MS) }
@@ -397,7 +384,7 @@ object CalibrationScene : UIScene() {
 
         flexContainer {
             width = 400f
-            height = MatchContent
+            height = wrap()
             anchor = Anchor.BottomLeft
             origin = Anchor.BottomLeft
             translationX = 20f
@@ -407,7 +394,7 @@ object CalibrationScene : UIScene() {
             gap = 8f
             padding = Vec4(14f)
 
-            background = UIBox().apply {
+            background = Box().apply {
                 cornerRadius = 16f
                 applyTheme = { color = it.accentColor * 0.15f }
             }
@@ -424,7 +411,7 @@ object CalibrationScene : UIScene() {
 
             // Divider
             box {
-                width = FillParent
+                width = fill()
                 height = 1f
                 applyTheme = { color = it.accentColor * 0.2f }
             }
@@ -435,7 +422,7 @@ object CalibrationScene : UIScene() {
                 anchor = Anchor.TopLeft
                 origin = Anchor.TopLeft
                 spacing = 8f
-                width = FillParent
+                width = fill()
 
                 text {
                     setText(string.opt_highPrecisionInput_title)
@@ -446,7 +433,7 @@ object CalibrationScene : UIScene() {
                     applyTheme = { color = it.accentColor * 0.9f }
                 }
 
-                highPrecisionToggle = object : UICheckbox(Config.isHighPrecisionInput()) {
+                highPrecisionToggle = object : Checkbox(Config.isHighPrecisionInput()) {
                     override fun onValueChanged() {
                         super.onValueChanged()
 
@@ -460,7 +447,7 @@ object CalibrationScene : UIScene() {
             text {
                 setText(string.opt_highPrecisionInput_summary)
                 font = ResourceManager.getInstance().getFont("smallFont")
-                width = FillParent
+                width = fill()
                 clipToBounds = true
                 alignment = Anchor.TopLeft
                 anchor = Anchor.TopLeft

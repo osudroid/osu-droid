@@ -1,13 +1,23 @@
 package com.osudroid.ui.v2.hud.elements
 
 import com.edlplan.framework.easing.Easing
-import com.reco1l.andengine.*
-import com.reco1l.andengine.shape.UICircle
-import com.reco1l.andengine.sprite.UISprite
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.Interpolation
 import com.osudroid.ui.v2.hud.HUDElement
-import com.reco1l.andengine.component.*
 import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
@@ -19,7 +29,7 @@ class HUDBackButton : HUDElement() {
 
     private val requiredPressTimeMs = Config.getBackButtonPressTime().toFloat()
 
-    private val arrow = UISprite().apply {
+    private val arrow = Sprite().apply {
         textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
         anchor = Anchor.Center
         origin = Anchor.Center
@@ -28,7 +38,7 @@ class HUDBackButton : HUDElement() {
         setSize(0.6f, 0.6f)
     }
 
-    private val backCircle = UICircle().apply {
+    private val backCircle = Circle().apply {
         setPortion(0f)
         anchor = Anchor.Center
         origin = Anchor.Center
@@ -39,7 +49,7 @@ class HUDBackButton : HUDElement() {
         setSize(1f, 1f)
     }
 
-    private val frontCircle = UICircle().apply {
+    private val frontCircle = Circle().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
         color = Color4(0xFF002626)
@@ -81,9 +91,9 @@ class HUDBackButton : HUDElement() {
         clock = UIEngine.current.clock
         processCustomClock = false
 
-        attachChild(frontCircle)
-        attachChild(backCircle)
-        attachChild(arrow)
+        +(frontCircle)
+        +(backCircle)
+        +(arrow)
     }
 
 
@@ -98,7 +108,7 @@ class HUDBackButton : HUDElement() {
                 if (holdDurationMs >= requiredPressTimeMs) {
                     isPressed = false
                     GlobalManager.getInstance().gameScene.pause()
-                    (parent as UIComponent).invalidate(InvalidationFlag.InputBindings)
+                    (parent as Component).invalidate(InvalidationFlag.InputBindings)
                 }
             } else {
                 holdDurationMs -= realMsElapsed * 2

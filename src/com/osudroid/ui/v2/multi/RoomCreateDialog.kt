@@ -4,26 +4,35 @@ import com.osudroid.resources.R.string
 import com.osudroid.multiplayer.api.*
 import com.osudroid.multiplayer.api.data.*
 import com.osudroid.utils.async
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.ui.*
-import com.reco1l.andengine.ui.form.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.helper.*
 import ru.nsu.ccfit.zuev.osu.menu.*
 import ru.nsu.ccfit.zuev.osu.online.*
 
-class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<UIScrollableContainer>(UIScrollableContainer().apply {
+class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<ScrollableContainer>(ScrollableContainer().apply {
     scrollAxes = Axes.Y
-    width = FillParent
+    width = fill()
     height = 360f
     clipToBounds = true
 }) {
     init {
 
         val form = FormContainer().apply {
-            width = FillParent
+            width = fill()
             orientation = Orientation.Vertical
 
             onSubmit = { data ->
@@ -74,19 +83,19 @@ class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<UIScrollableContainer>
 
             +FormInput(StringTable.format(string.multiplayer_lobby_create_room_name_default, OnlineManager.getInstance().username)).apply {
                 key = "name"
-                width = FillParent
+                width = fill()
                 label = StringTable.get(string.multiplayer_lobby_room_name)
             }
 
             +FormInput().apply {
                 key = "password"
-                width = FillParent
+                width = fill()
                 label = StringTable.get(string.multiplayer_lobby_room_password)
             }
 
-            +FormSlider(8f).apply {
+            +FormSeekBar(8f).apply {
                 key = "capacity"
-                width = FillParent
+                width = fill()
                 label = StringTable.get(string.multiplayer_lobby_room_capacity)
                 control.max = 16f
                 control.min = 2f
@@ -96,11 +105,11 @@ class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<UIScrollableContainer>
 
         }
 
-        innerContent.attachChild(form)
+        innerContent.plusAssign(form)
 
         title = StringTable.get(string.multiplayer_lobby_create_room)
 
-        addButton(UITextButton().apply {
+        addButton(TextButton().apply {
             setText(string.multiplayer_lobby_create_room_accept)
             isSelected = true
             onActionUp = {
@@ -108,7 +117,7 @@ class RoomCreateDialog(lobbyScene: LobbyScene) : UIDialog<UIScrollableContainer>
             }
         })
 
-        addButton(UITextButton().apply {
+        addButton(TextButton().apply {
             setText(string.multiplayer_lobby_create_room_cancel)
             onActionUp = { hide() }
         })

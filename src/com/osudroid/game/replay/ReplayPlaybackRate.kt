@@ -1,15 +1,23 @@
 package com.osudroid.game.replay
 
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.linearContainer
-import com.reco1l.andengine.textButton
-import com.reco1l.andengine.ui.form.FormSlider
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.Vec4
 import java.text.DecimalFormat
 
-class ReplayPlaybackRate : UILinearContainer() {
+class ReplayPlaybackRate : LinearContainer() {
     /**
      * The rate at which gameplay should progress.
      */
@@ -20,9 +28,9 @@ class ReplayPlaybackRate : UILinearContainer() {
 
     init {
         orientation = Orientation.Vertical
-        width = FillParent
+        width = fill()
 
-        val slider = FormSlider(rate).apply {
+        val slider = FormSeekBar(rate).apply {
             label = "Playback speed"
             control.min = 0.05f
             control.max = 2f

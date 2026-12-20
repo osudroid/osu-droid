@@ -1,15 +1,24 @@
 package com.osudroid.ui.v2.hud.editor
 
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.text.UIText
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.osudroid.ui.v2.hud.GameplayHUD
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.ui.v2.hud.HUDElementSkinData
-import com.reco1l.andengine.component.*
 import org.anddev.andengine.engine.camera.Camera
 import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.ResourceManager
@@ -17,10 +26,10 @@ import javax.microedition.khronos.opengles.GL10
 import kotlin.math.abs
 import kotlin.math.min
 
-class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): UIContainer() {
+class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): Container() {
 
 
-    private val label = UIText().apply {
+    private val label = Text().apply {
         font = ResourceManager.getInstance().getFont("smallFont")
         anchor = Anchor.BottomLeft
         origin = Anchor.BottomLeft
@@ -29,19 +38,19 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
     }
 
     init {
-        width = FillParent
+        width = fill()
         height = 120f
         padding = Vec4(12f)
         scaleCenterX = 0.5f
         scaleCenterY = 0.5f
 
-        background = UIBox().apply {
+        background = Box().apply {
             color = Color4(0xFF363653)
             cornerRadius = 12f
         }
 
-        attachChild(element)
-        attachChild(label)
+        +(element)
+        +(label)
         element.setSkinData(
             HUDElementSkinData(
                 type = element::class,
@@ -80,7 +89,7 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
         if (event.isActionUp) {
 
             if (abs(localX - initialX) < 1f && abs(localY - initialY) < 1f) {
-                clearEntityModifiers()
+                clearTransforms()
                 beginModifierSequence {
                     scaleTo(0.9f, 0.1f)
                     then()

@@ -2,8 +2,20 @@ package com.osudroid.game.replay.analysis
 
 import com.edlplan.framework.utils.FloatArraySlice
 import com.osudroid.ui.OsuColors
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.shape.UITriangleMesh
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import javax.microedition.khronos.opengles.GL10
 import kotlin.properties.Delegates
 import org.anddev.andengine.engine.camera.Camera
@@ -19,7 +31,7 @@ import org.anddev.andengine.opengl.util.GLHelper
  * @param data The [ReplayAnalysisData] to visualize.
  * @param scale The scale applied to sizes, used to convert osu! pixels to screen pixels.
  */
-class ReplayAnalysisOverlay(data: ReplayAnalysisData, scale: Float) : UIContainer() {
+class ReplayAnalysisOverlay(data: ReplayAnalysisData, scale: Float) : Container() {
     private val geometry = ReplayAnalysisGeometry(data, scale)
 
     private val pathMesh = UITriangleMesh().apply { color = OsuColors.pink2 }
@@ -58,10 +70,10 @@ class ReplayAnalysisOverlay(data: ReplayAnalysisData, scale: Float) : UIContaine
     var displayLengthMs by dirtyOnChange(800)
 
     init {
-        attachChild(pathMesh)
-        attachChild(frameDotMesh)
-        attachChild(inducedTapMesh)
-        attachChild(directTapMesh)
+        +(pathMesh)
+        +(frameDotMesh)
+        +(inducedTapMesh)
+        +(directTapMesh)
     }
 
     /**

@@ -1,21 +1,26 @@
 package com.osudroid.ui.v2.hud.editor
 
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.UIConstraintContainer
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.text.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.utils.updateThread
-import com.reco1l.andengine.component.*
 import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
-class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer() {
+class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer() {
 
 
     /**
@@ -25,13 +30,13 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
         get() = outline.absolutePosition
 
 
-    private val outline = UIBox().apply {
+    private val outline = Box().apply {
         paintStyle = PaintStyle.Outline
         color = Color4(0xFFF27272)
         lineWidth = 8f
     }
 
-    private val toolbar = UILinearContainer().apply {
+    private val toolbar = LinearContainer().apply {
         anchor = Anchor.TopCenter
         origin = Anchor.BottomCenter
         orientation = Orientation.Horizontal
@@ -40,19 +45,19 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
 
         // Toolbar buttons:
 
-        attachChild(Button("delete", Color4(0xFF260000)) {
+        +(Button("delete", Color4(0xFF260000)) {
             updateThread {
                 element.remove()
             }
         })
 
-        attachChild(Button("restore") {
+        +(Button("restore") {
             element.restore()
         })
 
     }
 
-    private val nameText = UIText().apply {
+    private val nameText = Text().apply {
         anchor = Anchor.BottomCenter
         origin = Anchor.TopCenter
         font = ResourceManager.getInstance().getFont("smallFont")
@@ -63,11 +68,11 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
 
     init {
         alpha = 0f
-        setSize(FillParent, FillParent)
+        setSize(fill(), fill())
 
-        attachChild(outline)
-        attachChild(toolbar)
-        attachChild(nameText)
+        +(outline)
+        +(toolbar)
+        +(nameText)
 
         addConstraint(toolbar, outline)
         addConstraint(nameText, outline)
@@ -77,10 +82,10 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
         val bottomLeftTip = Tip().apply { anchor = Anchor.TopLeft }
         val bottomRightTip = Tip().apply { anchor = Anchor.TopRight }
 
-        attachChild(topLeftTip)
-        attachChild(topRightTip)
-        attachChild(bottomLeftTip)
-        attachChild(bottomRightTip)
+        +(topLeftTip)
+        +(topRightTip)
+        +(bottomLeftTip)
+        +(bottomRightTip)
 
         addConstraint(topLeftTip, outline)
         addConstraint(topRightTip, outline)
@@ -135,14 +140,14 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
     /**
      * Represents a tip in the overlay toolbar.
      */
-    private inner class Tip : UIContainer() {
+    private inner class Tip : Container() {
 
         init {
             origin = Anchor.Center
             setSize(TIP_SIZE, TIP_SIZE)
 
             // The tip container is bigger than the actual tip in order to make it easier to touch.
-            attachChild(UIBox().apply {
+            +(Box().apply {
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 color = Color4(0xFFF27272)
@@ -194,20 +199,20 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
     /**
      * Represents a button in the overlay toolbar.
      */
-    private inner class Button(texture: String, back: Color4 = Color4(0xFF002626), val action: () -> Unit) : UIContainer() {
+    private inner class Button(texture: String, back: Color4 = Color4(0xFF002626), val action: () -> Unit) : Container() {
 
         init {
             setSize(BUTTON_SIZE, BUTTON_SIZE)
             scaleCenter = Anchor.Center
 
-            attachChild(UIBox().apply {
+            +(Box().apply {
                 cornerRadius = 12f
                 color = back
                 relativeSizeAxes = Axes.Both
                 setSize(1f, 1f)
             })
 
-            attachChild(UISprite().apply {
+            +(Sprite().apply {
                 textureRegion = ResourceManager.getInstance().getTexture(texture)
                 anchor = Anchor.Center
                 origin = Anchor.Center
@@ -219,7 +224,7 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
         override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
             if (event.isActionUp) {
                 action()
-                clearEntityModifiers()
+                clearTransforms()
                 beginModifierSequence {
                     scaleTo(0.9f, 0.1f)
                     then()

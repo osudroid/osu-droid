@@ -45,3 +45,19 @@ class GameFont @JvmOverloads constructor(
         fun outline(color: Color4, width: Float) = TextEffect.Outline(color, width.px)
     }
 }
+
+
+private val textFonts = java.util.WeakHashMap<Text, GameFont>()
+
+/**
+ * The [GameFont] last given to this text, as AndEngine's text was given a font. Setting one applies it with
+ * [GameFont.applyTo].
+ */
+var Text.font: GameFont?
+    get() = synchronized(textFonts) { textFonts[this] }
+    set(value) {
+        synchronized(textFonts) {
+            if (value == null) textFonts.remove(this) else textFonts[this] = value
+        }
+        value?.applyTo(this)
+    }

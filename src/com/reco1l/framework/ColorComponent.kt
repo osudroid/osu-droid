@@ -99,6 +99,17 @@ data class Color4(private val hex: Long) {
 
     fun toInt() = hex.toInt()
 
+    /**
+     * This color without its alpha, as Verktex gives a component's color.
+     */
+    fun toColor3() = com.reco1l.verktex.data.Color3(red, green, blue)
+
+    /**
+     * This color as Verktex's [com.reco1l.verktex.data.Color4], for colors with an opacity of their own (backgrounds,
+     * borders).
+     */
+    fun toVerktexColor4() = com.reco1l.verktex.data.Color4(red, green, blue, alpha)
+
 
     companion object {
         val Black = Color4(Color.BLACK)

@@ -1,13 +1,20 @@
 package com.osudroid.ui.v2.hud.editor
 
 import android.graphics.PointF
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UIScrollableContainer
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.text.UIText
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.osudroid.ui.v2.hud.GameplayHUD
@@ -21,7 +28,7 @@ import ru.nsu.ccfit.zuev.osu.game.GameScene
 import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2
 import kotlin.reflect.full.primaryConstructor
 
-class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGameplayEvents {
+class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayEvents {
 
 
     /**
@@ -33,24 +40,24 @@ class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGamepla
 
     private val elements = HUDElements.entries.map { it.type.primaryConstructor!!.call() }
 
-    private val elementList = UIScrollableContainer().apply {
+    private val elementList = ScrollableContainer().apply {
 
         scrollAxes = Axes.Y
-        height = FillParent
+        height = fill()
         width = SELECTOR_WIDTH
 
-        background = UIBox().apply {
+        background = Box().apply {
             color = Color4(0xFF1E1E2E)
         }
 
-        attachChild(UILinearContainer().apply {
-            width = FillParent
+        +(LinearContainer().apply {
+            width = fill()
             padding = Vec4(16f)
             spacing = 12f
             orientation = Orientation.Vertical
 
             elements.forEach { element ->
-                attachChild(HUDElementPreview(element, hud))
+                +(HUDElementPreview(element, hud))
             }
         })
 
@@ -58,15 +65,15 @@ class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGamepla
 
 
     init {
-        height = FillParent
+        height = fill()
 
         x = -SELECTOR_WIDTH
 
         // The button to show/hide the element selector
-        attachChild(object : UIContainer() {
+        +(object : Container() {
 
             init {
-                background = UIBox().apply {
+                background = Box().apply {
                     cornerRadius = BUTTON_RADIUS
                     color = Color4(0xFF181825)
                 }
@@ -77,7 +84,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGamepla
                 anchor = Anchor.CenterLeft
                 origin = Anchor.CenterLeft
 
-                attachChild(UIText().apply {
+                +(Text().apply {
                     rotation = -90f
                     anchor = Anchor.Center
                     origin = Anchor.Center
@@ -107,7 +114,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGamepla
 
         })
 
-        attachChild(elementList)
+        +(elementList)
     }
 
 
@@ -118,7 +125,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGamepla
 
         hud.selected = null
 
-        clearEntityModifiers()
+        clearTransforms()
         elementList.isVisible = true
         moveToX(0f, 0.2f)
     }
@@ -127,7 +134,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGamepla
         if (!isExpanded) {
             return
         }
-        clearEntityModifiers()
+        clearTransforms()
         moveToX(-SELECTOR_WIDTH, 0.2f).after { elementList.isVisible = false }
     }
 

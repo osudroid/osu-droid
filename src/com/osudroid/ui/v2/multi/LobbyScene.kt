@@ -2,25 +2,31 @@ package com.osudroid.ui.v2.multi
 
 import android.util.Log
 import com.osudroid.multiplayer.*
-import com.reco1l.andengine.sprite.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.multiplayer.api.LobbyAPI
 import com.osudroid.utils.updateThread
 import com.osudroid.resources.R.string
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.component.UIComponent.Companion.FillParent
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.ui.*
 import com.reco1l.framework.math.*
-import com.rian.andengine.modifier.ModifierType
 import kotlinx.coroutines.*
 import ru.nsu.ccfit.zuev.osu.*
 import kotlin.coroutines.cancellation.CancellationException
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager
 
-class LobbyScene : UIScene() {
+class LobbyScene : Scene() {
 
     private var isFetching = false
     private var shouldFetch = true
@@ -35,9 +41,9 @@ class LobbyScene : UIScene() {
             }
         }
 
-    private lateinit var messageContainer: UILinearContainer
-    private lateinit var roomContainer: UILinearContainer
-    private lateinit var refreshButton: UITextButton
+    private lateinit var messageContainer: LinearContainer
+    private lateinit var roomContainer: LinearContainer
+    private lateinit var refreshButton: TextButton
 
     private val fetchScope = CoroutineScope(Dispatchers.Default)
 
@@ -48,11 +54,11 @@ class LobbyScene : UIScene() {
 
         linearContainer {
             orientation = Orientation.Vertical
-            width = FillParent
-            height = FillParent
+            width = fill()
+            height = fill()
             padding = Vec4(80f, 0f)
 
-            background = UISprite().apply {
+            background = Sprite().apply {
                 scaleType = ScaleType.Crop
                 textureRegion = ResourceManager.getInstance().getTexture("menu-background")
 
@@ -60,7 +66,7 @@ class LobbyScene : UIScene() {
                     textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
                 }
 
-                foreground = UIBox().apply {
+                foreground = Box().apply {
                     applyTheme = {
                         color = it.accentColor * 0.1f
                         alpha = 0.9f
@@ -69,7 +75,7 @@ class LobbyScene : UIScene() {
             }
 
             container {
-                width = FillParent
+                width = fill()
                 padding = Vec4(0f, 20f)
 
                 linearContainer {
@@ -77,13 +83,13 @@ class LobbyScene : UIScene() {
                     spacing = 12f
 
                     textButton {
-                        leadingIcon = UISprite(ResourceManager.getInstance().getTexture("back-arrow"))
+                        leadingIcon = Sprite(ResourceManager.getInstance().getTexture("back-arrow"))
                         setText(string.multiplayer_lobby_back)
                         onActionUp = { back() }
                     }
 
                     textButton {
-                        leadingIcon = UISprite(ResourceManager.getInstance().getTexture("plus"))
+                        leadingIcon = Sprite(ResourceManager.getInstance().getTexture("plus"))
                         setText(string.multiplayer_lobby_create_room)
                         onActionUp = {
                             RoomCreateDialog(this@LobbyScene).show()
@@ -91,7 +97,7 @@ class LobbyScene : UIScene() {
                     }
 
                     refreshButton = textButton {
-                        leadingIcon = UISprite(ResourceManager.getInstance().getTexture("refresh"))
+                        leadingIcon = Sprite(ResourceManager.getInstance().getTexture("refresh"))
                         setText(string.multiplayer_lobby_refresh)
                         onActionUp = { shouldFetch = true }
                     }
@@ -100,14 +106,14 @@ class LobbyScene : UIScene() {
                 container {
                     anchor = Anchor.TopRight
                     origin = Anchor.TopRight
-                    height = FillParent
+                    height = fill()
 
-                    +object : UITextInput("") {
+                    +object : TextInput("") {
 
                         init {
                             key = "search"
                             width = 500f
-                            height = FillParent
+                            height = fill()
                             placeholder = StringTable.get(string.multiplayer_lobby_search_rooms)
                         }
 
@@ -129,8 +135,8 @@ class LobbyScene : UIScene() {
             }
 
             container {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
 
                 messageContainer = linearContainer {
                     orientation = Orientation.Vertical
@@ -141,14 +147,14 @@ class LobbyScene : UIScene() {
 
                 scrollableContainer {
                     scrollAxes = Axes.Y
-                    width = FillParent
-                    height = FillParent
+                    width = fill()
+                    height = fill()
                     clipToBounds = true
 
                     roomContainer = linearContainer {
                         orientation = Orientation.Vertical
                         spacing = 8f
-                        width = FillParent
+                        width = fill()
                         scaleCenter = Anchor.Center
                     }
                 }
@@ -178,7 +184,7 @@ class LobbyScene : UIScene() {
     }
 
 
-    private fun switchContainers(target: UIContainer) {
+    private fun switchContainers(target: Container) {
 
         val opposite = if (target == roomContainer) messageContainer else roomContainer
 
@@ -218,7 +224,7 @@ class LobbyScene : UIScene() {
 
             updateThread {
                 messageContainer.apply {
-                    detachChildren()
+                    clearChildren()
 
                     text {
                         font = ResourceManager.getInstance().getFont("smallFont")
@@ -232,7 +238,7 @@ class LobbyScene : UIScene() {
         }) {
             updateThread {
                 messageContainer.apply {
-                    detachChildren()
+                    clearChildren()
 
                     +CircularProgressBar().apply {
                         anchor = Anchor.Center
@@ -242,7 +248,7 @@ class LobbyScene : UIScene() {
                 }
 
                 switchContainers(messageContainer)
-                roomContainer.detachChildren()
+                roomContainer.clearChildren()
             }
 
             val list = LobbyAPI.getRooms(
@@ -254,12 +260,12 @@ class LobbyScene : UIScene() {
             updateThread {
 
                 list.forEach {
-                    roomContainer.attachChild(RoomButton(this@LobbyScene, it))
+                    roomContainer.plusAssign(RoomButton(this@LobbyScene, it))
                 }
 
                 if (list.isEmpty()) {
                     messageContainer.apply {
-                        detachChildren()
+                        clearChildren()
 
                         text {
                             font = ResourceManager.getInstance().getFont("smallFont")

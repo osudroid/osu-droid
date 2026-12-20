@@ -3,10 +3,20 @@ package com.osudroid.ui
 import com.edlplan.framework.easing.Easing
 import com.reco1l.framework.Color4
 import com.osudroid.math.Interpolation
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.UIEngine
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.text.UIText
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.Vec4
 import java.util.Formatter
 import java.util.Locale
@@ -20,7 +30,7 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager.getInstance as getGlobal
 /**
  * Represents an FPS counter.
  */
-class FPSCounter : UIText() {
+class FPSCounter : Text() {
     private val updateClock
         get() = UIEngine.current.clock
 
@@ -83,7 +93,7 @@ class FPSCounter : UIText() {
         origin = Anchor.BottomRight
         alignment = Anchor.Center
 
-        background = UIBox().apply {
+        background = Box().apply {
             cornerRadius = 8f
             applyTheme = {
                 color = it.accentColor * 0.1f

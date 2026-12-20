@@ -2,13 +2,23 @@ package com.osudroid.ui.v2.hud
 
 import android.graphics.PointF
 import com.osudroid.ui.v2.hud.elements.*
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.shape.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec2
 import com.osudroid.ui.v2.hud.editor.HUDElementOverlay
-import com.reco1l.andengine.component.*
 import com.osudroid.beatmaps.constants.HitObjectType
 import com.osudroid.beatmaps.hitobjects.HitObject
 import org.anddev.andengine.input.touch.TouchEvent
@@ -54,7 +64,7 @@ enum class HUDElements(val type: KClass<out HUDElement>) {
 }
 
 
-abstract class HUDElement : UIContainer(), IGameplayEvents {
+abstract class HUDElement : Container(), IGameplayEvents {
 
     /**
      * Returns the name of this element.
@@ -88,7 +98,7 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
         private set
 
 
-    private var connectionLine: UILine? = null
+    private var connectionLine: Line? = null
 
 
     //region Skinning
@@ -142,16 +152,16 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
         isInEditMode = value
 
         if (value) {
-            background = UIBox().apply {
+            background = Box().apply {
                 color = Color4(0x29F27272)
                 alpha = 0.15f
             }
             editorOverlay = HUDElementOverlay(this)
 
-            parent!!.attachChild(editorOverlay!!)
+            parent!!.plusAssign(editorOverlay!!)
         } else {
-            connectionLine?.detachSelf()
-            editorOverlay?.detachSelf()
+            connectionLine?.removeSelf()
+            editorOverlay?.removeSelf()
 
             connectionLine = null
             background = null
@@ -164,10 +174,10 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
      */
     open fun onSelectionStateChange(isSelected: Boolean) {
 
-        background?.clearEntityModifiers()
+        background?.clearTransforms()
         background?.fadeTo(if (isSelected) 0.5f else 0.15f, 0.1f)
 
-        editorOverlay?.clearEntityModifiers()
+        editorOverlay?.clearTransforms()
         editorOverlay?.fadeTo(if (isSelected) 1f else 0f, 0.1f)
 
         if (isSelected) {
@@ -176,7 +186,7 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
             wasSelected = false
         }
 
-        connectionLine?.clearEntityModifiers()
+        connectionLine?.clearTransforms()
         connectionLine?.fadeTo(if (isSelected) 1f else 0f, 0.1f)
     }
 
@@ -275,7 +285,7 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
 
         val drawSize = size * scale
         val drawPosition = anchorPosition + position - drawSize * origin
-        val parentDrawSize = (parent as UIComponent).size
+        val parentDrawSize = (parent as Component).size
 
         val relativeTopLeft = drawPosition / parentDrawSize
         val relativeTopRight = (drawPosition + Vec2(drawSize.x, 0f)) / parentDrawSize
@@ -308,12 +318,12 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
     private fun updateConnectionLine() {
 
         if (connectionLine == null) {
-            connectionLine = UILine().apply {
+            connectionLine = Line().apply {
                 color = Color4(0xFFF27272)
                 lineWidth = 10f
                 alpha = 0f
             }
-            parent!!.attachChild(connectionLine!!)
+            parent!!.plusAssign(connectionLine!!)
         }
 
         connectionLine!!.fromPoint = anchorPosition
@@ -340,11 +350,11 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
         updateConnectionLine()
     }
 
-    override fun detachSelf(): Boolean {
-        editorOverlay?.detachSelf()
-        connectionLine?.detachSelf()
+    override fun removeSelf(): Boolean {
+        editorOverlay?.removeSelf()
+        connectionLine?.removeSelf()
 
-        return super.detachSelf()
+        return super.removeSelf()
     }
 
     /**
@@ -361,7 +371,7 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
      */
     fun remove() {
         setEditMode(false)
-        detachSelf()
+        removeSelf()
     }
 
     //endregion

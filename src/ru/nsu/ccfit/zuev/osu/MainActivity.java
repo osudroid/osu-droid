@@ -62,6 +62,7 @@ import com.reco1l.osu.ui.MessageDialog;
 import com.osudroid.difficulty.BeatmapDifficultyCalculator;
 import net.lingala.zip4j.ZipFile;
 
+import com.reco1l.verktex.BuiltIn;
 import com.reco1l.verktex.Logger;
 import com.reco1l.verktex.Verktex;
 import com.reco1l.verktex.VerktexOptions;
@@ -286,6 +287,9 @@ public class MainActivity extends AndroidGameHost {
         if (!permissionsGranted) {
             return;
         }
+
+        // The game's text is drawn in the platform's font, as AndEngine's fonts were made from the default typeface.
+        BuiltIn.Fonts.INSTANCE.setDefault(BuiltIn.Fonts.INSTANCE.getSystem());
 
         ResourceManager.getInstance().Init(this);
         ResourceManager.getInstance().loadHighQualityAsset("welcome", "gfx/welcome.png");

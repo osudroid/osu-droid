@@ -12,6 +12,7 @@ import com.osudroid.ui.skinning.IniReader;
 import com.osudroid.ui.skinning.SkinConverter;
 import com.osudroid.ui.GameFont;
 import com.osudroid.ui.SkinChanges;
+import com.reco1l.verktex.BuiltIn;
 import com.reco1l.verktex.Logger;
 import com.reco1l.verktex.data.Color4;
 import com.reco1l.verktex.data.Colors;
@@ -438,7 +439,7 @@ public class ResourceManager {
 
     private FontFamily getDefaultFontFamily() {
         if (defaultFontFamily == null) {
-            defaultFontFamily = Fonts.INSTANCE.loadSystem("default", null);
+            defaultFontFamily = BuiltIn.Fonts.INSTANCE.getSystem();
         }
         return defaultFontFamily;
     }

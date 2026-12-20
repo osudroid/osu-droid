@@ -3,7 +3,20 @@ package com.osudroid.ui
 import com.osudroid.BuildSettings
 import com.osudroid.resources.R
 import com.osudroid.ui.v1.SettingsFragment
-import com.reco1l.andengine.sprite.UISprite
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.utils.async
 import com.osudroid.beatmaplisting.BeatmapListing
 import com.osudroid.utils.mainThread
@@ -40,7 +53,7 @@ class MainMenu(val main: MainScene) {
     /**
      * This button will switch between `Play` and `Solo`.
      */
-    val first = object : UISprite() {
+    val first = object : Sprite() {
 
         init {
             textureRegion = playTexture
@@ -97,7 +110,7 @@ class MainMenu(val main: MainScene) {
     /**
      * This button will switch between `Settings` and `Multiplayer`
      */
-    val second = object : UISprite() {
+    val second = object : Sprite() {
 
         init {
             textureRegion = optionsTexture
@@ -149,7 +162,7 @@ class MainMenu(val main: MainScene) {
     /**
      * This button will switch between `Exit` and `Back`
      */
-    val third = object : UISprite() {
+    val third = object : Sprite() {
 
         init {
             textureRegion = exitTexture
@@ -187,22 +200,22 @@ class MainMenu(val main: MainScene) {
 
     fun attachButtons() {
         if (!first.hasParent()) {
-            main.scene.attachChild(first, 1)
+            main.scene.plusAssign(first, 1)
         }
 
         if (!second.hasParent()) {
-            main.scene.attachChild(second, 1)
+            main.scene.plusAssign(second, 1)
         }
 
         if (!third.hasParent()) {
-            main.scene.attachChild(third, 1)
+            main.scene.plusAssign(third, 1)
         }
     }
 
     fun detachButtons() {
-        main.scene.detachChild(first)
-        main.scene.detachChild(second)
-        main.scene.detachChild(third)
+        main.scene.minusAssign(first)
+        main.scene.minusAssign(second)
+        main.scene.minusAssign(third)
     }
 
     fun showFirstMenu() {

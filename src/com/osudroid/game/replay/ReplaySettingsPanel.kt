@@ -1,16 +1,20 @@
 package com.osudroid.game.replay
 
 import com.osudroid.math.Precision
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.Axes
-import com.reco1l.andengine.UIEngine
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.container.UIScrollableContainer
-import com.reco1l.andengine.linearContainer
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.text
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import org.anddev.andengine.input.touch.TouchEvent
@@ -21,7 +25,7 @@ import ru.nsu.ccfit.zuev.osu.ResourceManager
  *
  * @param showAnalysisControls Whether to include the analysis settings card.
  */
-class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : UIContainer() {
+class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container() {
     lateinit var playbackControl: ReplayPlaybackControl
         private set
 
@@ -39,16 +43,16 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : UIContain
     private val isExpanded
         get() = Precision.almostEquals(x, 0f)
 
-    private val elementContainer = UIScrollableContainer().apply {
+    private val elementContainer = ScrollableContainer().apply {
         x = BUTTON_WIDTH
 
         scrollAxes = Axes.Y
         width = PANEL_WIDTH
-        height = FillParent
+        height = fill()
         showVerticalIndicator = false
 
         linearContainer {
-            width = FillParent
+            width = fill()
             spacing = 20f
             padding = Vec4(0f, 20f)
             orientation = Orientation.Vertical
@@ -59,7 +63,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : UIContain
 
     init {
         x = PANEL_WIDTH
-        height = FillParent
+        height = fill()
         anchor = Anchor.TopRight
         origin = Anchor.TopRight
         alpha = 0f
@@ -83,7 +87,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : UIContain
 
         elementContainer.isVisible = true
 
-        clearEntityModifiers()
+        clearTransforms()
         moveToX(0f, 0.2f)
         fadeIn(0.2f)
     }
@@ -93,12 +97,12 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : UIContain
             return
         }
 
-        clearEntityModifiers()
+        clearTransforms()
         moveToX(PANEL_WIDTH, 0.2f)
         fadeTo(0.5f, 0.2f).after { elementContainer.isVisible = false }
     }
 
-    private fun UILinearContainer.addControls() {
+    private fun LinearContainer.addControls() {
         playbackControl = ReplayPlaybackControl()
         +playbackControl
 
@@ -113,9 +117,9 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : UIContain
         }
     }
 
-    private inner class ReplaySettingsPanelButton : UIContainer() {
+    private inner class ReplaySettingsPanelButton : Container() {
         init {
-            background = UIBox().apply {
+            background = Box().apply {
                 cornerRadius = BUTTON_RADIUS
                 color = Color4(0xFF181825)
             }

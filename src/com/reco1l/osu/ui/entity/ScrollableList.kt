@@ -1,6 +1,19 @@
 package com.reco1l.osu.ui.entity
 
-import com.reco1l.andengine.component.UIComponent
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import org.anddev.andengine.entity.shape.Shape
 import org.anddev.andengine.input.touch.TouchEvent
 import org.anddev.andengine.input.touch.detector.ScrollDetector
@@ -12,7 +25,7 @@ import kotlin.math.abs
 import kotlin.math.sign
 
 @Deprecated("Use ScrollableContainer instead.")
-abstract class ScrollableList : UIComponent(), IScrollDetectorListener
+abstract class ScrollableList : Component(), IScrollDetectorListener
 {
 
     var isScroll = false
@@ -33,8 +46,8 @@ abstract class ScrollableList : UIComponent(), IScrollDetectorListener
     protected var itemHeight = 0f
 
     init {
-        width = FillParent
-        height = FillParent
+        width = fill()
+        height = fill()
     }
 
     fun handleScrolling(event: TouchEvent)

@@ -1,7 +1,19 @@
 package com.osudroid.ui.v2.hud.elements
 
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.shape.UIBox
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.osudroid.beatmaps.constants.HitObjectType
 import javax.microedition.khronos.opengles.GL10
@@ -11,7 +23,7 @@ class HUDColorHitErrorMeter : HUDHitErrorMeter() {
     private val indicators = MutableList(20) { Indicator(it, 0f, Color4.Black) }
     private var currentIndicatorIndex = 0
 
-    private val indicatorBox = UIBox().apply {
+    private val indicatorBox = Box().apply {
         anchor = Anchor.CenterLeft
         origin = Anchor.CenterLeft
         setSize(INDICATOR_SIZE, INDICATOR_SIZE)
@@ -26,7 +38,7 @@ class HUDColorHitErrorMeter : HUDHitErrorMeter() {
 
         setSize(width, INDICATOR_SIZE)
 
-        background = UIBox().apply {
+        background = Box().apply {
             applyTheme = {
                 color = Color4.Black
                 alpha = 0.6f

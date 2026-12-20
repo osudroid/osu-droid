@@ -1,10 +1,21 @@
 package com.osudroid.ui.v2.hud.elements
 
-import com.reco1l.andengine.*
-import com.reco1l.andengine.shape.UIBox
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.osudroid.utils.*
-import com.reco1l.andengine.component.*
 import com.osudroid.beatmaps.constants.HitObjectType
 import org.anddev.andengine.engine.camera.*
 import javax.microedition.khronos.opengles.*
@@ -16,7 +27,7 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
     private val activeIndicators = mutableListOf<Indicator>()
 
     // Using a shared box for drawing indicators to reduce memory usage.
-    private val indicatorBox = UIBox().apply {
+    private val indicatorBox = Box().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
         setSize(INDICATOR_WIDTH, INDICATOR_HEIGHT - 2f)
@@ -29,7 +40,7 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
     init {
         setSize(WIDTH, INDICATOR_HEIGHT)
 
-        val mehWindow = UIBox().apply {
+        val mehWindow = Box().apply {
             anchor = Anchor.Center
             origin = Anchor.Center
             color = mehColor
@@ -39,7 +50,7 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
             depthInfo = DepthInfo.Default
         }
 
-        val okWindow = UIBox().apply {
+        val okWindow = Box().apply {
             anchor = Anchor.Center
             origin = Anchor.Center
             color = okColor
@@ -48,7 +59,7 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
             depthInfo = DepthInfo.Default
         }
 
-        val greatWindow = UIBox().apply {
+        val greatWindow = Box().apply {
             anchor = Anchor.Center
             origin = Anchor.Center
             setSize(WIDTH * (hitWindow.greatWindow / hitWindow.mehWindow).toFloat(), BAR_HEIGHT)
@@ -58,12 +69,12 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
             depthInfo = DepthInfo.Less
         }
 
-        attachChild(mehWindow)
-        attachChild(okWindow, 0)
-        attachChild(greatWindow, 0)
+        +(mehWindow)
+        +(okWindow, 0)
+        +(greatWindow, 0)
 
         // Indicator
-        attachChild(UIBox().apply {
+        +(Box().apply {
             anchor = Anchor.Center
             origin = Anchor.Center
             setSize(INDICATOR_WIDTH / 2, INDICATOR_HEIGHT)

@@ -5,13 +5,24 @@ import com.osudroid.resources.R.string
 import com.osudroid.ui.v2.hud.elements.HUDAccuracyCounter
 import com.osudroid.ui.v2.hud.elements.HUDPieSongProgress
 import com.osudroid.ui.v2.hud.elements.HUDScoreCounter
-import com.reco1l.andengine.container.UIContainer
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.forEachTolerant
 import com.osudroid.ui.v2.hud.editor.HUDElementSelector
 import com.reco1l.osu.ui.MessageDialog
 import com.osudroid.utils.updateThread
-import com.reco1l.andengine.UIEngine
-import com.reco1l.andengine.component.*
 import com.osudroid.beatmaps.constants.HitObjectType
 import com.osudroid.beatmaps.hitobjects.HitObject
 import org.anddev.andengine.entity.IEntity
@@ -30,7 +41,7 @@ import kotlin.reflect.full.primaryConstructor
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import kotlin.reflect.*
 
-class GameplayHUD : UIContainer(), IGameplayEvents {
+class GameplayHUD : Container(), IGameplayEvents {
 
     /**
      * The currently selected element.
@@ -66,15 +77,15 @@ class GameplayHUD : UIContainer(), IGameplayEvents {
 
 
     init {
-        width = FillParent
-        height = FillParent
+        width = fill()
+        height = fill()
     }
 
 
     override fun onManagedUpdate(deltaTimeSec: Float) {
         if (UIEngine.current.scene != GlobalManager.getInstance().gameScene?.scene) {
             // Detach on the next tick to ensure that parent's entity list stays stable throughout this tick.
-            updateThread { detachSelf() }
+            updateThread { removeSelf() }
             return
         }
 
@@ -100,7 +111,7 @@ class GameplayHUD : UIContainer(), IGameplayEvents {
             return
         }
 
-        attachChild(element)
+        +(element)
         element.restoreData = data
         element.setSkinData(data)
         element.setEditMode(inEditMode)
@@ -243,7 +254,7 @@ class GameplayHUD : UIContainer(), IGameplayEvents {
 
             elementSelector = HUDElementSelector(this)
         } else {
-            elementSelector?.detachSelf()
+            elementSelector?.removeSelf()
             elementSelector = null
         }
 
@@ -254,7 +265,7 @@ class GameplayHUD : UIContainer(), IGameplayEvents {
 
     override fun onAttached() {
         if (isInEditMode) {
-            UIEngine.current.overlay.attachChild(elementSelector)
+            UIEngine.current.overlay.plusAssign(elementSelector)
         }
         super.onAttached()
     }

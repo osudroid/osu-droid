@@ -6,31 +6,36 @@ import com.osudroid.multiplayer.*
 import com.osudroid.multiplayer.api.RoomAPI
 import com.osudroid.multiplayer.api.data.PlayerStatus
 import com.osudroid.utils.ModHashMap
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.component.UIComponent.Companion.FillParent
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.sprite.*
-import com.reco1l.andengine.ui.*
-import com.reco1l.andengine.ui.form.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
-import com.rian.andengine.modifier.ModifierType
 import kotlin.math.*
 import org.anddev.andengine.input.touch.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.game.GameScene
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 
-class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo: BeatmapInfo, mods: ModHashMap, private val isRestart: Boolean) : UIScene() {
+class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo: BeatmapInfo, mods: ModHashMap, private val isRestart: Boolean) : Scene() {
 
     private var lastTimeTouched = System.currentTimeMillis()
     private var isStarting = false
     private var multiplayerLoadElapsed = 0f
 
-    private val dimBox: UIBox
-    private val mainContainer: UIContainer
+    private val dimBox: Box
+    private val mainContainer: Container
 
     private val beatmapOptions = DatabaseManager.beatmapOptionsTable.getOptions(beatmapInfo.setDirectory)
         ?: BeatmapOptions(beatmapInfo.setDirectory)
@@ -43,24 +48,24 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
 
         // Background
         sprite {
-            width = FillParent
-            height = FillParent
+            width = fill()
+            height = fill()
             scaleType = ScaleType.Crop
             textureRegion = ResourceManager.getInstance().getTexture(if (Config.isSafeBeatmapBg()) "menu-background" else "::background")
         }
 
         // Dim
         dimBox = box {
-            width = FillParent
-            height = FillParent
+            width = fill()
+            height = fill()
             color = Color4.Black
             alpha = 0.7f
         }
 
         // Beatmap info
         mainContainer = container {
-            width = FillParent
-            height = FillParent
+            width = fill()
+            height = fill()
             alpha = 0f
             scaleX = 0.9f
             scaleY = 0.9f
@@ -141,10 +146,10 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                     height = 32f
                 }
 
-                +UITextButton().apply {
+                +TextButton().apply {
                     text = "Back"
 
-                    leadingIcon = UISprite().apply {
+                    leadingIcon = Sprite().apply {
                         textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
                         width = 28f
                         height = 28f
@@ -257,29 +262,29 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
     }
 
 
-    private inner class QuickSettingsLayout : UIScrollableContainer() {
+    private inner class QuickSettingsLayout : ScrollableContainer() {
 
         init {
             anchor = Anchor.CenterRight
             origin = Anchor.CenterRight
             width = 460f
-            height = FillParent
+            height = fill()
             x = -20f
             scrollAxes = Axes.Y
             alpha = 0.5f
 
             linearContainer {
-                width = FillParent
+                width = fill()
                 spacing = 20f
                 padding = Vec4(0f, 20f)
                 orientation = Orientation.Vertical
 
                 collapsibleCard {
-                    width = FillParent
+                    width = fill()
                     title = "Beatmap"
 
                     content.apply {
-                        val offsetSlider = FormSlider().apply {
+                        val offsetSlider = FormSeekBar().apply {
                             label = StringTable.get(com.osudroid.resources.R.string.opt_category_offset)
                             control.min = -250f
                             control.max = 250f
@@ -306,7 +311,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                                 spacing = 2f
                                 padding = Vec4(12f, 0f, 24f, 0f)
 
-                                leadingIcon = UISprite(ResourceManager.getInstance().getTexture(if (step < 0) "minus" else "plus"))
+                                leadingIcon = Sprite(ResourceManager.getInstance().getTexture(if (step < 0) "minus" else "plus"))
                                 leadingIcon!!.height = 20f
 
                                 onActionUp = {
@@ -331,7 +336,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 }
 
                 collapsibleCard {
-                    width = FillParent
+                    width = fill()
                     title = "Settings"
 
                     content.apply {

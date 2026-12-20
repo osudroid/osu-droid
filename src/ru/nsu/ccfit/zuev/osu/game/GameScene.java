@@ -189,6 +189,7 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
     private float initialStartTime;
     private int totalLength = Integer.MAX_VALUE;
     private boolean paused;
+    private PauseMenu pauseMenu;
     private UISprite skipBtn;
     private float skipTime;
     private double distToNextObject;
@@ -2932,8 +2933,8 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         scene.setIgnoreUpdate(true);
         hud.setIgnoreUpdate(true);
 
-        final PauseMenu menu = new PauseMenu(engine, this, false);
-        UIEngine.getCurrent().getOverlay().setChildScene(menu.getScene(), false, false, true);
+        pauseMenu = new PauseMenu(this, false);
+        pauseMenu.show();
     }
 
     private boolean isPerfectFailConditionMet() {
@@ -3055,8 +3056,8 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
 
                     engine.unregisterUpdateHandler(this);
 
-                    PauseMenu menu = new PauseMenu(engine, GameScene.this, true);
-                    UIEngine.getCurrent().getOverlay().setChildScene(menu.getScene(), false, false, true);
+                    pauseMenu = new PauseMenu(GameScene.this, true);
+                    pauseMenu.show();
                 }
             }
 
@@ -3074,7 +3075,10 @@ public class GameScene implements GameObjectListener, IOnSceneTouchListener {
         scene.setIgnoreUpdate(false);
         hud.setIgnoreUpdate(false);
 
-        UIEngine.getCurrent().getOverlay().getChildScene().back();
+        if (pauseMenu != null) {
+            pauseMenu.back();
+            pauseMenu = null;
+        }
         paused = false;
 
         if (isGameOver) {

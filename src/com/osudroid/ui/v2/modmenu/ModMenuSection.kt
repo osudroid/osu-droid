@@ -1,33 +1,41 @@
 package com.osudroid.ui.v2.modmenu
 
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.*
 import ru.nsu.ccfit.zuev.osu.*
 
 @Suppress("LeakingThis")
-open class ModMenuSection(name: String, private val toggles: List<UIButton> = listOf()) : UILinearContainer() {
+open class ModMenuSection(name: String, private val toggles: List<Button> = listOf()) : LinearContainer() {
 
-    protected val toggleContainer: UILinearContainer
+    protected val toggleContainer: LinearContainer
 
 
     init {
         orientation = Orientation.Vertical
         width = 340f
-        height = FillParent
+        height = fill()
         cullingMode = CullingMode.CameraBounds
 
-        background = UIBox().apply {
+        background = Box().apply {
             applyTheme = { color = it.accentColor * 0.1f }
             cornerRadius = 16f
         }
 
-        +UIText().apply {
-            width = FillParent
+        +Text().apply {
+            width = fill()
             text = name
             alignment = Anchor.Center
             font = ResourceManager.getInstance().getFont("smallFont")
@@ -38,14 +46,14 @@ open class ModMenuSection(name: String, private val toggles: List<UIButton> = li
             }
         }
 
-        +UIScrollableContainer().apply {
+        +ScrollableContainer().apply {
             scrollAxes = Axes.Y
-            width = FillParent
-            height = FillParent
+            width = fill()
+            height = fill()
             clipToBounds = true
 
-            +UILinearContainer().apply {
-                width = FillParent
+            +LinearContainer().apply {
+                width = fill()
                 orientation = Orientation.Vertical
                 padding = Vec4(12f, 0f, 12f, 12f)
                 spacing = 16f

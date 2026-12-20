@@ -1,12 +1,20 @@
 package com.osudroid.ui.v2.modmenu
 
 import com.osudroid.multiplayer.Multiplayer
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
 import com.osudroid.mods.*
@@ -14,9 +22,9 @@ import com.osudroid.mods.settings.*
 import kotlin.reflect.KClass
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
-class ModCustomizationMenu : UIModal(
+class ModCustomizationMenu : Modal(
 
-    card = UIScrollableContainer().apply {
+    card = ScrollableContainer().apply {
         scrollAxes = Axes.Y
         relativeSizeAxes = Axes.Both
         width = 0.475f
@@ -27,8 +35,8 @@ class ModCustomizationMenu : UIModal(
         clipToBounds = true
         scrollPadding = Vec2(0f, 300f)
 
-        +UILinearContainer().apply {
-            width = FillParent
+        +LinearContainer().apply {
+            width = fill()
             orientation = Orientation.Vertical
         }
     }
@@ -36,7 +44,7 @@ class ModCustomizationMenu : UIModal(
 ) {
 
     private val modSettings = mutableMapOf<KClass<out Mod>, ModSettingsSection>()
-    private val modSettingsContainer: UILinearContainer = card[0]!!
+    private val modSettingsContainer: LinearContainer = card[0]!!
     private val modSettingComponents = mutableListOf<IModSettingComponent<*>>()
 
 
@@ -49,14 +57,14 @@ class ModCustomizationMenu : UIModal(
 
         val section = ModSettingsSection(mod)
 
-        modSettings[mod::class]?.detachSelf()
+        modSettings[mod::class]?.removeSelf()
         modSettings[mod::class] = section
 
         modSettingsContainer += section
     }
 
     fun onModRemoved(mod: Mod) {
-        modSettings[mod::class]?.detachSelf()
+        modSettings[mod::class]?.removeSelf()
         modSettings.remove(mod::class)
     }
 
@@ -125,19 +133,19 @@ class ModCustomizationMenu : UIModal(
     //endregion
 
 
-    private inner class ModSettingsSection(val mod: Mod) : UILinearContainer() {
+    private inner class ModSettingsSection(val mod: Mod) : LinearContainer() {
 
         init {
             orientation = Orientation.Vertical
-            width = FillParent
+            width = fill()
             padding = Vec4(0f, 0f, 0f, 16f)
 
-            +UILinearContainer().apply {
+            +LinearContainer().apply {
                 orientation = Orientation.Horizontal
-                width = FillParent
+                width = fill()
                 padding = Vec4(20f, 14f)
                 spacing = 12f
-                background = UIBox().apply {
+                background = Box().apply {
                     color = Color4.Black
                     alpha = 0.05f
                     cornerRadius = 12f
@@ -150,7 +158,7 @@ class ModCustomizationMenu : UIModal(
                     height = 34f
                 }
 
-                +UIText().apply {
+                +Text().apply {
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
                     font = ResourceManager.getInstance().getFont("smallFont")

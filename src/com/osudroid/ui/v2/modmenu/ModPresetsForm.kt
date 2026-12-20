@@ -1,14 +1,25 @@
 package com.osudroid.ui.v2.modmenu
 
 import com.osudroid.ui.v2.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.ui.*
-import com.reco1l.andengine.ui.form.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.*
 
-class ModPresetsForm(section: ModMenuPresetsSection) : UIDialog<UILinearContainer>(innerContent = UILinearContainer().apply {
+class ModPresetsForm(section: ModMenuPresetsSection) : UIDialog<LinearContainer>(innerContent = LinearContainer().apply {
     orientation = Orientation.Vertical
-    width = FillParent
+    width = fill()
 }) {
 
     init {
@@ -17,7 +28,7 @@ class ModPresetsForm(section: ModMenuPresetsSection) : UIDialog<UILinearContaine
 
         val nameInput = FormInput().apply {
             label = "Name"
-            width = FillParent
+            width = fill()
             showResetButton = false
         }
 
@@ -30,7 +41,7 @@ class ModPresetsForm(section: ModMenuPresetsSection) : UIDialog<UILinearContaine
             }
         }
 
-        addButton(UITextButton().apply {
+        addButton(TextButton().apply {
             text = "Save"
             isSelected = true
             onActionUp = {
@@ -39,7 +50,7 @@ class ModPresetsForm(section: ModMenuPresetsSection) : UIDialog<UILinearContaine
             }
         })
 
-        addButton(UITextButton().apply {
+        addButton(TextButton().apply {
             text = "Cancel"
             onActionUp = {
                 hide()
