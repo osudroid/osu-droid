@@ -28,4 +28,8 @@
     <string name="opt_frame_limiter_refresh_rate_8x">8x refresh rate</string>
     <string name="opt_frame_limiter_unlimited">Basically unlimited</string>
 
+    <string name="opt_category_privacy">Privacy</string>
+    <string name="opt_send_usage_data_title">Send crash reports and usage statistics</string>
+    <string name="opt_send_usage_data_summary">Help us find bugs and improve the game</string>
+
 </resources>

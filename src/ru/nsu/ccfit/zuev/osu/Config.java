@@ -11,6 +11,9 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
 
+import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
+
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
@@ -261,6 +264,14 @@ public class Config {
         preferModAcronymInMultiplayer = prefs.getBoolean("player_preferModAcronym", false);
 
         PushNotificationService.setAnnouncementsEnabled(context, receiveAnnouncements);
+
+        boolean sendUsageData = prefs.getBoolean("sendUsageData", true);
+        FirebaseCrashlytics crashlytics = FirebaseCrashlytics.getInstance();
+
+        // Reports from the time the option was off must not be uploaded later.
+        crashlytics.deleteUnsentReports();
+        crashlytics.setCrashlyticsCollectionEnabled(sendUsageData);
+        FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(sendUsageData);
 
         //Init
         onlineDeviceID = prefs.getString("installID", null);
