@@ -52,8 +52,7 @@ open class BeatmapPanel : UIClickableContainer() {
     private var arcInset = 0f
 
     private val selectionIndicator: UIContainer
-    private lateinit var versionText: UIText
-    private lateinit var creatorText: UIText
+    private lateinit var difficultyNameRow: DifficultyNameRow
     private lateinit var starRatingBadge: StarRatingBadge
     private lateinit var difficultyStars: DifficultyStars
 
@@ -162,29 +161,12 @@ open class BeatmapPanel : UIClickableContainer() {
 
         linearContainer {
             orientation = Orientation.Vertical
+            width = FillParent
             padding = Vec4(SELECTION_INDICATOR_WIDTH + 4f.srem, 2f.srem, 4f.srem, 2f.srem)
             spacing = 0.5f.srem
 
-            linearContainer {
-                orientation = Orientation.Horizontal
-                spacing = 1.25f.srem
-
-                versionText = text {
-                    font = ResourceManager.getInstance().getFont("torusBold")
-                    applyTheme = { color = textColor(it) }
-                }
-
-                text {
-                    text = "mapped by"
-                    font = ResourceManager.getInstance().getFont("torusBold")
-                    applyTheme = { color = textColor(it) * 0.6f }
-                }
-
-                creatorText = text {
-                    font = ResourceManager.getInstance().getFont("torusBold")
-                    applyTheme = { color = textColor(it) * 0.8f }
-                }
-            }
+            difficultyNameRow = DifficultyNameRow { textColor(it) }
+            +difficultyNameRow
 
             linearContainer {
                 orientation = Orientation.Horizontal
@@ -212,8 +194,7 @@ open class BeatmapPanel : UIClickableContainer() {
         this.beatmapSetPanel = beatmapSetPanel
         this.beatmapInfo = beatmapInfo
 
-        versionText.text = beatmapInfo.version
-        creatorText.text = beatmapInfo.creator.takeUnless { it.isEmpty() } ?: "Unknown"
+        difficultyNameRow.show(beatmapInfo.version, beatmapInfo.creator)
         updateStarRating()
         starRatingBadge.applyColorsInstantly()
 
