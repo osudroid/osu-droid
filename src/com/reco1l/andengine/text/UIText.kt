@@ -99,6 +99,12 @@ open class UIText : UIBufferedComponent<CompoundBuffer>() {
         val text = text
         val font = font
 
+        // The scroll belongs to the previous text.
+        scrollX = 0f
+        scrollY = 0f
+        scrollXTimeoutElapsed = 0f
+        scrollYTimeoutElapsed = 0f
+
         if (font == null) {
             lines = emptyList()
             linesWidth = IntArray(0)
@@ -171,7 +177,8 @@ open class UIText : UIBufferedComponent<CompoundBuffer>() {
                     if (currentTimeout > autoScrollTimeout) {
                         return 0f to 0f
                     }
-                    return currentScroll to currentTimeout + deltaTimeSec
+                    // Wider bounds leave less to scroll.
+                    return maxScroll to currentTimeout + deltaTimeSec
                 }
 
                 return min(currentScroll + autoScrollSpeed * deltaTimeSec, maxScroll) to 0f
