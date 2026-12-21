@@ -6,6 +6,7 @@ import com.osudroid.testing.RecordingGl
 import android.opengl.GLES20
 import com.reco1l.andengine.Anchor
 import com.reco1l.andengine.component.InvalidationFlag
+import com.rian.andengine.timing.ManualFramedClock
 import org.andengine.engine.camera.Camera
 import org.andengine.graphics.batch.QuadBatcher
 import org.andengine.graphics.gles.GlesBackend
@@ -29,6 +30,7 @@ class UITextBatchingTest {
     private lateinit var gl: RecordingGl
     private val drawContext = DrawContext()
     private val camera = Camera(0f, 0f, 100f, 100f)
+    private val clock = ManualFramedClock()
 
     private lateinit var masks: ShapeMasks
     private lateinit var font: Font
@@ -123,6 +125,51 @@ class UITextBatchingTest {
         }
         // The glyphs keep their own height, they are not stretched to the line.
         assertEquals(letter.mHeight, actual[0][3] - actual[0][1], 1e-3f)
+    }
+
+    private fun update(text: UIText, seconds: Float) {
+        clock.elapsedFrameTime = seconds
+        text.onUpdate(seconds)
+    }
+
+    /** A text of six letters in bounds of two, scrolled to its end. */
+    private fun scrolledToEnd(): UIText {
+        val text = text("AAAAAA")
+        text.clock = clock
+        text.width = 44f
+        // The first update only passes the pause before the scroll.
+        update(text, 4f)
+        update(text, 10f)
+        return text
+    }
+
+    /** Where the first glyph is drawn, with the transformations that hold the scroll. */
+    private fun firstGlyphX(text: UIText): Float {
+        gl.vertexUploads.clear()
+        draw(text::onDraw)
+        return gl.lastQuads().first()[0]
+    }
+
+    @Test
+    fun uiText_scrollStartsOverWithNewText() {
+        val text = scrolledToEnd()
+        val offset = font.getLetter('A').mOffsetX
+        assertEquals(offset - 88f, firstGlyphX(text), 1e-3f)
+
+        text.text = "AAA"
+
+        assertEquals(offset, firstGlyphX(text), 1e-3f)
+    }
+
+    @Test
+    fun uiText_scrollFollowsGrowingBounds() {
+        val text = scrolledToEnd()
+
+        text.width = 110f
+        update(text, 0.1f)
+
+        // The last letter still ends at the right edge.
+        assertEquals(font.getLetter('A').mOffsetX - 22f, firstGlyphX(text), 1e-3f)
     }
 
     @Test
