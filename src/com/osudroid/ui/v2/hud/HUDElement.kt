@@ -105,8 +105,6 @@ abstract class HUDElement : Container(), IGameplayEvents {
 
     private var editBackgroundOpacity = 0f
 
-    private val areaTouch = AreaTouchHandler(this) { event, x, y -> onAreaTouched(event, x, y) }
-
 
     //region Skinning
 
@@ -220,67 +218,67 @@ abstract class HUDElement : Container(), IGameplayEvents {
 
     //region Entity events
 
-    private var initialX = 0f
-    private var initialY = 0f
+    // The finger moving the element, and where it was in the HUD.
+    private var dragPointerId = -1
+    private var lastDragPosition = Vec2.Zero
 
     private var wasSelected = false
     private var wasMoved = false
 
 
     override fun onInputEvent(event: InputEvent): Boolean {
-        return super.onInputEvent(event) || areaTouch.handle(event)
+        return super.onInputEvent(event) || isInEditMode && event is PointerEvent && onEditModeInput(event)
     }
 
-    protected open fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
+    /**
+     * Selects the element with a press and moves it as it's dragged while it's selected.
+     */
+    private fun onEditModeInput(event: PointerEvent): Boolean {
+        val hud = parent as GameplayHUD
 
-        if (isInEditMode) {
-            val hud = parent as GameplayHUD
+        if (event.action == PointerEvent.Action.Down) {
+            dragPointerId = event.pointerId
+            lastDragPosition = hud.toLocalSpaceFromScene(event.x, event.y)
 
-            val parentLocal = hud.toLocalSpaceFromScene(event.x, event.y)
-            val parentLocalX = parentLocal.x
-            val parentLocalY = parentLocal.y
+            wasMoved = false
+            wasSelected = hud.selected == this
 
-            val deltaX = parentLocalX - initialX
-            val deltaY = parentLocalY - initialY
-
-            if (event.isActionDown) {
-                initialX = parentLocalX
-                initialY = parentLocalY
-
-                wasMoved = false
-                wasSelected = hud.selected == this
-
-                hud.selected = this
-                return true
-            }
-
-            if (event.isActionMove) {
-                // Preventing from moving the element if it's not selected.
-                if (isSelected) {
-                    move(deltaX, deltaY)
-                    wasMoved = true
-
-                    initialX = parentLocalX
-                    initialY = parentLocalY
-                    return true
-                }
-            }
-
-            if (event.isActionUp) {
-                if (wasSelected && isSelected && !wasMoved) {
-                    hud.forEachElement { element ->
-
-                        if (element != this && element.containsScenePoint(event.x, event.y)) {
-                            hud.selected = element
-                            return@forEachElement
-                        }
-                    }
-                }
-                return true
-            }
+            hud.selected = this
+            return true
         }
 
-        return false
+        if (event.pointerId != dragPointerId) {
+            return false
+        }
+
+        if (event.action == PointerEvent.Action.Move) {
+            // Preventing from moving the element if it's not selected.
+            if (!isSelected) {
+                return false
+            }
+
+            val dragPosition = hud.toLocalSpaceFromScene(event.x, event.y)
+            val delta = dragPosition - lastDragPosition
+
+            move(delta.x, delta.y)
+            wasMoved = true
+            lastDragPosition = dragPosition
+            return true
+        }
+
+        dragPointerId = -1
+
+        // Tapped again, the element under it is selected.
+        if (wasSelected && isSelected && !wasMoved) {
+            hud.forEachElement { element ->
+
+                if (element != this && element.containsScenePoint(event.x, event.y)) {
+                    hud.selected = element
+                    return@forEachElement
+                }
+            }
+        }
+        return true
     }
 
     override fun onUpdate(clock: FrameClock) {
@@ -296,11 +294,23 @@ abstract class HUDElement : Container(), IGameplayEvents {
 
     //region Edit mode
 
+    /**
+     * The size of the element with its scale applied.
+     */
+    val scaledSize: Vec2
+        get() = Vec2(bounds.width * scaleX, bounds.height * scaleY)
+
+    /**
+     * Where the element's anchor is in the HUD, which its position starts from.
+     */
+    val anchorPosition: Vec2
+        get() = (parent?.let { Vec2(it.bounds.width, it.bounds.height) } ?: Vec2.Zero) * anchor
+
     private fun applyClosestAnchorOrigin() {
 
-        val drawSize = size * scale
+        val drawSize = scaledSize
         val drawPosition = anchorPosition + position - drawSize * origin
-        val parentDrawSize = (parent as Component).size
+        val parentDrawSize = parent!!.let { Vec2(it.bounds.width, it.bounds.height) }
 
         val relativeTopLeft = drawPosition / parentDrawSize
         val relativeTopRight = (drawPosition + Vec2(drawSize.x, 0f)) / parentDrawSize
@@ -323,8 +333,8 @@ abstract class HUDElement : Container(), IGameplayEvents {
         }
 
         if (origin != closest) {
-            val previousOriginOffset = -(size * scale * origin)
-            val originOffset = -(size * scale * closest)
+            val previousOriginOffset = -(scaledSize * origin)
+            val originOffset = -(scaledSize * closest)
             origin = closest
             scaleOrigin = closest
             rotationOrigin = closest
@@ -344,7 +354,7 @@ abstract class HUDElement : Container(), IGameplayEvents {
         }
 
         connectionLine!!.fromPoint = anchorPosition
-        connectionLine!!.toPoint = (editorOverlay?.outlinePosition ?: Vec2.Zero) + size * scale * origin
+        connectionLine!!.toPoint = (editorOverlay?.outlinePosition ?: Vec2.Zero) + scaledSize * origin
     }
 
     override fun onDetached() {

@@ -19,10 +19,9 @@ import com.osudroid.ui.v2.hud.GameplayHUD
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.ui.v2.hud.HUDElementSkinData
 import ru.nsu.ccfit.zuev.osu.ResourceManager
-import kotlin.math.abs
 import kotlin.math.min
 
-class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): Container() {
+class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): ClickableContainer() {
 
 
     private val label = Text().apply {
@@ -38,6 +37,8 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
         height = 120f.px
         padding = Padding(12f.px)
         scaleOrigin = Anchor.Center
+        // The element has its own size even when it's larger than the box, it's scaled to fit below.
+        limitsChildren = false
 
         background = Background.Color(Color3(0x363653).alpha(1f))
         radius = CornerRadius((12f).px)
@@ -51,20 +52,18 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
                 origin = Anchor.TopLeft,
             )
         )
-    }
 
-    override fun onMeasure(parentConstraints: LayoutConstraints, contentConstraints: LayoutConstraints): Vec2 {
-        val size = super.onMeasure(parentConstraints, contentConstraints)
-
-        // The element has its own size even when it's larger than the box, it's scaled to fit below. Only what fills the
-        // box is limited to it.
-        val constraints = contentConstraints.loosen()
-
-        element.measure(constraints.copy(
-            maxWidth = if (element.width is Dimension.AvailableSizeFraction) constraints.maxWidth else Float.POSITIVE_INFINITY,
-            maxHeight = if (element.height is Dimension.AvailableSizeFraction) constraints.maxHeight else Float.POSITIVE_INFINITY
-        ))
-        return size
+        // The list scrolls when it's dragged, cancelling the press.
+        onActionUp = {
+            clearTransforms()
+            transformSequence {
+                scaleTo(0.9f, 0.1f)
+                then()
+                scaleTo(1f, 0.1f)
+            }
+            hud.addElement(HUDElementSkinData(element::class))
+            hud.elementSelector?.collapse()
+        }
     }
 
     override fun onUpdate(clock: FrameClock) {
@@ -76,6 +75,9 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
         val elementHeight = element.bounds.height
 
         if (elementWidth > 0f && elementHeight > 0f) {
+            val innerWidth = bounds.width - layoutPadding.x - layoutPadding.z
+            val innerHeight = bounds.height - layoutPadding.y - layoutPadding.w
+
             if (elementWidth > elementHeight) {
                 element.scale = min(1f, innerWidth / elementWidth)
             } else {
@@ -85,40 +87,5 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
 
         super.onUpdate(clock)
     }
-
-    //region Input handling
-    private var initialX = 0f
-    private var initialY = 0f
-
-    private val areaTouch = AreaTouchHandler(this, followsUnconsumedPress = true, ::onAreaTouched)
-
-    override fun onInputEvent(event: InputEvent): Boolean {
-        return areaTouch.handle(event)
-    }
-
-    private fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
-
-        if (event.isActionDown) {
-            initialX = localX
-            initialY = localY
-        }
-
-        if (event.isActionUp) {
-
-            if (abs(localX - initialX) < 1f && abs(localY - initialY) < 1f) {
-                clearTransforms()
-                transformSequence {
-                    scaleTo(0.9f, 0.1f)
-                    then()
-                    scaleTo(1f, 0.1f)
-                }
-                hud.addElement(HUDElementSkinData(element::class))
-                hud.elementSelector?.collapse()
-            }
-        }
-
-        return false
-    }
-    //endregion
 
 }

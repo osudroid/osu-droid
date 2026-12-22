@@ -39,10 +39,8 @@ open class ModMenuSection(name: String, private val toggles: List<Button> = list
             alignment = Anchor.Center
             font = ResourceManager.getInstance().getFont("smallFont")
             padding = Padding(12f.px)
-            applyTheme = {
-                color = it.accentColor
-                alpha = 0.75f
-            }
+            color = themed { palette.accent }
+            alpha = 0.75f
         }
 
         +ScrollableContainer().apply {

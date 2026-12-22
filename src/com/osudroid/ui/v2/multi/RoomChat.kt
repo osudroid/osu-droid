@@ -69,7 +69,7 @@ class RoomChat : LinearContainer() {
     init {
 
         // Force the main container to fill the entire screen so that the chat can be closed by
-        // tapping outside of it (see onAreaTouched).
+        // tapping outside of it (see onInputEvent).
         width = fill()
         height = fill()
 
@@ -118,9 +118,9 @@ class RoomChat : LinearContainer() {
                     }
 
                     textButton {
-                        trailingIcon = GameIcons.Send
+                        trailingIcon = TextureIcon(ResourceManager.getInstance().getTexture("send"))
                         isSelected = true
-                        setText(R.string.multiplayer_room_chat_send)
+                        text = StringTable.get(R.string.multiplayer_room_chat_send)
                         onActionUp = { sendMessage() }
                     }
                 }
@@ -244,7 +244,7 @@ class RoomChat : LinearContainer() {
         }
 
         // A press outside of the chat closes it.
-        if (event is PointerEvent && event.isActionDown) {
+        if (event is PointerEvent && event.action == PointerEvent.Action.Down) {
             collapse()
         }
         return false
@@ -262,51 +262,55 @@ class RoomChat : LinearContainer() {
     }
 
 
-    inner class ChatButton : LinearContainer() {
+    inner class ChatButton : ClickableContainer() {
 
         private lateinit var tagText: Text
         private lateinit var messageText: Text
-        private var isPressed = false
-        private val areaTouch = AreaTouchHandler(this, onAreaTouched = ::onAreaTouched)
 
 
         init {
             width = fill()
-            orientation = Orientation.Horizontal
-            padding = Padding(80f.px, 18f.px)
-            spacing = 12f.px
             background = Background.Color(themed { palette.accent.scale(0.15f).alpha(0.5f) })
-
-            sprite {
-                textureRegion = ResourceManager.getInstance().getTexture("chat")
-                anchor = Anchor.CenterLeft
-                origin = Anchor.CenterLeft
-                applyTheme = { color = it.accentColor }
-                width = 28f.px
-                height = 28f.px
-            }
 
             linearContainer {
                 width = fill()
-                height = fill()
                 orientation = Orientation.Horizontal
+                padding = Padding(80f.px, 18f.px)
+                spacing = 12f.px
 
-                tagText = text {
-                    text = StringTable.get(R.string.multiplayer_room_chat)
+                sprite {
+                    textureRegion = ResourceManager.getInstance().getTexture("chat")
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    color = theme.resolved.palette.accent
+                    color = themed { palette.accent }
+                    width = 28f.px
+                    height = 28f.px
                 }
 
-                messageText = text {
+                linearContainer {
                     width = fill()
                     height = fill()
-                    clipping = ClipMode.Bounds
-                    anchor = Anchor.CenterLeft
-                    origin = Anchor.CenterLeft
-                    applyTheme = { color = it.accentColor }
+                    orientation = Orientation.Horizontal
+
+                    tagText = text {
+                        text = StringTable.get(R.string.multiplayer_room_chat)
+                        anchor = Anchor.CenterLeft
+                        origin = Anchor.CenterLeft
+                        color = theme.resolved.palette.accent
+                    }
+
+                    messageText = text {
+                        width = fill()
+                        height = fill()
+                        clipping = ClipMode.Bounds
+                        anchor = Anchor.CenterLeft
+                        origin = Anchor.CenterLeft
+                        color = themed { palette.accent }
+                    }
                 }
             }
+
+            onActionUp = { if (isExpanded) collapse() else expand() }
         }
 
 
@@ -327,32 +331,6 @@ class RoomChat : LinearContainer() {
                 messageText.text = lastMessage.content.substringBefore('\n')
             }
         }
-
-
-        override fun onInputEvent(event: InputEvent) = super.onInputEvent(event) || areaTouch.handle(event)
-
-        private fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
-            when {
-                event.isActionDown -> isPressed = true
-
-                event.isActionUp -> {
-                    if (localX <= bounds.width && localY <= bounds.height && isPressed) {
-                        if (!isExpanded) {
-                            expand()
-                        } else {
-                            collapse()
-                        }
-                    }
-
-                    isPressed = false
-                }
-
-                !event.isActionMove -> isPressed = false
-            }
-
-            return true
-        }
-
     }
 
 
@@ -414,7 +392,7 @@ class RoomChat : LinearContainer() {
                         orientation = Orientation.Horizontal
 
                         text {
-                            applyTheme = { color = it.accentColor * 0.5f }
+                            color = themed { palette.accent.scale(0.5f) }
                             text = timestampFormat.format(message.time)
                         }
 
@@ -428,7 +406,7 @@ class RoomChat : LinearContainer() {
 
                     text {
                         width = fill()
-                        applyTheme = { color = it.accentColor }
+                        color = themed { palette.accent }
                         text = message.content
                     }
                 } else {

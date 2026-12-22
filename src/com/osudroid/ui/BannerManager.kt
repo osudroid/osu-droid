@@ -93,7 +93,7 @@ object BannerManager {
         val image: Texture.Region,
     )
 
-    class BannerSprite(private val banners: List<Banner>) : TouchSprite() {
+    class BannerSprite(private val banners: List<Banner>) : SpriteButton(banners.first().image) {
 
 
         private var currentBannerIndex = 0
@@ -102,8 +102,17 @@ object BannerManager {
 
 
         init {
-            textureRegion = banners[currentBannerIndex].image
             alpha = 0f
+
+            onActionDown = {
+                elapsedTimeSinceLastChange = 0f
+                scaleTo(0.95f, 0.1f)
+            }
+            onActionCancel = { scaleTo(1f, 0.1f) }
+            onActionUp = {
+                scaleTo(1f, 0.1f)
+                openBanner(banners[currentBannerIndex])
+            }
         }
 
 
@@ -137,26 +146,11 @@ object BannerManager {
             super.onUpdate(clock)
         }
 
-        override fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
-
-            elapsedTimeSinceLastChange = 0f
-
-            if (event.isActionDown) {
-                scaleTo(0.95f, 0.1f)
+        private fun openBanner(banner: Banner) {
+            if (banner.url.isNotBlank()) {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(banner.url))
+                GlobalManager.getInstance().mainActivity.startActivity(intent)
             }
-
-            if (event.isActionUp) {
-                scaleTo(1f, 0.1f)
-
-                val banner = banners[currentBannerIndex]
-
-                if (event.action == PointerEvent.Action.Up && banner.url.isNotBlank()) {
-                    val uri = Uri.parse(banner.url)
-                    val intent = Intent(Intent.ACTION_VIEW, uri)
-                    GlobalManager.getInstance().mainActivity.startActivity(intent)
-                }
-            }
-            return true
         }
     }
 

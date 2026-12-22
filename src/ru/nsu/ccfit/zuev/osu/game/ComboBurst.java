@@ -1,8 +1,8 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import com.reco1l.verktex.ui.TransformsKt;
 import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
 
-import com.osudroid.ui.PositionTransforms;
 import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.math.Easing;
 import com.reco1l.verktex.ui.Sprite;
@@ -81,10 +81,10 @@ public class ComboBurst {
                 final float startX = fromX;
                 sprite.setPosition(startX, bottomY - height);
                 transformSequence(sprite, 0f, sequence -> {
-                    sequence.animate(PositionTransforms.getPositionXProperty(sprite), toX, 0.5f, Easing.OutSine)
+                    sequence.moveToX(toX, 0.5f, Easing.OutSine)
                             .fadeIn(0.5f, Easing.None)
                             .then(1.0f)
-                            .animate(PositionTransforms.getPositionXProperty(sprite), startX, 0.5f, Easing.OutSine)
+                            .moveToX(startX, 0.5f, Easing.OutSine)
                             .fadeOut(0.5f, Easing.None)
                             .after(c -> sprite.setAlpha(0f));
                     return Unit.INSTANCE;

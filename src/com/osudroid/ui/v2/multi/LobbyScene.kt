@@ -28,7 +28,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager
 
-class LobbyScene : BaseScene() {
+class LobbyScene : Scene() {
 
     private var isFetching = false
     private var shouldFetch = true
@@ -51,6 +51,9 @@ class LobbyScene : BaseScene() {
 
 
     init {
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
         ResourceManager.getInstance().loadHighQualityAsset("refresh", "refresh.png")
         ResourceManager.getInstance().loadHighQualityAsset("search-small", "search-small.png")
 
@@ -69,7 +72,7 @@ class LobbyScene : BaseScene() {
         box {
             width = fill()
             height = fill()
-            applyTheme = { color = it.accentColor * 0.1f }
+            color = themed { palette.accent.scale(0.1f) }
             alpha = 0.9f
         }
 
@@ -87,22 +90,22 @@ class LobbyScene : BaseScene() {
                     orientation = Orientation.Horizontal
                     spacing = 12f.px
                     textButton {
-                        leadingIcon = GameIcons.BackArrow
-                        setText(string.multiplayer_lobby_back)
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("back-arrow"))
+                        text = StringTable.get(string.multiplayer_lobby_back)
                         onActionUp = { back() }
                     }
 
                     textButton {
-                        leadingIcon = GameIcons.Plus
-                        setText(string.multiplayer_lobby_create_room)
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("plus"))
+                        text = StringTable.get(string.multiplayer_lobby_create_room)
                         onActionUp = {
                             RoomCreateDialog(this@LobbyScene).show()
                         }
                     }
 
                     refreshButton = textButton {
-                        leadingIcon = GameIcons.Refresh
-                        setText(string.multiplayer_lobby_refresh)
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("refresh"))
+                        text = StringTable.get(string.multiplayer_lobby_refresh)
                         onActionUp = { shouldFetch = true }
                     }
                 }
@@ -134,7 +137,7 @@ class LobbyScene : BaseScene() {
                         height = 28f.px
                         anchor = Anchor.CenterRight
                         origin = Anchor.CenterRight
-                        applyTheme = { color = it.accentColor }
+                        color = themed { palette.accent }
                     }
                 }
             }
@@ -231,8 +234,8 @@ class LobbyScene : BaseScene() {
 
                     text {
                         font = ResourceManager.getInstance().getFont("smallFont")
-                        applyTheme = { color = it.accentColor }
-                        setText(string.multiplayer_lobby_fetch_error)
+                        color = themed { palette.accent }
+                        text = StringTable.get(string.multiplayer_lobby_fetch_error)
                     }
                 }
             }
@@ -273,8 +276,8 @@ class LobbyScene : BaseScene() {
 
                         text {
                             font = ResourceManager.getInstance().getFont("smallFont")
-                            applyTheme = { color = it.accentColor }
-                            setText(if (searchQuery.isNullOrEmpty()) string.multiplayer_lobby_no_rooms else string.multiplayer_lobby_no_results)
+                            color = themed { palette.accent }
+                            text = StringTable.get(if (searchQuery.isNullOrEmpty()) string.multiplayer_lobby_no_rooms else string.multiplayer_lobby_no_results)
                         }
                     }
                 } else {
@@ -287,7 +290,7 @@ class LobbyScene : BaseScene() {
     }
 
 
-    override fun back() {
+    fun back() {
         Multiplayer.isMultiplayer = false
         GlobalManager.getInstance().songService.isGaming = false
 

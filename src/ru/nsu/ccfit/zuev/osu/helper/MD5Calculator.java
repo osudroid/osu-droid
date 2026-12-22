@@ -1,6 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.helper;
 
-import com.osudroid.utils.Debug;
+import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -25,7 +25,7 @@ public class MD5Calculator {
 
             return md5.toString();
         } catch (Exception e) {
-            Debug.e("MD5Calculator: " + e.getMessage());
+            Log.e("MD5Calculator", "" + e.getMessage());
         }
 
         return "";
@@ -43,7 +43,7 @@ public class MD5Calculator {
             }
             return md5.toString();
         } catch (Exception e) {
-            Debug.e("MD5Calculator: " + e.getMessage());
+            Log.e("MD5Calculator", "" + e.getMessage());
         }
 
         return "";

@@ -38,7 +38,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
         addButton = TextButton().apply {
             width = fill()
             text = "Add preset"
-            leadingIcon = GameIcons.Plus
+            leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("plus"))
             onActionUp = {
                 ModPresetsForm(this@ModMenuPresetsSection).show()
             }

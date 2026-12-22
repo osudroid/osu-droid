@@ -56,7 +56,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                         textureRegion = ResourceManager.getInstance().getTexture(if (room.isLocked) "lock" else "unlock")
                         width = 20f.px
                         height = 20f.px
-                        applyTheme = { color = it.accentColor }
+                        color = themed { palette.accent }
                     }
 
                     text {
@@ -64,7 +64,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                         anchor = Anchor.CenterLeft
                         font = ResourceManager.getInstance().getFont("smallFont")
                         text = room.name
-                        applyTheme = { color = it.accentColor }
+                        color = themed { palette.accent }
                     }
                 }
 
@@ -73,25 +73,23 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                     text = room.playerNames.takeUnless { it.isEmpty() }
                         ?: if (room.playerCount > 0) "${room.playerCount} player${if (room.playerCount != 1) "s" else ""}"
                            else StringTable.get(string.multiplayer_room_no_players)
-                    applyTheme = {
-                        color = it.accentColor
-                        alpha = 0.95f
-                    }
+                    color = themed { palette.accent }
+                    alpha = 0.95f
                 }
 
                 linearContainer {
                     spacing = 8f.px
                     badge {
-                        sizeVariant = SizeVariant.Small
-                        setText(when (room.teamMode) {
+                        density = Badge.Density.Small
+                        text = StringTable.get(when (room.teamMode) {
                             TeamMode.HeadToHead -> string.multiplayer_room_head_to_head
                             TeamMode.TeamVS -> string.multiplayer_room_team_versus
                         })
                     }
 
                     badge {
-                        sizeVariant = SizeVariant.Small
-                        setText(when (room.winCondition) {
+                        density = Badge.Density.Small
+                        text = StringTable.get(when (room.winCondition) {
                             WinCondition.ScoreV1 -> string.multiplayer_room_score_v1
                             WinCondition.ScoreV2 -> string.multiplayer_room_score_v2
                             WinCondition.Accuracy -> string.multiplayer_room_highest_accuracy
@@ -100,17 +98,17 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                     }
 
                     labeledBadge {
-                        sizeVariant = SizeVariant.Small
+                        density = Badge.Density.Small
                         label = StringTable.get(string.multiplayer_room_players)
                         value = "${room.playerCount}/${room.maxPlayers}"
                     }
 
                     if (room.gameplaySettings.isFreeMod) {
                         badge {
-                            sizeVariant = SizeVariant.Small
+                            density = Badge.Density.Small
                             color = themed { palette.accent.scale(0.1f) }
                             background = Background.Color(themed { palette.accent.alpha(1f) })
-                            setText(string.multiplayer_room_free_mods)
+                            text = StringTable.get(string.multiplayer_room_free_mods)
                         }
                     }
                 }
@@ -129,12 +127,12 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                 font = ResourceManager.getInstance().getFont("smallFont")
                 scaleOrigin = Anchor.TopRight
                 scale = 0.85f
-                setText(when (room.status) {
+                text = StringTable.get(when (room.status) {
                     RoomStatus.ChangingBeatmap -> string.multiplayer_room_status_changing_beatmap
                     RoomStatus.Playing -> string.multiplayer_room_status_playing
                     else -> string.multiplayer_room_status_idle
                 })
-                applyTheme = { color = it.accentColor }
+                color = themed { palette.accent }
             }
         }
 
@@ -162,13 +160,13 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                         title = StringTable.get(string.multiplayer_lobby_join_room)
 
                         addButton(TextButton().apply {
-                            setText(string.multiplayer_lobby_join_room_accept)
+                            text = StringTable.get(string.multiplayer_lobby_join_room_accept)
                             isSelected = true
                             onActionUp = { form.submit() }
                         })
 
                         addButton(TextButton().apply {
-                            setText(string.multiplayer_lobby_join_room_cancel)
+                            text = StringTable.get(string.multiplayer_lobby_join_room_cancel)
                             onActionUp = { hide() }
                         })
                     }

@@ -43,11 +43,11 @@ fun Component.shake(magnitude: Float, shakeDuration: Float = DEFAULT_SHAKE_DURAT
         translationX = 0f.px
 
         transformSequence {
-            moveToX(magnitude, shakeDuration / 2, Easing.OutSine)
-            then().moveToX(-magnitude, shakeDuration, Easing.InOutSine)
-            then().moveToX(magnitude, shakeDuration, Easing.InOutSine)
-            then().moveToX(-magnitude, shakeDuration, Easing.InOutSine)
-            then().moveToX(0f, shakeDuration / 2, Easing.InSine)
+            translateToX(magnitude, shakeDuration / 2, Easing.OutSine)
+            then().translateToX(-magnitude, shakeDuration, Easing.InOutSine)
+            then().translateToX(magnitude, shakeDuration, Easing.InOutSine)
+            then().translateToX(-magnitude, shakeDuration, Easing.InOutSine)
+            then().translateToX(0f, shakeDuration / 2, Easing.InSine)
         }
     }
 }

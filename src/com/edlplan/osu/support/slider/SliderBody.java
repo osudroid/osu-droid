@@ -5,8 +5,6 @@ import com.edlplan.framework.math.FMath;
 import com.edlplan.framework.math.Vec2;
 import com.edlplan.framework.math.line.AbstractPath;
 import com.edlplan.framework.math.line.LinePath;
-import com.osudroid.ui.ComponentExtensions;
-import com.osudroid.ui.Components;
 import com.osudroid.ui.TriangleMesh;
 import com.reco1l.framework.Color4;
 import com.reco1l.verktex.time.FrameClock;
@@ -128,7 +126,8 @@ public class SliderBody extends Container {
     }
 
     public void setBackgroundColor(float r, float g, float b, float a) {
-        ComponentExtensions.setColor(background, r, g, b, a);
+        background.setColor(r, g, b);
+        background.setAlpha(a);
     }
 
     public void setBackgroundColor(Color4 color, float alpha) {
@@ -152,7 +151,8 @@ public class SliderBody extends Container {
 
     public void setHintColor(float r, float g, float b, float a) {
         if (hint != null) {
-            ComponentExtensions.setColor(hint, r, g, b, a);
+            hint.setColor(r, g, b);
+            hint.setAlpha(a);
         }
     }
 
@@ -169,7 +169,8 @@ public class SliderBody extends Container {
     }
 
     public void setBorderColor(Color4 color) {
-        Components.setColor4(border, color);
+        border.setColor(color.toColor3());
+        border.setAlpha(color.getAlpha());
     }
 
     private LinePath fitToCachedPath(AbstractPath source, LinePath cache) {

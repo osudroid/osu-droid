@@ -1,12 +1,10 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
 import com.reco1l.verktex.ui.TransformsKt;
-import com.osudroid.ui.GameTransforms;
 import android.graphics.PointF;
 
 import com.reco1l.verktex.ui.container.Container;
-import com.osudroid.ui.ComponentExtensions;
-import com.osudroid.ui.Components;
+import com.reco1l.verktex.data.DimensionKt;
 import com.osudroid.ui.SkinTextures;
 import com.reco1l.verktex.data.ScaleType;
 import com.reco1l.verktex.graphics.Texture;
@@ -67,26 +65,23 @@ public class GameplaySpinner extends GameObject {
 
         background = new Sprite(ResourceManager.getInstance().getTexture("spinner-background"));
         background.setOrigin(Anchor.Center);
-        Components.keepTextureSize(background);
         background.setPosition(position.x, position.y);
         background.setScale(Config.getRES_WIDTH() / background.getTextureRegion().getDisplayWidth());
 
         circle = new Sprite(ResourceManager.getInstance().getTexture("spinner-circle"));
         circle.setOrigin(Anchor.Center);
-        Components.keepTextureSize(circle);
         circle.setPosition(position.x, position.y);
 
         metreRegion = ResourceManager.getInstance().getTexture("spinner-metre");
 
         metre = new Sprite(metreRegion);
         metre.setScaleType(ScaleType.Stretch);
-        metre.setPosition(Components.getX(background) - getBackgroundWidthScaled() / 2f, position.y);
-        Components.setWidth(metre, getBackgroundWidthScaled());
-        Components.setHeight(metre, getBackgroundHeightScaled());
+        metre.setPosition(background.getPosition().getX() - getBackgroundWidthScaled() / 2f, position.y);
+        metre.setWidth(DimensionKt.getPx(getBackgroundWidthScaled()));
+        metre.setHeight(DimensionKt.getPx(getBackgroundHeightScaled()));
 
         approachCircle = new Sprite(ResourceManager.getInstance().getTexture("spinner-approachcircle"));
         approachCircle.setOrigin(Anchor.Center);
-        Components.keepTextureSize(approachCircle);
         approachCircle.setPosition(position.x, position.y);
 
         spinText = new Sprite(ResourceManager.getInstance().getTexture("spinner-spin"));
@@ -137,7 +132,7 @@ public class GameplaySpinner extends GameObject {
                 (Config.isShowFirstApproachCircle() && GameHelper.getTraceable().getFirstObject() == beatmapSpinner));
 
         metre.setTextureRegion(SkinTextures.cropBottom(metreRegion, 0f));
-        Components.setHeight(metre, 0);
+        metre.setHeight(DimensionKt.getPx(0));
         
         scene.add(0, spinText);
 
@@ -145,11 +140,11 @@ public class GameplaySpinner extends GameObject {
             scene.add(0, approachCircle);
             approachCircle.setAlpha(0);
 
-            GameTransforms.beginAbsoluteSequence(approachCircle, hitTime, sequence -> sequence
+            TransformsKt.newAbsoluteSequence(approachCircle, hitTime)
                     .fadeTo(0.75f)
                     .fadeTo(1, duration)
                     .scaleTo(2)
-                    .scaleTo(0, duration));
+                    .scaleTo(0, duration);
         }
 
         scene.add(0, circle);
@@ -161,23 +156,23 @@ public class GameplaySpinner extends GameObject {
 
         if (background.isVisible()) {
             background.setAlpha(0);
-            GameTransforms.beginAbsoluteSequence(background, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+            TransformsKt.newAbsoluteSequence(background, fadeInStartTime).fadeIn(fadeDuration);
         }
 
         circle.setAlpha(0);
-        GameTransforms.beginAbsoluteSequence(circle, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+        TransformsKt.newAbsoluteSequence(circle, fadeInStartTime).fadeIn(fadeDuration);
 
-        metreY = Components.getY(background) - getBackgroundHeightScaled() / 2f;
-        ComponentExtensions.setY(metre, Components.getY(background) + getBackgroundHeightScaled() / 2f);
+        metreY = background.getPosition().getY() - getBackgroundHeightScaled() / 2f;
+        metre.setPosition(metre.getPosition().getX(), background.getPosition().getY() + getBackgroundHeightScaled() / 2f);
 
         metre.setAlpha(0);
-        GameTransforms.beginAbsoluteSequence(metre, fadeInStartTime, sequence -> sequence.fadeIn(fadeDuration));
+        TransformsKt.newAbsoluteSequence(metre, fadeInStartTime).fadeIn(fadeDuration);
 
         spinText.setAlpha(0);
-        GameTransforms.beginAbsoluteSequence(spinText, fadeInStartTime, sequence -> sequence
+        TransformsKt.newAbsoluteSequence(spinText, fadeInStartTime)
                 .fadeIn(fadeDuration)
                 .then(timePreempt / 2)
-                .fadeOut(fadeDuration));
+                .fadeOut(fadeDuration);
 
         oldMouse = null;
 
@@ -407,8 +402,8 @@ public class GameplaySpinner extends GameObject {
 
             float fillOffset = 1 - Math.min(1, Math.abs(percentfill));
 
-            Components.setHeight(metre, getBackgroundHeightScaled() * Math.min(1, Math.abs(percentfill)));
-            metre.setPosition(Components.getX(metre), metreY + getBackgroundHeightScaled() * fillOffset);
+            metre.setHeight(DimensionKt.getPx(getBackgroundHeightScaled() * Math.min(1, Math.abs(percentfill))));
+            metre.setPosition(metre.getPosition().getX(), metreY + getBackgroundHeightScaled() * fillOffset);
 
             metre.setTextureRegion(SkinTextures.cropBottom(metreRegion, Math.min(1, Math.abs(percentfill))));
 

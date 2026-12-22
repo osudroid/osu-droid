@@ -1,5 +1,10 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import kotlin.Unit;
+import androidx.annotation.NonNull;
+import com.reco1l.verktex.input.InputEvent;
+import com.reco1l.verktex.data.DimensionKt;
+import com.reco1l.verktex.ui.container.ClickableContainer;
 import android.util.Log;
 
 import com.osudroid.data.BeatmapInfo;
@@ -8,10 +13,7 @@ import com.osudroid.multiplayer.Multiplayer;
 import com.osudroid.utils.Execution;
 import com.osudroid.utils.ModUtils;
 
-import com.osudroid.ui.AreaTouch;
-import com.osudroid.ui.ComponentExtensions;
-import com.osudroid.ui.Components;
-import com.osudroid.ui.TouchContainer;
+import com.reco1l.verktex.data.LayoutConstraints;
 import com.reco1l.verktex.data.ScaleType;
 import com.reco1l.verktex.data.Vec2;
 import com.reco1l.verktex.graphics.Texture;
@@ -43,20 +45,16 @@ public class ScoreBoard extends Container {
     private boolean showOnlineScores = false;
     private BeatmapInfo lastBeatmapInfo;
     private boolean wasOnline = false;
-    private boolean isScroll = false;
 
     private float maxY = 100500;
     private int pointerId = -1;
     private float initialY = -1;
-    private Float touchY;
+    private float touchY = 0;
     private float camY = -146;
     private float velocityY = 0;
     private float secPassed = 0;
     private float tapTime = 0;
     private float height = 0;
-    private float downTime = -1;
-    private int _scoreID = -1;
-    private boolean moved = false;
     private ArrayList<ScoreBoardItem> scoreItems = null;
     private BeatmapLeaderboardScoringMode currentScoringMode;
 
@@ -387,8 +385,8 @@ public class ScoreBoard extends Container {
                 if (!(child instanceof ScoreItem sprite))
                     continue;
 
-                sprite.setPosition(Components.getX(sprite), y);
-                y += 0.8f * (Components.getHeight(sprite) - 32);
+                sprite.setPosition(sprite.getPosition().getX(), y);
+                y += 0.8f * (sprite.itemHeight - 32);
             }
 
             y += camY;
@@ -398,14 +396,12 @@ public class ScoreBoard extends Container {
             if (camY <= -146 && velocityY < 0 || camY > maxY && velocityY > 0) {
                 camY -= velocityY * pSecondsElapsed;
                 velocityY = 0;
-                isScroll = false;
             }
 
             if (Math.abs(velocityY) > 500 * pSecondsElapsed) {
                 velocityY -= 10 * pSecondsElapsed * Math.signum(velocityY);
             } else {
                 velocityY = 0;
-                isScroll = false;
             }
         } else {
             percentShow += pSecondsElapsed * 4;
@@ -421,83 +417,57 @@ public class ScoreBoard extends Container {
                 if (!(child instanceof ScoreItem sprite))
                     continue;
 
-                sprite.setPosition(-160, 146 + 0.8f * percentShow * i * (Components.getHeight(sprite) - 32));
+                sprite.setPosition(-160, 146 + 0.8f * percentShow * i * (sprite.itemHeight - 32));
             }
 
             if (percentShow == 1) {
                 percentShow = -1;
             }
         }
-
-        if (downTime >= 0) {
-            downTime += pSecondsElapsed;
-        }
-
-        if (downTime > 0.5f) {
-            moved = true;
-            if (!Multiplayer.isMultiplayer && _scoreID != -1 && !showOnlineScores) {
-                GlobalManager.getInstance().getSongMenu().showDeleteScoreMenu(_scoreID);
-            }
-            downTime = -1;
-        }
     }
 
     /**
-     * Scrolls with a press on an item, as the old engine's scroll detector did, in this board's space.
+     * Scrolls the board with a press on one of its items once it's dragged, the item letting the press go then.
      */
-    private void onScroll(PointerEvent pTouchEvent) {
-        float eventY = toLocalSpaceFromScene(pTouchEvent.getX(), pTouchEvent.getY()).getY();
+    @Override
+    public boolean onInputEvent(@NonNull InputEvent event) {
+        boolean consumed = super.onInputEvent(event);
 
-        switch (pTouchEvent.getAction()) {
-            case Down:
+        if (!(event instanceof PointerEvent pointer)) {
+            return consumed;
+        }
+
+        float eventY = toLocalSpaceFromScene(pointer.getX(), pointer.getY()).getY();
+
+        if (pointer.getAction() == PointerEvent.Action.Down) {
+            if (consumed && pointerId == -1) {
                 velocityY = 0;
                 touchY = eventY;
-                pointerId = pTouchEvent.getPointerId();
+                initialY = eventY;
                 tapTime = secPassed;
-                initialY = touchY;
-                isScroll = true;
-                break;
-            case Move:
-                if (pointerId == -1 || pointerId == pTouchEvent.getPointerId()) {
-                    isScroll = true;
-                    if (initialY == -1) {
-                        velocityY = 0;
-                        touchY = eventY;
-                        pointerId = pTouchEvent.getPointerId();
-                        tapTime = secPassed;
-                        initialY = touchY;
-                    }
-
-                    final float dy = eventY - touchY;
-
-                    camY -= dy;
-                    touchY = eventY;
-                    if (camY <= -146) {
-                        camY = -146;
-                        velocityY = 0;
-                    } else if (camY >= maxY){
-                        camY = maxY;
-                        velocityY = 0;
-                    }
-                }
-                break;
-            default:
-                if (pointerId == -1 || pointerId == pTouchEvent.getPointerId()) {
-                    touchY = null;
-
-                    if (secPassed - tapTime < 0.001f || initialY == -1) {
-                        velocityY = 0;
-                        isScroll = false;
-                    } else {
-                        velocityY = (initialY - eventY) / (secPassed - tapTime);
-                        isScroll = true;
-                    }
-
-                    pointerId = -1;
-                    initialY = -1;
-                }
-                break;
+                pointerId = pointer.getPointerId();
+            }
+            return consumed;
         }
+
+        if (pointer.getPointerId() != pointerId) {
+            return consumed;
+        }
+
+        if (pointer.getAction() == PointerEvent.Action.Move) {
+            if (!consumed) {
+                camY = Math.max(-146, Math.min(camY - (eventY - touchY), maxY));
+                touchY = eventY;
+            }
+            return true;
+        }
+
+        // Released: the board goes on with the speed of the drag, unless the press was a tap.
+        if (!consumed && secPassed - tapTime >= 0.001f) {
+            velocityY = (initialY - eventY) / (secPassed - tapTime);
+        }
+        pointerId = -1;
+        return consumed;
     }
 
     public boolean isShowOnlineScores() {
@@ -529,12 +499,8 @@ public class ScoreBoard extends Container {
     }
 
 
-    private class ScoreItem extends TouchContainer {
+    private class ScoreItem extends ClickableContainer {
 
-
-        private float dx = 0;
-
-        private float dy = 0;
 
         private Texture.Region avatarTexture;
 
@@ -545,6 +511,8 @@ public class ScoreBoard extends Container {
         private final String username;
 
         private final int scoreID;
+
+        private final float itemHeight;
 
         private final boolean showOnline;
 
@@ -584,17 +552,16 @@ public class ScoreBoard extends Container {
 
             int baseX = shouldLoadAvatar ? 90 : 0;
             var baseY = 0f;
-            float itemHeight;
 
             if (isPersonalBest) {
 
                 var topText = ResourceManager.getInstance().getFont("strokeFont").createText("Personal Best");
-                ComponentExtensions.measureNow(topText);
+                Vec2 topTextSize = topText.measure(LayoutConstraints.Unbounded);
 
                 plusAssign(topText);
-                baseY = Components.getHeight(topText) + 5;
+                baseY = topTextSize.getY() + 5;
 
-                topText.setPosition((backgroundTexture.getDisplayWidth() + baseX - Components.getWidth(topText)) / 2f, 20f);
+                topText.setPosition((backgroundTexture.getDisplayWidth() + baseX - topTextSize.getX()) / 2f, 20f);
                 topText.setScale(0.8f);
 
                 itemHeight = baseY + 120;
@@ -665,6 +632,36 @@ public class ScoreBoard extends Container {
             plusAssign(mark);
 
             height = itemHeight;
+
+            // Dragged farther, it scrolls the board.
+            setDragTolerance(DimensionKt.getPx(10f));
+
+            setOnActionDown(() -> {
+                background.setAlpha(0.8f);
+                listener.stopScroll(getPosition().getY());
+                return Unit.INSTANCE;
+            });
+            setOnActionCancel(() -> {
+                background.setAlpha(0.5f);
+                return Unit.INSTANCE;
+            });
+            setOnActionUp(() -> {
+                background.setAlpha(0.5f);
+
+                if (!Multiplayer.isMultiplayer) {
+                    listener.openScore(scoreID, showOnline, username);
+                    GlobalManager.getInstance().getScoring().setReplayID(scoreID);
+                }
+                return Unit.INSTANCE;
+            });
+            setOnActionLongPress(() -> {
+                background.setAlpha(0.5f);
+
+                if (!Multiplayer.isMultiplayer && scoreID != -1 && !showOnlineScores) {
+                    GlobalManager.getInstance().getSongMenu().showDeleteScoreMenu(scoreID);
+                }
+                return Unit.INSTANCE;
+            });
         }
 
         @Override
@@ -697,37 +694,6 @@ public class ScoreBoard extends Container {
                         currentAvatarTask = null;
                 }
             }
-        }
-
-        @Override
-        public boolean onAreaTouched(PointerEvent event, float localX, float localY) {
-            onScroll(event);
-
-            if (AreaTouch.isActionDown(event)) {
-                moved = false;
-                background.setAlpha(0.8f);
-                listener.stopScroll(Components.getY(this) + localY);
-                dx = localX;
-                dy = localY;
-                downTime = 0;
-                _scoreID = scoreID;
-                return true;
-            } else if (AreaTouch.isActionUp(event) && !moved && !isScroll) {
-                downTime = -1;
-                background.setAlpha(0.5f);
-
-                if (Multiplayer.isMultiplayer)
-                    return true;
-
-                listener.openScore(scoreID, showOnline, username);
-                GlobalManager.getInstance().getScoring().setReplayID(scoreID);
-                return true;
-            } else if (AreaTouch.isActionMove(event) && Math.hypot(localX - dx, localY - dy) > 10) {
-                downTime = -1;
-                background.setAlpha(0.5f);
-                moved = true;
-            }
-            return false;
         }
     }
 }

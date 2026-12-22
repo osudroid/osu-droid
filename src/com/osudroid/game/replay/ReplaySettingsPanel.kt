@@ -61,7 +61,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
     }
 
     init {
-        // Collapsed, it's moved right by the width of its panel: moveToX animates that translation.
+        // Collapsed, it's moved right by the width of its panel: translateToX animates that translation.
         translationX = PANEL_WIDTH.px
         height = fill()
         anchor = Anchor.TopRight
@@ -86,7 +86,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
         elementContainer.isVisible = true
 
         clearTransforms()
-        moveToX(0f, 0.2f)
+        translateToX(0f, 0.2f)
         fadeIn(0.2f)
     }
 
@@ -96,7 +96,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
         }
 
         clearTransforms()
-        moveToX(PANEL_WIDTH, 0.2f)
+        translateToX(PANEL_WIDTH, 0.2f)
         fadeTo(0.5f, 0.2f).after { elementContainer.isVisible = false }
     }
 
@@ -115,7 +115,7 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
         }
     }
 
-    private inner class ReplaySettingsPanelButton : TouchContainer() {
+    private inner class ReplaySettingsPanelButton : ClickableContainer() {
         init {
             background = Background.Color(Color3(0x181825).alpha(1f))
             radius = CornerRadius((BUTTON_RADIUS).px)
@@ -132,22 +132,8 @@ class ReplaySettingsPanel(private val showAnalysisControls: Boolean) : Container
                 font = ResourceManager.getInstance().getFont("smallFont")
                 text = "Settings"
             }
-        }
 
-        override fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float) = when {
-            event.isActionDown || event.isActionMove -> true
-
-            event.isActionUp -> {
-                if (isExpanded) {
-                    collapse()
-                } else {
-                    expand()
-                }
-
-                false
-            }
-
-            else -> false
+            onActionUp = { if (isExpanded) collapse() else expand() }
         }
     }
 

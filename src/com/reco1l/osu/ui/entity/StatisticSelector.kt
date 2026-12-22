@@ -56,7 +56,8 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
         if (stats.isAlive) {
 
             item.text.setColor(0.9f, 0.9f, 0.9f)
-            item.rank.setColor(0.6f, 0.6f, 0.6f, 0.9f)
+            item.rank.setColor(0.6f, 0.6f, 0.6f)
+            item.rank.alpha = 0.9f
 
             if (isSelected) {
                 item.setColor(0.5f, 0.5f, 1f, 0.9f)
@@ -67,7 +68,8 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
         } else {
 
             item.text.setColor(1f, 0.8f, 0.8f)
-            item.rank.setColor(1f, 0.6f, 0.6f, 0.9f)
+            item.rank.setColor(1f, 0.6f, 0.6f)
+            item.rank.alpha = 0.9f
 
             if (isSelected) {
                 item.setColor(1f, 0.4f, 0.4f, 0.9f)
@@ -83,11 +85,7 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
     }
 
 
-    inner class BoardItem(val index: Int, private val stats: StatisticV2) : TouchContainer() {
-
-        private var moved = false
-        private var dx = 0f
-        private var dy = 0f
+    inner class BoardItem(val index: Int, private val stats: StatisticV2) : ClickableContainer() {
 
 
         val text = Text().apply {
@@ -135,41 +133,15 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
             rank.text = "#${index + 1}"
             rank.scaleOrigin = Anchor.TopLeft
             rank.scale = 1.7f
-            rank.setPosition(100 - rank.measureNow().x, 30f)
+            rank.setPosition(100 - rank.measure(LayoutConstraints.Unbounded).x, 30f)
 
             +backgroundSprite
             +rank
             +text
 
-        }
-
-
-        override fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
-
-            handleScrolling(event)
-
-            if (event.isActionDown) {
-                moved = false
-                dx = localX
-                dy = localY
-
-                return true
-            }
-
-            if (event.isActionUp) {
-                velocityY = 0f
-
-                if (moved || isScroll)
-                    return false
-
-                selected = stats
-            }
-
-            if (event.isActionMove && kotlin.math.hypot(localX - dx, localY - dy) > 10) {
-                moved = true
-            }
-
-            return false
+            // Dragged farther, it scrolls the list.
+            dragTolerance = 10f.px
+            onActionUp = { selected = stats }
         }
     }
 }

@@ -16,6 +16,7 @@ import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.Interpolation
+import com.osudroid.ui.v2.hud.GameplayHUD
 import com.osudroid.ui.v2.hud.HUDElement
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
@@ -74,6 +75,8 @@ class HUDBackButton : HUDElement() {
 
     private var isPressed = false
 
+    private var pressPointerId = -1
+
 
     init {
         setSize(SIZE, SIZE)
@@ -111,34 +114,28 @@ class HUDBackButton : HUDElement() {
         super.onUpdate(clock)
     }
 
-    override fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
+    override fun onInputEvent(event: InputEvent): Boolean {
 
-        if (isInEditMode) {
-            return super.onAreaTouched(event, localX, localY)
+        // Shown in the element selector, or moved in the editor.
+        if (parent !is GameplayHUD || isInEditMode || event !is PointerEvent) {
+            return super.onInputEvent(event)
         }
 
-        if (event.isActionDown) {
+        if (event.action == PointerEvent.Action.Down) {
             isPressed = true
+            pressPointerId = event.pointerId
             return true
         }
 
-        if (event.isActionMove) {
-            if (isPressed) {
-                if (localX <= 0f || localY <= 0f || localX >= bounds.width || localY >= bounds.height) {
-                    isPressed = false
-                }
-                return true
-            }
+        if (!isPressed || event.pointerId != pressPointerId) {
+            return false
         }
 
-        if (event.isActionUp) {
-            if (isPressed) {
-                isPressed = false
-                return true
-            }
+        // Held only while the finger stays on it.
+        if (event.action != PointerEvent.Action.Move || !containsScenePoint(event.x, event.y)) {
+            isPressed = false
         }
-
-        return false
+        return true
     }
 
 

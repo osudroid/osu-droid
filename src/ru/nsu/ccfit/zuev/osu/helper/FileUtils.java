@@ -6,7 +6,7 @@ import android.os.Environment;
 import kotlin.io.FilesKt;
 import net.lingala.zip4j.ZipFile;
 
-import com.osudroid.utils.Debug;
+import android.util.Log;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -70,7 +70,7 @@ public class FileUtils {
                 ToastLogger.showText(
                         StringTable.format(com.osudroid.resources.R.string.message_error, "Invalid file"),
                         false);
-                Debug.e("FileUtils.extractZip: " + file.getName() + " is invalid");
+                Log.e("FileUtils", "extractZip: " + file.getName() + " is invalid");
                 file.renameTo(new File(file.getParentFile(), sourceFileName + ".badzip"));
                 FilesKt.deleteRecursively(folderFile);
                 return false;
@@ -82,7 +82,7 @@ public class FileUtils {
                 file.delete();
             }
         } catch (final IOException e) {
-            Debug.e("FileUtils.extractZip: " + e.getMessage(), e);
+            Log.e("FileUtils", "extractZip: " + e.getMessage(), e);
 
             int extensionIndex = sourceFileName.lastIndexOf('.');
             file.renameTo(new File(
@@ -117,9 +117,9 @@ public class FileUtils {
                 sb.append(Integer.toString((aByte & 0xff) + 0x100, 16).substring(1));
             }
         }catch(IOException e) {
-            Debug.e("getFileChecksum " + e.getMessage(), e);
+            Log.e("FileUtils", "getFileChecksum " + e.getMessage(), e);
         }catch(NoSuchAlgorithmException e) {
-            Debug.e(e.getMessage(), e);
+            Log.e("FileUtils", e.getMessage(), e);
         }
         return sb.toString();
     }
@@ -178,7 +178,7 @@ public class FileUtils {
                     cachedFiles.add(path.toFile());
                 }
             }catch(Exception err) {
-                Debug.e("FileUtils.listFiles: " + err.getMessage(), err);
+                Log.e("FileUtils", "listFiles: " + err.getMessage(), err);
             }
             filelist = cachedFiles.toArray(new File[0]);
         }else {

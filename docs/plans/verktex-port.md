@@ -134,7 +134,7 @@ These have no scene of their own, so everything after builds on them.
 - **Colors**: where a color goes into a component, the game's `com.reco1l.framework.Color4` →
   Verktex's `Color3` (`Component.color`) plus `alpha`, or `Color4` for backgrounds and borders. The
   game's `Color4` stays for what isn't drawn (skin data, settings).
-- **Utilities**: `org.anddev.andengine.util.Debug` → Verktex's `Logger`; `MathUtils` →
+- **Utilities**: `org.anddev.andengine.util.Debug` → Android's `Log`; `MathUtils` →
   `kotlin.math` and Verktex's `FloatMath`; `StreamUtils`/`FileUtils` → `java.io` and commons-io
   (already a dependency); `HorizontalAlign` → `TextAlign`; `@UpdateThread`/`@GLThread` → removed.
 - **Threads**: AndEngine's update thread → Verktex's update worker, its GL thread → the draw worker.
@@ -172,12 +172,12 @@ These have no scene of their own, so everything after builds on them.
   keep the positions and sizes they have, in the same pixels, with no wrapper in each scene.
   `Config`'s computation of the resolution stays.
 - `engine.setScene(scene)` (20+ call sites, through `GlobalManager.getInstance().getEngine()`) →
-  `Verktex.replaceScene(scene)`, so the scene stack stays one scene deep as AndEngine's was. The
-  first scene is set with `Verktex.resetScenes`.
-- **Child scenes** (`setChildScene`: the pause menu, the mod menu, the calibration scene, the
-  beatmap attribute display) → a `Container` added on top of the scene's content, which consumes
-  pointer events so nothing under it gets them (AndEngine's modal touch). `clearChildScene` →
-  `removeSelf()`.
+  `Scenes.setScene`, which is `Verktex.resetScenes(scene)` unless it's the current one already, so
+  only menus are ever stacked over a scene.
+- **Child scenes** (`setChildScene`: the mod menu, the calibration scene, the beatmap attribute
+  display) → scenes with `showsSceneBelow`, shown with `Verktex.pushScene` and closed with
+  `Verktex.popScene`: the scene below is drawn but gets no input (AndEngine's modal touch). The
+  pause menu is an overlay.
 - **The camera's HUD** (`com.rian.andengine.HUD`, `UIEngine.overlay`) → `Verktex.addOverlay`, in the
   same reference space as the scenes.
 - `SpriteBackground`/`ColorBackground` → the scene's `background`, or a `Sprite`/`Box` filling it.
@@ -346,7 +346,7 @@ Last, once every scene is ported.
 | `IUpdateHandler` | `onUpdate(clock)` |
 | `runOnUpdateThread` | `Verktex.scheduleOnUpdate` |
 | `GLHelper`, `GL10` blending and scissors | `blendMode`, `clipping` |
-| `Debug`, `MathUtils`, `HorizontalAlign` | `Logger`, `kotlin.math`/`FloatMath`, `TextAlign` |
+| `Debug`, `MathUtils`, `HorizontalAlign` | `Log`, `kotlin.math`/`FloatMath`, `TextAlign` |
 
 ### `com.reco1l.andengine`
 

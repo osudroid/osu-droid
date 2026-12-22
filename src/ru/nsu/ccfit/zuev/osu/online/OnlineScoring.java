@@ -8,7 +8,7 @@ import com.osudroid.data.BeatmapInfo;
 import com.osudroid.utils.Execution;
 import com.osudroid.ui.SendingPanel;
 
-import com.osudroid.utils.Debug;
+import android.util.Log;
 
 import java.util.concurrent.CancellationException;
 
@@ -103,7 +103,7 @@ public class OnlineScoring {
                         JobKt.ensureActive(scope.getCoroutineContext());
                         success = OnlineManager.getInstance().logIn();
                     } catch (OnlineManager.OnlineManagerException e) {
-                        Debug.e("Login error: " + e.getMessage());
+                        Log.e("OnlineScoring", "Login error: " + e.getMessage());
                         setPanelMessage("Login failed", "Retrying in 5 sec");
                         try {
                             Thread.sleep(3000);
@@ -145,7 +145,7 @@ public class OnlineScoring {
         if (!OnlineManager.getInstance().isStayOnline())
             return;
 
-        Debug.i("Sending score");
+        Log.i("OnlineScoring", "Sending score");
 
         final String recordData = record.compile();
 
@@ -154,7 +154,7 @@ public class OnlineScoring {
             synchronized (onlineMutex) {
                 for (int i = 0; i < attemptCount; i++) {
                     if (!record.isScoreValid()) {
-                        Debug.e("Detected illegal actions.");
+                        Log.e("OnlineScoring", "Detected illegal actions.");
                         break;
                     }
 
@@ -165,7 +165,7 @@ public class OnlineScoring {
                     try {
                         success = OnlineManager.getInstance().sendRecord(beatmap, recordData, replayPath);
                     } catch (OnlineManager.OnlineManagerException e) {
-                        Debug.e("Score submission error: " + e.getMessage());
+                        Log.e("OnlineScoring", "Score submission error: " + e.getMessage());
                         success = false;
                         canRetry = e.getCause() instanceof PostBuilder.RequestException requestException
                             && requestException.wasNotSent();

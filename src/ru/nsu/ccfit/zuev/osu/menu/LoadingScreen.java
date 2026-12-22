@@ -1,7 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
 import com.reco1l.verktex.data.Padding;
-import com.osudroid.ui.Components;
 import com.osudroid.ui.Scenes;
 import android.annotation.SuppressLint;
 
@@ -33,6 +32,8 @@ public class LoadingScreen {
         }
 
         scene = new LoadingScene(this);
+        // The background is as wide as the screen and can be taller.
+        scene.setLimitsChildren(false);
 
         final Texture.Region tex = ResourceManager.getInstance().getTexture("menu-background");
         if (tex != null) {
@@ -41,7 +42,7 @@ public class LoadingScreen {
                     / tex.getDisplayWidth();
             final Sprite menuBg = new Sprite(tex);
             menuBg.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
-            Components.setExactSize(menuBg, Config.getRES_WIDTH(), height);
+            menuBg.setSize(Config.getRES_WIDTH(), height);
             menuBg.setScaleType(ScaleType.Stretch);
             scene.plusAssign(menuBg);
         } else {
@@ -56,6 +57,8 @@ public class LoadingScreen {
         scene.plusAssign(loadingTitle);
 
         logText = ResourceManager.getInstance().getFont("logFont").createText("");
+        logText.setOrigin(Anchor.TopCenter);
+        logText.setPosition(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT() - Utils.toRes(100));
         scene.plusAssign(logText);
         ToastLogger.setPercentage(-1);
         percentage = -1;
@@ -82,8 +85,6 @@ public class LoadingScreen {
         if (ToastLogger.getPercentage() != percentage) {
             percentage = ToastLogger.getPercentage();
             logText.setText(String.format("%d%%", (int) percentage));
-            logText.setPosition(Config.getRES_WIDTH() / 2f - Components.getWidth(logText)
-                    / 2, Config.getRES_HEIGHT() - Utils.toRes(100));
         }
     }
 

@@ -51,7 +51,10 @@ import kotlin.math.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 
-object ModMenu : BaseScene() {
+object ModMenu : Scene() {
+
+    override val showsSceneBelow
+        get() = true
 
 
     /**
@@ -93,6 +96,9 @@ object ModMenu : BaseScene() {
 
 
     init {
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
 
         ResourceManager.getInstance().loadHighQualityAsset("back-arrow", "back-arrow.png")
         ResourceManager.getInstance().loadHighQualityAsset("tune", "tune.png")
@@ -120,7 +126,7 @@ object ModMenu : BaseScene() {
                     spacing = 10f.px
                     +TextButton().apply {
                         text = "Back"
-                        leadingIcon = GameIcons.BackArrow
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("back-arrow"))
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             back()
@@ -131,7 +137,7 @@ object ModMenu : BaseScene() {
                     customizeButton = TextButton().apply {
                         text = "Customize"
                         isEnabled = false
-                        leadingIcon = GameIcons.Tune
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("tune"))
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             if (customizationMenu.isVisible) {
@@ -149,7 +155,7 @@ object ModMenu : BaseScene() {
                         text = "Clear"
                         color = Color3(0xFFBFBF)
                         background = Background.Color(Color3(0x342121).alpha(1f))
-                        leadingIcon = GameIcons.Backspace
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("backspace"))
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             clear()
@@ -195,7 +201,7 @@ object ModMenu : BaseScene() {
                         height = 28f.px
                         anchor = Anchor.CenterRight
                         origin = Anchor.CenterRight
-                        applyTheme = { color = it.accentColor }
+                        color = themed { palette.accent }
                     }
                 }
             }
@@ -413,8 +419,13 @@ object ModMenu : BaseScene() {
 
     //region Visibility
 
-    override fun show() {
-        Verktex.scene.setChildScene(this)
+    /**
+     * Shows the menu over the current scene.
+     */
+    fun show() {
+        if (Verktex.scene !== this) {
+            Verktex.pushScene(this)
+        }
 
         // Do not show mod presets in multiplayer.
         modPresetsSection.isVisible = !Multiplayer.isMultiplayer
@@ -431,11 +442,11 @@ object ModMenu : BaseScene() {
         parseBeatmap()
     }
 
-    override fun back() {
-        back(true)
-    }
-
-    fun back(updatePlayerMods: Boolean) {
+    /**
+     * Closes the menu if it's shown, telling the room the mods in multiplayer.
+     */
+    @JvmOverloads
+    fun back(updatePlayerMods: Boolean = true) {
 
         if (Multiplayer.isConnected) {
             val gameScene = GlobalManager.getInstance().gameScene
@@ -457,7 +468,9 @@ object ModMenu : BaseScene() {
             }
         }
 
-        super.back()
+        if (Verktex.scene === this) {
+            Verktex.popScene()
+        }
     }
 
     //endregion
@@ -579,7 +592,7 @@ object ModMenu : BaseScene() {
             val accent = theme.resolved.palette.accent
 
             colorTo(if (isRanked) Color3(0x161622) else accent, 0.1f)
-            backgroundColorTo((if (isRanked) Color3(0x83DF6B) else accent * 0.15f).alpha(1f), 0.1f)
+            backgroundColorTo((if (isRanked) Color3(0x83DF6B) else accent.scale(0.15f)).alpha(1f), 0.1f)
         }
 
         modToggles.forEach {

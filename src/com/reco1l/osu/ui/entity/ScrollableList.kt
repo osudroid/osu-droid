@@ -17,20 +17,19 @@ import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.Utils
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sign
 
 @Deprecated("Use ScrollableContainer instead.")
 abstract class ScrollableList : Container()
 {
 
-    var isScroll = false
-        private set
-
     private var percentShow = -1f
     private var maxY = 100500f
     private var pointerId = -1
-    private var initialY = -1f
-    private var touchY: Float? = null
+    private var initialY = 0f
+    private var touchY = 0f
     private var secPassed = 0f
     private var tapTime = 0f
 
@@ -41,14 +40,6 @@ abstract class ScrollableList : Container()
     init {
         width = fill()
         height = fill()
-    }
-
-    /**
-     * Scrolls the list with a pointer event given to one of its items, as AndEngine's scroll detector did.
-     */
-    fun handleScrolling(event: PointerEvent)
-    {
-        onScroll(event)
     }
 
     override fun onUpdate(clock: FrameClock)
@@ -81,13 +72,11 @@ abstract class ScrollableList : Container()
             {
                 camY -= velocityY * secondsElapsed
                 velocityY = 0f
-                isScroll = false
             }
 
             if (abs(velocityY) <= Utils.toRes(500) * secondsElapsed)
             {
                 velocityY = 0f
-                isScroll = false
             }
             else velocityY -= Utils.toRes(10) * secondsElapsed * sign(velocityY)
         }
@@ -109,64 +98,47 @@ abstract class ScrollableList : Container()
         }
     }
 
-    private fun onScroll(event: PointerEvent)
+    /**
+     * Scrolls the list with a press on one of its items once it's dragged, the item letting the press go then.
+     */
+    override fun onInputEvent(event: InputEvent): Boolean
     {
-        when (event.action)
+        val consumed = super.onInputEvent(event)
+
+        if (event !is PointerEvent)
+            return consumed
+
+        if (event.action == PointerEvent.Action.Down)
         {
-            PointerEvent.Action.Down ->
+            if (consumed && pointerId == -1)
             {
                 velocityY = 0f
                 touchY = event.y
-                pointerId = event.pointerId
+                initialY = event.y
                 tapTime = secPassed
-                initialY = touchY!!
-                isScroll = true
+                pointerId = event.pointerId
             }
-
-            PointerEvent.Action.Move -> if (pointerId == -1 || pointerId == event.pointerId)
-            {
-                isScroll = true
-                if (initialY == -1f)
-                {
-                    velocityY = 0f
-                    touchY = event.y
-                    pointerId = event.pointerId
-                    tapTime = secPassed
-                    initialY = touchY!!
-                }
-                val dy = event.y - touchY!!
-                camY -= dy
-                touchY = event.y
-
-                if (camY <= -146)
-                {
-                    camY = -146f
-                    velocityY = 0f
-                }
-                else if (camY >= maxY)
-                {
-                    camY = maxY
-                    velocityY = 0f
-                }
-            }
-
-            else -> if (pointerId == -1 || pointerId == event.pointerId)
-            {
-                touchY = null
-
-                if (secPassed - tapTime < 0.001f || initialY == -1f)
-                {
-                    velocityY = 0f
-                    isScroll = false
-                }
-                else
-                {
-                    velocityY = (initialY - event.y) / (secPassed - tapTime)
-                    isScroll = true
-                }
-                pointerId = -1
-                initialY = -1f
-            }
+            return consumed
         }
+
+        if (event.pointerId != pointerId)
+            return consumed
+
+        if (event.action == PointerEvent.Action.Move)
+        {
+            if (!consumed)
+            {
+                camY = max(-146f, min(camY - (event.y - touchY), maxY))
+                touchY = event.y
+            }
+            return true
+        }
+
+        // Released: the list goes on with the speed of the drag, unless the press was a tap.
+        if (!consumed && secPassed - tapTime >= 0.001f)
+            velocityY = (initialY - event.y) / (secPassed - tapTime)
+
+        pointerId = -1
+        return consumed
     }
 }

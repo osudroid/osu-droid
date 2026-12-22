@@ -8,18 +8,6 @@ import ru.nsu.ccfit.zuev.osu.Config
 // Config under their preference key.
 
 /**
- * A seek bar form stored as a float preference.
- */
-class FloatPreferenceSlider(private val preferenceKey: String, fallbackValue: Float = 0f) :
-    FormSeekBar(Config.getFloat(preferenceKey, fallbackValue)) {
-
-    override fun onControlValueChanged() {
-        Config.setFloat(preferenceKey, value)
-        super.onControlValueChanged()
-    }
-}
-
-/**
  * A seek bar form stored as an integer preference.
  */
 class IntPreferenceSlider(private val preferenceKey: String, fallbackValue: Int = 0) :

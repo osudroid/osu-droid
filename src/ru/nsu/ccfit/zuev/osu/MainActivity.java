@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu;
 
+import com.osudroid.ui.v2.CalibrationScene;
 import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 
 import android.Manifest;
@@ -46,7 +47,6 @@ import com.osudroid.beatmaps.BeatmapCache;
 import com.osudroid.data.DatabaseManager;
 import com.osudroid.debug.DebugPlaygroundScene;
 import com.osudroid.resources.R;
-import com.osudroid.ui.ChildScenes;
 import com.osudroid.ui.v2.GameLoaderScene;
 import com.osudroid.utils.Execution;
 import com.osudroid.multiplayer.api.LobbyAPI;
@@ -951,8 +951,9 @@ public class MainActivity extends AndroidGameHost {
                 }
 
                 if (Multiplayer.isConnected()
-                        && (scene == Multiplayer.roomScene
-                        || scene == GlobalManager.getInstance().getSongMenu().getScene())) {
+                        && Multiplayer.roomScene != null
+                        && (Verktex.isShown(Multiplayer.roomScene)
+                        || Verktex.isShown(GlobalManager.getInstance().getSongMenu().getScene()))) {
                     Execution.async(() -> Execution.runSafe(Multiplayer.roomScene::invalidateStatus));
                 }
             });
@@ -1028,24 +1029,22 @@ public class MainActivity extends AndroidGameHost {
 
         var songMenu = GlobalManager.getInstance().getSongMenu();
 
-        if ((keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ENTER)
-                && songMenu != null && currentScene == songMenu.getScene() && ChildScenes.hasChildScene(songMenu.getScene())) {
-            var searchBar = songMenu.getSearchBar();
-            var childScene = ChildScenes.getChildScene(songMenu.getScene());
-
-            if (searchBar != null && childScene == searchBar.getScene()) {
-                runOnUiThread(searchBar::hideMenu);
-            }
-
-            if (childScene == ModMenu.INSTANCE) {
+        // The menus over the other scenes.
+        if (currentScene == ModMenu.INSTANCE) {
+            if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ENTER) {
                 ModMenu.INSTANCE.back();
             }
-
             return;
         }
 
-        if (songMenu != null && keyCode == KeyEvent.KEYCODE_MENU
-                && currentScene == songMenu.getScene() && !ChildScenes.hasChildScene(songMenu.getScene())) {
+        if (currentScene == CalibrationScene.INSTANCE) {
+            if (keyCode == KeyEvent.KEYCODE_BACK) {
+                CalibrationScene.INSTANCE.back();
+            }
+            return;
+        }
+
+        if (songMenu != null && keyCode == KeyEvent.KEYCODE_MENU && currentScene == songMenu.getScene()) {
             songMenu.stopScroll(0);
             songMenu.showPropertiesMenu(null);
             return;
@@ -1067,11 +1066,6 @@ public class MainActivity extends AndroidGameHost {
                     }
 
                     if (currentScene == Multiplayer.roomScene) {
-
-                        if (ChildScenes.getChildScene(Multiplayer.roomScene) == ModMenu.INSTANCE) {
-                            ModMenu.INSTANCE.back();
-                            return;
-                        }
                         runOnUiThread(Multiplayer.roomScene.getLeaveDialog()::show);
                         return;
                     }

@@ -66,56 +66,31 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
         height = fill()
         padding = coverParentPadding()
 
-        // Moved by its translation, which Verktex's moveToX animates.
+        // Moved by its translation, which Verktex's translateToX animates.
         translationX = (-SELECTOR_WIDTH).px
 
         // The button to show/hide the element selector
-        +(object : Container() {
+        +(ClickableContainer().apply {
+            background = Background.Color(Color3(0x181825).alpha(1f))
+            radius = CornerRadius((BUTTON_RADIUS).px)
 
-            init {
-                background = Background.Color(Color3(0x181825).alpha(1f))
-                radius = CornerRadius((BUTTON_RADIUS).px)
+            setSize(BUTTON_WIDTH, 150f)
+            x = (SELECTOR_WIDTH - BUTTON_RADIUS).px
 
-                setSize(BUTTON_WIDTH, 150f)
-                x = (SELECTOR_WIDTH - BUTTON_RADIUS).px
+            anchor = Anchor.CenterLeft
+            origin = Anchor.CenterLeft
 
-                anchor = Anchor.CenterLeft
-                origin = Anchor.CenterLeft
+            +(Text().apply {
+                rotationZ = -90f
+                anchor = Anchor.Center
+                origin = Anchor.Center
+                font = ResourceManager.getInstance().getFont("smallFont")
+                text = "Elements"
 
-                +(Text().apply {
-                    rotationZ = -90f
-                    anchor = Anchor.Center
-                    origin = Anchor.Center
-                    font = ResourceManager.getInstance().getFont("smallFont")
-                    text = "Elements"
+                x = (BUTTON_RADIUS / 2).px
+            })
 
-                    x = (BUTTON_RADIUS / 2).px
-                })
-            }
-
-            private val areaTouch = AreaTouchHandler(this) { event, _, _ -> onAreaTouched(event) }
-
-            override fun onInputEvent(event: InputEvent): Boolean {
-                return super.onInputEvent(event) || areaTouch.handle(event)
-            }
-
-            fun onAreaTouched(event: PointerEvent): Boolean {
-
-                if (event.isActionDown) {
-                    return true
-                }
-
-                if (event.isActionUp) {
-                    if (isExpanded) {
-                        collapse()
-                    } else {
-                        expand()
-                    }
-                    return false
-                }
-                return false
-            }
-
+            onActionUp = { if (isExpanded) collapse() else expand() }
         })
 
         +(elementList)
@@ -131,7 +106,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
 
         clearTransforms()
         elementList.isVisible = true
-        moveToX(0f, 0.2f)
+        translateToX(0f, 0.2f)
     }
 
     fun collapse() {
@@ -139,7 +114,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
             return
         }
         clearTransforms()
-        moveToX(-SELECTOR_WIDTH, 0.2f).after { elementList.isVisible = false }
+        translateToX(-SELECTOR_WIDTH, 0.2f).after { elementList.isVisible = false }
     }
 
 

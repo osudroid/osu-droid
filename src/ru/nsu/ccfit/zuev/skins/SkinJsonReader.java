@@ -4,7 +4,8 @@ import androidx.annotation.NonNull;
 
 import com.edlplan.framework.utils.interfaces.Consumer;
 import com.osudroid.ui.v2.hud.HUDSkinData;
-import com.osudroid.ui.ThemeCompat;
+import com.osudroid.ui.GameTheme;
+import com.reco1l.verktex.Verktex;
 import com.reco1l.verktex.data.Color3;
 import com.reco1l.framework.Color4;
 import com.reco1l.framework.HexComposition;
@@ -191,7 +192,7 @@ public class SkinJsonReader extends SkinReader {
     protected void loadTheme() {
         var accentColor = new Color3(currentThemeData.optString("accentColor", "#C2CAFF"));
 
-        ThemeCompat.setThemeAccent(accentColor);
+        Verktex.INSTANCE.setTheme(GameTheme.gameTheme(accentColor));
     }
 
     public void load(String tag, @NonNull JSONObject data, Consumer<JSONObject> consumer) {

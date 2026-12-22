@@ -8,7 +8,6 @@ import static com.reco1l.verktex.ui.TransformsKt.getTransformTime;
 import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
 import static com.reco1l.verktex.ui.TransformsKt.transformsEndTime;
 
-import com.osudroid.ui.Components;
 import com.osudroid.ui.SkinTextures;
 import com.osudroid.utils.Execution;
 import com.reco1l.framework.Color4;
@@ -58,7 +57,8 @@ public class GameEffect extends GameObject {
         if (color == null) {
             hit.setColor(1f, 1f, 1f);
         } else {
-            Components.setColor4(hit, color);
+            hit.setColor(color.toColor3());
+            hit.setAlpha(color.getAlpha());
         }
     }
 

@@ -2,7 +2,6 @@ package ru.nsu.ccfit.zuev.osu.game;
 
 import com.reco1l.verktex.data.DimensionKt;
 import com.reco1l.verktex.ui.TransformsKt;
-import com.osudroid.ui.GameTransforms;
 import android.graphics.PointF;
 
 import com.reco1l.verktex.math.Easing;
@@ -328,9 +327,9 @@ public class GameplaySlider extends GameObject {
 
             scene.add(0, endArrow);
 
-            GameTransforms.beginAbsoluteSequence(endArrow, initialModifierTime, sequence -> sequence
+            TransformsKt.newAbsoluteSequence(endArrow, initialModifierTime)
                     .then(fadeInDelay)
-                    .fadeIn(reverseArrowFadeIn));
+                    .fadeIn(reverseArrowFadeIn);
         }
 
         scene.add(0, tailCirclePiece);
@@ -339,32 +338,30 @@ public class GameplaySlider extends GameObject {
             float fadeOutDuration = timePreempt * (float) ModHidden.FADE_OUT_DURATION_MULTIPLIER;
             float finalTailAlpha = (headFadeIn - fadeInDelay) / headFadeIn;
 
-            GameTransforms.beginAbsoluteSequence(headCirclePiece, initialModifierTime, sequence -> sequence
+            TransformsKt.newAbsoluteSequence(headCirclePiece, initialModifierTime)
                     .fadeIn(headFadeIn)
                     .then()
-                    .fadeOut(fadeOutDuration));
+                    .fadeOut(fadeOutDuration);
 
-            GameTransforms.beginAbsoluteSequence(tailCirclePiece, initialModifierTime, sequence -> sequence
+            TransformsKt.newAbsoluteSequence(tailCirclePiece, initialModifierTime)
                     .then(fadeInDelay)
                     .fadeTo(finalTailAlpha, headFadeIn - fadeInDelay)
                     .then()
-                    .fadeOut(fadeOutDuration));
+                    .fadeOut(fadeOutDuration);
         } else {
-            GameTransforms.beginAbsoluteSequence(headCirclePiece, initialModifierTime,
-                    sequence -> sequence.fadeIn(headFadeIn));
+            TransformsKt.newAbsoluteSequence(headCirclePiece, initialModifierTime).fadeIn(headFadeIn);
 
             float mehWindow = (float) hitWindow.getMehWindow() / 1000;
             float okWindow = (float) hitWindow.getOkWindow() / 1000;
 
-            GameTransforms.beginAbsoluteSequence(headCirclePiece, hitTime + okWindow,
-                    sequence -> sequence
-                            .fadeOut(mehWindow - okWindow)
-                            .after(e -> isSliderHeadLateMissFadePending = false));
+            TransformsKt.newAbsoluteSequence(headCirclePiece, hitTime + okWindow)
+                    .fadeOut(mehWindow - okWindow)
+                    .after(e -> isSliderHeadLateMissFadePending = false);
             isSliderHeadLateMissFadePending = true;
 
-            GameTransforms.beginAbsoluteSequence(tailCirclePiece, initialModifierTime, sequence -> sequence
+            TransformsKt.newAbsoluteSequence(tailCirclePiece, initialModifierTime)
                     .then(fadeInDelay)
-                    .fadeIn(headFadeIn));
+                    .fadeIn(headFadeIn);
         }
 
         if (approachCircle.isVisible()) {
@@ -378,10 +375,10 @@ public class GameplaySlider extends GameObject {
                 easing = Easing.None;
             }
 
-            GameTransforms.beginAbsoluteSequence(approachCircle, initialModifierTime, sequence -> sequence
+            TransformsKt.newAbsoluteSequence(approachCircle, initialModifierTime)
                     .fadeTo(0.9f, Math.min(headFadeIn * 2, timePreempt))
                     .scaleTo(scale, timePreempt, easing)
-                    .after(e -> e.setAlpha(0)));
+                    .after(e -> e.setAlpha(0));
         }
 
         // Slider track
@@ -433,17 +430,15 @@ public class GameplaySlider extends GameObject {
             applyDim(sliderBody);
         }
 
-        GameTransforms.beginAbsoluteSequence(sliderBody, initialModifierTime, sequence -> {
-            float fadeInDuration = (float) beatmapSlider.timeFadeIn / 1000;
-            sequence.fadeInFrom(0f, fadeInDuration);
+        float bodyFadeInDuration = (float) beatmapSlider.timeFadeIn / 1000;
+        var bodySequence = TransformsKt.newAbsoluteSequence(sliderBody, initialModifierTime).fadeInFrom(0f, bodyFadeInDuration);
 
-            if (GameHelper.isHidden() && !GameHelper.getHidden().isOnlyFadeApproachCircles()) {
-                // New duration from completed fade in to end (before fading out)
-                float fadeOutDuration = (float) duration + timePreempt - fadeInDuration;
+        if (GameHelper.isHidden() && !GameHelper.getHidden().isOnlyFadeApproachCircles()) {
+            // New duration from completed fade in to end (before fading out)
+            float fadeOutDuration = (float) duration + timePreempt - bodyFadeInDuration;
 
-                sequence.then().fadeOut(fadeOutDuration, Easing.OutQuad);
-            }
-        });
+            bodySequence.then().fadeOut(fadeOutDuration, Easing.OutQuad);
+        }
 
         setLifetimeEnd(Float.MAX_VALUE);
     }
@@ -536,10 +531,9 @@ public class GameplaySlider extends GameObject {
             if (isInRadius) {
                 TransformsKt.clearTransforms(followCircle);
 
-                GameTransforms.beginAbsoluteSequence(followCircle, modifierStartTime, sequence -> {
-                    sequence.scaleTo(beatmapSlider.getScreenSpaceGameplayScale() * 0.8f, 0.2f, Easing.OutQuad)
-                            .fadeOut(0.2f, Easing.InQuad);
-                });
+                TransformsKt.newAbsoluteSequence(followCircle, modifierStartTime)
+                        .scaleTo(beatmapSlider.getScreenSpaceGameplayScale() * 0.8f, 0.2f, Easing.OutQuad)
+                        .fadeOut(0.2f, Easing.InQuad);
 
                 extendLifetime(followCircle);
             }
@@ -550,11 +544,10 @@ public class GameplaySlider extends GameObject {
         if (GameHelper.getHidden() != null && !GameHelper.getHidden().isOnlyFadeApproachCircles()) {
             sliderBody.removeSelf();
         } else {
-            GameTransforms.beginAbsoluteSequence(sliderBody, modifierStartTime, sequence -> {
-                // Short fade for snaking out sliders to allow for any body color to smoothly disappear.
-                sequence.fadeOut(headWasHit && shouldSnakeOut ? 0.04f : 0.24f)
-                        .after(e -> Execution.updateThread(e::removeSelf));
-            });
+            // Short fade for snaking out sliders to allow for any body color to smoothly disappear.
+            TransformsKt.newAbsoluteSequence(sliderBody, modifierStartTime)
+                    .fadeOut(headWasHit && shouldSnakeOut ? 0.04f : 0.24f)
+                    .after(e -> Execution.updateThread(e::removeSelf));
 
             extendLifetime(sliderBody);
         }
@@ -1033,8 +1026,9 @@ public class GameplaySlider extends GameObject {
             scene.plusAssign(ball);
             scene.plusAssign(followCircle);
 
-            GameTransforms.beginAbsoluteSequence(ball, (float) beatmapSlider.getEndTime() / 1000,
-                    sequence -> sequence.fadeOut().after(e -> Execution.updateThread(e::removeSelf)));
+            TransformsKt.newAbsoluteSequence(ball, (float) beatmapSlider.getEndTime() / 1000)
+                    .fadeOut()
+                    .after(e -> Execution.updateThread(e::removeSelf));
         }
 
         TransformsKt.clearTransforms(approachCircle);
@@ -1451,8 +1445,7 @@ public class GameplaySlider extends GameObject {
         float colorDim = 195f / 255f;
 
         piece.setColor(colorDim, colorDim, colorDim);
-        GameTransforms.beginAbsoluteSequence(piece, hitTime - (float) HitWindow.MISS_WINDOW / 1000,
-                sequence -> sequence.colorTo(1, 1, 1, 0.1f));
+        TransformsKt.newAbsoluteSequence(piece, hitTime - (float) HitWindow.MISS_WINDOW / 1000).colorTo(1, 1, 1, 0.1f);
     }
 
     @Override

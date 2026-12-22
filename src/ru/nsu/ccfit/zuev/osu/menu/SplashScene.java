@@ -5,7 +5,6 @@ import static com.reco1l.verktex.ui.TransformsKt.fadeIn;
 import static com.reco1l.verktex.ui.TransformsKt.fadeOut;
 import static com.reco1l.verktex.ui.TransformsKt.scaleYTo;
 
-import com.osudroid.ui.Components;
 import com.osudroid.utils.Execution;
 import com.reco1l.verktex.data.Anchor;
 import com.reco1l.verktex.math.Easing;
@@ -60,7 +59,8 @@ public class SplashScene {
     private void initializeInfo() {
         infoText = ResourceManager.getInstance().getFont("font").createText("");
         infoText.setAlignment(Anchor.TopCenter);
-        infoText.setPosition((Config.getRES_WIDTH() - Components.getWidth(infoText)) / 2, Config.getRES_HEIGHT() - Components.getHeight(infoText) - 20);
+        infoText.setOrigin(Anchor.BottomCenter);
+        infoText.setPosition(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT() - 20);
         infoText.setAlpha(0);
         infoText.setScale(0.6f);
         scene.plusAssign(infoText);
@@ -114,7 +114,9 @@ public class SplashScene {
     private void initializeProgress() {
         progressText = ResourceManager.getInstance().getFont("font").createText("0 %");
         progressText.setAlignment(Anchor.TopCenter);
-        progressText.setPosition((Config.getRES_WIDTH() - Components.getWidth(progressText)) / 2f, (Config.getRES_HEIGHT() + Components.getHeight(mLoading)) / 2f - Components.getHeight(mLoading) / 4f);
+        float loadingHeight = mLoading.getTextureRegion().getDisplayHeight();
+        progressText.setOrigin(Anchor.TopCenter);
+        progressText.setPosition(Config.getRES_WIDTH() / 2f, (Config.getRES_HEIGHT() + loadingHeight) / 2f - loadingHeight / 4f);
         progressText.setAlpha(0);
         progressText.setScale(0.5f);
         scene.plusAssign(progressText);
@@ -131,11 +133,9 @@ public class SplashScene {
         }
 
         progressText.setText(String.format("%.0f %%", progress));
-        progressText.setPosition((Config.getRES_WIDTH() - Components.getWidth(progressText)) / 2f, (Config.getRES_HEIGHT() + Components.getHeight(mLoading)) / 2f - Components.getHeight(mLoading) / 4f);
 
         if (GlobalManager.getInstance().getInfo() != null) {
             infoText.setText(GlobalManager.getInstance().getInfo());
-            infoText.setPosition((Config.getRES_WIDTH() - Components.getWidth(infoText)) / 2, Config.getRES_HEIGHT() - Components.getHeight(infoText) - 20);
         }
     }
 }

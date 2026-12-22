@@ -1,5 +1,8 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import androidx.annotation.NonNull;
+import com.reco1l.verktex.data.Vec2;
+import com.reco1l.verktex.data.LayoutConstraints;
 import com.reco1l.verktex.data.Padding;
 import com.osudroid.ui.Scenes;
 import static kotlinx.coroutines.JobKt.ensureActive;
@@ -43,13 +46,7 @@ import com.osudroid.ui.v2.hud.elements.HUDLeaderboard;
 import com.osudroid.ui.v2.modmenu.ModIcon;
 import com.osudroid.ui.v2.modmenu.ModMenu;
 import com.osudroid.utils.Execution;
-import com.osudroid.ui.AreaTouch;
-import com.osudroid.ui.ComponentExtensions;
-import com.osudroid.ui.Components;
-import com.osudroid.ui.GameTransforms;
-import com.osudroid.ui.PositionTransforms;
 import com.osudroid.ui.SkinTextures;
-import com.osudroid.ui.TouchContainer;
 import com.reco1l.verktex.Verktex;
 import com.reco1l.verktex.data.Anchor;
 import com.reco1l.verktex.data.Background;
@@ -113,7 +110,6 @@ import com.osudroid.mods.*;
 import com.osudroid.utils.ModHashMap;
 import com.osudroid.utils.ModUtils;
 
-import com.osudroid.utils.Debug;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -364,6 +360,8 @@ public class GameScene implements GameObjectListener {
     private static Container createLayer() {
         var layer = new Container();
         layer.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
+        // What a skin draws can be larger than the playfield, e.g. a spinner.
+        layer.setLimitsChildren(false);
         return layer;
     }
 
@@ -407,13 +405,14 @@ public class GameScene implements GameObjectListener {
             if (backgroundColor == null) {
                 backgroundColor = new Color4(0, 0, 0);
             }
-            Components.setColor4(rectangle, backgroundColor);
+            rectangle.setColor(backgroundColor.toColor3());
+            rectangle.setAlpha(backgroundColor.getAlpha());
 
             beatmapBackground = rectangle;
         } else {
             var sprite = new Sprite(textureRegion);
             sprite.setScaleType(ScaleType.Stretch);
-            Components.setExactSize(sprite, textureRegion.getDisplayWidth(), textureRegion.getDisplayHeight());
+            sprite.setSize(textureRegion.getDisplayWidth(), textureRegion.getDisplayHeight());
             beatmapBackground = sprite;
         }
     }
@@ -602,11 +601,13 @@ public class GameScene implements GameObjectListener {
             dimRectangle = new Box();
         }
 
-        float backgroundWidth = Components.getWidth(background);
-        float backgroundHeight = Components.getHeight(background);
+        Vec2 backgroundSize = background.measure(LayoutConstraints.Unbounded);
+        float backgroundWidth = backgroundSize.getX();
+        float backgroundHeight = backgroundSize.getY();
 
-        Components.setExactSize(dimRectangle, backgroundWidth, backgroundHeight);
-        ComponentExtensions.setColor(dimRectangle, 0f, 0f, 0f, 1f - brightness);
+        dimRectangle.setSize(backgroundWidth, backgroundHeight);
+        dimRectangle.setColor(0f, 0f, 0f);
+        dimRectangle.setAlpha(1f - brightness);
 
         if (breakAnimator != null) {
             breakAnimator.setDimBrightness(brightness);
@@ -623,14 +624,16 @@ public class GameScene implements GameObjectListener {
         background.setPosition(0, 0);
 
         var dimmedBackground = new Container();
-        Components.setExactSize(dimmedBackground, backgroundWidth, backgroundHeight);
+        dimmedBackground.setSize(backgroundWidth, backgroundHeight);
         dimmedBackground.setScaleOrigin(Anchor.Center);
         dimmedBackground.setScale(factor);
         dimmedBackground.setPosition((Config.getRES_WIDTH() - backgroundWidth) / 2f, (Config.getRES_HEIGHT() - backgroundHeight) / 2f);
         dimmedBackground.plusAssign(background);
         dimmedBackground.plusAssign(dimRectangle);
 
+        // The background keeps its texture's size, scaled to the screen's.
         var backgroundRoot = new Container();
+        backgroundRoot.setLimitsChildren(false);
         backgroundRoot.plusAssign(dimmedBackground);
         scene.setBackground(new Background.Component(backgroundRoot));
 
@@ -666,7 +669,7 @@ public class GameScene implements GameObjectListener {
         if (rFile != null && rFile.startsWith("https://")) {
             this.replayFilePath = Config.getCachePath() + "/" +
                     MD5Calculator.getStringMD5(rFile) + ".odr";
-            Debug.i("ReplayFile = " + replayFilePath);
+            Log.i("GameScene", "ReplayFile = " + replayFilePath);
             if (!OnlineFileOperator.downloadFile(rFile, this.replayFilePath)) {
                 ToastLogger.showText(com.osudroid.resources.R.string.replay_cantdownload, true);
                 return false;
@@ -684,7 +687,7 @@ public class GameScene implements GameObjectListener {
             try {
                 parsedBeatmap = BeatmapCache.getBeatmap(beatmapInfo, true, GameMode.Droid, scope);
             } catch (IOException | IllegalArgumentException e) {
-                Debug.e("startGame: " + e.getMessage());
+                Log.e("GameScene", "startGame: " + e.getMessage());
                 ToastLogger.showText(e.getMessage(), true);
                 return false;
             }
@@ -799,7 +802,7 @@ public class GameScene implements GameObjectListener {
             audioFilePath = musicFile.getPath();
 
         } catch (final Exception e) {
-            Debug.e("Load Music: " + e.getMessage());
+            Log.e("GameScene", "Load Music: " + e.getMessage());
             ToastLogger.showText(e.getMessage(), true);
             return false;
         }
@@ -1324,7 +1327,7 @@ public class GameScene implements GameObjectListener {
 
             for (final var area : DatabaseManager.getBlockAreaTable().getAll()) {
                 // Attach the block area to the HUD so that it does not get scaled with the playfield.
-                var areaBox = new TouchContainer() {
+                var areaBox = new Container() {
                     {
                         setRadius(new CornerRadius(DimensionKt.getPx(2f)));
                         setBackground(new Background.Color(new Color3(30f / 255f, 30f / 255f, 41f / 255f).alpha(1f)));
@@ -1342,9 +1345,9 @@ public class GameScene implements GameObjectListener {
                     }
 
                     @Override
-                    public boolean onAreaTouched(PointerEvent event, float localX, float localY) {
-                        if (AreaTouch.isActionDown(event)) {
-                            int id = event.getPointerId();
+                    public boolean onInputEvent(@NonNull InputEvent event) {
+                        if (event instanceof PointerEvent pointer && pointer.getAction() == PointerEvent.Action.Down) {
+                            int id = pointer.getPointerId();
 
                             if (id >= 0 && id < getCursorsCount()) {
                                 cursors[id].mouseBlocked = true;
@@ -1382,16 +1385,15 @@ public class GameScene implements GameObjectListener {
                 var replayText = ResourceManager.getInstance().getFont("font").createText(
                     "Watching " + playname + " play " + lastBeatmapInfo.getArtistText() + " - " + lastBeatmapInfo.getTitleText() + " [" + lastBeatmapInfo.getVersion() + "]"
                 );
-                ComponentExtensions.measureNow(replayText);
                 // Opaque: the old engine's texts had premultiplied colors, upstream's alpha of 0.7 didn't dim this one.
                 replayText.setPosition(0, 140);
 
                 // A marquee crossing the screen every 40 seconds.
-                final float replayTextWidth = Components.getWidth(replayText);
-                GameTransforms.beginSequence(replayText, sequence -> sequence
-                        .animate(PositionTransforms.getPositionXProperty(replayText), -replayTextWidth - 5, 40f, Easing.None)
+                final float replayTextWidth = replayText.measure(LayoutConstraints.Unbounded).getX();
+                TransformsKt.newTransformSequence(replayText)
+                        .moveToX(-replayTextWidth - 5, 40f, Easing.None)
                         .from(Config.getRES_WIDTH() + 5)
-                        .loop(Integer.MAX_VALUE, 40f));
+                        .loop(Integer.MAX_VALUE, 40f);
                 hud.add(0, replayText);
             }
         } else if (Multiplayer.room != null && Multiplayer.room.isTeamVersus()) {
@@ -1930,9 +1932,9 @@ public class GameScene implements GameObjectListener {
             ++objectIndex;
 
             if (unrankedSprite != null) {
-                GameTransforms.beginAbsoluteSequence(unrankedSprite, 1.5f, sequence -> sequence
+                TransformsKt.newAbsoluteSequence(unrankedSprite, 1.5f)
                         .scaleTo(1.5f, 0.5f)
-                        .fadeOut(0.5f));
+                        .fadeOut(0.5f);
 
                 // Make it null to avoid multiple entity modifier registration
                 unrankedSprite = null;
@@ -2996,9 +2998,9 @@ public class GameScene implements GameObjectListener {
 
                 for (int i = 0; i < scene.getChildCount(); i++) {
                     Component entity = scene.get(i);
-                    float entityY = Components.getY(entity);
+                    float entityY = entity.getPosition().getY();
 
-                    entity.setPosition(Components.getX(entity), entityY < 0f ? entityY * 0.6f : entityY * 1.01f);
+                    entity.setPosition(entity.getPosition().getX(), entityY < 0f ? entityY * 0.6f : entityY * 1.01f);
 
                     if (entity.getRotationZ() == 0) {
                         entity.setRotationZ(entity.getRotationZ() + (float) Random.Default.nextDouble(-0.02, 0.02) * 180 / FMath.Pi);
@@ -3146,8 +3148,8 @@ public class GameScene implements GameObjectListener {
                             .fadeOut(fadeOutLength),
                     sequence -> sequence
                             .scaleTo(scale, 0.1f, Easing.InQuad)
-                            .moveToY(-5)
-                            .moveToY(80, fadeOutDelay + fadeOutLength, Easing.InQuad),
+                            .translateToY(-5)
+                            .translateToY(80, fadeOutDelay + fadeOutLength, Easing.InQuad),
                     sequence -> sequence
                             .rotateTo(0)
                             .rotateTo(rotation, fadeInLength)
@@ -4314,11 +4316,11 @@ public class GameScene implements GameObjectListener {
             for (int i = 0, size = modIcons.size(); i < size; i++) {
                 float finalTimeOffset = i * 0.25f;
 
-                GameTransforms.beginSequence(modIcons.get(i), sequence -> sequence
+                TransformsKt.newTransformSequence(modIcons.get(i))
                         .scaleTo(1, 0.25f)
                         .then(2 - finalTimeOffset)
                         .fadeOut(0.5f)
-                        .scaleTo(1.5f, 0.5f));
+                        .scaleTo(1.5f, 0.5f);
             }
 
             modIcons.clear();

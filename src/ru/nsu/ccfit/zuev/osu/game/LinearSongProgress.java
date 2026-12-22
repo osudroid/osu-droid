@@ -2,7 +2,7 @@ package ru.nsu.ccfit.zuev.osu.game;
 
 import android.graphics.PointF;
 
-import com.osudroid.ui.Components;
+import com.reco1l.verktex.data.DimensionKt;
 import com.reco1l.verktex.data.Color3;
 import com.reco1l.verktex.ui.container.Container;
 import com.reco1l.verktex.ui.shape.Box;
@@ -46,10 +46,10 @@ public class LinearSongProgress extends GameObject {
     public void update(final float dt) {
         if (passedTime >= startTime) {
             passedTime = Math.min(time, passedTime + dt);
-            Components.setWidth(progressRect, width * (passedTime - startTime) / (time - startTime));
+            progressRect.setWidth(DimensionKt.getPx(width * (passedTime - startTime) / (time - startTime)));
         } else {
             passedTime = Math.min(startTime, passedTime + dt);
-            Components.setWidth(progressRect, width * (passedTime - initialPassedTime) / (startTime - initialPassedTime));
+            progressRect.setWidth(DimensionKt.getPx(width * (passedTime - initialPassedTime) / (startTime - initialPassedTime)));
             if (passedTime >= startTime) {
                 progressRect.setColor(1, 1, 150f / 255f);
             }

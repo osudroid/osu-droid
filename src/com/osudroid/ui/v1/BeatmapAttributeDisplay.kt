@@ -41,11 +41,17 @@ import ru.nsu.ccfit.zuev.osu.ResourceManager
  * @param difficulty The base [BeatmapDifficulty] of the beatmap.
  * @param mods The [Mod]s to adjust the [BeatmapDifficulty] with.
  */
-open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable<Mod>) : BaseScene() {
+open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable<Mod>) : Scene() {
+    override val showsSceneBelow
+        get() = true
+
     private val modal = BeatmapAttributeModal()
     private val modalCard = modal.card[0] as LinearContainer
 
     init {
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
 
         +(modal)
 
@@ -124,9 +130,11 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
         )
     }
 
-    override fun show() {
-        Verktex.scene.setChildScene(this)
-
+    /**
+     * Shows the attributes over the current scene.
+     */
+    fun show() {
+        Verktex.pushScene(this)
         modal.show()
     }
 
@@ -141,13 +149,13 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
                 +Text().apply {
                     font = ResourceManager.getInstance().getFont("font")
                     text = name
-                    applyTheme = { color = it.accentColor }
+                    color = themed { palette.accent }
                 }
 
                 +Text().apply {
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = description
-                    applyTheme = { color = it.accentColor }
+                    color = themed { palette.accent }
                 }
             }
 
@@ -158,7 +166,7 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
                     +Text().apply {
                         font = ResourceManager.getInstance().getFont("smallFont")
                         text = "${metric.name}: ${metric.value}"
-                        applyTheme = { color = metric.color?.let { c -> Color3(c.red, c.green, c.blue) } ?: (it.accentColor * 0.8f) }
+                        color = themed { metric.color?.let { c -> Color3(c.red, c.green, c.blue) } ?: palette.accent.scale(0.8f) }
                     }
                 }
             }
@@ -171,7 +179,7 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
                         +Text().apply {
                             font = ResourceManager.getInstance().getFont("smallFont")
                             text = "This value is being adjusted by mods (${originalValue.roundBy(2)} ➜ ${adjustedValue.roundBy(2)})."
-                            applyTheme = { color = it.accentColor * 0.6f }
+                            color = themed { palette.accent.scale(0.6f) }
                         }
                     }
 
@@ -179,7 +187,7 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
                         +Text().apply {
                             font = ResourceManager.getInstance().getFont("smallFont")
                             text = info
-                            applyTheme = { color = it.accentColor * 0.6f }
+                            color = themed { palette.accent.scale(0.6f) }
                         }
                     }
                 }
@@ -208,7 +216,9 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
     ) {
         override fun onHidden() {
             super.onHidden()
-            back()
+            if (Verktex.scene === this@BeatmapAttributeDisplay) {
+                Verktex.popScene()
+            }
         }
     }
 

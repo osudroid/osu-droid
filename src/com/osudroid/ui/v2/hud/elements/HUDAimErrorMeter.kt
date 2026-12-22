@@ -199,7 +199,7 @@ class HUDAimErrorMeter : HUDElement() {
         }
 
         // Verktex moves the translation, the marker's position stays at the center.
-        averageMarker.moveTo(
+        averageMarker.translateTo(
             averagePositionX * SIZE,
             averagePositionY * SIZE,
             AVERAGE_MARKER_MOVE_DURATION,

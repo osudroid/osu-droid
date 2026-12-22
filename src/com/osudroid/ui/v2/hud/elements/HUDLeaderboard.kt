@@ -112,7 +112,7 @@ class HUDLeaderboard : HUDElement() {
             }
         }
 
-        val lastPlayerPosition = getChildIndex(player)
+        val lastPlayerPosition = indexOf(player)
         var playerPosition = lastPlayerPosition
 
         if (!Multiplayer.isMultiplayer) {
@@ -140,7 +140,7 @@ class HUDLeaderboard : HUDElement() {
         if (playerPosition != lastPlayerPosition || isInvalidated) {
 
             if (playerPosition != lastPlayerPosition) {
-                setChildIndex(player, playerPosition)
+                moveChild(player, playerPosition)
             }
 
             val maxY = SPRITE_HEIGHT * (SCORE_COUNT - 1)
@@ -316,7 +316,8 @@ class HUDLeaderboard : HUDElement() {
         }
 
         fun setBackgroundColor(red: Float, green: Float, blue: Float, alpha: Float) {
-            backgroundSprite.setColor(red, green, blue, alpha)
+            backgroundSprite.setColor(red, green, blue)
+            backgroundSprite.alpha = alpha
         }
 
         fun updateInfo() {
@@ -337,7 +338,8 @@ class HUDLeaderboard : HUDElement() {
                 val isOwnScore = !Multiplayer.isMultiplayer && isGlobalLeaderboard && data.userName == stats.playerName
 
                 info.setColor(0.9f, 0.9f, 0.9f)
-                rank.setColor(0.6f, 0.6f, 0.6f, 0.9f)
+                rank.setColor(0.6f, 0.6f, 0.6f)
+                rank.alpha = 0.9f
 
                 if (playerSprite == this) b = 1f else {
                     if (isOwnScore)
@@ -348,7 +350,8 @@ class HUDLeaderboard : HUDElement() {
                 return
             }
 
-            rank.setColor(1f, 0.6f, 0.6f, 0.9f)
+            rank.setColor(1f, 0.6f, 0.6f)
+            rank.alpha = 0.9f
             info.setColor(1f, 0.8f, 0.8f)
             a = 0.25f
 

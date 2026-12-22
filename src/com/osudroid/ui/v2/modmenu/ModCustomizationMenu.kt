@@ -166,10 +166,8 @@ class ModCustomizationMenu : Modal(
                     origin = Anchor.CenterLeft
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = mod.name.uppercase()
-                    applyTheme = {
-                        color = it.accentColor
-                        alpha = 0.9f
-                    }
+                    color = themed { palette.accent }
+                    alpha = 0.9f
                 }
             }
 

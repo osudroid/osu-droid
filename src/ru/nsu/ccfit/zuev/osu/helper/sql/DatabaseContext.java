@@ -5,7 +5,7 @@ import android.content.ContextWrapper;
 import android.database.DatabaseErrorHandler;
 import android.database.sqlite.SQLiteDatabase;
 
-import com.osudroid.utils.Debug;
+import android.util.Log;
 import kotlin.io.FilesKt;
 
 import java.io.File;
@@ -40,13 +40,13 @@ public class DatabaseContext extends ContextWrapper {
         if (!result.getParentFile().exists()) {
             result.getParentFile().mkdirs();
         }
-        Debug.i("getDatabasePath(" + name + ") = " + result.getAbsolutePath());
+        Log.i("DatabaseContext", "getDatabasePath(" + name + ") = " + result.getAbsolutePath());
         final File olddb = context.getDatabasePath(name);
         if (result.exists() == false && olddb.exists() == true) {
             try {
                 FilesKt.copyTo(olddb, result, true, 8192);
             } catch (Exception e) {
-                Debug.e(e);
+                Log.e("DatabaseContext", e.toString(), e);
             }
         }
         final String olddbfile = Config.getCorePath() + File.separator + "databases" + File.separator + name;
@@ -55,7 +55,7 @@ public class DatabaseContext extends ContextWrapper {
             try {
                 FilesKt.copyTo(olddb2, result, true, 8192);
             } catch (Exception e) {
-                Debug.e(e);
+                Log.e("DatabaseContext", e.toString(), e);
             }
         }
         final String olddbfile2 = Config.getCorePath() + File.separator + "databases" + File.separator + "osudroid.db";
@@ -64,7 +64,7 @@ public class DatabaseContext extends ContextWrapper {
             try {
                 FilesKt.copyTo(olddb3, result, true, 8192);
             } catch (Exception e) {
-                Debug.e(e);
+                Log.e("DatabaseContext", e.toString(), e);
             }
         }
         return result;
@@ -81,7 +81,7 @@ public class DatabaseContext extends ContextWrapper {
     public SQLiteDatabase openOrCreateDatabase(String name, int mode, SQLiteDatabase.CursorFactory factory) {
         SQLiteDatabase result = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), null);
         // SQLiteDatabase result = super.openOrCreateDatabase(name, mode, factory);
-        Debug.i("openOrCreateDatabase(" + name + ") = " + result.getPath());
+        Log.i("DatabaseContext", "openOrCreateDatabase(" + name + ") = " + result.getPath());
         return result;
     }
 }

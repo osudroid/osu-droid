@@ -3,7 +3,6 @@ package ru.nsu.ccfit.zuev.osu.game.cursor.flashlight;
 import com.reco1l.verktex.math.Easing;
 import com.edlplan.framework.math.FMath;
 import com.osudroid.mods.ModFlashlight;
-import com.osudroid.ui.Components;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.ui.container.Container;
 import com.reco1l.framework.Interpolation;
@@ -60,8 +59,8 @@ public class FlashLightEntity extends Container {
             return;
         }
 
-        float x = getInterpolatedPosition(deltaTimeSec, Components.getX(this), nextPX);
-        float y = getInterpolatedPosition(deltaTimeSec, Components.getY(this), nextPY);
+        float x = getInterpolatedPosition(deltaTimeSec, getPosition().getX(), nextPX);
+        float y = getInterpolatedPosition(deltaTimeSec, getPosition().getY(), nextPY);
 
         setPosition(x, y);
     }

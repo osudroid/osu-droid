@@ -78,7 +78,7 @@ class BeatmapInfoLayout : LinearContainer() {
                     width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
-                    applyTheme = { color = it.accentColor * 0.9f }
+                    color = themed { palette.accent.scale(0.9f) }
                     clipping = ClipMode.Bounds
                 }
 
@@ -86,7 +86,7 @@ class BeatmapInfoLayout : LinearContainer() {
                     width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "No selected beatmap"
-                    applyTheme = { color = it.accentColor }
+                    color = themed { palette.accent }
                     clipping = ClipMode.Bounds
                 }
 
@@ -94,14 +94,14 @@ class BeatmapInfoLayout : LinearContainer() {
                     width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
-                    applyTheme = { color = it.accentColor * 0.8f }
+                    color = themed { palette.accent.scale(0.8f) }
                     clipping = ClipMode.Bounds
                 }
 
                 creatorText = text {
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
-                    applyTheme = { color = it.accentColor * 0.8f }
+                    color = themed { palette.accent.scale(0.8f) }
                 }
             }
 
@@ -118,22 +118,22 @@ class BeatmapInfoLayout : LinearContainer() {
                 circlesBadge = labeledBadge {
                     label = "Circles"
                     value = "0"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 slidersBadge = labeledBadge {
                     label = "Sliders"
                     value = "0"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 spinnersBadge = labeledBadge {
                     label = "Spinners"
                     value = "0"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 lengthBadge = badge {
-                    leadingIcon = GameIcons.Clock
+                    leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("clock"))
                     text = "00:00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
             }
 
@@ -143,28 +143,28 @@ class BeatmapInfoLayout : LinearContainer() {
                 arText = labeledBadge {
                     label = "AR"
                     value = "0.00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 odText = labeledBadge {
                     label = "OD"
                     value = "0.00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 csText = labeledBadge {
                     label = "CS"
                     value = "0.00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 hpText = labeledBadge {
                     label = "HP"
                     value = "0.00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 bpmBadge = badge {
-                    leadingIcon = GameIcons.Bpm
+                    leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("bpm"))
                     text = "0"
                     font = ResourceManager.getInstance().getFont("xs")
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
             }
         }

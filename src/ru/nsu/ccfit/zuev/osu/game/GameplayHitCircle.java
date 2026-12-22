@@ -2,7 +2,6 @@ package ru.nsu.ccfit.zuev.osu.game;
 
 import com.reco1l.verktex.data.DimensionKt;
 import com.reco1l.verktex.ui.TransformsKt;
-import com.osudroid.ui.GameTransforms;
 import com.reco1l.verktex.math.Easing;
 import com.edlplan.framework.math.FMath;
 import com.osudroid.utils.Execution;
@@ -111,20 +110,17 @@ public class GameplayHitCircle extends GameObject {
 
         boolean fadeOutCircle = GameHelper.isHidden() && !GameHelper.getHidden().isOnlyFadeApproachCircles();
 
-        GameTransforms.beginAbsoluteSequence(circlePiece, initialModifierTime, sequence -> {
-            sequence.fadeIn(fadeInDuration);
+        var fadeSequence = TransformsKt.newAbsoluteSequence(circlePiece, initialModifierTime).fadeIn(fadeInDuration);
 
-            if (fadeOutCircle) {
-                float fadeOutDuration = timePreempt * (float) ModHidden.FADE_OUT_DURATION_MULTIPLIER;
-                sequence.then().fadeOut(fadeOutDuration);
-            }
-        });
+        if (fadeOutCircle) {
+            float fadeOutDuration = timePreempt * (float) ModHidden.FADE_OUT_DURATION_MULTIPLIER;
+            fadeSequence.then().fadeOut(fadeOutDuration);
+        }
 
         if (!fadeOutCircle && circlePiece.isVisible()) {
             float okWindow = (float) beatmapCircle.hitWindow.getOkWindow() / 1000;
 
-            GameTransforms.beginAbsoluteSequence(circlePiece, hitTime + okWindow,
-                    sequence -> sequence.fadeOut(mehWindow - okWindow));
+            TransformsKt.newAbsoluteSequence(circlePiece, hitTime + okWindow).fadeOut(mehWindow - okWindow);
         }
 
         if (approachCircle.isVisible()) {
@@ -138,10 +134,10 @@ public class GameplayHitCircle extends GameObject {
                 easing = Easing.None;
             }
 
-            GameTransforms.beginAbsoluteSequence(approachCircle, initialModifierTime, sequence -> sequence
+            TransformsKt.newAbsoluteSequence(approachCircle, initialModifierTime)
                     .fadeTo(0.9f, Math.min(fadeInDuration * 2, timePreempt))
                     .scaleTo(scale, timePreempt, easing)
-                    .after(e -> e.setAlpha(0)));
+                    .after(e -> e.setAlpha(0));
         }
 
         if (Config.isDimHitObjects() && circlePiece.isVisible()) {
@@ -149,8 +145,7 @@ public class GameplayHitCircle extends GameObject {
             var colorDim = 195f / 255f;
 
             circlePiece.setColor(colorDim, colorDim, colorDim);
-            GameTransforms.beginAbsoluteSequence(circlePiece, hitTime - (float) HitWindow.MISS_WINDOW / 1000,
-                    sequence -> sequence.colorTo(1, 1, 1, 0.1f));
+            TransformsKt.newAbsoluteSequence(circlePiece, hitTime - (float) HitWindow.MISS_WINDOW / 1000).colorTo(1, 1, 1, 0.1f);
         }
 
         // Initialize samples

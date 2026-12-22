@@ -1,8 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
-import com.osudroid.ui.Components;
 import com.reco1l.verktex.ui.TransformsKt;
-import com.osudroid.ui.GameTransforms;
 import android.graphics.PointF;
 
 import com.reco1l.verktex.ui.container.Container;
@@ -37,27 +35,22 @@ public class GameplayModernSpinner extends GameplaySpinner {
 
         middle = new Sprite(ResourceManager.getInstance().getTexture("spinner-middle"));
         middle.setOrigin(Anchor.Center);
-        Components.keepTextureSize(middle);
         middle.setPosition(position.x, position.y);
 
         middle2 = new Sprite(ResourceManager.getInstance().getTexture("spinner-middle2"));
         middle2.setOrigin(Anchor.Center);
-        Components.keepTextureSize(middle2);
         middle2.setPosition(position.x, position.y);
 
         bottom = new Sprite(ResourceManager.getInstance().getTexture("spinner-bottom"));
         bottom.setOrigin(Anchor.Center);
-        Components.keepTextureSize(bottom);
         bottom.setPosition(position.x, position.y);
 
         top = new Sprite(ResourceManager.getInstance().getTexture("spinner-top"));
         top.setOrigin(Anchor.Center);
-        Components.keepTextureSize(top);
         top.setPosition(position.x, position.y);
 
         glow = new Sprite(ResourceManager.getInstance().getTexture("spinner-glow"));
         glow.setOrigin(Anchor.Center);
-        Components.keepTextureSize(glow);
         glow.setPosition(position.x, position.y);
 
         bonusScore = new ScoreNumber(position.x, position.y + 100, "", 1.1f, true);
@@ -135,8 +128,7 @@ public class GameplayModernSpinner extends GameplaySpinner {
     private void fadeIn(Sprite sprite) {
         float timePreempt = (float) beatmapSpinner.timePreempt / 1000;
 
-        GameTransforms.beginAbsoluteSequence(sprite, hitTime - timePreempt,
-                sequence -> sequence.fadeIn(timePreempt));
+        TransformsKt.newAbsoluteSequence(sprite, hitTime - timePreempt).fadeIn(timePreempt);
     }
 
     @Override
@@ -265,12 +257,12 @@ public class GameplayModernSpinner extends GameplaySpinner {
                     }
                     spinnerBonusSample.play();
 
-                    GameTransforms.beginSequence(glow, sequence -> sequence
+                    TransformsKt.newTransformSequence(glow)
                             .colorTo(0, 1, 0.8f)
                             .colorTo(1, 1, 1, 0.1f)
                             .then()
                             .colorTo(1, 0, 1)
-                            .colorTo(0.8f, 1, 1, 0.1f));
+                            .colorTo(0.8f, 1, 1, 0.1f);
 
                     float rate = 0.375f;
                     if (GameHelper.getHealthDrain() > 0) {

@@ -15,8 +15,11 @@ import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
 
-object DebugPlaygroundScene : BaseScene() {
+object DebugPlaygroundScene : Scene() {
     init {
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
         // Test here...
     }
 }

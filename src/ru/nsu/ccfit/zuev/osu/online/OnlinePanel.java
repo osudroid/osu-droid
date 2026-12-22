@@ -1,13 +1,14 @@
 package ru.nsu.ccfit.zuev.osu.online;
 
+import com.reco1l.verktex.data.DimensionKt;
+import kotlin.Unit;
+import androidx.annotation.NonNull;
+import com.reco1l.verktex.input.InputEvent;
+import com.reco1l.verktex.ui.container.ClickableContainer;
 import com.edlplan.ui.fragment.WebViewFragment;
-import com.osudroid.ui.AreaTouch;
-import com.osudroid.ui.ComponentExtensions;
-import com.osudroid.ui.Components;
-import com.osudroid.ui.TouchContainer;
 import com.reco1l.osu.ui.MessageDialog;
+import com.reco1l.verktex.data.LayoutConstraints;
 import com.reco1l.verktex.data.Anchor;
-import com.reco1l.verktex.input.PointerEvent;
 import com.reco1l.verktex.data.ScaleType;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.ui.container.Container;
@@ -24,7 +25,8 @@ public class OnlinePanel extends Container {
     private final Container messageLayer = new Container();
     private final Container frontLayer = new Container();
 
-    public TouchContainer rect;
+    private final ClickableContainer rect;
+    private boolean isClickable = true;
 
     private final Text rankText, nameText, ppText, accText;
     private final Text messageText, submessageText;
@@ -36,62 +38,61 @@ public class OnlinePanel extends Container {
         // container's color would tint what's over it too.
         final Box rectBox = createBox(410, 110);
 
-        rect = new TouchContainer() {
-            boolean moved = false;
-            float dx = 0, dy = 0;
-
+        rect = new ClickableContainer() {
             @Override
-            public boolean onAreaTouched(final PointerEvent pSceneTouchEvent, final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (AreaTouch.isActionDown(pSceneTouchEvent)) {
-                    ComponentExtensions.setColor(rectBox, 0.3f, 0.3f, 0.3f, 0.9f);
-                    moved = false;
-                    dx = pTouchAreaLocalX;
-                    dy = pTouchAreaLocalY;
-                    return true;
-                }
-                if (AreaTouch.isActionUp(pSceneTouchEvent)) {
-                    ComponentExtensions.setColor(rectBox, 0.2f, 0.2f, 0.2f, 0.5f);
-                    if (!moved && OnlineManager.getInstance().isStayOnline()) {
-
-                        new MessageDialog()
-                            .setMessage(StringTable.get(com.osudroid.resources.R.string.dialog_visit_osudroid_profile_page))
-                            .addButton("Yes", dialog -> {
-                                new WebViewFragment().setURL(WebViewFragment.PROFILE_URL + OnlineManager.getInstance().getUserId()).show();
-                                dialog.dismiss();
-                                return null;
-                            })
-                            .addButton("No", dialog -> {
-                                dialog.dismiss();
-                                return null;
-                            })
-                            .show();
-                    }
-                    return true;
-                }
-                if (AreaTouch.isActionMove(pSceneTouchEvent)
-                        && Math.hypot(pTouchAreaLocalX - dx, pTouchAreaLocalY - dy) > 50) {
-                    moved = true;
-                    ComponentExtensions.setColor(rectBox, 0.2f, 0.2f, 0.2f, 0.5f);
-                }
-                return false;
+            public boolean onInputEvent(@NonNull InputEvent event) {
+                return isClickable && super.onInputEvent(event);
             }
         };
+        rect.setDragTolerance(DimensionKt.getPx(50f));
+        rect.setOnActionDown(() -> {
+            rectBox.setColor(0.3f, 0.3f, 0.3f);
+            rectBox.setAlpha(0.9f);
+            return Unit.INSTANCE;
+        });
+        rect.setOnActionCancel(() -> {
+            rectBox.setColor(0.2f, 0.2f, 0.2f);
+            rectBox.setAlpha(0.5f);
+            return Unit.INSTANCE;
+        });
+        rect.setOnActionUp(() -> {
+            rectBox.setColor(0.2f, 0.2f, 0.2f);
+            rectBox.setAlpha(0.5f);
+
+            if (OnlineManager.getInstance().isStayOnline()) {
+                new MessageDialog()
+                    .setMessage(StringTable.get(com.osudroid.resources.R.string.dialog_visit_osudroid_profile_page))
+                    .addButton("Yes", dialog -> {
+                        new WebViewFragment().setURL(WebViewFragment.PROFILE_URL + OnlineManager.getInstance().getUserId()).show();
+                        dialog.dismiss();
+                        return null;
+                    })
+                    .addButton("No", dialog -> {
+                        dialog.dismiss();
+                        return null;
+                    })
+                    .show();
+            }
+            return Unit.INSTANCE;
+        });
         rect.setSize(410, 110);
-        ComponentExtensions.setColor(rectBox, 0.2f, 0.2f, 0.2f, 0.5f);
+        rectBox.setColor(0.2f, 0.2f, 0.2f);
+        rectBox.setAlpha(0.5f);
         rect.plusAssign(rectBox);
         plusAssign(rect);
 
         Box avatarFooter = createBox(110, 110);
-        ComponentExtensions.setColor(avatarFooter, 0.2f, 0.2f, 0.2f, 0.8f);
+        avatarFooter.setColor(0.2f, 0.2f, 0.2f);
+        avatarFooter.setAlpha(0.8f);
         plusAssign(avatarFooter);
 
         rankText = ResourceManager.getInstance().getFont("CaptionFont").createText("#1");
         rankText.setAlignment(Anchor.TopRight);
-        ComponentExtensions.setColor(rankText, 0.6f, 0.6f, 0.6f, 0.9f);
+        rankText.setColor(0.6f, 0.6f, 0.6f);
+        rankText.setAlpha(0.9f);
         rankText.setScaleOrigin(Anchor.CenterLeft);
         rankText.setScale(1.7f);
-        ComponentExtensions.measureNow(rankText);
-        rankText.setPosition(390 + 10 - Components.getWidthScaled(rankText), 55);
+        rankText.setPosition(390 + 10 - rankText.measure(LayoutConstraints.Unbounded).getX() * 1.7f, 55);
         onlineLayer.plusAssign(rankText);
 
         nameText = createText("CaptionFont", "Guest", 120, 5);
@@ -114,6 +115,13 @@ public class OnlinePanel extends Container {
         plusAssign(messageLayer);
         plusAssign(frontLayer);
 
+    }
+
+    /**
+     * Sets whether the panel leads to the player's profile when it's pressed.
+     */
+    public void setClickable(boolean isClickable) {
+        this.isClickable = isClickable;
     }
 
     private static Box createBox(float width, float height) {
@@ -146,8 +154,7 @@ public class OnlinePanel extends Container {
                 OnlineManager.getInstance().getAccuracy() * 100f));
         rankText.setScale(1);
         rankText.setText(String.format("#%d", OnlineManager.getInstance().getRank()));
-        ComponentExtensions.measureNow(rankText);
-        rankText.setPosition(390 + 10 - Components.getWidth(rankText) * 1.7f, 55);
+        rankText.setPosition(390 + 10 - rankText.measure(LayoutConstraints.Unbounded).getX() * 1.7f, 55);
         rankText.setScaleOrigin(Anchor.CenterLeft);
         rankText.setScale(1.7f);
 

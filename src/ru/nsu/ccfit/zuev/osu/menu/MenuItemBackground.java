@@ -1,12 +1,10 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
-import com.osudroid.ui.AreaTouch;
-import com.osudroid.ui.Components;
-import com.osudroid.ui.TouchContainer;
+import kotlin.Unit;
+import com.reco1l.verktex.data.DimensionKt;
+import com.reco1l.verktex.ui.container.ClickableContainer;
 import com.reco1l.framework.Color4;
-import com.reco1l.verktex.data.Vec2;
 import com.reco1l.verktex.graphics.Texture;
-import com.reco1l.verktex.input.PointerEvent;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.ui.text.Text;
 
@@ -14,7 +12,7 @@ import ru.nsu.ccfit.zuev.osu.ResourceManager;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 import ru.nsu.ccfit.zuev.osu.Utils;
 
-public class MenuItemBackground extends TouchContainer {
+public class MenuItemBackground extends ClickableContainer {
 
     private static final Color4 DEFAULT_COLOR = new Color4(240 / 255f, 150 / 255f, 0 / 255f);
     private static final Color4 ON_TOUCH_COLOR = new Color4(1f, 1f, 1f);
@@ -23,8 +21,6 @@ public class MenuItemBackground extends TouchContainer {
     private final Text title, author;
     private final Color4 defColor = OsuSkin.get().getColor("MenuItemDefaultColor", DEFAULT_COLOR);
     private final Color4 onTouchColor = OsuSkin.get().getColor("MenuItemOnTouchColor", ON_TOUCH_COLOR);
-    private boolean moved = false;
-    private float initialX = 0, initialY = 0;
     private BeatmapSetItem item;
 
     public MenuItemBackground() {
@@ -38,16 +34,48 @@ public class MenuItemBackground extends TouchContainer {
         author = ResourceManager.getInstance().getFont("font").createText("");
         author.setPosition(Utils.toRes(150), Utils.toRes(60));
 
-        Components.setColor4(backgroundSprite, defColor);
+        backgroundSprite.setColor(defColor.toColor3());
         backgroundSprite.setAlpha(0.8f);
         plusAssign(backgroundSprite);
         plusAssign(title);
         plusAssign(author);
+
+        // Dragged farther, it scrolls the list.
+        setDragTolerance(DimensionKt.getPx(50f));
+
+        setOnActionDown(() -> {
+            backgroundSprite.setColor(onTouchColor.toColor3());
+            backgroundSprite.setAlpha(onTouchColor.getAlpha());
+            if (item != null) {
+                item.stopScroll(getPosition().getY());
+            }
+            return Unit.INSTANCE;
+        });
+        setOnActionUp(() -> {
+            ResourceManager.getInstance().getSound("menuclick").play();
+            reset();
+            if (item != null) {
+                item.select();
+            }
+            return Unit.INSTANCE;
+        });
+        setOnActionCancel(() -> {
+            reset();
+            return Unit.INSTANCE;
+        });
+    }
+
+    /**
+     * The height of the button, its texture's.
+     */
+    public float getBackgroundHeight() {
+        return backgroundSprite.getTextureRegion().getDisplayHeight();
     }
 
 
     public void reset() {
-        Components.setColor4(backgroundSprite, defColor);
+        backgroundSprite.setColor(defColor.toColor3());
+        backgroundSprite.setAlpha(defColor.getAlpha());
     }
 
     public void setItem(final BeatmapSetItem it) {
@@ -60,44 +88,5 @@ public class MenuItemBackground extends TouchContainer {
 
     public void setAuthor(final String newAuthor) {
         author.setText(newAuthor);
-    }
-
-
-    @Override
-    public boolean onAreaTouched(final PointerEvent pSceneTouchEvent,
-                                 final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-        if (!isVisible()) {
-            return false;
-        }
-
-        // Since this entity is "scrolling", the local Y coordinate may stay the same as the position of the card also
-        // moves. Using local coordinates here would cause scrolling cancellation below to not work as expected since
-        // the disposition stays the same regardless of scrolling distance.
-        Vec2 coords = toSceneSpace(pTouchAreaLocalX, pTouchAreaLocalY);
-        float x = coords.getX();
-        float y = coords.getY();
-
-        if (AreaTouch.isActionDown(pSceneTouchEvent)) {
-            moved = false;
-            Components.setColor4(backgroundSprite, onTouchColor);
-            if (item != null) {
-                item.stopScroll(Components.getY(this) + pTouchAreaLocalY);
-            }
-            initialX = x;
-            initialY = y;
-            return true;
-        } else if (AreaTouch.isActionUp(pSceneTouchEvent) && !moved) {
-            ResourceManager.getInstance().getSound("menuclick").play();
-            Components.setColor4(backgroundSprite, defColor);
-            if (item != null) {
-                item.select();
-            }
-            return true;
-        } else if (AreaTouch.isActionMove(pSceneTouchEvent) && !moved
-                && Math.hypot(x - initialX, y - initialY) > 50) {
-            Components.setColor4(backgroundSprite, defColor);
-            moved = true;
-        }
-        return false;
     }
 }

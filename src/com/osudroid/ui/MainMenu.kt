@@ -52,140 +52,46 @@ class MainMenu(val main: MainScene) {
     /**
      * This button will switch between `Play` and `Solo`.
      */
-    val first = object : TouchSprite() {
-
-        init {
-            textureRegion = playTexture
-        }
-
-        override fun onAreaTouched(touchEvent: PointerEvent, localX: Float, localY: Float): Boolean {
-
-            if (touchEvent.isActionDown) {
-                setColor(0.7f, 0.7f, 0.7f)
-                playSound?.play()
-                return true
+    val first = SpriteButton(playTexture).apply {
+        isDarkenedWhenPressed = true
+        onActionDown = { playSound?.play() }
+        onActionUp = {
+            if (textureRegion == playTexture) {
+                showSecondMenu()
+            } else if (!main.isOnExitAnim) {
+                openSongSelect()
             }
-
-            if (touchEvent.isActionUp) {
-                setColor(1f, 1f, 1f)
-
-                if (textureRegion == playTexture) {
-                    showSecondMenu()
-                    return true
-                }
-
-                if (main.isOnExitAnim) {
-                    return true
-                }
-
-                GlobalManager.getInstance().songService.isGaming = true
-
-                async {
-                    LoadingScreen().show()
-
-                    GlobalManager.getInstance().mainActivity.checkNewSkins()
-                    GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
-
-                    if (LibraryManager.getLibrary().isEmpty()) {
-                        GlobalManager.getInstance().songService.isGaming = false
-                        setScene(main.scene)
-
-                        BeatmapListing().show()
-                    } else {
-                        main.musicControl(MainScene.MusicOption.PLAY)
-
-                        GlobalManager.getInstance().songMenu.reload()
-                        GlobalManager.getInstance().songMenu.show()
-                        GlobalManager.getInstance().songMenu.select()
-                    }
-                }
-
-                return true
-            }
-            return false
         }
     }
 
     /**
      * This button will switch between `Settings` and `Multiplayer`
      */
-    val second = object : TouchSprite() {
-
-        init {
-            textureRegion = optionsTexture
-        }
-
-        override fun onAreaTouched(touchEvent: PointerEvent, localX: Float, localY: Float): Boolean {
-
-            if (touchEvent.isActionDown) {
-                setColor(0.7f, 0.7f, 0.7f)
-                return true
-            }
-
-            if (touchEvent.isActionUp) {
-                setColor(1f, 1f, 1f)
-
-                if (main.isOnExitAnim) {
-                    return true
-                }
-
+    val second = SpriteButton(optionsTexture).apply {
+        isDarkenedWhenPressed = true
+        onActionUp = {
+            if (!main.isOnExitAnim) {
                 if (textureRegion == optionsTexture) {
                     GlobalManager.getInstance().songService.isGaming = true
                     mainThread { SettingsFragment().show() }
-                    return true
+                } else {
+                    openMultiplayer()
                 }
-
-                if (!OnlineManager.getInstance().isStayOnline && !BuildSettings.MOCK_MULTIPLAYER) {
-                    ToastLogger.showText(StringTable.format(R.string.multiplayer_not_online), true)
-                    return true
-                }
-
-                GlobalManager.getInstance().songService.isGaming = true
-                Multiplayer.isMultiplayer = true
-
-                async {
-                    LoadingScreen().show()
-
-                    GlobalManager.getInstance().mainActivity.checkNewSkins()
-                    GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
-
-                    GlobalManager.getInstance().songMenu.reload()
-                    setScene(LobbyScene())
-                }
-                return true
             }
-            return false
         }
     }
 
     /**
      * This button will switch between `Exit` and `Back`
      */
-    val third = object : TouchSprite() {
-
-        init {
-            textureRegion = exitTexture
-        }
-
-        override fun onAreaTouched(touchEvent: PointerEvent, localX: Float, localY: Float): Boolean {
-
-            if (touchEvent.isActionDown) {
-                setColor(0.7f, 0.7f, 0.7f)
-                return true
+    val third = SpriteButton(exitTexture).apply {
+        isDarkenedWhenPressed = true
+        onActionUp = {
+            if (textureRegion == exitTexture) {
+                main.showExitDialog()
+            } else {
+                showFirstMenu()
             }
-
-            if (touchEvent.isActionUp) {
-                setColor(1f, 1f, 1f)
-
-                if (textureRegion == exitTexture) {
-                    main.showExitDialog()
-                } else {
-                    showFirstMenu()
-                }
-
-                return true
-            }
-            return false
         }
     }
 
@@ -197,8 +103,52 @@ class MainMenu(val main: MainScene) {
     private var isSecondMenu = false
 
 
+    private fun openSongSelect() {
+        GlobalManager.getInstance().songService.isGaming = true
+
+        async {
+            LoadingScreen().show()
+
+            GlobalManager.getInstance().mainActivity.checkNewSkins()
+            GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
+
+            if (LibraryManager.getLibrary().isEmpty()) {
+                GlobalManager.getInstance().songService.isGaming = false
+                setScene(main.scene)
+
+                BeatmapListing().show()
+            } else {
+                main.musicControl(MainScene.MusicOption.PLAY)
+
+                GlobalManager.getInstance().songMenu.reload()
+                GlobalManager.getInstance().songMenu.show()
+                GlobalManager.getInstance().songMenu.select()
+            }
+        }
+    }
+
+    private fun openMultiplayer() {
+        if (!OnlineManager.getInstance().isStayOnline && !BuildSettings.MOCK_MULTIPLAYER) {
+            ToastLogger.showText(StringTable.format(R.string.multiplayer_not_online), true)
+            return
+        }
+
+        GlobalManager.getInstance().songService.isGaming = true
+        Multiplayer.isMultiplayer = true
+
+        async {
+            LoadingScreen().show()
+
+            GlobalManager.getInstance().mainActivity.checkNewSkins()
+            GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
+
+            GlobalManager.getInstance().songMenu.reload()
+            setScene(LobbyScene())
+        }
+    }
+
     fun attachButtons() {
-        buttons.forEach { it.isTouchEnabled = true }
+        buttons.forEach { it.isEnabled = true }
 
         if (first.parent == null) {
             main.scene.add(1, first)

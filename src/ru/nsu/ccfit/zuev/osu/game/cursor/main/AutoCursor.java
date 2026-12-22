@@ -1,6 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.main;
 
-import com.osudroid.ui.PositionTransforms;
+import com.reco1l.verktex.ui.TransformsKt;
 import com.reco1l.verktex.math.Easing;
 
 import ru.nsu.ccfit.zuev.osu.Config;
@@ -23,7 +23,7 @@ public class AutoCursor extends CursorEntity implements ISliderListener {
 
     private void doEasingAutoMove(float pX, float pY, float durationS) {
         // The new transform replaces the running one.
-        PositionTransforms.positionTo(this, pX, pY, durationS, Easing.OutQuad);
+        TransformsKt.moveTo(this, pX, pY, durationS, Easing.OutQuad);
     }
 
     private void doAutoMove(float pX, float pY, float durationS, GameObjectListener listener) {

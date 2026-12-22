@@ -2,7 +2,6 @@ package ru.nsu.ccfit.zuev.osu.scoring;
 
 import static com.reco1l.verktex.ui.TransformsKt.scaleTo;
 
-import com.osudroid.ui.Components;
 import com.osudroid.utils.Execution;
 import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.math.Easing;
@@ -73,7 +72,7 @@ public class ScoreNumber extends Container {
                 totalWidth /= 2 * scale;
                 for (int i = 0, count = getChildCount(); i < count; i++) {
                     var sp = get(i);
-                    sp.setPosition(Components.getX(sp) - totalWidth, Components.getY(sp));
+                    sp.setPosition(sp.getPosition().getX() - totalWidth, sp.getPosition().getY());
                     sp.setScale(scale);
                     scaleTo(sp, scale * 1.5f, 0.2f)
                             .then()

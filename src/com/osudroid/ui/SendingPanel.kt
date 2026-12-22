@@ -141,7 +141,7 @@ class SendingPanel(
         // Slides in once the new sizes are known.
         clearTransforms()
         translationY = 0f.px
-        positionYTo(panel.measureNow().y, 0.5f)
+        moveToY(panel.measure(LayoutConstraints.Unbounded).y, 0.5f)
     }
 
     fun setFail() {
@@ -157,7 +157,7 @@ class SendingPanel(
         clearTransforms()
 
         val offset = panel.bounds.height + dismissButton.bounds.height
-        positionYTo(0f - dismissButton.bounds.height, 0.5f * (position.y + offset) / offset)
+        moveToY(0f - dismissButton.bounds.height, 0.5f * (position.y + offset) / offset)
     }
 
     private fun updateColumn(column: Column, value: String, difference: Float) = column.apply {
@@ -181,7 +181,7 @@ class SendingPanel(
         // Reverse back to maintain original order
         .reversed()
 
-    private inner class DismissButton : Container() {
+    private inner class DismissButton : ClickableContainer() {
         var canBeDismissed = false
 
         private val text = Text().apply {
@@ -192,25 +192,20 @@ class SendingPanel(
             y = (-10f).px
         }
 
-        private val areaTouch = AreaTouchHandler(this) { event, _, _ ->
-            if (event.isActionDown && canBeDismissed) {
-                dismiss()
-                canBeDismissed = false
-                true
-            } else false
-        }
-
         init {
             +Sprite(getResources().getTexture("ranking_button"))
             +text
+
+            onActionUp = {
+                if (canBeDismissed) {
+                    canBeDismissed = false
+                    dismiss()
+                }
+            }
         }
 
         fun setText(text: String) {
             this.text.text = text
-        }
-
-        override fun onInputEvent(event: InputEvent): Boolean {
-            return areaTouch.handle(event) || super.onInputEvent(event)
         }
     }
 

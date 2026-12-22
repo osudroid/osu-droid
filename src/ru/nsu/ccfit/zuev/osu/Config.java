@@ -31,7 +31,6 @@ import com.reco1l.framework.HexComposition;
 
 import net.margaritov.preference.colorpicker.ColorPickerPreference;
 
-import com.osudroid.utils.Debug;
 
 import ru.nsu.ccfit.zuev.osu.helper.FileUtils;
 import ru.nsu.ccfit.zuev.osu.scoring.BeatmapLeaderboardScoringMode;
@@ -764,7 +763,7 @@ public class Config {
 
         for(File folder : folders) {
             skins.put(folder.getName(), folder.getPath());
-            Debug.i("skins: " + folder.getName() + " - " + folder.getPath());
+            Log.i("Config", "skins: " + folder.getName() + " - " + folder.getPath());
         }
     }
 
@@ -861,7 +860,7 @@ public class Config {
         try {
             return sharedPreferences.getBoolean(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }
@@ -874,7 +873,7 @@ public class Config {
         try {
             return sharedPreferences.getInt(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }
@@ -887,7 +886,7 @@ public class Config {
         try {
             return sharedPreferences.getLong(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }
@@ -900,7 +899,7 @@ public class Config {
         try {
             return sharedPreferences.getString(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }
@@ -913,7 +912,7 @@ public class Config {
         try {
             return sharedPreferences.getFloat(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }

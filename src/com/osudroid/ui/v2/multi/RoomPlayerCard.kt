@@ -64,9 +64,9 @@ class RoomPlayerCard : LinearContainer() {
             }
 
             val teamColor = when (player.team) {
-                Blue -> Color3(0x1E62E8) * 0.8f
-                Red -> Color3(0xE34444) * 0.8f
-                null -> theme.resolved.palette.accent * 0.6f
+                Blue -> Color3(0x1E62E8).scale(0.8f)
+                Red -> Color3(0xE34444).scale(0.8f)
+                null -> theme.resolved.palette.accent.scale(0.6f)
             }
             teamColorBar.background = Background.Color(teamColor.alpha(1f))
 
@@ -190,7 +190,7 @@ class RoomPlayerCard : LinearContainer() {
                         spacing = 6f.px
 
                         nameText = text {
-                            applyTheme = { color = it.accentColor }
+                            color = themed { palette.accent }
                         }
 
                         nameIcons = linearContainer {
@@ -203,7 +203,7 @@ class RoomPlayerCard : LinearContainer() {
                 rankText = text {
                     anchor = Anchor.CenterRight
                     origin = Anchor.CenterRight
-                    applyTheme = { color = it.accentColor * 0.8f }
+                    color = themed { palette.accent.scale(0.8f) }
                     font = ResourceManager.getInstance().getFont("CaptionFont")
                 }
             }
@@ -246,7 +246,7 @@ class RoomPlayerCard : LinearContainer() {
                     modDisplay = Text().apply {
                         minHeight = 24f.px // Force to take space even if no mods are enabled
                         font = ResourceManager.getInstance().getFont("xs")
-                        applyTheme = { color = it.accentColor * 0.8f }
+                        color = themed { palette.accent.scale(0.8f) }
                     }
 
                     innerContainer += modDisplay!!
@@ -272,7 +272,7 @@ class RoomPlayerCard : LinearContainer() {
                 Dropdown(this@RoomPlayerButton).apply dropdown@{
                     maxWidth = 260f.px
                     addButton {
-                        setText(R.string.multiplayer_room_player_menu_view_profile)
+                        text = StringTable.get(R.string.multiplayer_room_player_menu_view_profile)
                         onActionUp = {
                             WebViewFragment()
                                 .setURL(WebViewFragment.PROFILE_URL + player.id)
@@ -283,7 +283,7 @@ class RoomPlayerCard : LinearContainer() {
 
                     if (player.id != Multiplayer.player!!.id) {
                         addButton {
-                            setText(if (player.isMuted) R.string.multiplayer_room_player_menu_unmute else R.string.multiplayer_room_player_menu_mute)
+                            text = StringTable.get(if (player.isMuted) R.string.multiplayer_room_player_menu_unmute else R.string.multiplayer_room_player_menu_mute)
                             onActionUp = {
                                 player.isMuted = !player.isMuted
                                 updatePlayerIcons(room, player)
@@ -293,7 +293,7 @@ class RoomPlayerCard : LinearContainer() {
 
                         if (Multiplayer.isRoomHost) {
                             addButton {
-                                setText(R.string.multiplayer_room_player_menu_transfer_host)
+                                text = StringTable.get(R.string.multiplayer_room_player_menu_transfer_host)
                                 onActionUp = {
                                     ConfirmDialog().apply {
                                         title = StringTable.format(R.string.multiplayer_room_player_transfer_dialog_title, player.name)
@@ -309,7 +309,7 @@ class RoomPlayerCard : LinearContainer() {
                             }
 
                             addButton {
-                                setText(R.string.multiplayer_room_player_menu_kick)
+                                text = StringTable.get(R.string.multiplayer_room_player_menu_kick)
                                 color = Color3(0xFFBFBF)
                                 onActionUp = {
                                     ConfirmDialog().apply {

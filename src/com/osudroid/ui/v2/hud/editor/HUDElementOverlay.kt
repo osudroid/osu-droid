@@ -97,13 +97,11 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
      * Updates the outline box to match the element's position and size.
      */
     fun updateOutline() {
-        // We need to cancel scale center
-        outline.setPosition(
-            element.anchorPosition.x + element.position.x - (element.transformedWidth * element.origin.x),
-            element.anchorPosition.y + element.position.y - (element.transformedHeight * element.origin.y)
-        )
+        val scaledSize = element.scaledSize
 
-        outline.setSize(element.transformedWidth, element.transformedHeight)
+        // We need to cancel scale center
+        outline.position = element.anchorPosition + element.position - scaledSize * element.origin
+        outline.setSize(scaledSize.x, scaledSize.y)
     }
 
 
@@ -158,46 +156,41 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
         }
 
 
-        private var initialX = 0f
-        private var initialY = 0f
-
-        private val areaTouch = AreaTouchHandler(this, onAreaTouched = ::onAreaTouched)
+        // The finger dragging the tip, and where it pressed it.
+        private var dragPointerId = -1
+        private var dragStart = Vec2.Zero
 
         override fun onInputEvent(event: InputEvent): Boolean {
-            return super.onInputEvent(event) || areaTouch.handle(event)
-        }
+            if (super.onInputEvent(event)) return true
+            if (event !is PointerEvent) return false
 
-        private fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
-
-            if (event.isActionDown) {
-                initialX = localX
-                initialY = localY
+            if (event.action == PointerEvent.Action.Down) {
+                dragPointerId = event.pointerId
+                dragStart = toLocalSpaceFromScene(event.x, event.y)
                 return true
             }
 
-            if (event.isActionMove) {
-                var deltaX = localX - initialX
-                var deltaY = localY - initialY
-
-                if (anchor.x == 0f) {
-                    deltaX = -deltaX
-                }
-
-                if (anchor.y == 0f) {
-                    deltaY = -deltaY
-                }
-
-                val deltaScaleX = deltaX / element.transformedWidth
-                val deltaScaleY = deltaY / element.transformedHeight
-
-                val scaleX = (element.scaleX + deltaScaleX).coerceIn(0.5f, 5f)
-                val scaleY = (element.scaleY + deltaScaleY).coerceIn(0.5f, 5f)
-
-                element.scale = (scaleX + scaleY) / 2f
-                return true
+            if (event.pointerId != dragPointerId) {
+                return false
             }
 
-            return false
+            if (event.action != PointerEvent.Action.Move) {
+                dragPointerId = -1
+                return false
+            }
+
+            val delta = toLocalSpaceFromScene(event.x, event.y) - dragStart
+            val scaledSize = element.scaledSize
+
+            // Outwards from the element's center.
+            val deltaScaleX = (if (anchor.x == 0f) -delta.x else delta.x) / scaledSize.x
+            val deltaScaleY = (if (anchor.y == 0f) -delta.y else delta.y) / scaledSize.y
+
+            val scaleX = (element.scaleX + deltaScaleX).coerceIn(0.5f, 5f)
+            val scaleY = (element.scaleY + deltaScaleY).coerceIn(0.5f, 5f)
+
+            element.scale = (scaleX + scaleY) / 2f
+            return true
         }
     }
 
@@ -205,7 +198,7 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
     /**
      * Represents a button in the overlay toolbar.
      */
-    private inner class Button(texture: String, back: Color3 = Color3(0x002626), val action: () -> Unit) : Container() {
+    private inner class Button(texture: String, back: Color3 = Color3(0x002626), val action: () -> Unit) : ClickableContainer() {
 
         init {
             setSize(BUTTON_SIZE, BUTTON_SIZE)
@@ -225,17 +218,8 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
                 width = fill(0.8f)
                 height = fill(0.8f)
             })
-        }
 
-        private val areaTouch = AreaTouchHandler(this, onAreaTouched = ::onAreaTouched)
-
-        override fun onInputEvent(event: InputEvent): Boolean {
-            return super.onInputEvent(event) || areaTouch.handle(event)
-        }
-
-        @Suppress("UNUSED_PARAMETER")
-        private fun onAreaTouched(event: PointerEvent, localX: Float, localY: Float): Boolean {
-            if (event.isActionUp) {
+            onActionUp = {
                 action()
                 clearTransforms()
                 transformSequence {
@@ -243,14 +227,7 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
                     then()
                     scaleTo(1f, 0.1f)
                 }
-                return true
             }
-
-            if (event.isActionDown) {
-                return true
-            }
-
-            return false
         }
     }
 

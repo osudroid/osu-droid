@@ -29,7 +29,7 @@ import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.game.GameScene
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 
-class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo: BeatmapInfo, mods: ModHashMap, private val isRestart: Boolean) : BaseScene() {
+class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo: BeatmapInfo, mods: ModHashMap, private val isRestart: Boolean) : Scene() {
 
     private var lastTimeTouched = System.currentTimeMillis()
     private var isStarting = false
@@ -45,6 +45,9 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
     private var minimumTimeout = if (isRestart) 500L else 2000L
 
     init {
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
         ResourceManager.getInstance().loadHighQualityAsset("back-arrow", "back-arrow.png")
 
         // Background
@@ -107,7 +110,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                     width = 700f.px
                     clipping = ClipMode.Bounds
                     autoScrollSpeed = 30f
-                    applyTheme = { color = it.accentColor }
+                    color = themed { palette.accent }
                 }
 
                 // Difficulty
@@ -116,14 +119,14 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                     text = beatmapInfo.version
                     width = 700f.px
                     clipping = ClipMode.Bounds
-                    applyTheme = { color = it.accentColor }
+                    color = themed { palette.accent }
                 }
 
                 // Creator
                 text {
                     font = ResourceManager.getInstance().getFont("middleFont")
                     text = "by ${beatmapInfo.artistText}"
-                    applyTheme = { color = it.accentColor * 0.9f }
+                    color = themed { palette.accent.scale(0.9f) }
                 }
 
                 // Mods
@@ -147,7 +150,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                 +TextButton().apply {
                     text = "Back"
 
-                    leadingIcon = GameIcons.BackArrow
+                    leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("back-arrow"))
 
                     onActionUp = {
                         ResourceManager.getInstance().getSound("click-short-confirm")?.play()
@@ -308,7 +311,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                                 height = 42f.px
                                 padding = Padding(12f.px, 0f.px, 24f.px, 0f.px)
 
-                                leadingIcon = GameIcons.of(if (step < 0) FAIcon.Minus else FAIcon.Plus)
+                                leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture(if (step < 0) "minus" else "plus"))
 
                                 onActionUp = {
                                     offsetSlider.value += step

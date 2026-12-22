@@ -52,11 +52,11 @@ class GameplayHUD : Container(), IGameplayEvents {
 
                 // Move to front
                 if (value != null) {
-                    setChildIndex(value, childCount - 1)
+                    moveChild(value, childCount - 1)
 
                     // Preserve overlay on top of the element.
                     if (value.editorOverlay != null) {
-                        setChildIndex(value.editorOverlay!!, childCount - 1)
+                        moveChild(value.editorOverlay!!, childCount - 1)
                     }
 
                     elementSelector?.collapse()
@@ -222,10 +222,21 @@ class GameplayHUD : Container(), IGameplayEvents {
         val accuracyCounter = getFirstOf<HUDAccuracyCounter>()
         val pieSongProgress = getFirstOf<HUDPieSongProgress>()
 
-        accuracyCounter?.setY(accuracyCounter.position.y + (scoreCounter?.position?.y ?: 0f) + (scoreCounter?.measureNow()?.y ?: 0f))
+        // They aren't laid out yet, so their sizes are measured here.
+        if (accuracyCounter != null && scoreCounter != null) {
+            val scoreCounterSize = scoreCounter.measure(LayoutConstraints.Unbounded)
+            accuracyCounter.y = (accuracyCounter.position.y + scoreCounter.position.y + scoreCounterSize.y).px
+        }
 
-        pieSongProgress?.setY((accuracyCounter?.position?.y ?: 0f) + (accuracyCounter?.let { it.measureNow().y * it.scaleY } ?: 0f) / 2f)
-        pieSongProgress?.setX((accuracyCounter?.position?.x ?: 0f) - (accuracyCounter?.let { it.measureNow().x * it.scaleX } ?: 0f) - 18f)
+        if (pieSongProgress != null) {
+            val accuracyCounterPosition = accuracyCounter?.position ?: Vec2.Zero
+            val accuracyCounterSize = accuracyCounter?.let { it.measure(LayoutConstraints.Unbounded) * it.scale } ?: Vec2.Zero
+
+            pieSongProgress.setPosition(
+                accuracyCounterPosition.x - accuracyCounterSize.x - 18f,
+                accuracyCounterPosition.y + accuracyCounterSize.y / 2f
+            )
+        }
 
         accuracyCounter?.restoreData = accuracyCounter.getSkinData()
         pieSongProgress?.restoreData = pieSongProgress.getSkinData()
@@ -340,7 +351,7 @@ class GameplayHUD : Container(), IGameplayEvents {
         }
 
         if (!super.onInputEvent(event)) {
-            if (event is PointerEvent && event.isActionDown) {
+            if (event is PointerEvent && event.action == PointerEvent.Action.Down) {
                 selected = null
             }
             return false

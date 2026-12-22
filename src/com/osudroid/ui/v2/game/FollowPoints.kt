@@ -159,7 +159,7 @@ object FollowPointConnection {
                 fadeIn(endFadeInTime)
                 scaleTo(scale, endFadeInTime, Easing.OutQuad)
                 // Verktex moves the translation: from the start position to the end one.
-                moveTo(pointEndX - pointStartX, pointEndY - pointStartY, endFadeInTime, Easing.OutQuad)
+                translateTo(pointEndX - pointStartX, pointEndY - pointStartY, endFadeInTime, Easing.OutQuad)
 
                 delay(fadeOutTime - fadeInTime)
                 fadeOut(endFadeInTime)

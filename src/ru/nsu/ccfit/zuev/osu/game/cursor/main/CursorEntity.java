@@ -1,6 +1,5 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.main;
 
-import com.osudroid.ui.Components;
 import com.reco1l.verktex.data.Anchor;
 import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.time.FrameClock;
@@ -68,7 +67,7 @@ public class CursorEntity extends Container {
 
         // The trail follows the cursor wherever it's moved from, including the auto cursor's transforms.
         if (trail != null) {
-            trail.setCenter(Components.getX(this), Components.getY(this));
+            trail.setCenter(getPosition().getX(), getPosition().getY());
         }
     }
 }

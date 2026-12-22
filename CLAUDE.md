@@ -74,7 +74,7 @@ SplashScene → LoadingScreen → MainScene (menu hub) → LobbyScene
 
 ### Rendering
 
-Verktex handles all rendering: the game's UI is a tree of Verktex `Component`s (`Container`, `Sprite`, `Text`…), animated with Verktex's transforms. The game's helpers over Verktex are in `com/osudroid/ui/` (`Components`, `AreaTouch`, `GameTransforms`…).
+Verktex handles all rendering: the game's UI is a tree of Verktex `Component`s (`Container`, `Sprite`, `Text`…), animated with Verktex's transforms. Use Verktex's own API rather than helpers over it, and add what other games would need too to the engine. Menus over a scene (the mod menu, the calibration) are scenes pushed over it with `Verktex.pushScene`; `Scenes.setScene` changes the current one.
 
 ### Asset / Resource Loading
 

@@ -1,7 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
 import com.osudroid.data.BeatmapSetInfo;
-import com.osudroid.ui.Components;
 import com.reco1l.verktex.ui.Scene;
 import com.reco1l.verktex.ui.container.Container;
 
@@ -132,7 +131,7 @@ public class BeatmapSetItem {
     public void setPos(final float x, final float y) {
         if (background != null) {
             background.setPosition(x, y);
-            if (y > Config.getRES_HEIGHT() || y < -Components.getHeight(background)) {
+            if (y > Config.getRES_HEIGHT() || y < -background.getBackgroundHeight()) {
                 freeBackground();
             }
         }
@@ -150,12 +149,12 @@ public class BeatmapSetItem {
                 continue;
             }
             final float cy = y + oy + Config.getRES_HEIGHT() / 2f
-                    + Components.getHeight(s) / 2;
+                    + s.getBackgroundHeight() / 2;
             final float ox = x
                     + Utils.toRes(170 * (float) Math.abs(Math.cos(cy * Math.PI
                     / (Config.getRES_HEIGHT() * 2))));
             s.setPosition(ox - Utils.toRes(100), y + oy);
-            oy += (Components.getHeight(s) - Utils.toRes(25)) * percentAppeared;
+            oy += (s.getBackgroundHeight() - Utils.toRes(25)) * percentAppeared;
         }
     }
 
@@ -445,17 +444,6 @@ public class BeatmapSetItem {
 
     public void showPropertiesMenu() {
         listener.get().showPropertiesMenu(this);
-    }
-
-    public void update(final float dt) {
-        if (deleted) {
-            return;
-        }
-        for (final BeatmapItem tr : beatmapItems) {
-            if (tr != null) {
-                tr.update(dt);
-            }
-        }
     }
 
     public BeatmapInfo getFirstBeatmap(){

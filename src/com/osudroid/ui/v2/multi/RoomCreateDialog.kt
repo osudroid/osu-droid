@@ -114,7 +114,7 @@ class RoomCreateDialog(lobbyScene: LobbyScene) : Dialog<ScrollableContainer>(Scr
         title = StringTable.get(string.multiplayer_lobby_create_room)
 
         addButton(TextButton().apply {
-            setText(string.multiplayer_lobby_create_room_accept)
+            text = StringTable.get(string.multiplayer_lobby_create_room_accept)
             isSelected = true
             onActionUp = {
                 form.submit()
@@ -122,7 +122,7 @@ class RoomCreateDialog(lobbyScene: LobbyScene) : Dialog<ScrollableContainer>(Scr
         })
 
         addButton(TextButton().apply {
-            setText(string.multiplayer_lobby_create_room_cancel)
+            text = StringTable.get(string.multiplayer_lobby_create_room_cancel)
             onActionUp = { hide() }
         })
     }
