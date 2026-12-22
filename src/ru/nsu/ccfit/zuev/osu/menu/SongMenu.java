@@ -66,6 +66,7 @@ import java.util.concurrent.CancellationException;
 
 import org.jetbrains.annotations.Nullable;
 
+import kotlin.Unit;
 import kotlinx.coroutines.Job;
 import kotlinx.coroutines.JobKt;
 import ru.nsu.ccfit.zuev.audio.BassSoundProvider;
@@ -1530,6 +1531,15 @@ public class SongMenu implements MenuItemListener,
     }
 
     public void select() {
+        // Selecting adds the difficulties of the beatmap set to the list, and it's done from other threads once the
+        // scene is shown.
+        Verktex.withTreeLock(() -> {
+            selectCurrentBeatmap();
+            return Unit.INSTANCE;
+        });
+    }
+
+    private void selectCurrentBeatmap() {
         if (GlobalManager.getInstance().getSelectedBeatmap() != null) {
             BeatmapInfo beatmapInfo = GlobalManager.getInstance().getSelectedBeatmap();
 

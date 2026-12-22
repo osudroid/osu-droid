@@ -60,9 +60,12 @@ public class OnlineScoring {
     }
 
     public void setPanelMessage(String message, String submessage) {
-        panel.setMessage(message, submessage);
-        if (secondPanel != null)
-            secondPanel.setMessage(message, submessage);
+        // The login job calls this while the panels are shown.
+        Execution.updateThread(() -> {
+            panel.setMessage(message, submessage);
+            if (secondPanel != null)
+                secondPanel.setMessage(message, submessage);
+        });
     }
 
     public void updatePanels() {
@@ -171,7 +174,8 @@ public class OnlineScoring {
                     if (success) {
                         Execution.updateThread(this::updatePanels);
                         OnlineManager mgr = OnlineManager.getInstance();
-                        panel.show(mgr.getMapRank(), mgr.getRank(), mgr.getScore(), mgr.getAccuracy(), mgr.getPP());
+                        Execution.updateThread(() ->
+                                panel.show(mgr.getMapRank(), mgr.getRank(), mgr.getScore(), mgr.getAccuracy(), mgr.getPP()));
                         break;
                     }
 
@@ -190,7 +194,7 @@ public class OnlineScoring {
                 }
 
                 if (!success) {
-                    panel.setFail();
+                    Execution.updateThread(panel::setFail);
                 }
             }
         });

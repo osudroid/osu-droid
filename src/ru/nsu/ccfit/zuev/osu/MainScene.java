@@ -513,7 +513,7 @@ public class MainScene {
         if (sprite != null) {
             sprite.setPosition(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
             sprite.setOrigin(Anchor.BottomRight);
-            scene.plusAssign(sprite);
+            Execution.updateThread(() -> scene.plusAssign(sprite));
         }
     }
 

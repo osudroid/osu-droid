@@ -212,7 +212,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
                     difficultyAlgorithmButton.text = "osu!droid"
                 }
 
-                getGlobal().songMenu.reloadCurrentSelection()
+                updateThread { getGlobal().songMenu.reloadCurrentSelection() }
             }
 
             if (Config.getString("difficultyAlgorithm", "0").toInt() == 0) {
