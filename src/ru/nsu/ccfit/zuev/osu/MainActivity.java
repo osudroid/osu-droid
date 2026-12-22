@@ -46,7 +46,6 @@ import com.osudroid.beatmaps.BeatmapCache;
 import com.osudroid.data.DatabaseManager;
 import com.osudroid.debug.DebugPlaygroundScene;
 import com.osudroid.resources.R;
-import com.osudroid.ui.FPSCounter;
 import com.osudroid.ui.ChildScenes;
 import com.osudroid.ui.v2.GameLoaderScene;
 import com.osudroid.utils.Execution;
@@ -371,7 +370,6 @@ public class MainActivity extends AndroidGameHost {
                 }
 
                 GlobalManager.getInstance().init();
-                Execution.updateThread(() -> Verktex.addOverlay(new FPSCounter()));
                 analytics.logEvent(FirebaseAnalytics.Event.APP_OPEN, null);
                 GlobalManager.getInstance().setLoadingProgress(50);
                 checkNewSkins();

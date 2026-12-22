@@ -1,5 +1,7 @@
 package ru.nsu.ccfit.zuev.osu;
 
+import com.reco1l.verktex.settings.Settings;
+import com.reco1l.verktex.settings.VerktexSettings;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -149,7 +151,7 @@ public class Config {
         useCustomSounds = prefs.getBoolean("beatmapSounds", true);
         comboburst = prefs.getBoolean("comboburst", false);
         corovans = prefs.getBoolean("images", false);
-        showFPS = prefs.getBoolean("fps", true);
+        setShowFPS(prefs.getBoolean("fps", true));
         spinnerStyle = Integer.parseInt(prefs.getString("spinnerstyle", "1"));
         showFirstApproachCircle = prefs.getBoolean("showfirstapproachcircle", false);
         metronomeSwitch = Integer.parseInt(prefs.getString("metronomeswitch", "1"));
@@ -352,6 +354,8 @@ public class Config {
 
     public static void setShowFPS(final boolean showFPS) {
         Config.showFPS = showFPS;
+        // Shown by the engine's performance overlay.
+        Settings.INSTANCE.set(VerktexSettings.ShowPerformanceOverlay, showFPS);
     }
 
     public static boolean isShowScoreboard() {
