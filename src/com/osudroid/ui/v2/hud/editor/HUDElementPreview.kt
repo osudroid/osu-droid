@@ -53,6 +53,20 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
         )
     }
 
+    override fun onMeasure(parentConstraints: LayoutConstraints, contentConstraints: LayoutConstraints): Vec2 {
+        val size = super.onMeasure(parentConstraints, contentConstraints)
+
+        // The element has its own size even when it's larger than the box, it's scaled to fit below. Only what fills the
+        // box is limited to it.
+        val constraints = contentConstraints.loosen()
+
+        element.measure(constraints.copy(
+            maxWidth = if (element.width is Dimension.AvailableSizeFraction) constraints.maxWidth else Float.POSITIVE_INFINITY,
+            maxHeight = if (element.height is Dimension.AvailableSizeFraction) constraints.maxHeight else Float.POSITIVE_INFINITY
+        ))
+        return size
+    }
+
     override fun onUpdate(clock: FrameClock) {
 
         // Scaling the element inside the box

@@ -100,7 +100,7 @@ abstract class HUDElement : Container(), IGameplayEvents {
     // The opacity of the background shown in edit mode, which upstream faded as a box of its own.
     private val editBackgroundAlpha = animatableFloat({ editBackgroundOpacity }) {
         editBackgroundOpacity = it
-        background = Background.Color(EDIT_BACKGROUND_COLOR.alpha(EDIT_BACKGROUND_COLOR_ALPHA * it))
+        background = Background.Color(EDIT_BACKGROUND_COLOR.alpha(it))
     }
 
     private var editBackgroundOpacity = 0f
@@ -374,6 +374,5 @@ abstract class HUDElement : Container(), IGameplayEvents {
 
     private companion object {
         val EDIT_BACKGROUND_COLOR = Color3(0xF27272)
-        const val EDIT_BACKGROUND_COLOR_ALPHA = 0x29 / 255f
     }
 }

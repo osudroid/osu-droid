@@ -1383,8 +1383,8 @@ public class GameScene implements GameObjectListener {
                     "Watching " + playname + " play " + lastBeatmapInfo.getArtistText() + " - " + lastBeatmapInfo.getTitleText() + " [" + lastBeatmapInfo.getVersion() + "]"
                 );
                 ComponentExtensions.measureNow(replayText);
+                // Opaque: the old engine's texts had premultiplied colors, upstream's alpha of 0.7 didn't dim this one.
                 replayText.setPosition(0, 140);
-                replayText.setAlpha(0.7f);
 
                 // A marquee crossing the screen every 40 seconds.
                 final float replayTextWidth = Components.getWidth(replayText);
