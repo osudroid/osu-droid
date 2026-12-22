@@ -1148,6 +1148,18 @@ public class MainActivity extends AndroidGameHost {
     }
 
     /**
+     * Stops updating, rendering and all audio until the process ends. The last frame stays on the screen.
+     * <p>
+     * This method is thread-safe.
+     */
+    public void freeze() {
+        Verktex.freeze();
+
+        // Pausing only the music leaves looping samples such as the slider slide playing.
+        SongService.pauseOutput();
+    }
+
+    /**
      * Applies a frame limiter setting to the engine, which paces its frames and updates with the matching
      * {@link FrameSync}.
      *

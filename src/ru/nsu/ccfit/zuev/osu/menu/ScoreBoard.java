@@ -132,6 +132,7 @@ public class ScoreBoard extends Container {
                 boolean isPPScoringMode = currentScoringMode == BeatmapLeaderboardScoringMode.PP;
                 var username = OnlineManager.getInstance().getUsername();
                 var items = new ArrayList<ScoreBoardItem>(scores.size());
+                var rows = new ArrayList<ScoreItem>(scores.size());
                 var sb = new StringBuilder();
 
                 float nextTotal = 0;
@@ -206,23 +207,19 @@ public class ScoreBoard extends Container {
                         return;
                     }
 
-                    // The items are made on the loading thread and attached on the update thread, which owns the tree.
                     if (isPersonalBest) {
-                        var personalBest = new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, true);
-                        Execution.updateThread(() -> add(0, personalBest));
+                        rows.add(new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, true));
                     }
 
                     if (isInLeaderboard) {
-                        var scoreItem = new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, false);
-                        Execution.updateThread(() -> plusAssign(scoreItem));
+                        rows.add(new ScoreItem(avatarExecutor, titleStr, accStr, mark, true, scoreID, avatarURL, playerName, false));
 
                         var item = new ScoreBoardItem();
                         item.set(beatmapRank, playerName, combo, score, scoreID);
                         items.add(item);
                     }
                 }
-                scoreItems = items;
-                percentShow = 0;
+                showRows(this, rows, items);
             }
         };
         loadExecutor.submit(currentTask);
@@ -253,6 +250,7 @@ public class ScoreBoard extends Container {
                 }
 
                 var items = new ArrayList<ScoreBoardItem>(scores.size());
+                var rows = new ArrayList<ScoreItem>(scores.size());
                 var sb = new StringBuilder();
 
                 long nextTotalScore;
@@ -302,18 +300,36 @@ public class ScoreBoard extends Container {
                         return;
                     }
 
-                    var scoreItem = new ScoreItem(avatarExecutor, titleStr, accStr, score.getMark(), false, (int) score.getId(), null, null, false);
-                    Execution.updateThread(() -> plusAssign(scoreItem));
+                    rows.add(new ScoreItem(avatarExecutor, titleStr, accStr, score.getMark(), false, (int) score.getId(), null, null, false));
 
                     var item = new ScoreBoardItem();
                     item.set(i + 1, score.getPlayerName(), score.getMaxCombo(), effectiveScore, (int) score.getId());
                     items.add(item);
                 }
-                scoreItems = items;
-                percentShow = 0;
+                showRows(this, rows, items);
             }
         };
         loadExecutor.submit(currentTask);
+    }
+
+    private void showRows(LoadTask task, List<ScoreItem> rows, ArrayList<ScoreBoardItem> items) {
+        // Only the update thread may change the children, because it iterates and clears them.
+        Execution.updateThread(() -> {
+            if (!task.isActive()) {
+                return;
+            }
+
+            for (var row : rows) {
+                if (row.isPersonalBest) {
+                    add(0, row);
+                } else {
+                    plusAssign(row);
+                }
+            }
+
+            scoreItems = items;
+            percentShow = 0;
+        });
     }
 
     public synchronized void init(final BeatmapInfo beatmapInfo) {
@@ -532,6 +548,8 @@ public class ScoreBoard extends Container {
 
         private final boolean showOnline;
 
+        private final boolean isPersonalBest;
+
         // The old engine's sprite drew itself in its color and alpha, without tinting what's attached to it.
         private final Sprite background;
 
@@ -555,6 +573,7 @@ public class ScoreBoard extends Container {
 
             this.avatarExecutor = avatarExecutor;
             this.showOnline = showOnline;
+            this.isPersonalBest = isPersonalBest;
             this.username = username;
             this.scoreID = scoreID;
 
@@ -610,19 +629,23 @@ public class ScoreBoard extends Container {
                             texture = avatarTexture;
                     }
 
-                    if (getParent() == null) {
-                        onDetached();
-                        return;
-                    }
+                    var avatarRegion = texture;
 
-                    var avatar = new Sprite(texture);
-                    avatar.setPosition(55, finalBaseY + 12);
-                    avatar.setSize(90, 90);
-                    avatar.setScaleType(ScaleType.Stretch);
-                    Execution.updateThread(() -> plusAssign(avatar));
+                    Execution.updateThread(() -> {
+                        if (getParent() == null) {
+                            onDetached();
+                            return;
+                        }
 
-                    if (currentAvatarTask == this)
-                        currentAvatarTask = null;
+                        var avatar = new Sprite(avatarRegion);
+                        avatar.setPosition(55, finalBaseY + 12);
+                        avatar.setSize(90, 90);
+                        avatar.setScaleType(ScaleType.Stretch);
+                        plusAssign(avatar);
+
+                        if (currentAvatarTask == this)
+                            currentAvatarTask = null;
+                    });
                 }
             } : null;
 

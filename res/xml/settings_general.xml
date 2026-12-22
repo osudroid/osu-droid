@@ -65,6 +65,17 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/opt_category_privacy">
+
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="sendUsageData"
+            android:summary="@string/opt_send_usage_data_summary"
+            android:title="@string/opt_send_usage_data_title"
+            app:layout="@layout/settings_preference_checkbox_bottom" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/opt_category_updates">
 
         <Preference

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Import -->
+    <string name="act_import_replay">Importar replay para o osu!droid</string>
+    <string name="invalid_edr_file">Replay inválido!</string>
+    <string name="failed_to_import_edr">Falha ao importar o replay!</string>
+    <string name="failed_to_import_edr_with_err" formatted="true">Falha ao importar replay: %s</string>
+    <string name="import_edr_successfully">Replay importado com sucesso!</string>
+
+    <string name="replay_import_result">Importado %d fora de %d replay(s)!</string>
+    <string name="replay_import_error">Impossível carregar replay: %s: %s</string>
+
+    <!-- Save -->
+    <string name="message_save_replay_successful">Replay Falhado salvo com sucesso!</string>
+    <string name="message_save_replay_failed">Falha ao salvar seu Replay Falhado.</string>
+
+    <string name="replay_invalid">Não foi possível carregar o replay</string>
+    <string name="replay_cantdownload">Não foi possível baixar esse replay</string>
+    <string name="replay_wrongmap">Replay no beatmap errado/Não bate certo com o mapa</string>
+    <string name="replay_corrupted">Esse replay está corrompido</string>
+
+
+</resources>

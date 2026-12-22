@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- these strings are in the same order as game settings! -->
+  <string-array name="placeholder_array">
+    <item>占位符</item>
+  </string-array>
+  <!-- General -->
+  <!-- Online-->
+  <string name="opt_category_online">在线</string>
+  <string name="opt_stayonline_title">保持在线</string>
+  <string name="opt_stayonline_summary">连接到 osu!droid 排名服务器</string>
+  <string name="opt_loadavatar_title">使用移动数据网络加载头像</string>
+  <string name="opt_loadavatar_summary">没有 WIFI 的情况下也能加载头像</string>
+  <string name="opt_global_beatmap_leaderboard_scoring_mode_title">全球排行榜显示模式</string>
+  <string name="opt_global_beatmap_leaderboard_scoring_mode_summary">选择全球排行榜将会以什么标准显示</string>
+  <string-array name="global_beatmap_leaderboard_scoring_mode_names">
+    <item>分数</item>
+    <item>PP</item>
+  </string-array>
+  <string-array name="global_beatmap_leaderboard_scoring_mode_values">
+    <item>0</item>
+    <item>1</item>
+  </string-array>
+  <string name="difficulty_algorithm_title">难度算法</string>
+  <string name="difficulty_algorithm_summary">选择用于计算难度星级和 PP 的算法</string>
+  <string-array name="difficulty_algorithm_names">
+    <item>osu!droid</item>
+    <item>osu!standard</item>
+  </string-array>
+  <string-array name="difficulty_algorithm_values">
+    <item>0</item>
+    <item>1</item>
+  </string-array>
+  <!-- Account -->
+  <string name="opt_category_account">账号</string>
+  <string name="opt_login_title">登录</string>
+  <string name="opt_login_summary">用户名</string>
+  <string name="opt_password_title">密码</string>
+  <string name="opt_password_summary">账号密码</string>
+  <string name="opt_register_title">注册</string>
+  <string name="opt_register_summary">申请新账号，一台设备仅允许绑定一个账号</string>
+  <!-- Community-->
+  <string name="opt_category_community">社区</string>
+  <string name="opt_receive_announcements_title">获取公告</string>
+  <string name="opt_receive_announcements_summary">在游戏内获取公告、活动等通知</string>
+  <!-- Updates -->
+  <string name="opt_category_updates">更新</string>
+  <string name="opt_update_title">检查更新</string>
+  <string name="opt_update_summary">检查是否有新版本的 osu!droid</string>
+  <!-- Config Backup -->
+  <string name="opt_category_config_backup">备份</string>
+  <string name="opt_config_backup_title">导出配置文件</string>
+  <string name="opt_config_backup_summary">将普通游戏选项导出到 osu!droid 根目录文件夹下的 osudroid.cfg 文件内</string>
+  <string name="opt_config_backup_restore_title">导入配置文件</string>
+  <string name="opt_config_backup_restore_summary">将 osu!droid 根目录文件夹下的 osudroid.cfg 文件记录的普通游戏选项导入至游戏</string>
+  <!-- Localization -->
+  <string name="opt_category_localization">Localization</string>
+  <string name="opt_language_title">Language</string>
+  <string name="opt_language_summary">Change the language of the game. Requires a restart.</string>
+  <!-- Gameplay -->
+  <!-- Skin -->
+  <string name="opt_category_skin">皮肤</string>
+  <string name="opt_skinpath_title">选择一个皮肤</string>
+  <string name="opt_skinpath_summary">从主皮肤目录里选择一个皮肤</string>
+  <string name="opt_spinner_style_title">转盘样式</string>
+  <string name="opt_spinner_style_summary">改变转盘的样式</string>
+  <string-array name="spinner_style_names">
+    <item>PC 样式</item>
+    <item>经典样式</item>
+  </string-array>
+  <string-array name="spinner_style_values">
+    <item>1</item>
+    <item>0</item>
+  </string-array>
+  <string name="opt_skin_title">地图皮肤</string>
+  <string name="opt_skin_summary">可用时加载地图自带皮肤</string>
+  <!-- Hit Objects-->
+  <string name="opt_category_hit_objects">点击物件</string>
+  <string name="opt_show_first_approach_circle_title">强制显示第一个物件的缩圈</string>
+  <string name="opt_show_first_approach_circle_summary">在 Hidden 模式下仍然显示第一个物件的缩圈</string>
+  <!-- Background -->
+  <string name="opt_category_background">背景</string>
+  <string name="opt_bgbrightness_title">背景亮度</string>
+  <string name="opt_bgbrightness_summary">背景图片的亮度</string>
+  <string name="opt_keep_background_aspect_ratio_title">保持背景图比例</string>
+  <string name="opt_keep_background_aspect_ratio_summary">开启后，游戏中背景图和故事板将不会填充至屏幕边界</string>
+  <string name="opt_enableStoryboard_title">故事板 (storyboard)</string>
+  <string name="opt_video_title">背景视频</string>
+  <string name="opt_video_summary">在游玩谱面时显示视频，仅支持 3gp、mp4、mkv 和 webm 视频格式</string>
+  <!-- HUD -->
+  <string name="opt_category_hud">游玩元素</string>
+  <string name="opt_hudEditor_title">皮肤元素编辑器</string>
+  <string name="opt_hudEditor_summary">按你的喜好编辑各类皮肤元素</string>
+  <string name="opt_hide_ingame_ui_title">隐藏游玩元素</string>
+  <string name="opt_hide_ingame_ui_summary">在游玩时隐藏分数和元素</string>
+  <string name="opt_hide_replay_marquee_title">隐藏回放滚动横幅</string>
+  <string name="opt_hide_replay_marquee_summary">观看回放时隐藏滚动横幅</string>
+  <string name="opt_fps_title">显示帧数</string>
+  <string name="opt_fps_summary">显示游戏时的帧数</string>
+  <string name="opt_display_score_statistics_title">显示成绩统计数据</string>
+  <string name="opt_display_score_statistics_summary">在成绩界面显示成绩统计数据，如星级、PP 等</string>
+  <!-- Combo Colors-->
+  <string name="opt_combo_colors_title">Combo 颜色</string>
+  <string name="opt_combo_colors_summary">使用自定义的 Combo 颜色</string>
+  <!-- Playfield -->
+  <string name="opt_category_playfield">游玩区域</string>
+  <string name="opt_setplayfield_title">调整游玩区域大小</string>
+  <string name="opt_setplayfield_summary">调整游玩区域大小</string>
+  <string name="opt_display_playfield_border_title">Display playfield border</string>
+  <string name="opt_display_playfield_border_summary">Displays a border around the playfield</string>
+  <string name="opt_playfieldHorizontalPosition_title">Horizontal position</string>
+  <string name="opt_playfieldHorizontalPosition_summary">Set the horizontal position (in percentage) of the playfield from the left corner of the screen</string>
+  <string name="opt_playfieldVerticalPosition_title">Vertical position</string>
+  <string name="opt_playfieldVerticalPosition_summary">Set the vertical position (in percentage) of the playfield from the top of the screen</string>
+  <!-- Graphics -->
+  <!-- Cursor -->
+  <string name="opt_category_cursor">光标</string>
+  <string name="opt_showcursor_title">显示光标</string>
+  <string name="opt_showcursor_summary">游戏中可在手指下显示光标</string>
+  <string name="opt_cursor_size">光标大小</string>
+  <string name="opt_cursor_size_summary">调整光标大小（25 ~ 300，默认 100）</string>
+  <string name="opt_particles_title">细节特效</string>
+  <string name="opt_particles_summary">开启细节特效（如光标拖尾）</string>
+  <!-- Animations and Effects -->
+  <string name="opt_category_animations">动画及特效</string>
+  <string name="opt_dim_hit_objects_title">打击物件暗化</string>
+  <string name="opt_dim_hit_objects_summary">即将击中打击物件时将物件暗化</string>
+  <string name="opt_combo_burst_title">连击特效</string>
+  <string name="opt_combo_burst_summary">开启关闭连击特效（轻微影响性能）</string>
+  <string name="opt_largeimages_title">倒计时</string>
+  <string name="opt_largeimages_summary">可在游玩设置了倒计时的谱面时开始倒数</string>
+  <string name="opt_animate_follow_circle_title">滑条跟随圆圈动画</string>
+  <string name="opt_animate_follow_circle_summary">按住、松开滑条时显示滑条跟随圆圈动画</string>
+  <string name="opt_animate_combo_text_title">连击数缩放动画</string>
+  <string name="opt_animate_combo_text_summary">连击增加时显示连击数缩放动画</string>
+  <string name="opt_snakingInSliders_title">滑条渐出</string>
+  <string name="opt_snakingInSliders_summary">滑条从起点逐渐出现</string>
+  <string name="opt_snakingOutSliders_title">滑条渐隐</string>
+  <string name="opt_snakingOutSliders_summary">滑条从起点逐渐消失</string>
+  <string name="opt_noChangeDimInBreaks_title">休息时不改变背景亮度</string>
+  <string name="opt_noChangeDimInBreaks_summary">休息期间背景亮度不会变亮</string>
+  <string name="opt_bursts_title">爆裂效果</string>
+  <string name="opt_bursts_summary">在命中部件后播放爆裂特效</string>
+  <string name="opt_hitlighting_title">击打闪光</string>
+  <string name="opt_hitlighting_summary">在击打提示后方加上一个轻柔的闪光</string>
+  <!-- Display -->
+  <string name="opt_category_display">显示</string>
+  <string name="opt_hide_navibar_title">隐藏系统导航栏</string>
+  <string name="opt_hide_navibar_summary">游戏过程中隐藏系统导航栏</string>
+  <!-- Audio -->
+  <!-- Volume -->
+  <string name="opt_category_volume">音量</string>
+  <string name="opt_bgm_volume_title">音乐音量</string>
+  <string name="opt_bgm_volume_summary">音乐音量，设置范围 0 ~ 100</string>
+  <string name="opt_sound_volume_title">音效音量</string>
+  <string name="opt_sound_volume_summary">音效音量，设置范围 0 ~ 100</string>
+  <!-- Offset-->
+  <string name="opt_category_offset">延时</string>
+  <string name="opt_offset_title">全局延时</string>
+  <string name="opt_offset_summary">毫秒计音乐延时（负值则为提前）</string>
+    <string name="opt_offset_calibration_title">Offset Calibration</string>
+    <string name="opt_offset_calibration_summary">Tap along with a metronome to measure your device\'s audio latency</string>
+
+    <string name="opt_offset_calibration_tap_hint">TAP ALONG WITH THE BEAT</string>
+    <string name="opt_offset_calibration_calibration">CALIBRATION</string>
+    <string name="opt_offset_calibration_offset">OFFSET</string>
+    <string name="opt_offset_calibration_reset">RESET</string>
+    <string name="opt_offset_calibration_set">SET</string>
+    <string name="opt_offset_calibration_settings">SETTINGS</string>
+    <string name="opt_offset_calibration_judgement_perfect">PERFECT</string>
+    <string name="opt_offset_calibration_judgement_good">GOOD</string>
+    <string name="opt_offset_calibration_judgement_meh">MEH</string>
+    <string name="opt_offset_calibration_judgement_miss">MISS</string>
+    <string name="opt_offset_calibration_streak">Keep going! %sx combo</string>
+    <string name="opt_offset_calibration_streak_combo">%sx combo</string>
+    <string name="opt_offset_calibration_feedback_perfect">Perfect!</string>
+    <string name="opt_offset_calibration_feedback_late">Late</string>
+    <string name="opt_offset_calibration_feedback_early">Early</string>
+    <string name="opt_offset_calibration_feedback_tap_count">taps</string>
+
+  <string name="opt_gameAudioSynchronizationThreshold_title">Minimum Synchronization Limit</string>
+  <string name="opt_gameAudioSynchronizationThreshold_summary">The minimum time difference (in milliseconds) between gameplay and audio for gameplay to attempt to synchronize with audio.\n\nA lower limit increases the frequency of the syncing attempt. If constant offset is preferred, use a higher limit.</string>
+  <!-- Metronome -->
+  <string name="opt_category_metronome">节拍器</string>
+  <string name="opt_metronome_switch_title">节拍器</string>
+  <string name="opt_metronome_switch_summary">启用节拍器音效</string>
+  <string-array name="metronome_switch_names">
+    <item>关闭</item>
+    <item>仅 NightCore 模式开启</item>
+    <item>总是开启</item>
+  </string-array>
+  <string-array name="metronome_switch_values">
+    <item>0</item>
+    <item>1</item>
+    <item>2</item>
+  </string-array>
+  <!-- Miscellaneous -->
+  <string name="opt_category_miscellaneous">杂项</string>
+  <string name="opt_sound_title">地图音效</string>
+  <string name="opt_sound_summary">可用时加载地图自带音效</string>
+  <string name="opt_musicpreview_title">音乐预览</string>
+  <string name="opt_musicpreview_summary">当选中地图时播放音乐</string>
+  <!-- Effect -->
+  <string name="opt_category_effect">特效</string>
+  <string name="opt_shiftPitchInRateChange_title">变速 Mod 音调调整</string>
+  <string name="opt_shiftPitchInRateChange_summary">开启变速 Mod 时调整音乐的音调</string>
+  <!-- Library -->
+  <!-- Import -->
+  <string name="opt_category_import">导入</string>
+  <string name="opt_deleteosz_title">删除 osz 文件</string>
+  <string name="opt_deleteosz_summary">在载入后删除 osz 文件</string>
+  <string name="opt_scandownload_title">扫描系统下载路径</string>
+  <string name="opt_scandownload_summary">扫描系统下载路径（Download 文件夹）里的新铺面</string>
+  <string name="opt_deleteUnimportedBeatmaps_title">删除未导入的谱面</string>
+  <string name="opt_deleteUnimportedBeatmaps_summary">删除无法导入的谱面，将在未来的谱面导入操作中应用</string>
+  <string name="opt_delete_unsupported_videos_title">删除不支持的视频</string>
+  <string name="opt_delete_unsupported_videos_summary">删除格式不受支持的视频（avi 和 flv）</string>
+  <string name="opt_prefer_no_video_downloads_title">Prefer downloads without video</string>
+  <string name="opt_prefer_no_video_downloads_summary">Prefer downloading beatmaps without video in beatmap downloader if the selected beatmap mirror supports it</string>
+  <string name="opt_import_replay_title">导入回放</string>
+  <string name="opt_import_replay_summary">导入一个回放文件（odr）或一个已导出的回放文件（edr），仅支持 osu!droid 1.6.7 及以上版本的 odr 文件</string>
+  <!-- Metadata -->
+  <string name="opt_category_metadata">元数据</string>
+  <string name="force_romanized">强制使用罗马音显示铺面数据</string>
+  <string name="force_romanized_summary">让中文和日语更容易看懂</string>
+  <!-- Storage -->
+  <string name="opt_category_storage">存储</string>
+  <string name="opt_clear_title">清除地图库缓存</string>
+  <string name="opt_clear_summary">强制清除地图库缓存信息</string>
+  <string name="opt_clearprops_title">清除地图设置</string>
+  <string name="opt_clearprops_summary">强制清除所有地图设置信息（例如地图延时）</string>
+  <!-- Input -->
+  <!-- Gameplay -->
+  <string name="opt_category_gameplay">游戏玩法</string>
+  <string name="block_area_preference_title">Manage input block areas</string>
+  <string name="block_area_preference_summary">Manage specific areas within the screen where presses will be ignored during gameplay</string>
+  <string name="opt_highPrecisionInput_title">High precision input</string>
+  <string name="opt_highPrecisionInput_summary">Use more touch samples for more accurate hit timing and cursor movement. May reduce performance</string>
+  <string name="opt_backButtonPressTime_title">退出按钮按压延迟</string>
+  <string name="opt_backButtonPressTime_summary">触发游玩时退出按钮所需的触发毫秒数</string>
+  <string name="opt_remove_sliderlock_spinnerlock_title">Remove slider and spinner lock</string>
+  <string name="opt_remove_sliderlock_spinnerlock_summary">[UNRANKED] Allow circles and sliders to be hittable when another slider or spinner is currently active.</string>
+  <string name="opt_seekBarVibrateIntensity_title">设置震动强度</string>
+  <string name="opt_seekBarVibrateIntensity_summary">更改震动强度</string>
+  <!-- Synchronisation  -->
+  <string name="opt_category_synchronization">同步</string>
+  <string name="opt_fix_frame_offset_title">修复随机延迟</string>
+  <string name="opt_fix_frame_offset_summary">修复一个由点击时间和帧开始时间差造成的延迟，不完全保证效果</string>
+  <!-- Advanced -->
+  <!-- Directories -->
+  <string name="opt_category_directories">文件夹</string>
+  <string name="opt_corepath_title">主文件夹</string>
+  <string name="opt_corepath_summary">点击修改 osu 主文件夹</string>
+  <string name="opt_skin_top_path_title">主皮肤目录</string>
+  <string name="opt_skin_top_path_summary">存储各种皮肤的文件夹（默认: /sdcard/osu!droid/Skin）</string>
+  <string name="opt_directory_title">地图存储位置</string>
+  <string name="opt_directory_summary">地图文件储存路径（默认: /sdcard/osu!droid/Songs）</string>
+  <!-- Miscellaneous -->
+  <string name="opt_force_max_refresh_rate_title">强制最大刷新率</string>
+  <string name="opt_force_max_refresh_rate_summary">尝试强制使用设备的最大刷新率。如果出现屏幕闪烁，请关闭此选项</string>
+  <string name="opt_safe_beatmap_bg_title">健全谱面背景</string>
+  <string name="opt_safe_beatmap_bg_summary">将所有谱面的背景更改为皮肤中的主菜单背景图片</string>
+  <!-- All new strings should present below for better managing locals... -->
+</resources>

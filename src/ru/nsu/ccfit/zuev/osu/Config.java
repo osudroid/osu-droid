@@ -13,7 +13,8 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
 
-import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import java.io.File;
 import java.util.HashMap;
@@ -24,6 +25,7 @@ import java.util.UUID;
 import com.osudroid.BuildSettings;
 import com.osudroid.FrameLimiterMode;
 import com.osudroid.multiplayer.Multiplayer;
+import com.osudroid.online.PushNotificationService;
 import com.reco1l.framework.Color4;
 import com.reco1l.framework.HexComposition;
 
@@ -263,11 +265,15 @@ public class Config {
         submitScoreOnMultiplayer = prefs.getBoolean("player_submitScore", true);
         preferModAcronymInMultiplayer = prefs.getBoolean("player_preferModAcronym", false);
 
-        if(receiveAnnouncements) {
-            FirebaseMessaging.getInstance().subscribeToTopic("announcements");
-        }else {
-            FirebaseMessaging.getInstance().unsubscribeFromTopic("announcements"); 
-        }
+        PushNotificationService.setAnnouncementsEnabled(context, receiveAnnouncements);
+
+        boolean sendUsageData = prefs.getBoolean("sendUsageData", true);
+        FirebaseCrashlytics crashlytics = FirebaseCrashlytics.getInstance();
+
+        // Reports from the time the option was off must not be uploaded later.
+        crashlytics.deleteUnsentReports();
+        crashlytics.setCrashlyticsCollectionEnabled(sendUsageData);
+        FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(sendUsageData);
 
         //Init
         onlineDeviceID = prefs.getString("installID", null);

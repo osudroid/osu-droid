@@ -1,6 +1,9 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 buildscript {
     ext {
-        kotlin_version = '2.4.10'
+        kotlin_version = '2.4.21'
         room_version = '2.8.5'
     }
     repositories {
@@ -19,7 +22,7 @@ buildscript {
 }
 
 plugins {
-    id 'com.google.devtools.ksp' version '2.3.14'
+    id 'com.google.devtools.ksp' version '2.3.16'
 }
 
 allprojects {
@@ -204,13 +207,6 @@ android {
 
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-        freeCompilerArgs.add('-jvm-default=no-compatibility')
-    }
-}
-
 androidComponents {
     onVariants(selector().all()) { variant ->
         variant.outputs.each { output ->
@@ -219,17 +215,25 @@ androidComponents {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+    }
+}
+
 dependencies {
     // The engine, an included build (see settings.gradle). It brings BASS, ExoPlayer and FFmpeg, which
     // replace :LibBASS, :FFmpeg and the game's own ExoPlayer.
     implementation 'com.reco1l.verktex:shared'
+    implementation project(':LanguagePack')
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.1'
     implementation 'com.google.android.material:material:1.11.0'
-    implementation 'com.google.firebase:firebase-crashlytics:19.4.0'
-    implementation 'com.google.firebase:firebase-analytics:22.2.0'
-    implementation 'com.google.firebase:firebase-messaging:24.1.0'
+    implementation 'com.google.firebase:firebase-crashlytics:21.1.1'
+    implementation 'com.google.firebase:firebase-analytics:24.0.0'
+    implementation 'com.google.firebase:firebase-messaging:26.0.3'
 
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'com.google.code.gson:gson:2.12.1'
@@ -238,9 +242,6 @@ dependencies {
 
     implementation 'com.github.EdrowsLuo.EdlGameFramework:EdlJavaExt:d91c53fcff'
     implementation 'com.github.EdrowsLuo.EdlGameFramework:EdlOsbSupport:d91c53fcff'
-
-    // Localizations
-    implementation 'com.github.osudroid:language-pack:2026.0606.2'
 
     // Tools
     implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0"

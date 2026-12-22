@@ -14,9 +14,9 @@ import com.reco1l.verktex.texture.*
 import com.reco1l.verktex.time.*
 import com.reco1l.verktex.input.*
 import com.osudroid.ui.*
+import com.osudroid.resources.R
 import kotlin.math.roundToInt
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
-import ru.nsu.ccfit.zuev.osuplus.R
 
 /**
  * Controls the analysis overlay settings when replaying.
