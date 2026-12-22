@@ -36,6 +36,7 @@ class RoomCreateDialog(lobbyScene: LobbyScene) : Dialog<ScrollableContainer>(Scr
 
         val form = FormContainer().apply {
             width = fill()
+            padding = Padding(24f.px, 16f.px)
             orientation = Orientation.Vertical
 
             onSubmit = { data ->

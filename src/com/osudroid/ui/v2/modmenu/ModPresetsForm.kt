@@ -31,6 +31,7 @@ class ModPresetsForm(section: ModMenuPresetsSection) : Dialog<LinearContainer>(i
         val nameInput = FormInput().apply {
             label = "Name"
             width = fill()
+            padding = Padding(24f.px, 16f.px, 24f.px, 0f.px)
             showResetButton = false
         }
 

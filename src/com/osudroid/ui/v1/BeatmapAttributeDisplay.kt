@@ -194,6 +194,9 @@ open class BeatmapAttributeDisplay(difficulty: BeatmapDifficulty, mods: Iterable
             height = fill(0.75f)
             anchor = Anchor.Center
             origin = Anchor.Center
+            // A modal only gives a background to its own card.
+            background = Background.Color(themed { palette.surface })
+            radius = themed { CornerRadius(radius.xl) }
             clipping = ClipMode.Bounds
 
             +LinearContainer().apply {

@@ -147,6 +147,7 @@ class RoomPlayerCard : LinearContainer() {
 
         init {
             width = fill()
+            height = wrap()
             padding = Padding(12f.px, 8f.px)
             radius = CornerRadius(12f.px)
 

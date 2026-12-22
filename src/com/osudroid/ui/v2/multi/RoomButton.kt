@@ -34,6 +34,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
         width = fill()
         // The engine's buttons have the height of their size variant.
         height = wrap()
+        padding = Padding(12f.px, 16f.px)
         // Override the default background
         background = Background.Color(Color4.Black.alpha(0.25f))
 
@@ -144,6 +145,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
 
                 object : Dialog<FormContainer>(FormContainer().apply {
                     width = fill()
+                    padding = Padding(24f.px, 16f.px)
                     form = this
 
                     +FormInput().apply {

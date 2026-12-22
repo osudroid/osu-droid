@@ -100,6 +100,8 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
 
         init {
             width = fill()
+            height = wrap()
+            padding = Padding(12f.px, 16f.px)
 
             onActionUp = {
                 if (isSelected) {
@@ -152,6 +154,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
                 text {
                     text = preset.name
                     font = ResourceManager.getInstance().getFont("smallFont")
+                    color = themed { palette.accent }
                 }
 
                 +ModsIndicator().apply {

@@ -36,6 +36,8 @@ class ModMenuToggle(var mod: Mod): Button() {
 
     init {
         width = fill()
+        height = wrap()
+        padding = Padding(12f.px, 16f.px)
         radius = CornerRadius((12f).px)
 
         // A button isn't a linear container: its content is laid out in a row of its own.
@@ -60,12 +62,17 @@ class ModMenuToggle(var mod: Mod): Button() {
             text {
                 text = mod.name
                 font = ResourceManager.getInstance().getFont("smallFont")
+                color = themed { palette.accent }
             }
 
             text {
                 width = fill()
                 font = ResourceManager.getInstance().getFont("xs")
+                color = themed { palette.accent }
                 text = mod.description
+                // One line, which scrolls when it doesn't fit.
+                wrapText = false
+                autoScrollAxes = Axis.X
                 clipping = ClipMode.Bounds
                 alpha = 0.75f
             }

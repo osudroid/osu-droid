@@ -36,6 +36,9 @@ class ModCustomizationMenu : Modal(
         y = 90f.px
         scaleOrigin = Anchor.TopCenter
         clipping = ClipMode.Bounds
+        // A modal only gives a background to its own card.
+        background = Background.Color(themed { palette.surface })
+        radius = themed { CornerRadius(radius.xl) }
         scrollPadding = Vec2(0f, 300f)
 
         +LinearContainer().apply {
@@ -170,7 +173,15 @@ class ModCustomizationMenu : Modal(
                 }
             }
 
-            mod.settings.forEach { +ModSettingComponent(mod, it) }
+            // Form controls have no padding of their own, what holds them keeps them apart.
+            +LinearContainer().apply {
+                orientation = Orientation.Vertical
+                width = fill()
+                padding = Padding(24f.px, 16f.px, 24f.px, 0f.px)
+                spacing = 16f.px
+
+                mod.settings.forEach { +ModSettingComponent(mod, it) }
+            }
         }
     }
 }
