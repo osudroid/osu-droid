@@ -75,26 +75,25 @@ the game's 854 unit tests pass on the new toolchain, with Verktex included.
 3. Update `CLAUDE.md`'s build section (NDKs, submodule, `git submodule update --init`).
 4. Add to Verktex what the port needs from it and doesn't exist yet. These are engine features, not
    the game's, committed and pushed in `verktex/` with their tests, before the game uses them.
-   They're unit tests (`ReferenceSizeTest`, `TransformsTest`) rather than UI tests: the UI test
-   browser shows a test's scenes embedded in its stage, where the engine's reference size doesn't
+   They're unit tests (`ResolutionPolicyTest`, `TransformsTest`) rather than UI tests: the UI test
+   browser shows a test's scenes embedded in its stage, where the engine's resolution policy doesn't
    apply.
-   - **A reference resolution** for the whole engine, AndEngine's camera with its
-     `RatioResolutionPolicy`: `Verktex.referenceSize` (a `Vec2?`, null by default), which a host can
-     also start with through `VerktexOptions.referenceSize`. When it's set, the root scenes
-     (`Scene.onPerformLayout` of a scene that isn't embedded) and the overlays are measured and laid
-     out in that size instead of the window's, then drawn scaled to fit the window, centered, as a
-     `ScalingContainer` with `Mode.Fit` draws its content (`RootSpace`). Changing it lays them out
-     again. A scene can stay in window pixels with `followsReferenceSize = false`.
+   - **A resolution policy** for the whole engine, as AndEngine's camera with its
+     `RatioResolutionPolicy`: `Verktex.resolutionPolicy` (`ResolutionPolicy.Window` by default), which a
+     host can also start with through `VerktexOptions.resolutionPolicy`. The root scenes
+     (`Scene.onPerformLayout` of a scene that isn't embedded), the overlays and the diagnostics (the
+     debug tools and the performance overlay) are measured and laid out in the resolution it gives, then
+     drawn scaled to the window (`RootSpace`). Changing it lays them out again. The game uses `Fit`. A
+     scene can stay in window pixels with `followsResolutionPolicy = false`.
      - Input needs nothing: pointer events stay in window pixels, and components take them into
        their own space through their transformations, which then include the root's scale. Hover
        likewise.
      - The window's safe area is taken into the space: scaled, a cutout in the bars beside it not
        reaching it.
-     - The engine's background (`Verktex.background`) and the diagnostics (the debug tools and the
-       performance overlay) stay in window pixels: the background still covers the whole window, and
-       the tools keep their size whatever the game's resolution.
-     - Sizes in density independent pixels inside it are resolved as anywhere, then scaled with the
-       rest, as in a `ScalingContainer`.
+     - The engine's background (`Verktex.background`) stays in window pixels, covering the whole window.
+     - The policy says what a density independent pixel is worth, 1.75 pixels of the resolution in the
+       game (a 40 dip button is 70 pixels tall, as upstream's), whatever the display's density and the
+       resolution scale.
    - **`finishTransforms()`** in `Transforms.kt`, AndEngine's `finishModifiers`: brings the running
      transforms to their end in the order they end, calling their callbacks and finishing the
      transforms those add (see 1.6). Kept transforms are left to the time.
@@ -168,7 +167,7 @@ These have no scene of their own, so everything after builds on them.
   `onUpdate(clock)`, with `clock.elapsedFrameTime` as the delta in seconds.
 - **The camera's space.** Upstream draws in `Config.getRES_WIDTH()` × `Config.getRES_HEIGHT()`
   scaled to the screen (`RatioResolutionPolicy`). `MainActivity` gives that size as
-  `VerktexOptions.referenceSize` (Phase 0, step 4): `Config` computes it before Verktex is
+  `VerktexOptions.resolutionPolicy` (Phase 0, step 4): `Config` computes it before Verktex is
   initialized, as it does before AndEngine's camera is made today. Scenes and their entities then
   keep the positions and sizes they have, in the same pixels, with no wrapper in each scene.
   `Config`'s computation of the resolution stays.
@@ -331,7 +330,7 @@ Last, once every scene is ported.
 | AndEngine | Verktex |
 |---|---|
 | `BaseGameActivity`, `Engine`, `EngineOptions` | `AndroidGameHost`, `Verktex`, `VerktexOptions` |
-| `Camera`/`SmoothCamera` and its resolution policy | `Verktex.referenceSize` (Phase 0, 1.4) |
+| `Camera`/`SmoothCamera` and its resolution policy | `Verktex.resolutionPolicy` (Phase 0, 1.4) |
 | `HUD` | `Verktex.addOverlay` |
 | `Scene`, child scenes | `Scene`, a modal `Container` (1.4) |
 | `Entity`, `IEntity` | `Container`, `Component` |

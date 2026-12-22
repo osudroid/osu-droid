@@ -63,10 +63,10 @@ import net.lingala.zip4j.ZipFile;
 
 import com.reco1l.verktex.BuiltIn;
 import com.reco1l.verktex.Logger;
+import com.reco1l.verktex.ResolutionPolicy;
 import com.reco1l.verktex.Verktex;
 import com.reco1l.verktex.VerktexOptions;
 import com.reco1l.verktex.android.AndroidGameHost;
-import com.reco1l.verktex.data.Vec2;
 import com.reco1l.verktex.graphics.FrameSync;
 import com.reco1l.verktex.input.KeyboardEvent;
 import com.reco1l.verktex.settings.Settings;
@@ -104,9 +104,10 @@ public class MainActivity extends AndroidGameHost {
     private static final String TAG = "MainActivity";
 
     /**
-     * How many pixels of the reference resolution a density independent pixel is worth.
+     * How many pixels of the game's resolution a density independent pixel is worth, on every display: it gives
+     * Verktex's controls the size upstream's had (a 40 dip button is 70 pixels tall).
      */
-    private static final float REFERENCE_PIXELS_PER_DIP = 1.75f;
+    private static final float PIXELS_PER_DIP = 1.75f;
 
     public static String versionName;
     public static SongService songService;
@@ -221,7 +222,9 @@ public class MainActivity extends AndroidGameHost {
             com.reco1l.verktex.data.DimensionKt.getDip(64f),
             null,
             null,
-            permissionsGranted ? new Vec2(Config.getRES_WIDTH(), Config.getRES_HEIGHT()) : null
+            permissionsGranted
+                ? new ResolutionPolicy.Fit(Config.getRES_WIDTH(), Config.getRES_HEIGHT(), PIXELS_PER_DIP)
+                : ResolutionPolicy.Window.INSTANCE
         );
     }
 
@@ -294,11 +297,6 @@ public class MainActivity extends AndroidGameHost {
 
         // The game's text is drawn in the platform's font, as AndEngine's fonts were made from the default typeface.
         BuiltIn.Fonts.INSTANCE.setDefault(BuiltIn.Fonts.INSTANCE.getSystem());
-
-        // Verktex's controls are sized in density independent pixels, while everything of the game is in the pixels of
-        // its reference resolution: a dip is worth the same number of those on every display, which gives the controls
-        // the size upstream's had (a 40 dip button is 70 pixels tall).
-        Verktex.INSTANCE.setUiScale(REFERENCE_PIXELS_PER_DIP / getResources().getDisplayMetrics().density);
 
         ResourceManager.getInstance().Init(this);
         ResourceManager.getInstance().loadHighQualityAsset("welcome", "gfx/welcome.png");

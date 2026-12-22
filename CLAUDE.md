@@ -54,7 +54,7 @@ The codebase is split across multiple main package roots:
 
 ### Game Loop
 
-`MainActivity` (extends Verktex's `AndroidGameHost`) starts the engine and owns the scene lifecycle; scenes are Verktex `Scene`s, laid out in the game's fixed resolution through `Verktex.referenceSize`. The scene flow for singleplayer is:
+`MainActivity` (extends Verktex's `AndroidGameHost`) starts the engine and owns the scene lifecycle; scenes are Verktex `Scene`s, laid out in the game's fixed resolution through `Verktex.resolutionPolicy`. The scene flow for singleplayer is:
 
 ```
 SplashScene → LoadingScreen → MainScene (menu hub)
