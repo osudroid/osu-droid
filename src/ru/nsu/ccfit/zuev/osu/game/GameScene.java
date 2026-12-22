@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import com.reco1l.verktex.data.Padding;
 import com.osudroid.ui.Scenes;
 import static kotlinx.coroutines.JobKt.ensureActive;
 
@@ -412,7 +413,7 @@ public class GameScene implements GameObjectListener {
         } else {
             var sprite = new Sprite(textureRegion);
             sprite.setScaleType(ScaleType.Stretch);
-            sprite.setSize(textureRegion.getDisplayWidth(), textureRegion.getDisplayHeight());
+            Components.setExactSize(sprite, textureRegion.getDisplayWidth(), textureRegion.getDisplayHeight());
             beatmapBackground = sprite;
         }
     }
@@ -604,7 +605,7 @@ public class GameScene implements GameObjectListener {
         float backgroundWidth = Components.getWidth(background);
         float backgroundHeight = Components.getHeight(background);
 
-        dimRectangle.setSize(backgroundWidth, backgroundHeight);
+        Components.setExactSize(dimRectangle, backgroundWidth, backgroundHeight);
         ComponentExtensions.setColor(dimRectangle, 0f, 0f, 0f, 1f - brightness);
 
         if (breakAnimator != null) {
@@ -622,7 +623,7 @@ public class GameScene implements GameObjectListener {
         background.setPosition(0, 0);
 
         var dimmedBackground = new Container();
-        dimmedBackground.setSize(backgroundWidth, backgroundHeight);
+        Components.setExactSize(dimmedBackground, backgroundWidth, backgroundHeight);
         dimmedBackground.setScaleOrigin(Anchor.Center);
         dimmedBackground.setScale(factor);
         dimmedBackground.setPosition((Config.getRES_WIDTH() - backgroundWidth) / 2f, (Config.getRES_HEIGHT() - backgroundHeight) / 2f);
@@ -4292,6 +4293,8 @@ public class GameScene implements GameObjectListener {
 
         public GameUIScene() {
             super();
+            // Drawn under the display's cutouts, as the old engine's scenes were.
+            setPadding(Padding.Companion.getZero());
 
             playfield.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
             playfield.getTiming().setSource(gameplayClock);

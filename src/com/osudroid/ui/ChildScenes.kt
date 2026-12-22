@@ -2,6 +2,7 @@
 
 package com.osudroid.ui
 
+import com.reco1l.verktex.data.Padding
 import com.reco1l.verktex.ui.Scene
 import java.util.WeakHashMap
 
@@ -51,6 +52,11 @@ val Scene.parentScene: Scene?
  * removes its child scene and takes it away from the scene it's shown over, if it's a child scene.
  */
 open class BaseScene : Scene() {
+
+    init {
+        // Drawn under the display's cutouts, as the old engine's scenes were.
+        padding = Padding.Zero
+    }
 
     /**
      * Makes this scene the current one. Child scenes override it to show themselves over the current scene instead.

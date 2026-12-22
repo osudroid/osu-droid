@@ -32,6 +32,8 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
 
     init {
         width = fill()
+        // The engine's buttons have the height of their size variant.
+        height = wrap()
         // Override the default background
         background = Background.Color(Color4.Black.alpha(0.25f))
 
@@ -124,6 +126,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                 origin = Anchor.TopRight
                 anchor = Anchor.TopRight
                 font = ResourceManager.getInstance().getFont("smallFont")
+                scaleOrigin = Anchor.TopRight
                 scale = 0.85f
                 setText(when (room.status) {
                     RoomStatus.ChangingBeatmap -> string.multiplayer_room_status_changing_beatmap

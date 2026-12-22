@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.reco1l.verktex.data.Padding;
 import com.osudroid.ui.Components;
 import com.osudroid.ui.Scenes;
 import android.annotation.SuppressLint;
@@ -40,7 +41,7 @@ public class LoadingScreen {
                     / tex.getDisplayWidth();
             final Sprite menuBg = new Sprite(tex);
             menuBg.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
-            menuBg.setSize(Config.getRES_WIDTH(), height);
+            Components.setExactSize(menuBg, Config.getRES_WIDTH(), height);
             menuBg.setScaleType(ScaleType.Stretch);
             scene.plusAssign(menuBg);
         } else {
@@ -97,6 +98,7 @@ public class LoadingScreen {
 
         public LoadingScene(LoadingScreen screen) {
             this.screen = screen;
+            setPadding(Padding.Companion.getZero());
         }
 
         @Override

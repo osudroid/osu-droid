@@ -104,6 +104,11 @@ public class MainActivity extends AndroidGameHost {
 
     private static final String TAG = "MainActivity";
 
+    /**
+     * How many pixels of the reference resolution a density independent pixel is worth.
+     */
+    private static final float REFERENCE_PIXELS_PER_DIP = 1.75f;
+
     public static String versionName;
     public static SongService songService;
     public ServiceConnection connection;
@@ -290,6 +295,11 @@ public class MainActivity extends AndroidGameHost {
 
         // The game's text is drawn in the platform's font, as AndEngine's fonts were made from the default typeface.
         BuiltIn.Fonts.INSTANCE.setDefault(BuiltIn.Fonts.INSTANCE.getSystem());
+
+        // Verktex's controls are sized in density independent pixels, while everything of the game is in the pixels of
+        // its reference resolution: a dip is worth the same number of those on every display, which gives the controls
+        // the size upstream's had (a 40 dip button is 70 pixels tall).
+        Verktex.INSTANCE.setUiScale(REFERENCE_PIXELS_PER_DIP / getResources().getDisplayMetrics().density);
 
         ResourceManager.getInstance().Init(this);
         ResourceManager.getInstance().loadHighQualityAsset("welcome", "gfx/welcome.png");

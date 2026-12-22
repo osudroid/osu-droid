@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import com.osudroid.ui.Components;
 import com.reco1l.verktex.ui.TransformsKt;
 import com.osudroid.ui.GameTransforms;
 import android.graphics.PointF;
@@ -36,22 +37,27 @@ public class GameplayModernSpinner extends GameplaySpinner {
 
         middle = new Sprite(ResourceManager.getInstance().getTexture("spinner-middle"));
         middle.setOrigin(Anchor.Center);
+        Components.keepTextureSize(middle);
         middle.setPosition(position.x, position.y);
 
         middle2 = new Sprite(ResourceManager.getInstance().getTexture("spinner-middle2"));
         middle2.setOrigin(Anchor.Center);
+        Components.keepTextureSize(middle2);
         middle2.setPosition(position.x, position.y);
 
         bottom = new Sprite(ResourceManager.getInstance().getTexture("spinner-bottom"));
         bottom.setOrigin(Anchor.Center);
+        Components.keepTextureSize(bottom);
         bottom.setPosition(position.x, position.y);
 
         top = new Sprite(ResourceManager.getInstance().getTexture("spinner-top"));
         top.setOrigin(Anchor.Center);
+        Components.keepTextureSize(top);
         top.setPosition(position.x, position.y);
 
         glow = new Sprite(ResourceManager.getInstance().getTexture("spinner-glow"));
         glow.setOrigin(Anchor.Center);
+        Components.keepTextureSize(glow);
         glow.setPosition(position.x, position.y);
 
         bonusScore = new ScoreNumber(position.x, position.y + 100, "", 1.1f, true);

@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu;
 
+import com.reco1l.verktex.data.Padding;
 import com.osudroid.ui.Scenes;
 import static com.acivev.ui.EffectKt.addFireworksWithPeriod;
 import static com.acivev.ui.EffectKt.addSnowfallWithPeriod;
@@ -126,6 +127,8 @@ public class MainScene {
                 MainScene.this.onUpdate(clock.getElapsedFrameTime());
             }
         };
+        // Drawn under the display's cutouts, as the old engine's scenes were.
+        scene.setPadding(Padding.Companion.getZero());
 
         final Texture.Region tex = ResourceManager.getInstance().getTexture("menu-background");
 
@@ -439,6 +442,11 @@ public class MainScene {
         logo.setPosition((Config.getRES_WIDTH() - logoWidth) / 2, (Config.getRES_HEIGHT() - logoHeight) / 2);
         logoOverlay.setPosition((Config.getRES_WIDTH() - logoWidth) / 2, (Config.getRES_HEIGHT() - logoHeight) / 2);
 
+        // The old engine's components scaled from their top left corner.
+        for (var button : menu.getButtons()) {
+            button.setScaleOrigin(Anchor.TopLeft);
+        }
+
         menu.getSecond().setScale(Config.getRES_WIDTH() / 1024f);
         menu.getFirst().setScale(Config.getRES_WIDTH() / 1024f);
         menu.getThird().setScale(Config.getRES_WIDTH() / 1024f);
@@ -527,7 +535,11 @@ public class MainScene {
     public void reloadOnlinePanel() {
         // IndexOutOfBoundsException 141 fix
         Execution.updateThread(() -> {
-            scene.minusAssign(OnlineScoring.getInstance().getPanel());
+            // There's no panel while offline.
+            var panel = OnlineScoring.getInstance().getPanel();
+            if (panel != null) {
+                scene.minusAssign(panel);
+            }
             createOnlinePanel(scene);
         });
     }
@@ -990,7 +1002,7 @@ public class MainScene {
     private static Sprite stretchedSprite(Texture.Region texture, float x, float y, float width, float height) {
         var sprite = new Sprite(texture);
         sprite.setPosition(x, y);
-        sprite.setSize(width, height);
+        Components.setExactSize(sprite, width, height);
         sprite.setScaleType(ScaleType.Stretch);
         return sprite;
     }

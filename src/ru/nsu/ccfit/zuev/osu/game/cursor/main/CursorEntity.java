@@ -1,6 +1,7 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.main;
 
 import com.osudroid.ui.Components;
+import com.reco1l.verktex.data.Anchor;
 import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.ui.container.Container;
@@ -28,6 +29,8 @@ public class CursorEntity extends Container {
         }
 
         plusAssign(cursorSprite);
+        // Placed by its center: the container is as large as the sprite, where upstream's entity had no size.
+        setOrigin(Anchor.Center);
         setVisible(false);
     }
 

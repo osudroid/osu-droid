@@ -120,6 +120,9 @@ abstract class HUDElement : Container(), IGameplayEvents {
 
         anchor = data.anchor
         origin = data.origin
+        // The old engine scaled and rotated components around their origin.
+        scaleOrigin = data.origin
+        rotationOrigin = data.origin
         scale = data.scale
         setPosition(data.position.x, data.position.y)
 
@@ -323,6 +326,8 @@ abstract class HUDElement : Container(), IGameplayEvents {
             val previousOriginOffset = -(size * scale * origin)
             val originOffset = -(size * scale * closest)
             origin = closest
+            scaleOrigin = closest
+            rotationOrigin = closest
             position -= originOffset - previousOriginOffset
         }
     }

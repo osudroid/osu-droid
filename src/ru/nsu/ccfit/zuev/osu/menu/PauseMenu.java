@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.osudroid.ui.Components;
 import androidx.annotation.NonNull;
 
 import com.reco1l.verktex.Verktex;
@@ -69,7 +70,7 @@ public class PauseMenu {
             final Sprite bg = new Sprite(tex);
             bg.setScaleType(com.reco1l.verktex.data.ScaleType.Stretch);
             bg.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
-            bg.setSize(Config.getRES_WIDTH(), height);
+            Components.setExactSize(bg, Config.getRES_WIDTH(), height);
             scene.plusAssign(bg);
         }
 
@@ -209,7 +210,8 @@ public class PauseMenu {
     private class MenuScene extends Scene {
 
         MenuScene() {
-            setPadding(Padding.Companion.getZero());
+            // Drawn under the display's cutouts, which the engine keeps its overlays out of.
+            setPadding(Padding.Companion.getZero().coverParentPadding());
             setInterceptingInput(true);
         }
 

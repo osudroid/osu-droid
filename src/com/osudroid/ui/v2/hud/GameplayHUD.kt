@@ -77,6 +77,8 @@ class GameplayHUD : Container(), IGameplayEvents {
     init {
         width = fill()
         height = fill()
+        // Laid out under the display's cutouts, which the engine keeps its overlays out of.
+        padding = coverParentPadding()
     }
 
 

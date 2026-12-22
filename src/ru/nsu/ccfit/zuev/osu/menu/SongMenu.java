@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.reco1l.verktex.data.Padding;
 import com.reco1l.verktex.Verktex;
 import com.osudroid.ui.Scenes;
 import static com.osudroid.data.BeatmapsKt.BeatmapInfo;
@@ -208,6 +209,8 @@ public class SongMenu implements MenuItemListener,
                 return super.onInputEvent(event) || event instanceof PointerEvent pointerEvent && onSceneTouch(pointerEvent);
             }
         };
+        // Drawn under the display's cutouts, as the old engine's scenes were.
+        scene.setPadding(Padding.Companion.getZero());
         frontLayer.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
         backLayer.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
         camY = 0;
@@ -260,7 +263,7 @@ public class SongMenu implements MenuItemListener,
         final Texture.Region songSelectTopTexture = ResourceManager.getInstance().getTexture("songselect-top");
         final Sprite songSelectTop = new Sprite(songSelectTopTexture);
         songSelectTop.setScaleType(ScaleType.Stretch);
-        songSelectTop.setSize(songSelectTopTexture.getDisplayWidth() * songSelectTopTexture.getDisplayHeight() / 184f, 184);
+        Components.setExactSize(songSelectTop, songSelectTopTexture.getDisplayWidth() * songSelectTopTexture.getDisplayHeight() / 184f, 184);
         songSelectTop.setPosition(-1640, 0);
         songSelectTop.setAlpha(0.6f);
         frontLayer.plusAssign(songSelectTop);
@@ -645,10 +648,15 @@ public class SongMenu implements MenuItemListener,
 
         float paddingBottom = Multiplayer.isConnected() ? Multiplayer.roomScene.getChat().getButtonHeight() : 0f;
 
-        if (modSelection != null)
+        if (modSelection != null) {
+            // The old engine's components scaled from their top left corner.
+            modSelection.setScaleOrigin(Anchor.TopLeft);
             modSelection.setScale(1.5f);
+        }
 
+        optionSelection.setScaleOrigin(Anchor.TopLeft);
         optionSelection.setScale(1.5f);
+        randomMap.setScaleOrigin(Anchor.TopLeft);
         randomMap.setScale(1.5f);
 
         var isNewLayout = OsuSkin.get().isUseNewLayout();
@@ -1776,7 +1784,7 @@ public class SongMenu implements MenuItemListener,
         var sprite = new Sprite(tex);
         sprite.setScaleType(ScaleType.Stretch);
         sprite.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
-        sprite.setSize(Config.getRES_WIDTH(), height);
+        Components.setExactSize(sprite, Config.getRES_WIDTH(), height);
         return sprite;
     }
 

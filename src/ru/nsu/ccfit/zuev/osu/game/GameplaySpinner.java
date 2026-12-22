@@ -67,11 +67,13 @@ public class GameplaySpinner extends GameObject {
 
         background = new Sprite(ResourceManager.getInstance().getTexture("spinner-background"));
         background.setOrigin(Anchor.Center);
+        Components.keepTextureSize(background);
         background.setPosition(position.x, position.y);
         background.setScale(Config.getRES_WIDTH() / background.getTextureRegion().getDisplayWidth());
 
         circle = new Sprite(ResourceManager.getInstance().getTexture("spinner-circle"));
         circle.setOrigin(Anchor.Center);
+        Components.keepTextureSize(circle);
         circle.setPosition(position.x, position.y);
 
         metreRegion = ResourceManager.getInstance().getTexture("spinner-metre");
@@ -84,6 +86,7 @@ public class GameplaySpinner extends GameObject {
 
         approachCircle = new Sprite(ResourceManager.getInstance().getTexture("spinner-approachcircle"));
         approachCircle.setOrigin(Anchor.Center);
+        Components.keepTextureSize(approachCircle);
         approachCircle.setPosition(position.x, position.y);
 
         spinText = new Sprite(ResourceManager.getInstance().getTexture("spinner-spin"));

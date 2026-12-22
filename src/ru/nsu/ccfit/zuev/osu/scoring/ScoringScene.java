@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.scoring;
 
+import com.reco1l.verktex.data.Padding;
 import com.osudroid.ui.Scenes;
 import android.util.Log;
 
@@ -86,6 +87,8 @@ public class ScoringScene {
                      final SongService player, final String replayPath, final String mapMD5,
                      final BeatmapInfo beatmapToReplay) {
         scene = new Scene();
+        // Drawn under the display's cutouts, as the old engine's scenes were.
+        scene.setPadding(Padding.Companion.getZero());
         songService = player;
         currentStatistic = stat;
         if (replayPath != null && beatmap == null) {
@@ -653,7 +656,7 @@ public class ScoringScene {
     private static Sprite stretchedSprite(Texture.Region texture, float x, float y, float width, float height) {
         var sprite = new Sprite(texture);
         sprite.setPosition(x, y);
-        sprite.setSize(width, height);
+        Components.setExactSize(sprite, width, height);
         sprite.setScaleType(ScaleType.Stretch);
         return sprite;
     }

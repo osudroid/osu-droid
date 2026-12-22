@@ -123,6 +123,11 @@ public class ResourceManager {
     private Texture.Region blackRegion;
     private Texture.Region blankRegion;
 
+    /**
+     * The asset each texture of the game's own was loaded from, by name.
+     */
+    private final Map<String, String> loadedAssets = Collections.synchronizedMap(new HashMap<>());
+
     private FontFamily defaultFontFamily;
 
     private Context context;
@@ -139,6 +144,7 @@ public class ResourceManager {
 
         fonts.clear();
         textures.clear();
+        loadedAssets.clear();
         sounds.clear();
         frameCount.clear();
 
@@ -545,11 +551,26 @@ public class ResourceManager {
 
             region = store.load(resname, texFile.getPath(), false, null, isHDTexture ? 2f : 1f);
         } else {
+            // The same asset again, e.g. when the skin is loaded after the main menu was made: its region is kept, the
+            // store would release the one the components already made with it hold.
+            var loaded = map.get(resname);
+            if (loaded != null && !loaded.isReleased() && file.equals(loadedAssets.get(resname))) {
+                return loaded;
+            }
+
             region = store.load(resname, file, true, null, 1f);
         }
 
         if (region == null) {
             return null;
+        }
+
+        if (map == textures) {
+            if (external) {
+                loadedAssets.remove(resname);
+            } else {
+                loadedAssets.put(resname, file);
+            }
         }
 
         map.put(resname, region);

@@ -64,6 +64,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
 
     init {
         height = fill()
+        padding = coverParentPadding()
 
         // Moved by its translation, which Verktex's moveToX animates.
         translationX = (-SELECTOR_WIDTH).px

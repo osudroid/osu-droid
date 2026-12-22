@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.reco1l.verktex.data.Padding;
 import static com.reco1l.verktex.ui.TransformsKt.fadeIn;
 import static com.reco1l.verktex.ui.TransformsKt.fadeOut;
 import static com.reco1l.verktex.ui.TransformsKt.scaleYTo;
@@ -37,6 +38,8 @@ public class SplashScene {
                 SplashScene.this.onUpdate(clock.getElapsedFrameTime());
             }
         };
+        // Drawn under the display's cutouts, as the old engine's scenes were.
+        scene.setPadding(Padding.Companion.getZero());
         initializeLoading();
         initializeProgress();
         initializeInfo();
