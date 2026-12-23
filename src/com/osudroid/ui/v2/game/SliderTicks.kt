@@ -88,7 +88,7 @@ class SliderTickSprite : Sprite(), IPoolable {
     private var tick: SliderTick? = null
 
     init {
-        textureRegion = ResourceManager.getInstance().getTexture("sliderscorepoint")
+        texture = ResourceManager.getInstance().getTexture("sliderscorepoint")
         origin = Anchor.Center
     }
 
@@ -172,7 +172,7 @@ class SliderTickSprite : Sprite(), IPoolable {
         @JvmStatic
         fun obtain(): SliderTickSprite {
             val sprite = pool.acquire() ?: return SliderTickSprite()
-            sprite.textureRegion = ResourceManager.getInstance().getTexture("sliderscorepoint")
+            sprite.texture = ResourceManager.getInstance().getTexture("sliderscorepoint")
             return sprite
         }
     }

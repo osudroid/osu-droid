@@ -102,7 +102,7 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
 
         // The button's sprite, which its color tints, as the old sprite's color didn't tint the texts on it.
         private val backgroundSprite = Sprite().apply {
-            textureRegion = ResourceManager.getInstance().getTexture("menu-button-background")
+            texture = ResourceManager.getInstance().getTexture("menu-button-background")
             width = fill()
             height = fill()
         }

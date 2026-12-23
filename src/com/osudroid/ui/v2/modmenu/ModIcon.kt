@@ -29,20 +29,15 @@ class ModIcon(val mod: Mod) : Container(), ISkinnable {
     constructor(acronym: String): this(allModsInstances.find { it.acronym.equals(acronym, ignoreCase = true) }!!)
 
 
-    private fun fetchTextureRegion(): Texture.Region? {
-        val resources = ResourceManager.getInstance()
-        return resources.getTexture(mod.iconTextureName)?.takeUnless { it === resources.blankRegion }
-    }
-
     private fun setupContent() {
         clearChildren()
 
-        val texture = fetchTextureRegion()
+        val icon = ResourceManager.getInstance().getTexture(mod.iconTextureName)
 
-        if (texture != null) {
+        if (icon != null) {
             background = Background.None
 
-            +OsuSkinnableSprite(mod.iconTextureName).apply {
+            +Sprite(icon).apply {
                 width = fill()
                 height = fill()
                 scaleType = ScaleType.Stretch
@@ -87,6 +82,7 @@ class ModIcon(val mod: Mod) : Container(), ISkinnable {
         super.onUpdate(clock)
     }
 
+    // The skin may have an icon the last one didn't, or the other way around.
     override fun onSkinChanged() {
         shouldUpdateTexture = true
     }

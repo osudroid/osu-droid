@@ -1,10 +1,10 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.reco1l.verktex.texture.TextureReference;
 import kotlin.Unit;
 import com.reco1l.verktex.data.DimensionKt;
 import com.reco1l.verktex.ui.container.ClickableContainer;
 import com.reco1l.framework.Color4;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.ui.text.Text;
 
@@ -24,10 +24,10 @@ public class MenuItemBackground extends ClickableContainer {
     private BeatmapSetItem item;
 
     public MenuItemBackground() {
-        Texture.Region texture = ResourceManager.getInstance().getTexture("menu-button-background");
+        TextureReference texture = ResourceManager.getInstance().getTexture("menu-button-background");
         backgroundSprite = new Sprite(texture);
-        backgroundSprite.setSize(texture.getDisplayWidth(), texture.getDisplayHeight());
-        setSize(texture.getDisplayWidth(), texture.getDisplayHeight());
+        backgroundSprite.setSize(texture.getRegion().getDisplayWidth(), texture.getRegion().getDisplayHeight());
+        setSize(texture.getRegion().getDisplayWidth(), texture.getRegion().getDisplayHeight());
 
         title = ResourceManager.getInstance().getFont("font").createText("");
         title.setPosition(Utils.toRes(32), Utils.toRes(25));
@@ -69,7 +69,7 @@ public class MenuItemBackground extends ClickableContainer {
      * The height of the button, its texture's.
      */
     public float getBackgroundHeight() {
-        return backgroundSprite.getTextureRegion().getDisplayHeight();
+        return backgroundSprite.getTexture().getRegion().getDisplayHeight();
     }
 
 

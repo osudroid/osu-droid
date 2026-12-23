@@ -5,9 +5,8 @@ import android.graphics.PointF;
 
 import com.reco1l.verktex.ui.container.Container;
 import com.reco1l.verktex.data.DimensionKt;
-import com.osudroid.ui.SkinTextures;
+import com.reco1l.verktex.data.ClipMode;
 import com.reco1l.verktex.data.ScaleType;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.data.Anchor;
 import com.osudroid.beatmaps.hitobjects.BankHitSampleInfo;
@@ -31,10 +30,11 @@ public class GameplaySpinner extends GameObject {
     private final Sprite background;
     private final Sprite circle;
     private final Sprite approachCircle;
-    private final Sprite metre;
+    // Shows only the bottom of its sprite, up to how much the spinner was spun.
+    private final Container metre;
+    private final Sprite metreSprite;
     private float metreY;
     private final Sprite spinText;
-    private final Texture.Region metreRegion;
     private final Sprite clearText;
     private final ScoreNumber bonusScore;
 
@@ -66,16 +66,22 @@ public class GameplaySpinner extends GameObject {
         background = new Sprite(ResourceManager.getInstance().getTexture("spinner-background"));
         background.setOrigin(Anchor.Center);
         background.setPosition(position.x, position.y);
-        background.setScale(Config.getRES_WIDTH() / background.getTextureRegion().getDisplayWidth());
+        background.setScale(Config.getRES_WIDTH() / background.getTexture().getRegion().getDisplayWidth());
 
         circle = new Sprite(ResourceManager.getInstance().getTexture("spinner-circle"));
         circle.setOrigin(Anchor.Center);
         circle.setPosition(position.x, position.y);
 
-        metreRegion = ResourceManager.getInstance().getTexture("spinner-metre");
+        metreSprite = new Sprite(ResourceManager.getInstance().getTexture("spinner-metre"));
+        metreSprite.setScaleType(ScaleType.Stretch);
+        metreSprite.setAnchor(Anchor.BottomLeft);
+        metreSprite.setOrigin(Anchor.BottomLeft);
+        metreSprite.setSize(getBackgroundWidthScaled(), getBackgroundHeightScaled());
 
-        metre = new Sprite(metreRegion);
-        metre.setScaleType(ScaleType.Stretch);
+        metre = new Container();
+        metre.setClipping(ClipMode.Bounds);
+        metre.setLimitsChildren(false);
+        metre.plusAssign(metreSprite);
         metre.setPosition(background.getPosition().getX() - getBackgroundWidthScaled() / 2f, position.y);
         metre.setWidth(DimensionKt.getPx(getBackgroundWidthScaled()));
         metre.setHeight(DimensionKt.getPx(getBackgroundHeightScaled()));
@@ -131,7 +137,6 @@ public class GameplaySpinner extends GameObject {
         background.setVisible(!GameHelper.isTraceable() ||
                 (Config.isShowFirstApproachCircle() && GameHelper.getTraceable().getFirstObject() == beatmapSpinner));
 
-        metre.setTextureRegion(SkinTextures.cropBottom(metreRegion, 0f));
         metre.setHeight(DimensionKt.getPx(0));
         
         scene.add(0, spinText);
@@ -180,11 +185,11 @@ public class GameplaySpinner extends GameObject {
     }
 
     private float getBackgroundWidthScaled() {
-        return background.getTextureRegion().getDisplayWidth() * background.getScaleX();
+        return background.getTexture().getRegion().getDisplayWidth() * background.getScaleX();
     }
 
     private float getBackgroundHeightScaled() {
-        return background.getTextureRegion().getDisplayHeight() * background.getScaleY();
+        return background.getTexture().getRegion().getDisplayHeight() * background.getScaleY();
     }
 
     protected void detachFromScene() {
@@ -404,8 +409,6 @@ public class GameplaySpinner extends GameObject {
 
             metre.setHeight(DimensionKt.getPx(getBackgroundHeightScaled() * Math.min(1, Math.abs(percentfill))));
             metre.setPosition(metre.getPosition().getX(), metreY + getBackgroundHeightScaled() * fillOffset);
-
-            metre.setTextureRegion(SkinTextures.cropBottom(metreRegion, Math.min(1, Math.abs(percentfill))));
 
             oldMouse.set(currMouse);
         }

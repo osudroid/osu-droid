@@ -1,11 +1,11 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
 import com.osudroid.ui.v2.hud.GameplayHUD;
+import com.reco1l.verktex.texture.TextureReference;
 import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
 
 import com.osudroid.multiplayer.Multiplayer;
 import com.reco1l.verktex.data.Anchor;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.math.Easing;
 import com.reco1l.verktex.ui.Component;
 import com.reco1l.verktex.ui.Sprite;
@@ -50,9 +50,9 @@ public class BreakAnimator extends GameObject {
                 arrows[i].setFlippedHorizontal(true);
             }
         }
-        Texture.Region arrowTexture = ResourceManager.getInstance().getTexture("play-warningarrow");
-        float arrowWidth = arrowTexture.getDisplayWidth();
-        float arrowHeight = arrowTexture.getDisplayHeight();
+        TextureReference arrowTexture = ResourceManager.getInstance().getTexture("play-warningarrow");
+        float arrowWidth = arrowTexture.getRegion().getDisplayWidth();
+        float arrowHeight = arrowTexture.getRegion().getDisplayHeight();
         arrows[0].setPosition(Utils.toRes(64), Utils.toRes(72));
         arrows[1].setPosition(Utils.toRes(64), Config.getRES_HEIGHT()
                 - arrowHeight);
@@ -136,11 +136,11 @@ public class BreakAnimator extends GameObject {
 
         arrowTime = 0;
 
-        final Texture.Region zeroRect = ResourceManager.getInstance()
+        final TextureReference zeroRect = ResourceManager.getInstance()
                 .getTextureWithPrefix(OsuSkin.get().getScorePrefix(), "0");
 
         mark = new Sprite(getRankingTexture());
-        mark.setPosition(Config.getRES_WIDTH() - zeroRect.getDisplayWidth() * 11, 5);
+        mark.setPosition(Config.getRES_WIDTH() - zeroRect.getRegion().getDisplayWidth() * 11, 5);
         mark.setScale(1.2f);
         hud.add(0, mark);
 
@@ -170,7 +170,7 @@ public class BreakAnimator extends GameObject {
         }
     }
 
-    private Texture.Region getRankingTexture() {
+    private TextureReference getRankingTexture() {
         return ResourceManager.getInstance().getTexture("ranking-" + stat.getMark() + "-small");
     }
 
@@ -232,7 +232,7 @@ public class BreakAnimator extends GameObject {
                 setBgFade(1);
         }
 
-        mark.setTextureRegion(getRankingTexture());
+        mark.setTexture(getRankingTexture());
 
         if (time >= length) {
             isbreak = false;

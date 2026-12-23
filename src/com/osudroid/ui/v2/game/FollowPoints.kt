@@ -40,11 +40,14 @@ object FollowPointConnection {
 
         return if (ResourceManager.getInstance().isTextureLoaded("followpoint-0")) {
             PoolableAnimatedFollowPoint(
-                skinFrames("followpoint", true).map { it.applyFollowPointMaxSize() },
+                ResourceManager.getInstance().getFrames("followpoint", true).value,
                 OsuSkin.get().animationFramerate
-            ).also { it.isLoop = false }
+            ).also {
+                it.isLoop = false
+                it.applyMaxSize()
+            }
         } else {
-            PoolableFollowPoint(ResourceManager.getInstance().getTexture("followpoint")?.applyFollowPointMaxSize())
+            PoolableFollowPoint(ResourceManager.getInstance().getTexture("followpoint")).also { it.applyMaxSize() }
         }
     }
 
@@ -65,10 +68,12 @@ object FollowPointConnection {
     }
 
 
-    private fun Texture.Region.applyFollowPointMaxSize(): Texture.Region {
+    private fun Sprite.applyMaxSize() {
         // Reference: https://github.com/ppy/osu/blob/0811de728e4205a45e485d53ccdaf19a937c6033/osu.Game.Rulesets.Osu/Skinning/Legacy/OsuLegacySkinTransformer.cs#L95-L97
         // Cropped from the center.
-        return cropCentered((HitObject.OBJECT_RADIUS.toInt() * 2).toFloat(), HitObject.OBJECT_RADIUS.toInt().toFloat())
+        scaleType = ScaleType.None
+        maxWidth = (HitObject.OBJECT_RADIUS.toInt() * 2).toFloat().px
+        maxHeight = HitObject.OBJECT_RADIUS.toInt().toFloat().px
     }
 
     @JvmStatic
@@ -92,7 +97,7 @@ object FollowPointConnection {
 
         repeat(size) {
             pool.release(
-                if (isAnimated) PoolableAnimatedFollowPoint(skinFrames("followpoint", true), OsuSkin.get().animationFramerate)
+                if (isAnimated) PoolableAnimatedFollowPoint(ResourceManager.getInstance().getFrames("followpoint", true).value, OsuSkin.get().animationFramerate)
                 else PoolableFollowPoint(ResourceManager.getInstance().getTexture("followpoint"))
             )
         }
@@ -175,7 +180,7 @@ object FollowPointConnection {
         fun reset()
     }
 
-    private class PoolableFollowPoint(textureRegion: Texture.Region? = null) : Sprite(textureRegion), FollowPoint {
+    private class PoolableFollowPoint(texture: TextureReference? = null) : Sprite(texture), FollowPoint {
         override var isRecycled = false
 
         override fun reset() {
@@ -184,7 +189,7 @@ object FollowPointConnection {
     }
 
     private class PoolableAnimatedFollowPoint(
-        frames: List<Texture.Region>,
+        frames: List<TextureReference>,
         framePerSecond: Float
     ) : AnimatedSprite(frames, framePerSecond), FollowPoint {
         override var isRecycled = false

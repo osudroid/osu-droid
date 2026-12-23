@@ -41,7 +41,7 @@ class HUDScoreCounter : HUDElement() {
         sprite.spacing = -OsuSkin.get().scoreOverlap
 
         val digitRange = '0'..'9'
-        val maxDigitWidth = digitRange.maxOfOrNull { sprite.characters[it]?.displayWidth ?: 0f } ?: 0f
+        val maxDigitWidth = digitRange.maxOfOrNull { sprite.characters[it]?.region?.displayWidth ?: 0f } ?: 0f
 
         sprite.fixedCharWidths = digitRange.associateWith { maxDigitWidth }
         sprite.text = format.format(0)

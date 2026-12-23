@@ -3,8 +3,8 @@ package com.osudroid.ui
 import com.reco1l.verktex.data.Color3
 import com.reco1l.verktex.data.Colors
 import com.reco1l.verktex.data.fill
-import com.reco1l.verktex.graphics.Texture
 import com.reco1l.verktex.input.InputEvent
+import com.reco1l.verktex.texture.TextureReference
 import com.reco1l.verktex.ui.InteractionState
 import com.reco1l.verktex.ui.Sprite
 import com.reco1l.verktex.ui.container.ClickableContainer
@@ -15,12 +15,12 @@ import com.reco1l.verktex.ui.container.ClickableContainer
  */
 open class SpriteButton(val sprite: Sprite) : ClickableContainer() {
 
-    constructor(texture: Texture.Region?) : this(Sprite(texture))
+    constructor(texture: TextureReference?) : this(Sprite(texture))
 
     /**
      * The texture of the button.
      */
-    var textureRegion: Texture.Region? by sprite::textureRegion
+    var texture: TextureReference? by sprite::texture
 
     /**
      * Whether the button takes presses, otherwise they go to what's under it.

@@ -279,7 +279,7 @@ class RoomChat : LinearContainer() {
                 spacing = 12f.px
 
                 sprite {
-                    textureRegion = ResourceManager.getInstance().getTexture("chat")
+                    texture = ResourceManager.getInstance().getTexture("chat")
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
                     color = themed { palette.accent }

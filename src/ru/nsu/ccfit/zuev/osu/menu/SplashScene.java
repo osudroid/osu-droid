@@ -48,7 +48,7 @@ public class SplashScene {
         var loadTex = ResourceManager.getInstance().getTexture("loading_start");
 
         mLoading = new Sprite(loadTex);
-        mLoading.setPosition((Config.getRES_WIDTH() - loadTex.getDisplayWidth()) / 2f, (Config.getRES_HEIGHT() - loadTex.getDisplayHeight()) / 2f);
+        mLoading.setPosition((Config.getRES_WIDTH() - loadTex.getRegion().getDisplayWidth()) / 2f, (Config.getRES_HEIGHT() - loadTex.getRegion().getDisplayHeight()) / 2f);
         mLoading.setRotationOrigin(Anchor.Center);
         mLoading.setScale(0.4f);
         mLoading.setAlpha(0);
@@ -94,7 +94,7 @@ public class SplashScene {
         var welcomeSound = ResourceManager.getInstance().getSound("welcome");
         var welcomePiano = ResourceManager.getInstance().getSound("welcome_piano");
 
-        welcomeSprite.setPosition((Config.getRES_WIDTH() - welcomeTex.getDisplayWidth()) / 2f, (Config.getRES_HEIGHT() - welcomeTex.getDisplayHeight()) / 2f);
+        welcomeSprite.setPosition((Config.getRES_WIDTH() - welcomeTex.getRegion().getDisplayWidth()) / 2f, (Config.getRES_HEIGHT() - welcomeTex.getRegion().getDisplayHeight()) / 2f);
         welcomeSprite.setAlpha(0);
         welcomeSprite.setScaleY(0);
 
@@ -114,7 +114,7 @@ public class SplashScene {
     private void initializeProgress() {
         progressText = ResourceManager.getInstance().getFont("font").createText("0 %");
         progressText.setAlignment(Anchor.TopCenter);
-        float loadingHeight = mLoading.getTextureRegion().getDisplayHeight();
+        float loadingHeight = mLoading.getTexture().getRegion().getDisplayHeight();
         progressText.setOrigin(Anchor.TopCenter);
         progressText.setPosition(Config.getRES_WIDTH() / 2f, (Config.getRES_HEIGHT() + loadingHeight) / 2f - loadingHeight / 4f);
         progressText.setAlpha(0);

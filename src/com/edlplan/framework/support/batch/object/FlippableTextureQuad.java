@@ -8,6 +8,7 @@ import com.edlplan.framework.utils.FloatRef;
 import com.edlplan.framework.utils.Vec2Ref;
 
 import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureReference;
 
 public class FlippableTextureQuad extends ATextureQuad {
 
@@ -24,8 +25,6 @@ public class FlippableTextureQuad extends ATextureQuad {
     public FloatRef alpha = new FloatRef(1);
 
     public Color4 accentColor;
-
-    public float u1, v1, u2, v2;
 
     public BooleanRef flipH = new BooleanRef(false);
 
@@ -68,13 +67,11 @@ public class FlippableTextureQuad extends ATextureQuad {
         return this;
     }
 
-    public void setTextureAndSize(Texture.Region texture) {
+    public void setTextureAndSize(TextureReference texture) {
         this.texture = texture;
-        size.set(texture.getWidth(), texture.getHeight());
-        u1 = texture.getU0();
-        u2 = texture.getU1();
-        v1 = texture.getV0();
-        v2 = texture.getV1();
+        var region = texture.getRegion();
+        // An image that couldn't be read isn't drawn.
+        size.set(region != null ? region.getWidth() : 0, region != null ? region.getHeight() : 0);
     }
 
     public void setBaseWidth(float width) {
@@ -86,7 +83,7 @@ public class FlippableTextureQuad extends ATextureQuad {
     }
 
     @Override
-    public void write(float[] ary, int offset) {
+    public void write(Texture.Region region, float[] ary, int offset) {
 
         float u1;
         float v1;
@@ -94,19 +91,19 @@ public class FlippableTextureQuad extends ATextureQuad {
         float v2;
 
         if (flipH.value) {
-            u1 = this.u2;
-            u2 = this.u1;
+            u1 = region.getU1();
+            u2 = region.getU0();
         } else {
-            u1 = this.u1;
-            u2 = this.u2;
+            u1 = region.getU0();
+            u2 = region.getU1();
         }
 
         if (flipV.value) {
-            v1 = this.v2;
-            v2 = this.v1;
+            v1 = region.getV1();
+            v2 = region.getV0();
         } else {
-            v1 = this.v1;
-            v2 = this.v2;
+            v1 = region.getV0();
+            v2 = region.getV1();
         }
 
         float l = -size.x * anchor.x();

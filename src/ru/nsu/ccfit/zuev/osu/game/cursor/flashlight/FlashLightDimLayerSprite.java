@@ -9,7 +9,7 @@ public class FlashLightDimLayerSprite extends FlashlightAreaSizedSprite {
     private boolean isTrackingSliders;
 
     public FlashLightDimLayerSprite() {
-        super(ResourceManager.getInstance().getBlackRegion());
+        super(ResourceManager.getInstance().getBlackTexture());
         setScaleX(MainFlashLightSprite.TEXTURE_WIDTH);
         setScaleY(MainFlashLightSprite.TEXTURE_HEIGHT);
         setAlpha(0);

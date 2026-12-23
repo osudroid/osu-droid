@@ -37,7 +37,7 @@ open class CirclePiece(
 
         it.origin = Anchor.Center
         it.anchor = Anchor.Center
-        it.textureRegion = ResourceManager.getInstance().getTexture(circleTexture)
+        it.texture = ResourceManager.getInstance().getTexture(circleTexture)
 
         +(it)
     }
@@ -46,7 +46,7 @@ open class CirclePiece(
 
         it.origin = Anchor.Center
         it.anchor = Anchor.Center
-        it.textureRegion = ResourceManager.getInstance().getTexture(overlayTexture)
+        it.texture = ResourceManager.getInstance().getTexture(overlayTexture)
 
         +(it)
     }
@@ -60,12 +60,12 @@ open class CirclePiece(
         circle.color = color.toColor3()
     }
 
-    fun setCircleTextureRegion(circleTexture: String) {
-        circle.textureRegion = ResourceManager.getInstance().getTexture(circleTexture)
+    fun setCircleTexture(circleTexture: String) {
+        circle.texture = ResourceManager.getInstance().getTexture(circleTexture)
     }
 
-    fun setOverlayTextureRegion(overlayTexture: String) {
-        overlay.textureRegion = ResourceManager.getInstance().getTexture(overlayTexture)
+    fun setOverlayTexture(overlayTexture: String) {
+        overlay.texture = ResourceManager.getInstance().getTexture(overlayTexture)
     }
 }
 

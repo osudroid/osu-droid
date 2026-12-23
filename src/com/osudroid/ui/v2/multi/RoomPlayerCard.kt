@@ -139,7 +139,7 @@ class RoomPlayerCard : LinearContainer() {
         }
 
         private val missingBeatmapIcon = Sprite().apply {
-            textureRegion = ResourceManager.getInstance().getTexture("missing")
+            texture = ResourceManager.getInstance().getTexture("missing")
             width = 24f.px
             height = 24f.px
         }
@@ -162,7 +162,7 @@ class RoomPlayerCard : LinearContainer() {
                 radius = CornerRadius(8f.px)
                 clipping = ClipMode.Bounds
                 scaleType = ScaleType.Crop
-                textureRegion = defaultAvatar
+                texture = defaultAvatar
             }
 
             background = defaultBackground
@@ -342,9 +342,9 @@ class RoomPlayerCard : LinearContainer() {
             val loadedTexture = resourceManager.getTextureIfLoaded(avatarKey)
 
             if (loadedTexture != null) {
-                avatarSprite.textureRegion = loadedTexture
+                avatarSprite.texture = loadedTexture
             } else {
-                avatarSprite.textureRegion = defaultAvatar
+                avatarSprite.texture = defaultAvatar
 
                 avatarJob = async {
                     ensureActive()
@@ -356,13 +356,13 @@ class RoomPlayerCard : LinearContainer() {
 
                         updateThread {
                             if (lastPlayerId == userId) {
-                                avatarSprite.textureRegion = texture ?: defaultAvatar
+                                avatarSprite.texture = texture ?: defaultAvatar
                             }
                         }
                     } else {
                         updateThread {
                             if (lastPlayerId == userId) {
-                                avatarSprite.textureRegion = defaultAvatar
+                                avatarSprite.texture = defaultAvatar
                             }
                         }
                     }
@@ -371,7 +371,7 @@ class RoomPlayerCard : LinearContainer() {
         }
 
         // The banner is the button's background, darkened, in its rounded corners.
-        private fun bannerBackground(texture: Texture.Region) =
+        private fun bannerBackground(texture: TextureReference) =
             Background.Texture(texture, ScaleType.Crop, tint = Color3(0.25f, 0.25f, 0.25f).alpha(1f))
 
         private fun loadBanner(userId: Long) {

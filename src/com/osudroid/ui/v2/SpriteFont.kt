@@ -20,7 +20,7 @@ import com.osudroid.ui.skinning.StringSkinData
 open class SpriteFont(private val texturePrefix: StringSkinData) : TextureText(mutableMapOf<Char, TextureReference?>().also {
 
     fun addChar(char: Char, textureName: String) {
-        it[char] = ResourceManager.getInstance().getTextureWithPrefix(texturePrefix, textureName)?.reference
+        it[char] = ResourceManager.getInstance().getTextureWithPrefix(texturePrefix, textureName)
     }
 
     for (i in 0..9) {

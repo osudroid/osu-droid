@@ -56,7 +56,7 @@ class MainMenu(val main: MainScene) {
         isDarkenedWhenPressed = true
         onActionDown = { playSound?.play() }
         onActionUp = {
-            if (textureRegion == playTexture) {
+            if (texture == playTexture) {
                 showSecondMenu()
             } else if (!main.isOnExitAnim) {
                 openSongSelect()
@@ -71,7 +71,7 @@ class MainMenu(val main: MainScene) {
         isDarkenedWhenPressed = true
         onActionUp = {
             if (!main.isOnExitAnim) {
-                if (textureRegion == optionsTexture) {
+                if (texture == optionsTexture) {
                     GlobalManager.getInstance().songService.isGaming = true
                     mainThread { SettingsFragment().show() }
                 } else {
@@ -87,7 +87,7 @@ class MainMenu(val main: MainScene) {
     val third = SpriteButton(exitTexture).apply {
         isDarkenedWhenPressed = true
         onActionUp = {
-            if (textureRegion == exitTexture) {
+            if (texture == exitTexture) {
                 main.showExitDialog()
             } else {
                 showFirstMenu()
@@ -176,9 +176,9 @@ class MainMenu(val main: MainScene) {
         }
         isSecondMenu = false
 
-        first.textureRegion = playTexture
-        second.textureRegion = optionsTexture
-        third.textureRegion = exitTexture
+        first.texture = playTexture
+        second.texture = optionsTexture
+        third.texture = exitTexture
     }
 
     private fun showSecondMenu() {
@@ -188,8 +188,8 @@ class MainMenu(val main: MainScene) {
         }
         isSecondMenu = true
 
-        first.textureRegion = soloTexture
-        second.textureRegion = multiTexture
-        third.textureRegion = backTexture
+        first.texture = soloTexture
+        second.texture = multiTexture
+        third.texture = backTexture
     }
 }

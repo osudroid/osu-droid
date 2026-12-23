@@ -2,10 +2,10 @@ package ru.nsu.ccfit.zuev.osu.game;
 
 import android.graphics.PointF;
 
+import com.reco1l.verktex.texture.TextureReference;
 import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
 
 import com.reco1l.verktex.data.Anchor;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.math.Easing;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.ui.TransformSequence;
@@ -42,21 +42,21 @@ public class Countdown extends GameObject {
         ready.setRotationZ(-90);
         ready.setVisible(false);
 
-        Texture.Region count3Texture = ResourceManager.getInstance().getTexture("count3");
+        TextureReference count3Texture = ResourceManager.getInstance().getTexture("count3");
         count3 = new Sprite(count3Texture);
-        count3.setPosition(0, center.y - count3Texture.getDisplayHeight() / 2);
+        count3.setPosition(0, center.y - count3Texture.getRegion().getDisplayHeight() / 2);
         count3.setVisible(false);
 
-        Texture.Region count2Texture = ResourceManager.getInstance().getTexture("count2");
+        TextureReference count2Texture = ResourceManager.getInstance().getTexture("count2");
         count2 = new Sprite(count2Texture);
-        count2.setPosition(Config.getRES_WIDTH() - count2Texture.getDisplayWidth(), center.y
-                - count2Texture.getDisplayHeight() / 2);
+        count2.setPosition(Config.getRES_WIDTH() - count2Texture.getRegion().getDisplayWidth(), center.y
+                - count2Texture.getRegion().getDisplayHeight() / 2);
         count2.setVisible(false);
 
-        Texture.Region count1Texture = ResourceManager.getInstance().getTexture("count1");
+        TextureReference count1Texture = ResourceManager.getInstance().getTexture("count1");
         count1 = new Sprite(count1Texture);
-        count1.setPosition(center.x - count1Texture.getDisplayWidth() / 2,
-                center.y - count1Texture.getDisplayHeight() / 2);
+        count1.setPosition(center.x - count1Texture.getRegion().getDisplayWidth() / 2,
+                center.y - count1Texture.getRegion().getDisplayHeight() / 2);
         count1.setVisible(false);
 
         go = new Sprite(ResourceManager.getInstance().getTexture("go"));

@@ -6,6 +6,7 @@ import com.edlplan.framework.math.Vec2;
 import com.edlplan.framework.utils.FloatRef;
 
 import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureReference;
 
 public class TextureQuad extends ATextureQuad {
 
@@ -30,8 +31,6 @@ public class TextureQuad extends ATextureQuad {
     public FloatRef alpha = new FloatRef(1);
 
     public Color4 accentColor;
-
-    public float u1, v1, u2, v2;
 
     public TextureQuad syncPosition(Vec2 position) {
         this.position = position;
@@ -79,13 +78,11 @@ public class TextureQuad extends ATextureQuad {
         return this;
     }
 
-    public void setTextureAndSize(Texture.Region texture) {
+    public void setTextureAndSize(TextureReference texture) {
         this.texture = texture;
-        size.set(texture.getWidth(), texture.getHeight());
-        u1 = texture.getU0();
-        u2 = texture.getU1();
-        v1 = texture.getV0();
-        v2 = texture.getV1();
+        var region = texture.getRegion();
+        // An image that couldn't be read isn't drawn.
+        size.set(region != null ? region.getWidth() : 0, region != null ? region.getHeight() : 0);
     }
 
     public void setBaseWidth(float width) {
@@ -97,7 +94,8 @@ public class TextureQuad extends ATextureQuad {
     }
 
     @Override
-    public void write(float[] ary, int offset) {
+    public void write(Texture.Region region, float[] ary, int offset) {
+        final float u1 = region.getU0(), v1 = region.getV0(), u2 = region.getU1(), v2 = region.getV1();
         float l = -size.x * anchor.x();
         float r = size.x + l;
         float t = -size.y * anchor.y();

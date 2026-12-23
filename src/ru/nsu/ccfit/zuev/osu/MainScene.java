@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu;
 
+import com.reco1l.verktex.texture.TextureReference;
 import kotlin.Unit;
 import com.reco1l.verktex.ui.container.ClickableContainer;
 import com.osudroid.ui.SpriteButton;
@@ -36,7 +37,6 @@ import com.reco1l.verktex.data.CornerRadius;
 import com.reco1l.verktex.data.DimensionKt;
 import com.reco1l.verktex.data.ScaleType;
 import com.reco1l.verktex.data.Vec2;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.math.Easing;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.ui.Component;
@@ -128,12 +128,12 @@ public class MainScene {
         // The backgrounds are as wide as the screen and can be taller.
         scene.setLimitsChildren(false);
 
-        final Texture.Region tex = ResourceManager.getInstance().getTexture("menu-background");
+        final TextureReference tex = ResourceManager.getInstance().getTexture("menu-background");
 
         if (tex != null) {
-            float height = tex.getDisplayHeight();
+            float height = tex.getRegion().getDisplayHeight();
             height *= Config.getRES_WIDTH()
-                    / tex.getDisplayWidth();
+                    / tex.getRegion().getDisplayWidth();
 
             // The old engine's sprite background, drawn under the scene at the size it was given.
             final Container menuBg = new Container();
@@ -148,9 +148,9 @@ public class MainScene {
         addSnowfallWithPeriod(scene, context);
         addFireworksWithPeriod(scene, context);
 
-        final Texture.Region logotex = ResourceManager.getInstance().getTexture("logo");
-        logoWidth = logotex.getDisplayWidth();
-        logoHeight = logotex.getDisplayHeight();
+        final TextureReference logotex = ResourceManager.getInstance().getTexture("logo");
+        logoWidth = logotex.getRegion().getDisplayWidth();
+        logoHeight = logotex.getRegion().getDisplayHeight();
         logo = new SpriteButton(logotex);
         logo.setOnActionDown(() -> {
             if (hitsound != null) {
@@ -280,8 +280,8 @@ public class MainScene {
         musicInfoText = ResourceManager.getInstance().getFont("font").createText("");
         musicInfoText.setAlignment(Anchor.TopRight);
 
-        final Texture.Region nptex = ResourceManager.getInstance().getTexture("music_np");
-        music_nowplay = stretchedSprite(nptex, Utils.toRes(Config.getRES_WIDTH() - 500), 0, 40 * nptex.getDisplayWidth() / nptex.getDisplayHeight(), 40);
+        final TextureReference nptex = ResourceManager.getInstance().getTexture("music_np");
+        music_nowplay = stretchedSprite(nptex, Utils.toRes(Config.getRES_WIDTH() - 500), 0, 40 * nptex.getRegion().getDisplayWidth() / nptex.getRegion().getDisplayHeight(), 40);
 
         for (int i = 0; i < 120; i++) {
             final float pX = (float) Config.getRES_WIDTH() / 2;
@@ -298,7 +298,7 @@ public class MainScene {
             scene.plusAssign(spectrum[i]);
         }
 
-        Texture.Region starRegion = ResourceManager.getInstance().getTexture("star");
+        TextureReference starRegion = ResourceManager.getInstance().getTexture("star");
 
         particleSystem[0] = new StarSpout(starRegion, -40, (float) (Config.getRES_HEIGHT() * 3) / 4, 150, 430, -480, -520, 10, 30, 32, 48);
         scene.plusAssign(particleSystem[0]);
@@ -306,10 +306,10 @@ public class MainScene {
         particleSystem[1] = new StarSpout(starRegion, Config.getRES_WIDTH(), (float) (Config.getRES_HEIGHT() * 3) / 4, -150, -430, -480, -520, -10, 30, 32, 48);
         scene.plusAssign(particleSystem[1]);
 
-        Texture.Region beatmapDownloaderTex = ResourceManager.getInstance().getTexture("beatmap_downloader");
+        TextureReference beatmapDownloaderTex = ResourceManager.getInstance().getTexture("beatmap_downloader");
         SpriteButton beatmapDownloader = new SpriteButton(beatmapDownloaderTex);
         beatmapDownloader.setDarkenedWhenPressed(true);
-        beatmapDownloader.setPosition(Config.getRES_WIDTH() - beatmapDownloaderTex.getDisplayWidth(), (Config.getRES_HEIGHT() - beatmapDownloaderTex.getDisplayHeight()) / 2f);
+        beatmapDownloader.setPosition(Config.getRES_WIDTH() - beatmapDownloaderTex.getRegion().getDisplayWidth(), (Config.getRES_HEIGHT() - beatmapDownloaderTex.getRegion().getDisplayHeight()) / 2f);
         beatmapDownloader.setOnActionDown(() -> {
             doStop = true;
             return Unit.INSTANCE;
@@ -340,10 +340,10 @@ public class MainScene {
         menu.getThird().setScale(Config.getRES_WIDTH() / 1024f);
 
         final float logoX = (Config.getRES_WIDTH() - logoWidth) / 2;
-        final float secondY = (Config.getRES_HEIGHT() - menu.getSecond().getTextureRegion().getDisplayHeight()) / 2;
+        final float secondY = (Config.getRES_HEIGHT() - menu.getSecond().getTexture().getRegion().getDisplayHeight()) / 2;
         menu.getSecond().setPosition(logoX + logoWidth - Config.getRES_WIDTH() / 2.5f, secondY);
-        menu.getFirst().setPosition(logoX + logoWidth - Config.getRES_WIDTH() / 2.5f, secondY - menu.getFirst().getTextureRegion().getDisplayHeight() - 40 * Config.getRES_WIDTH() / 1024f);
-        menu.getThird().setPosition(logoX + logoWidth - Config.getRES_WIDTH() / 2.5f, secondY + menu.getThird().getTextureRegion().getDisplayHeight() + 40 * Config.getRES_WIDTH() / 1024f);
+        menu.getFirst().setPosition(logoX + logoWidth - Config.getRES_WIDTH() / 2.5f, secondY - menu.getFirst().getTexture().getRegion().getDisplayHeight() - 40 * Config.getRES_WIDTH() / 1024f);
+        menu.getThird().setPosition(logoX + logoWidth - Config.getRES_WIDTH() / 2.5f, secondY + menu.getThird().getTexture().getRegion().getDisplayHeight() + 40 * Config.getRES_WIDTH() / 1024f);
 
         menuBarX = logoX + logoWidth - Config.getRES_WIDTH() / 2.5f;
 
@@ -362,7 +362,7 @@ public class MainScene {
         if (BuildConfig.DEBUG) {
             ResourceManager.getInstance().loadHighQualityAsset("dev-build-overlay", "dev-build-overlay.png");
 
-            Texture.Region debugOverlayTexture = ResourceManager.getInstance().getTexture("dev-build-overlay");
+            TextureReference debugOverlayTexture = ResourceManager.getInstance().getTexture("dev-build-overlay");
             Sprite debugOverlay = new Sprite(debugOverlayTexture);
             debugOverlay.setPosition(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT());
             debugOverlay.setOrigin(Anchor.BottomCenter);
@@ -372,7 +372,7 @@ public class MainScene {
             debugText.setOrigin(Anchor.BottomCenter);
             debugText.setColor(1f, 237f / 255f, 0f);
             debugText.setAlpha(1f);
-            debugText.setPosition(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT() - debugOverlayTexture.getDisplayHeight() - 1f);
+            debugText.setPosition(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT() - debugOverlayTexture.getRegion().getDisplayHeight() - 1f);
 
             Text debugTextShadow = ResourceManager.getInstance().getFont("smallFont").createText("DEVELOPMENT BUILD");
             debugTextShadow.setColor(0f, 0f, 0f);
@@ -756,14 +756,14 @@ public class MainScene {
         GlobalManager.getInstance().setSelectedBeatmap(beatmapInfo);
         if (beatmapInfo.getBackgroundFilename() != null) {
             try {
-                final Texture.Region tex = Config.isSafeBeatmapBg() ?
+                final TextureReference tex = Config.isSafeBeatmapBg() ?
                         ResourceManager.getInstance().getTexture("menu-background") :
                         ResourceManager.getInstance().loadBackground(beatmapInfo.getBackgroundPath());
 
                 if (tex != null) {
-                    float height = tex.getDisplayHeight();
+                    float height = tex.getRegion().getDisplayHeight();
                     height *= Config.getRES_WIDTH()
-                            / tex.getDisplayWidth();
+                            / tex.getRegion().getDisplayWidth();
                     background = stretchedSprite(tex, 0,
                             (Config.getRES_HEIGHT() - height) / 2, Config
                             .getRES_WIDTH(), height);
@@ -912,7 +912,7 @@ public class MainScene {
         TransformsKt.moveToX(component, to, duration, easing);
     }
 
-    private static Sprite stretchedSprite(Texture.Region texture, float x, float y, float width, float height) {
+    private static Sprite stretchedSprite(TextureReference texture, float x, float y, float width, float height) {
         var sprite = new Sprite(texture);
         sprite.setPosition(x, y);
         sprite.setSize(width, height);

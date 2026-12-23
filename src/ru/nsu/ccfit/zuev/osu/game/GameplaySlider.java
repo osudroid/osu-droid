@@ -13,7 +13,6 @@ import com.osudroid.game.PressResult;
 import com.osudroid.game.ShakeKt;
 import com.osudroid.utils.Execution;
 import com.reco1l.verktex.ui.container.Container;
-import com.osudroid.ui.SkinTextures;
 import com.reco1l.verktex.ui.Component;
 import com.reco1l.verktex.ui.AnimatedSprite;
 import com.reco1l.verktex.ui.Sprite;
@@ -172,12 +171,12 @@ public class GameplaySlider extends GameObject {
         endArrow = new Sprite(ResourceManager.getInstance().getTexture("reversearrow"));
         endArrow.setOrigin(Anchor.Center);
 
-        ball = new AnimatedSprite(SkinTextures.skinFrames("sliderb", false), 60f);
+        ball = new AnimatedSprite(ResourceManager.getInstance().getFrames("sliderb", false), 60f);
         ball.setOrigin(Anchor.Center);
 
         // Avoid to use AnimatedSprite if not necessary.
         if (ResourceManager.getInstance().isTextureLoaded("sliderfollowcircle-0")) {
-            followCircle = new AnimatedSprite(SkinTextures.skinFrames("sliderfollowcircle", true), OsuSkin.get().getAnimationFramerate());
+            followCircle = new AnimatedSprite(ResourceManager.getInstance().getFrames("sliderfollowcircle", true), OsuSkin.get().getAnimationFramerate());
         } else {
             followCircle = new Sprite(ResourceManager.getInstance().getTexture("sliderfollowcircle"));
         }
@@ -251,8 +250,8 @@ public class GameplaySlider extends GameObject {
                 (Config.isShowFirstApproachCircle() && GameHelper.getTraceable().getFirstObject() == beatmapSlider);
 
         // Start circle piece
-        headCirclePiece.setCircleTextureRegion(sliderStartCircleTexture);
-        headCirclePiece.setOverlayTextureRegion(sliderStartCircleOverlayTexture);
+        headCirclePiece.setCircleTexture(sliderStartCircleTexture);
+        headCirclePiece.setOverlayTexture(sliderStartCircleOverlayTexture);
         headCirclePiece.showNumber();
         headCirclePiece.setScale(scale);
         headCirclePiece.setCircleColor(comboColor);
@@ -273,7 +272,7 @@ public class GameplaySlider extends GameObject {
         approachCircle.setVisible(!GameHelper.isHidden() ||
                 (Config.isShowFirstApproachCircle() && GameHelper.getHidden().getFirstObject() == beatmapSlider));
 
-        approachCircle.setTextureRegion(ResourceManager.getInstance().getTexture(
+        approachCircle.setTexture(ResourceManager.getInstance().getTexture(
                 GameHelper.isTraceable() ? "defaultapproachcircle" : "approachcircle"));
 
         scene.add(0, headCirclePiece);
@@ -1280,8 +1279,8 @@ public class GameplaySlider extends GameObject {
 
             // Change the head circle to the end circle piece.
             headCirclePiece.hideNumber();
-            headCirclePiece.setCircleTextureRegion(sliderEndCircleTexture);
-            headCirclePiece.setOverlayTextureRegion(sliderEndCircleOverlayTexture);
+            headCirclePiece.setCircleTexture(sliderEndCircleTexture);
+            headCirclePiece.setOverlayTexture(sliderEndCircleOverlayTexture);
 
             startArrow.setAlpha(1);
         } else if (headCirclePiece.isVisible()) {

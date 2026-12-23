@@ -102,7 +102,7 @@ public class GameplayHitCircle extends GameObject {
         approachCircle.setVisible(!GameHelper.isHidden() ||
                 (Config.isShowFirstApproachCircle() && GameHelper.getHidden().getFirstObject() == beatmapCircle));
 
-        approachCircle.setTextureRegion(ResourceManager.getInstance().getTexture(
+        approachCircle.setTexture(ResourceManager.getInstance().getTexture(
                 GameHelper.isTraceable() ? "defaultapproachcircle" : "approachcircle"));
 
         scene.add(0, circlePiece);

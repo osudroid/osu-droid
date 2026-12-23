@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu;
 
+import com.reco1l.verktex.texture.TextureReference;
 import static kotlin.collections.ArraysKt.any;
 import static kotlin.collections.ArraysKt.filter;
 import static kotlin.collections.ArraysKt.joinToString;
@@ -20,6 +21,8 @@ import com.reco1l.verktex.fonts.FontFamily;
 import com.reco1l.verktex.fonts.Fonts;
 import com.reco1l.verktex.graphics.PixelsSource;
 import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.data.Lookup;
+import com.reco1l.verktex.texture.TextureReferenceKt;
 import com.reco1l.verktex.texture.TextureStore;
 import com.reco1l.verktex.texture.Textures;
 import org.json.JSONObject;
@@ -32,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -100,11 +104,11 @@ public class ResourceManager {
     // null values as tombstones, e.g. the "lighting" entry below.)
     private final Map<String, GameFont> fonts = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, Integer> frameCount = Collections.synchronizedMap(new HashMap<>());
-    private final Map<String, Texture.Region> textures = Collections.synchronizedMap(new HashMap<>());
+    private final Map<String, TextureReference> textures = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, BassSoundProvider> sounds = Collections.synchronizedMap(new HashMap<>());
 
     private final Map<String, Integer> customFrameCount = Collections.synchronizedMap(new HashMap<>());
-    private final Map<String, Texture.Region> customTextures = Collections.synchronizedMap(new HashMap<>());
+    private final Map<String, TextureReference> customTextures = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, BassSoundProvider> customSounds = Collections.synchronizedMap(new HashMap<>());
 
     /**
@@ -118,10 +122,26 @@ public class ResourceManager {
     private final TextureStore beatmapSkinStore = Textures.INSTANCE.store("beatmapSkin");
 
     /**
-     * A transparent region of one pixel, given for textures that don't exist as AndEngine's blank region was.
+     * The references given for each name, which follow the texture it has now: the beatmap skin's while it's enabled, or
+     * the skin's.
      */
-    private Texture.Region blackRegion;
-    private Texture.Region blankRegion;
+    private final Map<String, TextureReference> followedTextures = Collections.synchronizedMap(new HashMap<>());
+
+    /**
+     * The frames given for each animation, see {@link #getFrames}.
+     */
+    private final Map<String, Lookup<List<TextureReference>>> followedFrames = Collections.synchronizedMap(new HashMap<>());
+
+    /**
+     * Goes up each time a name may have another texture, so the ones followed are looked up again.
+     */
+    private final AtomicInteger revision = new AtomicInteger();
+
+    /**
+     * Whether the background loaded last is the second of the two keys they alternate between: the previous one stays
+     * while it's faded out.
+     */
+    private boolean isSecondBackground = false;
 
     /**
      * The asset each texture of the game's own was loaded from, by name.
@@ -175,6 +195,8 @@ public class ResourceManager {
         if (!textures.containsKey("lighting"))
             textures.put("lighting", null);
 
+        // The frame counts are known last.
+        onTexturesChanged();
         SkinChanges.notifySkinChanged();
     }
 
@@ -487,52 +509,45 @@ public class ResourceManager {
     }
 
     /**
-     * A transparent region of one pixel.
-     */
-    public Texture.Region getBlankRegion() {
-        if (blankRegion == null) {
-            blankRegion = skinStore.load("::blank", new PixelsSource(1, 1, new byte[4]), false, null, 1f);
-        }
-        return blankRegion;
-    }
-
-    /**
      * An opaque black pixel, which the storyboard dims its background with.
      */
-    public Texture.Region getBlackRegion() {
-        if (blackRegion == null) {
-            blackRegion = skinStore.load("::black", new PixelsSource(1, 1, new byte[]{0, 0, 0, (byte) 255}), false, null, 1f);
-        }
-        return blackRegion;
+    public TextureReference getBlackTexture() {
+        var reference = skinStore.get("::black");
+        return reference != null ? reference : skinStore.load("::black", new PixelsSource(1, 1, new byte[]{0, 0, 0, (byte) 255}), false, null, 1f);
     }
 
-    public Texture.Region loadTexture(final String resname, final String file,
+    public TextureReference loadTexture(final String resname, final String file,
                                       final boolean external) {
         return loadTexture(skinStore, textures, resname, file, external);
     }
 
-    public Texture.Region loadBackground(final String file) {
-        if (textures.containsKey("::background")) {
-            var old = textures.remove("::background");
-            if (old != null && old != textures.get("menu-background")) {
-                skinStore.unload("::background");
-            }
+    /**
+     * Loads the background of a beatmap, or gives the skin's without a file or if it can't be loaded. The one loaded
+     * before is kept until the next one is, so it can be faded out.
+     */
+    public TextureReference loadBackground(final String file) {
+        TextureReference reference = null;
+
+        if (file != null) {
+            isSecondBackground = !isSecondBackground;
+            reference = skinStore.load(isSecondBackground ? "::background2" : "::background1", file, false, null, 1f);
         }
-        if (file == null) {
-            return textures.get("menu-background");
-        }
-        var region = skinStore.load("::background", file, false, null, 1f);
-        if (region == null) {
+
+        if (reference != null) {
+            textures.put("::background", reference);
+        } else if (file != null) {
             textures.put("::background", textures.get("menu-background"));
-            return textures.get("::background");
+        } else {
+            textures.remove("::background");
         }
-        textures.put("::background", region);
-        return region;
+        onTexturesChanged();
+
+        return reference != null ? reference : getTexture("menu-background");
     }
 
-    private Texture.Region loadTexture(final TextureStore store, final Map<String, Texture.Region> map,
+    private TextureReference loadTexture(final TextureStore store, final Map<String, TextureReference> map,
                                        final String resname, final String file, final boolean external) {
-        Texture.Region region;
+        TextureReference reference;
         if (external) {
             var texFile = new File(file);
             var isHDTexture = false;
@@ -545,23 +560,23 @@ public class ResourceManager {
                 isHDTexture = texFile.exists();
 
                 if (!isHDTexture) {
-                    return getBlankRegion();
+                    return null;
                 }
             }
 
-            region = store.load(resname, texFile.getPath(), false, null, isHDTexture ? 2f : 1f);
+            reference = store.load(resname, texFile.getPath(), false, null, isHDTexture ? 2f : 1f);
         } else {
-            // The same asset again, e.g. when the skin is loaded after the main menu was made: its region is kept, the
-            // store would release the one the components already made with it hold.
+            // The same asset again, e.g. one the last skin didn't have either, isn't read again.
             var loaded = map.get(resname);
-            if (loaded != null && !loaded.isReleased() && file.equals(loadedAssets.get(resname))) {
+            if (loaded != null && loaded.getRegion() != null && file.equals(loadedAssets.get(resname))) {
                 return loaded;
             }
 
-            region = store.load(resname, file, true, null, 1f);
+            reference = store.load(resname, file, true, null, 1f);
         }
 
-        if (region == null) {
+        if (reference == null) {
+            forgetIfEmpty(map, resname);
             return null;
         }
 
@@ -573,22 +588,42 @@ public class ResourceManager {
             }
         }
 
-        map.put(resname, region);
-        return region;
+        map.put(resname, reference);
+        onTexturesChanged();
+        return reference;
     }
 
-    public Texture.Region loadHighQualityAsset(final String resname,
+    /**
+     * An image too large for the device leaves the reference of its name empty: the name is forgotten, so it gets the
+     * game's own texture the next time it's asked for.
+     */
+    private void forgetIfEmpty(Map<String, TextureReference> map, String name) {
+        var reference = map.get(name);
+
+        if (reference != null && reference.getRegion() == null) {
+            map.remove(name);
+            if (map == textures) {
+                loadedAssets.remove(name);
+            }
+            onTexturesChanged();
+        }
+    }
+
+    public TextureReference loadHighQualityAsset(final String resname,
                                                final String file) {
         return loadTexture(skinStore, textures, resname, file, false);
     }
 
-    public Texture.Region loadHighQualityFile(final String resname, final File file) {
-        var region = skinStore.load(resname, file.getPath(), false, null, 1f);
-        if (region == null) {
+    public TextureReference loadHighQualityFile(final String resname, final File file) {
+        var reference = skinStore.load(resname, file.getPath(), false, null, 1f);
+        if (reference == null) {
+            forgetIfEmpty(textures, resname);
             return null;
         }
-        textures.put(resname, region);
-        return region;
+        loadedAssets.remove(resname);
+        textures.put(resname, reference);
+        onTexturesChanged();
+        return reference;
     }
 
     public void loadHighQualityFileUnderFolder(File folder) {
@@ -604,8 +639,18 @@ public class ResourceManager {
         }
     }
 
-    public Texture.Region getTextureWithPrefix(StringSkinData prefix, String name)
+    /**
+     * Gets the texture of a font of the skin, see {@link #getTexture}: the font's prefix may change with the skin.
+     */
+    public TextureReference getTextureWithPrefix(StringSkinData prefix, String name)
     {
+        if (findTextureWithPrefix(prefix, name) == null) {
+            return null;
+        }
+        return TextureReferenceKt.lookupTexture(revision::get, () -> findTextureWithPrefix(prefix, name));
+    }
+
+    private TextureReference findTextureWithPrefix(StringSkinData prefix, String name) {
         var defaultName = prefix.getDefaultValue() + "-" + name;
         if (BeatmapSkinManager.isSkinEnabled() && customTextures.containsKey(defaultName)) {
             return customTextures.get(defaultName);
@@ -623,29 +668,81 @@ public class ResourceManager {
         return textures.get(defaultName);
     }
 
-    public Texture.Region getTexture(final String resname) {
-        if (BeatmapSkinManager.isSkinEnabled() && customTextures.containsKey(resname)) {
-            return customTextures.get(resname);
-        }
-        if (!textures.containsKey(resname)) {
+    /**
+     * Gets a texture by name, or null if there's none. It follows the name: as another skin is loaded, or the beatmap's
+     * is enabled or disabled, it's the texture the name has then, or an empty one if it has none.
+     */
+    public TextureReference getTexture(final String resname) {
+        if (findTexture(resname) == null) {
+            if (textures.containsKey(resname)) {
+                return null;
+            }
             Logger.i(TAG, "Loading texture: " + resname);
 
-            return loadTexture(resname, "gfx/" + resname + ".png", false);
+            if (loadTexture(resname, "gfx/" + resname + ".png", false) == null) {
+                return null;
+            }
         }
-        return textures.get(resname);
+        return followTexture(resname);
     }
 
-    public Texture.Region getAvatarTextureIfLoaded(final String avatarURL) {
-        var region = getTextureIfLoaded(MD5Calculator.getStringMD5(avatarURL));
-
-        if (region == null) {
-            region = getTextureIfLoaded(MD5Calculator.getStringMD5(OnlineManager.defaultAvatarURL));
+    /**
+     * The texture a name has now, without loading it: the beatmap skin's while it's enabled, or the skin's.
+     */
+    private TextureReference findTexture(String name) {
+        if (BeatmapSkinManager.isSkinEnabled() && customTextures.containsKey(name)) {
+            return customTextures.get(name);
         }
-
-        return region;
+        return textures.get(name);
     }
 
-    public Texture.Region getProfileBannerTextureIfLoaded(final String bannerURL) {
+    private TextureReference followTexture(String name) {
+        return followedTextures.computeIfAbsent(name, key -> TextureReferenceKt.lookupTexture(revision::get, () -> findTexture(key)));
+    }
+
+    /**
+     * To be called when a name may have another texture than before.
+     */
+    public void onTexturesChanged() {
+        revision.incrementAndGet();
+    }
+
+    /**
+     * Gets the frames of an animation, which follow the skin as {@link #getTexture} does, how many there are included:
+     * the textures named {@code name} followed by the frame number (after a hyphen when {@code withHyphen}), or the one
+     * named so itself when it isn't animated.
+     */
+    public Lookup<List<TextureReference>> getFrames(final String name, final boolean withHyphen) {
+        return followedFrames.computeIfAbsent(withHyphen ? name + "-" : name, prefix -> new Lookup<>(revision::get, () -> {
+            var frames = new ArrayList<TextureReference>();
+
+            for (int i = 0, count = getFrameCount(name); i < count; i++) {
+                if (findTexture(prefix + i) != null) {
+                    frames.add(followTexture(prefix + i));
+                }
+            }
+
+            if (frames.isEmpty()) {
+                var texture = getTexture(name);
+                if (texture != null) {
+                    frames.add(texture);
+                }
+            }
+            return frames;
+        }));
+    }
+
+    public TextureReference getAvatarTextureIfLoaded(final String avatarURL) {
+        var reference = getTextureIfLoaded(MD5Calculator.getStringMD5(avatarURL));
+
+        if (reference == null) {
+            reference = getTextureIfLoaded(MD5Calculator.getStringMD5(OnlineManager.defaultAvatarURL));
+        }
+
+        return reference;
+    }
+
+    public TextureReference getProfileBannerTextureIfLoaded(final String bannerURL) {
         if (bannerURL == null || bannerURL.length() == 0) {
             return null;
         }
@@ -653,15 +750,11 @@ public class ResourceManager {
         return getTextureIfLoaded(MD5Calculator.getStringMD5(bannerURL));
     }
 
-    public Texture.Region getTextureIfLoaded(final String resname) {
-        if (textures.containsKey(resname)/*
-         * &&
-         * textures.get(resname).getTexture().
-         * isLoadedToHardware()
-         */) {
-            return textures.get(resname);
-        }
-        return null;
+    /**
+     * Gets a texture as {@link #getTexture} does, but only if it was loaded already.
+     */
+    public TextureReference getTextureIfLoaded(final String resname) {
+        return textures.get(resname) != null ? followTexture(resname) : null;
     }
 
     public boolean isTextureLoaded(final String resname) {
@@ -788,70 +881,60 @@ public class ResourceManager {
                 return;
             }
         }
-        Texture.Region region = beatmapSkinStore.load(resname, file.getPath(), false, null, 1f);
+        TextureReference reference = beatmapSkinStore.load(resname, file.getPath(), false, null, 1f);
 
-        if (region == null) {
+        if (reference == null) {
             return;
         }
         if (multiframe) {
             int i = 0;
             while (textures.containsKey(resname + delimiter + i)) {
-                customTextures.put(resname + delimiter + i, region);
+                customTextures.put(resname + delimiter + i, reference);
                 i++;
             }
         } else {
-            customTextures.put(resname, region);
+            customTextures.put(resname, reference);
 
             if (resname.equals("hitcircle")) {
                 if (!customTextures.containsKey("sliderstartcircle")) {
-                    customTextures.put("sliderstartcircle", region);
+                    customTextures.put("sliderstartcircle", reference);
                 }
 
                 if (!customTextures.containsKey("sliderendcircle")) {
-                    customTextures.put("sliderendcircle", region);
+                    customTextures.put("sliderendcircle", reference);
                 }
             }
 
             if (resname.equals("hitcircleoverlay")) {
                 if (!customTextures.containsKey("sliderstartcircleoverlay")) {
-                    customTextures.put("sliderstartcircleoverlay", region);
+                    customTextures.put("sliderstartcircleoverlay", reference);
                 }
 
                 if (!customTextures.containsKey("sliderendcircleoverlay")) {
-                    customTextures.put("sliderendcircleoverlay", region);
+                    customTextures.put("sliderendcircleoverlay", reference);
                 }
             }
         }
+        onTexturesChanged();
     }
 
     public void unloadTexture(final String name) {
-        if (textures.get(name) != null) {
-            unloadTexture(Objects.requireNonNull(textures.get(name)));
-            Logger.i(TAG, "Texture \"" + name + "\"unloaded");
+        if (textures.get(name) == null) {
+            return;
         }
+
+        textures.remove(name);
+        loadedAssets.remove(name);
+        skinStore.unload(name);
+        onTexturesChanged();
+        Logger.i(TAG, "Texture \"" + name + "\"unloaded");
     }
 
-    public void unloadTexture(Texture.Region texture) {
-        if (texture != blankRegion) {
-            skinStore.unload(texture);
-        }
-
-        List<String> toRemove = new ArrayList<>();
-
-        // Manual iteration over a synchronizedMap's view isn't guarded by the map's own lock,
-        // so it must be wrapped explicitly to avoid a ConcurrentModificationException if a
-        // background thread mutates "textures" (e.g. skin loading) at the same time.
-        synchronized (textures) {
-            for (var entry : textures.entrySet()) {
-                if (entry.getValue() == texture) {
-                    toRemove.add(entry.getKey());
-                }
-            }
-        }
-
-        for (var key : toRemove) {
-            textures.remove(key);
-        }
+    /**
+     * Unloads the avatar loaded from a URL, if it was.
+     */
+    public void unloadAvatarTexture(final String avatarURL) {
+        unloadTexture(MD5Calculator.getStringMD5(avatarURL));
     }
 
     public void clearCustomResources() {
@@ -866,6 +949,7 @@ public class ResourceManager {
         customTextures.clear();
         customSounds.clear();
         customFrameCount.clear();
+        onTexturesChanged();
     }
 
     public int getFrameCount(final String texname) {

@@ -62,10 +62,10 @@ class LobbyScene : Scene() {
             width = fill()
             height = fill()
             scaleType = ScaleType.Crop
-            textureRegion = ResourceManager.getInstance().getTexture("menu-background")
+            texture = ResourceManager.getInstance().getTexture("menu-background")
 
             if (!Config.isSafeBeatmapBg()) {
-                textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
+                texture = ResourceManager.getInstance().getTexture("::background") ?: texture
             }
         }
 
@@ -132,7 +132,7 @@ class LobbyScene : Scene() {
                     }
 
                     sprite {
-                        textureRegion = ResourceManager.getInstance().getTexture("search-small")
+                        texture = ResourceManager.getInstance().getTexture("search-small")
                         width = 52f.px
                         height = 28f.px
                         anchor = Anchor.CenterRight

@@ -1,9 +1,9 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
+import com.reco1l.verktex.texture.TextureReference;
 import com.reco1l.verktex.ui.TransformsKt;
 import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
 
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.math.Easing;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.ui.container.Container;
@@ -38,7 +38,7 @@ public class ComboBurst {
         this.bottomY = bottomY;
         breakCombo();
 
-        Texture.Region globalTex = ResourceManager.getInstance().getTexture("comboburst");
+        TextureReference globalTex = ResourceManager.getInstance().getTexture("comboburst");
         if (globalTex != null) {
             Sprite sprite = new Sprite(globalTex);
             sprite.setAlpha(0f);
@@ -49,7 +49,7 @@ public class ComboBurst {
             comboBurstVocals.add(sound);
         }
         for (int i = 0; i < 10; i++) {
-            Texture.Region tex = ResourceManager.getInstance().getTexture("comboburst-" + i);
+            TextureReference tex = ResourceManager.getInstance().getTexture("comboburst-" + i);
             if (tex != null) {
                 Sprite sprite = new Sprite(tex);
                 sprite.setAlpha(0f);
@@ -69,8 +69,9 @@ public class ComboBurst {
             }
             if (comboBursts.size() > 0) {
                 Sprite sprite = comboBursts.get(nextShowId);
-                float width = sprite.getTextureRegion() != null ? sprite.getTextureRegion().getDisplayWidth() : 0f;
-                float height = sprite.getTextureRegion() != null ? sprite.getTextureRegion().getDisplayHeight() : 0f;
+                var region = sprite.getTexture() != null ? sprite.getTexture().getRegion() : null;
+                float width = region != null ? region.getDisplayWidth() : 0f;
+                float height = region != null ? region.getDisplayHeight() : 0f;
                 float toX;
                 if (fromX > 0) {
                     toX = fromX - width;

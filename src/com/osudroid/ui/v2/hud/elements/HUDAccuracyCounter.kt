@@ -28,15 +28,15 @@ class HUDAccuracyCounter : HUDElement() {
 
     private val sprite = SpriteFont(OsuSkin.get().scorePrefix).apply {
         val digitRange = '0'..'9'
-        val maxDigitWidth = digitRange.maxOfOrNull { characters[it]?.displayWidth ?: 0f } ?: 0f
+        val maxDigitWidth = digitRange.maxOfOrNull { characters[it]?.region?.displayWidth ?: 0f } ?: 0f
 
         fixedCharWidths = buildMap {
             for (c in digitRange) {
                 put(c, maxDigitWidth)
             }
 
-            characters['.']?.let { put('.', it.displayWidth) }
-            characters['%']?.let { put('%', it.displayWidth) }
+            characters['.']?.region?.let { put('.', it.displayWidth) }
+            characters['%']?.region?.let { put('%', it.displayWidth) }
         }
 
         measureText = "100.00%"

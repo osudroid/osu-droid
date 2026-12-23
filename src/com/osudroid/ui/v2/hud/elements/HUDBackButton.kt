@@ -29,7 +29,7 @@ class HUDBackButton : HUDElement() {
     private val requiredPressTimeMs = Config.getBackButtonPressTime().toFloat()
 
     private val arrow = Sprite().apply {
-        textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
+        texture = ResourceManager.getInstance().getTexture("back-arrow")
         anchor = Anchor.Center
         origin = Anchor.Center
 

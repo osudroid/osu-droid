@@ -1,6 +1,6 @@
 package com.osudroid.ui
 
-import com.reco1l.verktex.graphics.Texture
+import com.reco1l.verktex.texture.TextureReference
 import com.reco1l.verktex.time.FrameClock
 import com.reco1l.verktex.ui.ParticleSystem
 import kotlin.random.Random
@@ -11,7 +11,7 @@ import kotlin.random.Random
  * velocity and rotation and the same acceleration, growing from half to twice its size and fading out over a second.
  */
 class StarSpout(
-    texture: Texture.Region,
+    texture: TextureReference,
     private val emitterX: Float,
     private val emitterY: Float,
     private val minVelocityX: Float,
@@ -46,15 +46,15 @@ class StarSpout(
             return
         }
 
-        val texture = texture ?: return
+        val region = texture?.region ?: return
         pending += clock.elapsedFrameTime * random(minRate, maxRate)
 
         while (pending >= 1f) {
             pending -= 1f
 
             emit(
-                x = emitterX + texture.displayWidth / 2f,
-                y = emitterY + texture.displayHeight / 2f,
+                x = emitterX + region.displayWidth / 2f,
+                y = emitterY + region.displayHeight / 2f,
                 lifetime = 1f,
                 velocityX = random(minVelocityX, maxVelocityX),
                 velocityY = random(minVelocityY, maxVelocityY),

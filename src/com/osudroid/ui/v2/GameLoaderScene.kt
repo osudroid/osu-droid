@@ -55,7 +55,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
             width = fill()
             height = fill()
             scaleType = ScaleType.Crop
-            textureRegion = ResourceManager.getInstance().getTexture(if (Config.isSafeBeatmapBg()) "menu-background" else "::background")
+            texture = ResourceManager.getInstance().getTexture(if (Config.isSafeBeatmapBg()) "menu-background" else "::background")
         }
 
         // Dim
@@ -87,7 +87,7 @@ class GameLoaderScene(private val gameScene: GameScene, private val beatmapInfo:
                         width = 24f.px
                         height = 24f.px
                         y = 2f.px
-                        textureRegion = ResourceManager.getInstance().getTexture("warning")
+                        texture = ResourceManager.getInstance().getTexture("warning")
                     }
 
                     text {

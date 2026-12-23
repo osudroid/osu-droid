@@ -18,7 +18,7 @@ import com.edlplan.framework.support.graphics.texture.TexturePool;
 import com.edlplan.framework.support.util.Tracker;
 import com.edlplan.framework.utils.functionality.SmartIterator;
 
-import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureReference;
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
 
 import java.io.File;
@@ -90,13 +90,13 @@ public class StoryboardSprite extends SupportSprite {
     }
 
     public void setBrightness(float brightness) {
-        Texture.Region region = ResourceManager.getInstance().getBlackRegion();
+        TextureReference reference = ResourceManager.getInstance().getBlackTexture();
         backgroundQuad = new TextureQuad();
         backgroundQuad.anchor = Anchor.TopLeft;
-        backgroundQuad.setTextureAndSize(region);
+        backgroundQuad.setTextureAndSize(reference);
         forgroundQuad = new TextureQuad();
         forgroundQuad.anchor = Anchor.TopLeft;
-        forgroundQuad.setTextureAndSize(region);
+        forgroundQuad.setTextureAndSize(reference);
         forgroundQuad.alpha.value = 1 - brightness;
     }
 
@@ -360,7 +360,7 @@ public class StoryboardSprite extends SupportSprite {
 
     public void releaseStoryboard() {
         if (context.texturePool != null) {
-            context.texturePool.clear();
+            context.texturePool.release();
             context.texturePool = null;
         }
         if (storyboard != null) {

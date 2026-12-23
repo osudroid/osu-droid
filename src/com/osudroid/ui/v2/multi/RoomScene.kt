@@ -161,11 +161,11 @@ class RoomScene(
             width = fill()
             height = fill()
             scaleType = ScaleType.Crop
-            textureRegion = ResourceManager.getInstance().getTexture("menu-background")
+            texture = ResourceManager.getInstance().getTexture("menu-background")
             backgroundSprite = this
 
             if (!Config.isSafeBeatmapBg()) {
-                textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
+                texture = ResourceManager.getInstance().getTexture("::background") ?: texture
             }
         }
 
@@ -469,12 +469,12 @@ class RoomScene(
     // Update events
 
     private fun updateBackground(path: String?) {
-        val textureRegion = ResourceManager.getInstance().loadBackground(path)
+        val texture = ResourceManager.getInstance().loadBackground(path)
 
-        if (textureRegion != null) {
-            backgroundSprite.textureRegion = textureRegion
+        if (texture != null) {
+            backgroundSprite.texture = texture
         } else {
-            backgroundSprite.textureRegion = ResourceManager.getInstance().getTexture("menu-background")
+            backgroundSprite.texture = ResourceManager.getInstance().getTexture("menu-background")
         }
     }
 

@@ -1,7 +1,7 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.main;
 
 import com.reco1l.verktex.data.Anchor;
-import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureReference;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.ui.container.Container;
 
@@ -19,7 +19,7 @@ public class CursorEntity extends Container {
         cursorSprite = new CursorSprite();
 
         if (Config.isUseParticles()) {
-            Texture.Region trailTex = ResourceManager.getInstance().getTexture("cursortrail");
+            TextureReference trailTex = ResourceManager.getInstance().getTexture("cursortrail");
 
             var spawnRate = (int) (GlobalManager.getInstance().getMainActivity().getRefreshRate() * 2);
 

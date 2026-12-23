@@ -6,7 +6,7 @@ import android.annotation.SuppressLint;
 
 import com.reco1l.verktex.data.Anchor;
 import com.reco1l.verktex.data.Color3;
-import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureReference;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.data.Background;
 import com.reco1l.verktex.ui.Scene;
@@ -35,11 +35,11 @@ public class LoadingScreen {
         // The background is as wide as the screen and can be taller.
         scene.setLimitsChildren(false);
 
-        final Texture.Region tex = ResourceManager.getInstance().getTexture("menu-background");
+        final TextureReference tex = ResourceManager.getInstance().getTexture("menu-background");
         if (tex != null) {
-            float height = tex.getDisplayHeight();
+            float height = tex.getRegion().getDisplayHeight();
             height *= Config.getRES_WIDTH()
-                    / tex.getDisplayWidth();
+                    / tex.getRegion().getDisplayWidth();
             final Sprite menuBg = new Sprite(tex);
             menuBg.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
             menuBg.setSize(Config.getRES_WIDTH(), height);
@@ -49,10 +49,10 @@ public class LoadingScreen {
             scene.setBackground(new Background.Color(new Color3(70 / 255f, 129 / 255f, 252 / 255f).alpha(1f)));
         }
 
-        final Texture.Region loadingTexture = ResourceManager.getInstance()
+        final TextureReference loadingTexture = ResourceManager.getInstance()
                 .getTexture("loading-title");
         final Sprite loadingTitle = new Sprite(loadingTexture);
-        loadingTitle.setSize(Config.getRES_WIDTH(), loadingTexture.getDisplayHeight());
+        loadingTitle.setSize(Config.getRES_WIDTH(), loadingTexture.getRegion().getDisplayHeight());
         loadingTitle.setScaleType(ScaleType.Stretch);
         scene.plusAssign(loadingTitle);
 

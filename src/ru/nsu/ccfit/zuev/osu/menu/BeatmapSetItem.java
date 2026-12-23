@@ -43,7 +43,7 @@ public class BeatmapSetItem {
         this.beatmapSetInfo = beatmapSetInfo;
         beatmapSetDir = beatmapSetInfo.getDirectory();
         bgHeight = (int) ResourceManager.getInstance()
-                .getTexture("menu-button-background").getDisplayHeight()
+                .getTexture("menu-button-background").getRegion().getDisplayHeight()
                 - Utils.toRes(25);
 //        titleStr = (beatmap.getArtistUnicode() == null ? beatmap.getArtist() : beatmap.getArtistUnicode()) + " - "
 //                + (beatmap.getTitleUnicode() == null ? beatmap.getTitle() : beatmap.getTitleUnicode());
@@ -65,7 +65,7 @@ public class BeatmapSetItem {
         this.beatmapSetInfo = beatmapSetInfo;
         beatmapSetDir = this.beatmapSetInfo.getDirectory();
         bgHeight = (int) ResourceManager.getInstance()
-                .getTexture("menu-button-background").getDisplayHeight()
+                .getTexture("menu-button-background").getRegion().getDisplayHeight()
                 - Utils.toRes(25);
 //        titleStr = (beatmap.getArtistUnicode() == null ? beatmap.getArtist() : beatmap.getArtistUnicode()) + " - "
 //                + (beatmap.getTitleUnicode() == null ? beatmap.getTitle() : beatmap.getTitleUnicode());

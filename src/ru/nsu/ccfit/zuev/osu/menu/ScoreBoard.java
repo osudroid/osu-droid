@@ -1,5 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.reco1l.verktex.texture.TextureReference;
 import kotlin.Unit;
 import androidx.annotation.NonNull;
 import com.reco1l.verktex.input.InputEvent;
@@ -16,7 +17,6 @@ import com.osudroid.utils.ModUtils;
 import com.reco1l.verktex.data.LayoutConstraints;
 import com.reco1l.verktex.data.ScaleType;
 import com.reco1l.verktex.data.Vec2;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.input.PointerEvent;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.ui.Component;
@@ -502,7 +502,8 @@ public class ScoreBoard extends Container {
     private class ScoreItem extends ClickableContainer {
 
 
-        private Texture.Region avatarTexture;
+        // The URL of the avatar loaded for this item.
+        private String loadedAvatarURL;
 
         private Runnable avatarTask;
 
@@ -532,7 +533,7 @@ public class ScoreBoard extends Container {
                 String avaURL,
                 String username,
                 boolean isPersonalBest) {
-            Texture.Region backgroundTexture = ResourceManager.getInstance().getTexture("menu-button-background");
+            TextureReference backgroundTexture = ResourceManager.getInstance().getTexture("menu-button-background");
             background = new Sprite(backgroundTexture);
             background.setScaleType(ScaleType.Stretch);
             plusAssign(background);
@@ -561,7 +562,7 @@ public class ScoreBoard extends Container {
                 plusAssign(topText);
                 baseY = topTextSize.getY() + 5;
 
-                topText.setPosition((backgroundTexture.getDisplayWidth() + baseX - topTextSize.getX()) / 2f, 20f);
+                topText.setPosition((backgroundTexture.getRegion().getDisplayWidth() + baseX - topTextSize.getX()) / 2f, 20f);
                 topText.setScale(0.8f);
 
                 itemHeight = baseY + 120;
@@ -575,7 +576,7 @@ public class ScoreBoard extends Container {
             background.setSize(itemWidth, itemHeight);
 
             // The old engine scaled around the center of the texture's own size, set as it was made.
-            setScaleOrigin(new Vec2(backgroundTexture.getDisplayWidth() / 2f / itemWidth, backgroundTexture.getDisplayHeight() / 2f / itemHeight));
+            setScaleOrigin(new Vec2(backgroundTexture.getRegion().getDisplayWidth() / 2f / itemWidth, backgroundTexture.getRegion().getDisplayHeight() / 2f / itemHeight));
             setScale(0.65f);
             camY = -146;
 
@@ -590,8 +591,8 @@ public class ScoreBoard extends Container {
                     var texture = ResourceManager.getInstance().getTexture("emptyavatar");
 
                     if (!avatarExecutor.isShutdown() && OnlineManager.getInstance().loadAvatarToTextureManager(avaURL)) {
-                        avatarTexture = ResourceManager.getInstance().getAvatarTextureIfLoaded(avaURL);
-
+                        loadedAvatarURL = avaURL;
+                        var avatarTexture = ResourceManager.getInstance().getAvatarTextureIfLoaded(avaURL);
                         if (avatarTexture != null)
                             texture = avatarTexture;
                     }
@@ -626,7 +627,7 @@ public class ScoreBoard extends Container {
 
             text.setScale(1.2f);
             mark.setScale(1.5f);
-            mark.setPosition(baseX + markTexture.getDisplayWidth() / 2 + 60, baseY + 35);
+            mark.setPosition(baseX + markTexture.getRegion().getDisplayWidth() / 2 + 60, baseY + 35);
             plusAssign(text);
             plusAssign(accText);
             plusAssign(mark);
@@ -669,10 +670,10 @@ public class ScoreBoard extends Container {
         {
             super.onDetached();
 
-            if (avatarTexture != null)
+            if (loadedAvatarURL != null)
                 // Ensure texture unloading happens in the next tick of the
                 // update thread to prevent concurrency problems.
-                Execution.updateThread(() -> ResourceManager.getInstance().unloadTexture(avatarTexture));
+                Execution.updateThread(() -> ResourceManager.getInstance().unloadAvatarTexture(loadedAvatarURL));
         }
 
         @Override

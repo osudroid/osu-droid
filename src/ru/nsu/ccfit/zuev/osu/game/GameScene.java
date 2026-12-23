@@ -5,6 +5,7 @@ import com.reco1l.verktex.data.Vec2;
 import com.reco1l.verktex.data.LayoutConstraints;
 import com.reco1l.verktex.data.Padding;
 import com.osudroid.ui.Scenes;
+import com.reco1l.verktex.texture.TextureReference;
 import static kotlinx.coroutines.JobKt.ensureActive;
 
 import android.graphics.PointF;
@@ -46,7 +47,6 @@ import com.osudroid.ui.v2.hud.elements.HUDLeaderboard;
 import com.osudroid.ui.v2.modmenu.ModIcon;
 import com.osudroid.ui.v2.modmenu.ModMenu;
 import com.osudroid.utils.Execution;
-import com.osudroid.ui.SkinTextures;
 import com.reco1l.verktex.Verktex;
 import com.reco1l.verktex.data.Anchor;
 import com.reco1l.verktex.data.Background;
@@ -56,7 +56,6 @@ import com.reco1l.verktex.data.Color3;
 import com.reco1l.verktex.data.CornerRadius;
 import com.reco1l.verktex.data.DimensionKt;
 import com.reco1l.verktex.data.ScaleType;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.input.Input;
 import com.reco1l.verktex.input.InputEvent;
 import com.reco1l.verktex.input.PointerEvent;
@@ -393,11 +392,11 @@ public class GameScene implements GameObjectListener {
             return;
         }
 
-        Texture.Region textureRegion = Config.isSafeBeatmapBg() || playableBeatmap.getEvents().backgroundFilename == null
+        TextureReference texture = Config.isSafeBeatmapBg() || playableBeatmap.getEvents().backgroundFilename == null
                 ? ResourceManager.getInstance().getTexture("menu-background")
                 : ResourceManager.getInstance().getTextureIfLoaded("::background");
 
-        if (textureRegion == null) {
+        if (texture == null) {
             Box rectangle = new Box();
             rectangle.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
 
@@ -410,9 +409,9 @@ public class GameScene implements GameObjectListener {
 
             beatmapBackground = rectangle;
         } else {
-            var sprite = new Sprite(textureRegion);
+            var sprite = new Sprite(texture);
             sprite.setScaleType(ScaleType.Stretch);
-            sprite.setSize(textureRegion.getDisplayWidth(), textureRegion.getDisplayHeight());
+            sprite.setSize(texture.getRegion().getDisplayWidth(), texture.getRegion().getDisplayHeight());
             beatmapBackground = sprite;
         }
     }
@@ -1369,7 +1368,7 @@ public class GameScene implements GameObjectListener {
         if (skipTime > 1) {
             float paddingBottom = Multiplayer.isConnected() ? Multiplayer.roomScene.getChat().getButtonHeight() : 0f;
 
-            skipBtn = new AnimatedSprite(SkinTextures.skinFrames("play-skip", true), OsuSkin.get().getAnimationFramerate());
+            skipBtn = new AnimatedSprite(ResourceManager.getInstance().getFrames("play-skip", true), OsuSkin.get().getAnimationFramerate());
             skipBtn.setOrigin(Anchor.BottomRight);
             skipBtn.setPosition(Config.getRES_WIDTH(), Config.getRES_HEIGHT() - paddingBottom);
             skipBtn.setAlpha(0.7f);

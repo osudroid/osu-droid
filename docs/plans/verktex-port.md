@@ -150,10 +150,11 @@ These have no scene of their own, so everything after builds on them.
   `QualityAssetBitmapSource` → `Textures.store(name).load(key, path)`, a store for the skin and one
   for the beatmap's files, so a skin change unloads the skin's store (`unloadAll()`) where upstream
   unloads its atlases. The two bitmap sources are then unused and join the excluded sources.
-- `TextureRegion` → Verktex's `Texture.Region`. Where a component keeps a texture across a skin
-  reload, it holds a `storedTexture(key, store)` lookup instead, so it follows the new skin.
+- `TextureRegion` → Verktex's `TextureReference`. `ResourceManager.getTexture(name)` returns one reference
+  per name for good, which draws the skin's or the beatmap skin's texture of that name, so a component
+  keeping it follows a skin change by itself.
 - `ResourceManager.getTextureIfLoaded`, `loadCustomSkin` and the frame lists of animations keep
-  their logic. Animations give `FramesReference`s.
+  their logic. Animations take `ResourceManager.getFrames(name, withHyphen)`, which follow the skin too.
 - `com/edlplan/framework/support/graphics/texture/TexturePool` → a Verktex texture store.
 - Fonts: AndEngine's `Font`/`StrokeFont` (a family, size and color baked into a texture) → a
   `FontFamily` loaded with `Fonts.load`, and a size. `ResourceManager.getFont(name)` returns both,
@@ -339,7 +340,7 @@ Last, once every scene is ported.
 | `Line` | `Line` |
 | `Text`, `ChangeableText` | `Text` |
 | `Font`, `StrokeFont` | `FontFamily` and a size, `TextEffect` |
-| `TextureRegion`, `BitmapTextureAtlas`, `TextureOptions` | `Texture.Region`, a `TextureStore` |
+| `TextureRegion`, `BitmapTextureAtlas`, `TextureOptions` | `TextureReference`, a `TextureStore` |
 | `IEntityModifier` and its kinds | transforms (1.6) |
 | `ParticleSystem` and its initializers/modifiers | `ParticleSystem.emit` |
 | `TouchEvent`, `ITouchArea`, `IOnSceneTouchListener` | `PointerEvent`, `onInputEvent` |

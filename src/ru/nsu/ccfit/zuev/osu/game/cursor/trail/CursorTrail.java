@@ -1,7 +1,7 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.trail;
 
 import com.reco1l.verktex.data.Color4;
-import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureReference;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.ui.ParticleSystem;
 
@@ -22,7 +22,7 @@ public class CursorTrail extends ParticleSystem {
     private boolean spawnEnabled;
     private float centerX, centerY;
 
-    public CursorTrail(int spawnRate, Texture.Region pTextureRegion, CursorSprite cursor) {
+    public CursorTrail(int spawnRate, TextureReference pTextureRegion, CursorSprite cursor) {
         // As many particles as the old system kept, one second of them.
         super(Math.max(1, spawnRate));
 

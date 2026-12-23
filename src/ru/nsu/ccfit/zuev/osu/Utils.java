@@ -5,7 +5,7 @@ import android.graphics.PointF;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 
-import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureReference;
 import com.reco1l.verktex.ui.Sprite;
 
 import java.util.Arrays;
@@ -40,13 +40,13 @@ public class Utils {
     }
 
     public static void putSpriteAnchorCenter(float x, float y, Sprite sprite) {
-        final Texture.Region tex = sprite.getTextureRegion();
-        sprite.setPosition(x - tex.getDisplayWidth() / 2f, y - tex.getDisplayHeight() / 2f);
+        final TextureReference tex = sprite.getTexture();
+        sprite.setPosition(x - tex.getRegion().getDisplayWidth() / 2f, y - tex.getRegion().getDisplayHeight() / 2f);
     }
 
     public static void putSpriteAnchorCenter(PointF pos, Sprite sprite) {
-        final Texture.Region tex = sprite.getTextureRegion();
-        sprite.setPosition(pos.x - tex.getDisplayWidth() / 2f, pos.y - tex.getDisplayHeight() / 2f);
+        final TextureReference tex = sprite.getTexture();
+        sprite.setPosition(pos.x - tex.getRegion().getDisplayWidth() / 2f, pos.y - tex.getRegion().getDisplayHeight() / 2f);
     }
 
     public static PointF trackToRealCoords(final PointF coords) {

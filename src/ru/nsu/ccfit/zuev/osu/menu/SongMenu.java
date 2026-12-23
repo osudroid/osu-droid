@@ -1,7 +1,7 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
-import com.reco1l.verktex.texture.FramesReferenceKt;
 import com.reco1l.verktex.data.DimensionKt;
+import com.reco1l.verktex.texture.TextureReference;
 import com.reco1l.verktex.ui.AnimatedSprite;
 import com.reco1l.verktex.ui.Component;
 import com.reco1l.verktex.ui.container.ClickableContainer;
@@ -43,12 +43,10 @@ import com.osudroid.mods.ModReplayV6;
 import com.osudroid.utils.LRUCache;
 import com.osudroid.utils.ModUtils;
 
-import com.osudroid.ui.SkinTextures;
 import com.reco1l.verktex.data.Anchor;
 import com.reco1l.verktex.data.Background;
 import com.reco1l.verktex.data.Color3;
 import com.reco1l.verktex.data.ScaleType;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.input.InputEvent;
 import com.reco1l.verktex.input.PointerEvent;
 import com.reco1l.verktex.time.FrameClock;
@@ -228,7 +226,7 @@ public class SongMenu implements MenuItemListener,
         scene.plusAssign(backLayer);
         scene.plusAssign(frontLayer);
 
-        final Texture.Region tex = ResourceManager.getInstance().getTexture("menu-background");
+        final TextureReference tex = ResourceManager.getInstance().getTexture("menu-background");
         setSpriteBackground(createBackgroundSprite(tex));
 
         final Box bgDimRect = new Box();
@@ -263,10 +261,10 @@ public class SongMenu implements MenuItemListener,
 
         scrollbar = new ScrollBar(scene);
 
-        final Texture.Region songSelectTopTexture = ResourceManager.getInstance().getTexture("songselect-top");
+        final TextureReference songSelectTopTexture = ResourceManager.getInstance().getTexture("songselect-top");
         final Sprite songSelectTop = new Sprite(songSelectTopTexture);
         songSelectTop.setScaleType(ScaleType.Stretch);
-        songSelectTop.setSize(songSelectTopTexture.getDisplayWidth() * songSelectTopTexture.getDisplayHeight() / 184f, 184);
+        songSelectTop.setSize(songSelectTopTexture.getRegion().getDisplayWidth() * songSelectTopTexture.getRegion().getDisplayHeight() / 184f, 184);
         songSelectTop.setPosition(-1640, 0);
         songSelectTop.setAlpha(0.6f);
         frontLayer.plusAssign(songSelectTop);
@@ -372,7 +370,7 @@ public class SongMenu implements MenuItemListener,
         SkinLayout layoutOptions = OsuSkin.get().getLayout("OptionsButton");
         SkinLayout layoutRandom = OsuSkin.get().getLayout("RandomButton");
 
-        var backButton = new SpriteButton(new AnimatedSprite(FramesReferenceKt.getReference(SkinTextures.skinFrames("menu-back", true)), OsuSkin.get().getAnimationFramerate()));
+        var backButton = new SpriteButton(new AnimatedSprite(ResourceManager.getInstance().getFrames("menu-back", true), OsuSkin.get().getAnimationFramerate()));
         boolean scaleWhenHold = layoutBackButton == null || layoutBackButton.property.optBoolean("scaleWhenHold", true);
 
         backButton.setScaleOrigin(Anchor.BottomLeft);
@@ -414,7 +412,7 @@ public class SongMenu implements MenuItemListener,
         var randomMap = createSelectionButton("selection-random", null);
 
         setButtonActions(randomMap, () -> {
-            randomMap.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("selection-random-over"));
+            randomMap.setTexture(ResourceManager.getInstance().getTextureIfLoaded("selection-random-over"));
 
                 if (previousSelectionTimer != null) {
                     previousSelectionTimer.cancel();
@@ -452,7 +450,7 @@ public class SongMenu implements MenuItemListener,
 
             previousSelectionPerformed = false;
         }, () -> {
-            randomMap.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("selection-random"));
+            randomMap.setTexture(ResourceManager.getInstance().getTextureIfLoaded("selection-random"));
 
             if (previousSelectionTimer != null) {
                 previousSelectionTimer.cancel();
@@ -469,7 +467,7 @@ public class SongMenu implements MenuItemListener,
                 clickShortSound.play();
             }
 
-            randomMap.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("selection-random"));
+            randomMap.setTexture(ResourceManager.getInstance().getTextureIfLoaded("selection-random"));
 
             if (previousSelectionTimer != null) {
                 previousSelectionTimer.cancel();
@@ -582,9 +580,9 @@ public class SongMenu implements MenuItemListener,
         var button = new SpriteButton(ResourceManager.getInstance().getTextureIfLoaded(textureName));
 
         if (onClick != null) {
-            Runnable release = () -> button.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded(textureName));
+            Runnable release = () -> button.setTexture(ResourceManager.getInstance().getTextureIfLoaded(textureName));
 
-            setButtonActions(button, () -> button.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded(textureName + "-over")), () -> {
+            setButtonActions(button, () -> button.setTexture(ResourceManager.getInstance().getTextureIfLoaded(textureName + "-over")), () -> {
                 release.run();
                 onClick.run();
             }, () -> {
@@ -1052,7 +1050,7 @@ public class SongMenu implements MenuItemListener,
         backgroundLoadingJob = Execution.async(scope -> {
             JobKt.ensureActive(scope.getCoroutineContext());
 
-            Texture.Region tex = Config.isSafeBeatmapBg() || beatmapInfo.getBackgroundFilename() == null?
+            TextureReference tex = Config.isSafeBeatmapBg() || beatmapInfo.getBackgroundFilename() == null?
                     ResourceManager.getInstance().getTexture("menu-background") :
                     ResourceManager.getInstance().loadBackground(backgroundPath);
 
@@ -1068,7 +1066,7 @@ public class SongMenu implements MenuItemListener,
             JobKt.ensureActive(scope.getCoroutineContext());
 
             if (newBg == null) {
-                final Texture.Region tex1 = ResourceManager
+                final TextureReference tex1 = ResourceManager
                         .getInstance().getTexture("menu-background");
                 newBg = createBackgroundSprite(tex1);
                 bgLuminance = 1;
@@ -1579,7 +1577,7 @@ public class SongMenu implements MenuItemListener,
         }
 
         if (selectedBeatmap == null || !board.isShowOnlineScores()) {
-            scoringSwitcher.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded("ranking_disabled"));
+            scoringSwitcher.setTexture(ResourceManager.getInstance().getTextureIfLoaded("ranking_disabled"));
             return;
         }
 
@@ -1587,7 +1585,7 @@ public class SongMenu implements MenuItemListener,
         var cachedStatus = mapStatuses.get(md5);
 
         if (!forceUpdate && cachedStatus != null) {
-            scoringSwitcher.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded(
+            scoringSwitcher.setTexture(ResourceManager.getInstance().getTextureIfLoaded(
                 "selection-" + switch (cachedStatus) {
                     case ranked, approved, loved -> cachedStatus.name().toLowerCase();
                     case qualified -> "approved";
@@ -1602,7 +1600,7 @@ public class SongMenu implements MenuItemListener,
             case PP -> "pp";
         };
 
-        scoringSwitcher.setTextureRegion(ResourceManager.getInstance().getTexture(textureName));
+        scoringSwitcher.setTexture(ResourceManager.getInstance().getTexture(textureName));
 
         cancelMapStatusLoadingJob();
 
@@ -1620,7 +1618,7 @@ public class SongMenu implements MenuItemListener,
 
                 JobKt.ensureActive(scope.getCoroutineContext());
 
-                scoringSwitcher.setTextureRegion(ResourceManager.getInstance().getTextureIfLoaded(
+                scoringSwitcher.setTexture(ResourceManager.getInstance().getTextureIfLoaded(
                     "selection-" + switch (status) {
                         case ranked, approved, loved -> status.name().toLowerCase();
                         default -> "question";
@@ -1632,7 +1630,7 @@ public class SongMenu implements MenuItemListener,
                 JobKt.ensureActive(scope.getCoroutineContext());
 
                 if (scoringSwitcher != null) {
-                    scoringSwitcher.setTextureRegion(ResourceManager.getInstance().getTexture(textureName));
+                    scoringSwitcher.setTexture(ResourceManager.getInstance().getTexture(textureName));
                 }
             }
         });
@@ -1699,9 +1697,9 @@ public class SongMenu implements MenuItemListener,
     /**
      * A sprite of a background texture as wide as the screen, centered vertically.
      */
-    private static Sprite createBackgroundSprite(Texture.Region tex) {
-        float height = tex.getDisplayHeight();
-        height *= Config.getRES_WIDTH() / tex.getDisplayWidth();
+    private static Sprite createBackgroundSprite(TextureReference tex) {
+        float height = tex.getRegion().getDisplayHeight();
+        height *= Config.getRES_WIDTH() / tex.getRegion().getDisplayWidth();
 
         var sprite = new Sprite(tex);
         sprite.setScaleType(ScaleType.Stretch);

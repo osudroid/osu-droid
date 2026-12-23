@@ -3,9 +3,9 @@ package ru.nsu.ccfit.zuev.osu.menu;
 import androidx.annotation.NonNull;
 
 import com.reco1l.verktex.Verktex;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.input.InputEvent;
 import com.reco1l.verktex.input.PointerEvent;
+import com.reco1l.verktex.texture.TextureReference;
 import com.reco1l.verktex.time.FrameClock;
 import com.reco1l.verktex.ui.Scene;
 import com.reco1l.verktex.ui.Sprite;
@@ -56,7 +56,7 @@ public class PauseMenu {
         replaySaved = false;
         scene = new MenuScene();
 
-        Texture.Region tex;
+        TextureReference tex;
         if (fail) {
             tex = ResourceManager.getInstance().getTexture("fail-background");
         } else {
@@ -64,8 +64,8 @@ public class PauseMenu {
         }
 
         if (tex != null) {
-            float height = tex.getDisplayHeight();
-            height *= Config.getRES_WIDTH() / tex.getDisplayWidth();
+            float height = tex.getRegion().getDisplayHeight();
+            height *= Config.getRES_WIDTH() / tex.getRegion().getDisplayWidth();
             final Sprite bg = new Sprite(tex);
             bg.setScaleType(com.reco1l.verktex.data.ScaleType.Stretch);
             bg.setPosition(0, (Config.getRES_HEIGHT() - height) / 2);
@@ -91,10 +91,10 @@ public class PauseMenu {
     }
 
     private Sprite addMenuItem(final int id, final String texture) {
-        var region = ResourceManager.getInstance().getTexture(texture);
-        var item = new Sprite(region);
-        if (region != null) {
-            item.setSize(region.getDisplayWidth(), region.getDisplayHeight());
+        var reference = ResourceManager.getInstance().getTexture(texture);
+        var item = new Sprite(reference);
+        if (reference != null) {
+            item.setSize(reference.getRegion().getDisplayWidth(), reference.getRegion().getDisplayHeight());
         }
         item.setAlpha(0);
         items.add(item);
@@ -108,7 +108,7 @@ public class PauseMenu {
         float overallHeight = 0;
 
         for (var item : items) {
-            var region = item.getTextureRegion();
+            var region = item.getTexture() != null ? item.getTexture().getRegion() : null;
             float width = region != null ? region.getDisplayWidth() : 0;
             float height = region != null ? region.getDisplayHeight() : 0;
             maximumWidth = Math.max(maximumWidth, width);
@@ -120,7 +120,7 @@ public class PauseMenu {
         float offsetY = 0;
 
         for (var item : items) {
-            var region = item.getTextureRegion();
+            var region = item.getTexture() != null ? item.getTexture().getRegion() : null;
             float width = region != null ? region.getDisplayWidth() : 0;
             float height = region != null ? region.getDisplayHeight() : 0;
 

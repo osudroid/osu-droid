@@ -212,7 +212,7 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
             })
 
             +(Sprite().apply {
-                textureRegion = ResourceManager.getInstance().getTexture(texture)
+                this.texture = ResourceManager.getInstance().getTexture(texture)
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 width = fill(0.8f)

@@ -53,7 +53,7 @@ class RoomButton(val lobbyScene: LobbyScene, val room: Room) : Button() {
                     sprite {
                         origin = Anchor.CenterLeft
                         anchor = Anchor.CenterLeft
-                        textureRegion = ResourceManager.getInstance().getTexture(if (room.isLocked) "lock" else "unlock")
+                        texture = ResourceManager.getInstance().getTexture(if (room.isLocked) "lock" else "unlock")
                         width = 20f.px
                         height = 20f.px
                         color = themed { palette.accent }

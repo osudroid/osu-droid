@@ -196,7 +196,7 @@ object ModMenu : Scene() {
                     +searchInput
 
                     +Sprite().apply {
-                        textureRegion = ResourceManager.getInstance().getTexture("search-small")
+                        texture = ResourceManager.getInstance().getTexture("search-small")
                         width = 52f.px
                         height = 28f.px
                         anchor = Anchor.CenterRight

@@ -8,7 +8,6 @@ import static com.reco1l.verktex.ui.TransformsKt.getTransformTime;
 import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
 import static com.reco1l.verktex.ui.TransformsKt.transformsEndTime;
 
-import com.osudroid.ui.SkinTextures;
 import com.osudroid.utils.Execution;
 import com.reco1l.framework.Color4;
 import com.reco1l.verktex.data.Anchor;
@@ -41,7 +40,7 @@ public class GameEffect extends GameObject {
         this.texname = texname;
 
         if (isAnimationEffect(texname) && ResourceManager.getInstance().isTextureLoaded(texname + "-0")) {
-            var hit = new AnimatedSprite(SkinTextures.skinFrames(texname, true), OsuSkin.get().getAnimationFramerate());
+            var hit = new AnimatedSprite(ResourceManager.getInstance().getFrames(texname, true), OsuSkin.get().getAnimationFramerate());
             hit.setLoop(false);
             this.hit = hit;
         } else {

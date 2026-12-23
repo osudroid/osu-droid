@@ -1,12 +1,12 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
+import com.reco1l.verktex.texture.TextureReference;
 import kotlin.Unit;
 import com.reco1l.verktex.data.DimensionKt;
 import com.reco1l.verktex.ui.container.ClickableContainer;
 import com.osudroid.data.BeatmapInfo;
 import com.osudroid.data.DatabaseManager;
 import com.reco1l.framework.Color4;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.ui.Sprite;
 import com.reco1l.verktex.ui.text.Text;
 
@@ -34,10 +34,10 @@ public class BeatmapItem extends ClickableContainer {
     private Sprite mark;
 
     public BeatmapItem() {
-        Texture.Region texture = ResourceManager.getInstance().getTexture("menu-button-background");
+        TextureReference texture = ResourceManager.getInstance().getTexture("menu-button-background");
         backgroundSprite = new Sprite(texture);
-        backgroundSprite.setSize(texture.getDisplayWidth(), texture.getDisplayHeight());
-        setSize(texture.getDisplayWidth(), texture.getDisplayHeight());
+        backgroundSprite.setSize(texture.getRegion().getDisplayWidth(), texture.getRegion().getDisplayHeight());
+        setSize(texture.getRegion().getDisplayWidth(), texture.getRegion().getDisplayHeight());
         plusAssign(backgroundSprite);
 
         beatmapTitle = ResourceManager.getInstance().getFont("font").createText("");
@@ -65,7 +65,7 @@ public class BeatmapItem extends ClickableContainer {
             stars[i].setPosition(Utils.toRes(60 + 52 * i), Utils.toRes(50));
             plusAssign(stars[i]);
         }
-        final Texture.Region starTex = ResourceManager.getInstance()
+        final TextureReference starTex = ResourceManager.getInstance()
                 .getTexture("star");
 //		starTex.setWidth((starTex.getWidth() / 2));
         halfStar = new Sprite(starTex);
@@ -111,7 +111,7 @@ public class BeatmapItem extends ClickableContainer {
      * The height of the button, its texture's.
      */
     public float getBackgroundHeight() {
-        return backgroundSprite.getTextureRegion().getDisplayHeight();
+        return backgroundSprite.getTexture().getRegion().getDisplayHeight();
     }
 
     public void setItem(final BeatmapSetItem it) {

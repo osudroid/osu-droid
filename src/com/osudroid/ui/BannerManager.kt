@@ -90,7 +90,7 @@ object BannerManager {
 
     data class Banner(
         val url: String,
-        val image: Texture.Region,
+        val image: TextureReference,
     )
 
     class BannerSprite(private val banners: List<Banner>) : SpriteButton(banners.first().image) {
@@ -137,7 +137,7 @@ object BannerManager {
                     val banner = banners[currentBannerIndex]
 
                     fadeOut(0.5f).after {
-                        textureRegion = banner.image
+                        texture = banner.image
                         fadeIn(0.5f)
                     }
                 }

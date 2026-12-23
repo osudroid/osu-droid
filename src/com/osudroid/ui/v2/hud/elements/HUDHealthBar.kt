@@ -31,9 +31,9 @@ class HUDHealthBar : HUDElement() {
     private val marker: Sprite
     private val explode: Sprite
 
-    private val markerNormalTexture: Texture.Region?
-    private val markerDangerTexture: Texture.Region?
-    private val markerSuperDangerTexture: Texture.Region?
+    private val markerNormalTexture: TextureReference?
+    private val markerDangerTexture: TextureReference?
+    private val markerSuperDangerTexture: TextureReference?
 
     private val isNewStyle: Boolean
 
@@ -52,23 +52,26 @@ class HUDHealthBar : HUDElement() {
         val markerTexture = ResourceManager.getInstance().getTextureIfLoaded("scorebar-marker")
 
         // the marker lookup to decide which display style must be performed on the source of the bg, which is the most common element.
-        isNewStyle = backgroundTexture !== ResourceManager.getInstance().blankRegion && markerTexture != null
+        isNewStyle = markerTexture != null
 
         // background implementation is the same for both versions.
-        +(Sprite().apply { textureRegion = backgroundTexture })
+        +(Sprite().apply { texture = backgroundTexture })
 
-        val frames = skinFrames("scorebar-colour", true)
+        val frames = ResourceManager.getInstance().getFrames("scorebar-colour", true)
+        val firstFrame = frames.value.firstOrNull()?.region
 
         fill = AnimatedSprite(frames, OsuSkin.get().animationFramerate)
         fill.scaleType = ScaleType.Stretch
 
         // Preserve the first frame size.
-        fillWidth = frames.firstOrNull()?.displayWidth ?: 0f
-        fillHeight = frames.firstOrNull()?.displayHeight ?: 0f
+        fillWidth = firstFrame?.displayWidth ?: 0f
+        fillHeight = firstFrame?.displayHeight ?: 0f
         fill.setSize(fillWidth, fillHeight)
 
         fillClip = Container()
         fillClip.clipping = ClipMode.Bounds
+        // The fill is cut as the clip gets narrower, not squashed.
+        fillClip.limitsChildren = false
         fillClip.setSize(fillWidth, fillHeight)
         fillClip += fill
         +(fillClip)
@@ -87,8 +90,8 @@ class HUDHealthBar : HUDElement() {
         if (isNewStyle) {
             fillClip.setPosition(7.5f * 1.6f, 7.8f * 1.6f)
 
-            marker.textureRegion = markerTexture
-            explode.textureRegion = markerTexture
+            marker.texture = markerTexture
+            explode.texture = markerTexture
 
             markerNormalTexture = null
             markerDangerTexture = null
@@ -100,8 +103,8 @@ class HUDHealthBar : HUDElement() {
             markerDangerTexture = ResourceManager.getInstance().getTextureIfLoaded("scorebar-kidanger")
             markerSuperDangerTexture = ResourceManager.getInstance().getTextureIfLoaded("scorebar-kidanger2")
 
-            marker.textureRegion = markerNormalTexture
-            explode.textureRegion = markerNormalTexture
+            marker.texture = markerNormalTexture
+            explode.texture = markerNormalTexture
         }
 
         invalidateMeasure()
@@ -133,7 +136,7 @@ class HUDHealthBar : HUDElement() {
 
         } else {
 
-            marker.textureRegion = when {
+            marker.texture = when {
                 hp < 0.2f -> markerSuperDangerTexture
                 hp < EPIC_CUTOFF -> markerDangerTexture
                 else -> markerNormalTexture

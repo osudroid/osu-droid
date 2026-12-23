@@ -1,9 +1,9 @@
 package ru.nsu.ccfit.zuev.osu.scoring;
 
+import com.reco1l.verktex.texture.TextureReference;
 import static com.reco1l.verktex.ui.TransformsKt.scaleTo;
 
 import com.osudroid.utils.Execution;
-import com.reco1l.verktex.graphics.Texture;
 import com.reco1l.verktex.math.Easing;
 import com.reco1l.verktex.data.ScaleType;
 import com.reco1l.verktex.ui.Sprite;
@@ -53,12 +53,12 @@ public class ScoreNumber extends Container {
                     textureName = "x";
                 }
 
-                Texture.Region region = ResourceManager.getInstance().getTextureWithPrefix(OsuSkin.get().getScorePrefix(), textureName);
-                Sprite letter = new Sprite(region);
+                TextureReference reference = ResourceManager.getInstance().getTextureWithPrefix(OsuSkin.get().getScorePrefix(), textureName);
+                Sprite letter = new Sprite(reference);
                 letter.setPosition(totalWidth * scale, 0);
 
-                float letterWidth = region.getDisplayWidth() * scale;
-                float letterHeight = region.getDisplayHeight() * scale;
+                float letterWidth = reference.getRegion().getDisplayWidth() * scale;
+                float letterHeight = reference.getRegion().getDisplayHeight() * scale;
                 letter.setSize(letterWidth, letterHeight);
                 letter.setScaleType(ScaleType.Stretch);
 

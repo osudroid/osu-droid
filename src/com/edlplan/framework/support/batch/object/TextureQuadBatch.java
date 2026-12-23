@@ -45,7 +45,9 @@ public class TextureQuadBatch extends AbstractBatch<ATextureQuad> {
     @Override
     public void add(ATextureQuad textureQuad) {
 
-        if (textureQuad.texture == null) {
+        // Where the texture is now, it may move as others are loaded.
+        var region = textureQuad.texture != null ? textureQuad.texture.getRegion() : null;
+        if (region == null) {
             return;
         }
 
@@ -53,12 +55,12 @@ public class TextureQuadBatch extends AbstractBatch<ATextureQuad> {
             bind();
         }
 
-        if (textureQuad.texture.getTexture() != bindTexture) {
+        if (region.getTexture() != bindTexture) {
             flush();
-            bindTexture = textureQuad.texture.getTexture();
+            bindTexture = region.getTexture();
         }
 
-        textureQuad.write(ary, offset);
+        textureQuad.write(region, ary, offset);
         offset += SIZE_PER_QUAD;
 
         if (offset == maxArySize) {

@@ -1,16 +1,16 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.flashlight;
 
+import com.reco1l.verktex.texture.TextureReference;
 import static com.reco1l.verktex.ui.TransformsKt.scaleTo;
 
-import com.reco1l.verktex.graphics.Texture;
 
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
 
 
 public class MainFlashLightSprite extends FlashlightAreaSizedSprite {
-    private static final Texture.Region DEFAULT_TEXTURE = ResourceManager.getInstance().getTexture("flashlight_cursor");
-    public static final float TEXTURE_WIDTH = DEFAULT_TEXTURE.getDisplayWidth();
-    public static final float TEXTURE_HEIGHT = DEFAULT_TEXTURE.getDisplayHeight();
+    private static final TextureReference DEFAULT_TEXTURE = ResourceManager.getInstance().getTexture("flashlight_cursor");
+    public static final float TEXTURE_WIDTH = DEFAULT_TEXTURE.getRegion().getDisplayWidth();
+    public static final float TEXTURE_HEIGHT = DEFAULT_TEXTURE.getRegion().getDisplayHeight();
     public final float AREA_CHANGE_FADE_DURATION = 0.8f;
     public float currentSize = BASE_SIZE;
     private final float sizeMultiplier;
