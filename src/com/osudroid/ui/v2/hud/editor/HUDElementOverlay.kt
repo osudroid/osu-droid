@@ -149,7 +149,7 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 color = OUTLINE_COLOR
-                radius = CornerRadius((TIP_SIZE).px)
+                radius = CornerRadius(TIP_SIZE.px)
                 width = fill(0.5f)
                 height = fill(0.5f)
             })
@@ -205,7 +205,7 @@ class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer()
             scaleOrigin = Anchor.Center
 
             +(Box().apply {
-                radius = CornerRadius((12f).px)
+                radius = CornerRadius(12f.px)
                 color = back
                 width = fill()
                 height = fill()

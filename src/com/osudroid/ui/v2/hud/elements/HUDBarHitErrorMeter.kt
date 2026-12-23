@@ -81,7 +81,7 @@ class HUDBarHitErrorMeter : HUDHitErrorMeter() {
 
         val indicator = expiredIndicators.acquire() ?: Indicator()
 
-        indicator.x = ((WIDTH / 2f) * (accuracyMs / hitWindow.mehWindow.toFloat())).px
+        indicator.x = (WIDTH / 2f * (accuracyMs / hitWindow.mehWindow.toFloat())).px
         indicator.alpha = 1f
         indicator.color = color
 

@@ -82,7 +82,7 @@ class FPSCounter : Text() {
         alignment = Anchor.Center
 
         background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.8f) })
-        radius = CornerRadius((8f).px)
+        radius = CornerRadius(8f.px)
     }
 
     override fun onUpdate(clock: FrameClock) {

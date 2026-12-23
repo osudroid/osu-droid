@@ -117,8 +117,8 @@ class HUDHealthBar : HUDElement() {
         val fillX = fillClip.position.x
         val fillY = fillClip.position.y
 
-        marker.setPosition(fillX + fillWidth - clearWidth, fillY + (if (isNewStyle) fillHeight / 2 else 0f))
-        explode.setPosition(fillX + fillWidth - clearWidth, fillY + (if (isNewStyle) fillHeight / 2 else 0f))
+        marker.setPosition(fillX + fillWidth - clearWidth, fillY + if (isNewStyle) fillHeight / 2 else 0f)
+        explode.setPosition(fillX + fillWidth - clearWidth, fillY + if (isNewStyle) fillHeight / 2 else 0f)
 
         if (hp > lastHP) {
             bulge()

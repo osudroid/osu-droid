@@ -72,7 +72,7 @@ class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayE
         // The button to show/hide the element selector
         +(ClickableContainer().apply {
             background = Background.Color(Color3(0x181825).alpha(1f))
-            radius = CornerRadius((BUTTON_RADIUS).px)
+            radius = CornerRadius(BUTTON_RADIUS.px)
 
             setSize(BUTTON_WIDTH, 150f)
             x = (SELECTOR_WIDTH - BUTTON_RADIUS).px

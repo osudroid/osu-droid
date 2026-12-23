@@ -233,7 +233,7 @@ object CalibrationScene : Scene() {
             padding = Padding(24f.px)
 
             background = Background.Color(themed { palette.accent.scale(0.15f).alpha(1f) })
-            radius = CornerRadius((16f).px)
+            radius = CornerRadius(16f.px)
 
             text {
                 text = StringTable.get(string.opt_offset_calibration_calibration)
@@ -275,7 +275,7 @@ object CalibrationScene : Scene() {
                     alignment = Anchor.Center
                     minWidth = 110f.px
                     background = Background.Color(themed { palette.accent.scale(0.12f).alpha(1f) })
-                    radius = CornerRadius((8f).px)
+                    radius = CornerRadius(8f.px)
                     color = themed { palette.accent }
                     onActionUp = { showBpmInputDialog() }
                     bpmValueText = this
@@ -319,7 +319,7 @@ object CalibrationScene : Scene() {
                     alignment = Anchor.Center
                     minWidth = 110f.px
                     background = Background.Color(themed { palette.accent.scale(0.12f).alpha(1f) })
-                    radius = CornerRadius((8f).px)
+                    radius = CornerRadius(8f.px)
                     color = themed { palette.accent }
                     onActionUp = { showOffsetInputDialog() }
                     offsetValueText = this
@@ -376,7 +376,7 @@ object CalibrationScene : Scene() {
             padding = Padding(14f.px)
 
             background = Background.Color(themed { palette.accent.scale(0.15f).alpha(1f) })
-            radius = CornerRadius((16f).px)
+            radius = CornerRadius(16f.px)
 
             // Header
             text {

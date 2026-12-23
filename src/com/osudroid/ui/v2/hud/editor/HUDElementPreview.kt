@@ -41,7 +41,7 @@ class HUDElementPreview(private val element: HUDElement, val hud: GameplayHUD): 
         limitsChildren = false
 
         background = Background.Color(Color3(0x363653).alpha(1f))
-        radius = CornerRadius((12f).px)
+        radius = CornerRadius(12f.px)
 
         +(element)
         +(label)

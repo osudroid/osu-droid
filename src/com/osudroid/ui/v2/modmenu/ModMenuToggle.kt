@@ -38,7 +38,7 @@ class ModMenuToggle(var mod: Mod): Button() {
         width = fill()
         height = wrap()
         padding = Padding(12f.px, 16f.px)
-        radius = CornerRadius((12f).px)
+        radius = CornerRadius(12f.px)
 
         // A button isn't a linear container: its content is laid out in a row of its own.
         +LinearContainer().apply {

@@ -152,7 +152,7 @@ class ModCustomizationMenu : Modal(
                 padding = Padding(20f.px, 14f.px)
                 spacing = 12f.px
                 background = Background.Color(Color4.Black.alpha(0.05f))
-                radius = CornerRadius((12f).px)
+                radius = CornerRadius(12f.px)
 
                 +ModIcon(mod).apply {
                     anchor = Anchor.CenterLeft
