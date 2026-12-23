@@ -10,15 +10,15 @@ class FirebaseScoreSubmissionEventLogger @JvmOverloads constructor(
 
     override fun logSubmissionSkipped(reason: ScoreSubmissionSkipReason) {
         if (reason.isReported) {
-            log(Event.Skipped.code, mapOf(Parameter.Reason.code to reason.code))
+            log(Event.Skipped.code, mapOf(FirebaseParameterName.Reason to reason.code))
         }
     }
 
     override fun logSubmissionFailed(reason: ScoreSubmissionFailReason, httpStatus: Int?) {
-        val params = mutableMapOf<String, Any>(Parameter.Reason.code to reason.code)
+        val params = mutableMapOf<FirebaseParameterName, Any>(FirebaseParameterName.Reason to reason.code)
 
         if (httpStatus != null) {
-            params[Parameter.HttpStatus.code] = httpStatus
+            params[FirebaseParameterName.HttpStatus] = httpStatus
         }
 
         log(Event.Failed.code, params)
@@ -31,9 +31,4 @@ private enum class Event(val code: String) {
     Succeeded("score_submission_succeeded"),
     Skipped("score_submission_skipped"),
     Failed("score_submission_failed")
-}
-
-private enum class Parameter(val code: String) {
-    Reason("reason"),
-    HttpStatus("http_status")
 }

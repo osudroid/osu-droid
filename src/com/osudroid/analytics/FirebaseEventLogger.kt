@@ -11,23 +11,22 @@ abstract class FirebaseEventLogger(private val bridge: IFirebaseBridge) {
     /**
      * Logs an event. The event is dropped if its name is invalid.
      *
-     * Parameters with invalid names and parameters past the 25th are dropped, and string values
-     * are cut to 100 characters.
+     * String values are cut to 100 characters.
+     *
+     * @param name The name of the event.
+     * @param params The parameters of the event.
      */
     @JvmOverloads
-    protected fun log(name: String, params: Map<String, Any> = emptyMap()) {
+    protected fun log(name: String, params: Map<FirebaseParameterName, Any> = emptyMap()) {
         runCatching {
             if (!name.isValidName) {
                 Log.w(TAG, "Invalid event name: $name")
                 return
             }
 
-            val trimmedParams = params.entries
-                .filter { it.key.isValidName }
-                .take(MAX_PARAMETERS)
-                .associate { (key, value) ->
-                    key to if (value is String) value.take(MAX_VALUE_LENGTH) else value
-                }
+            val trimmedParams = params.entries.associate { (key, value) ->
+                key.code to if (value is String) value.take(MAX_VALUE_LENGTH) else value
+            }
 
             bridge.logEvent(name, trimmedParams)
         }.onFailure { Log.w(TAG, "Failed to log event $name", it) }
@@ -35,6 +34,8 @@ abstract class FirebaseEventLogger(private val bridge: IFirebaseBridge) {
 
     /**
      * Records a non-fatal exception.
+     *
+     * @param e The exception.
      */
     protected fun recordException(e: Throwable) {
         runCatching { bridge.recordException(e) }.onFailure { Log.w(TAG, "Failed to record an exception", it) }
@@ -45,7 +46,6 @@ abstract class FirebaseEventLogger(private val bridge: IFirebaseBridge) {
 
     private companion object {
         const val TAG = "FirebaseEventLogger"
-        const val MAX_PARAMETERS = 25
         const val MAX_VALUE_LENGTH = 100
 
         val NAME_REGEX = Regex("[a-zA-Z][a-zA-Z0-9_]{0,39}")
