@@ -396,6 +396,7 @@ public class OnlineManager {
                 submissionFailReason = ScoreSubmissionReasonsKt.resolveScoreSubmissionFailReason(requestException);
             }
 
+            submissionHttpStatus = post.getLastHttpStatus();
             throw e;
         }
 
@@ -427,11 +428,24 @@ public class OnlineManager {
             return false;
         }
 
-        rank = Integer.parseInt(resp[0]);
-        score = Long.parseLong(resp[1]);
-        accuracy = Float.parseFloat(resp[2]);
-        mapRank = Integer.parseInt(resp[3]);
-        pp = Float.parseFloat(resp[4]);
+        try {
+            // Parse everything before assigning, so that an unreadable value leaves no partial update.
+            var newRank = Integer.parseInt(resp[0]);
+            var newScore = Long.parseLong(resp[1]);
+            var newAccuracy = Float.parseFloat(resp[2]);
+            var newMapRank = Integer.parseInt(resp[3]);
+            var newPP = Float.parseFloat(resp[4]);
+
+            rank = newRank;
+            score = newScore;
+            accuracy = newAccuracy;
+            mapRank = newMapRank;
+            pp = newPP;
+        } catch (NumberFormatException e) {
+            failMessage = "Invalid server response";
+            submissionFailReason = ScoreSubmissionFailReason.InvalidResponse;
+            return false;
+        }
 
         return true;
     }

@@ -183,6 +183,8 @@ public class OnlineScoring {
                     }
 
                     if (success) {
+                        // Log before showing the panel so that an error there does not discard the event.
+                        events.logSubmissionSucceeded();
                         Execution.updateThread(this::updatePanels);
                         OnlineManager mgr = OnlineManager.getInstance();
                         panel.show(mgr.getMapRank(), mgr.getRank(), mgr.getScore(), mgr.getAccuracy(), mgr.getPP());
@@ -206,14 +208,12 @@ public class OnlineScoring {
                     }
                 }
 
-                if (success) {
-                    events.logSubmissionSucceeded();
-                } else {
-                    panel.setFail();
-
+                if (!success) {
                     if (failReason != null) {
                         events.logSubmissionFailed(failReason, httpStatus);
                     }
+
+                    panel.setFail();
                 }
             }
         });
