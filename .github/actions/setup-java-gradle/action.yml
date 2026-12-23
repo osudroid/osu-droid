@@ -20,8 +20,9 @@ runs:
         distribution: ${{ inputs.distribution }}
         java-version: ${{ inputs.java-version }}
 
-    - name: "Install NDK and CMake"
-      run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370" "cmake;4.1.2" > /dev/null'
+    # NDK 22 and CMake 3.22.1 build Verktex's native libraries, NDK 30 strips the ones the APK packages.
+    - name: "Install the SDK platform, NDKs and CMake"
+      run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36.1" "ndk;22.1.7171670" "ndk;30.0.16248370" "cmake;3.22.1" > /dev/null'
       shell: bash
 
     - name: "Grant execute permission for gradlew"
