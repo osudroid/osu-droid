@@ -1,5 +1,8 @@
 package com.osudroid.analytics
 
+import java.net.SocketTimeoutException
+import ru.nsu.ccfit.zuev.osu.online.PostBuilder
+
 /**
  * Why a score was not submitted.
  *
@@ -54,4 +57,13 @@ fun resolveScoreSubmissionSkipReason(
     hasUnrankedMod -> ScoreSubmissionSkipReason.UnrankedMod
     isSliderLockRemoved -> ScoreSubmissionSkipReason.SliderLockRemoved
     else -> null
+}
+
+/**
+ * Determines why a submission failed from the exception its request threw.
+ */
+fun resolveScoreSubmissionFailReason(e: PostBuilder.RequestException) = when {
+    e.wasNotSent() -> ScoreSubmissionFailReason.NotSent
+    e.cause is SocketTimeoutException -> ScoreSubmissionFailReason.TimedOut
+    else -> ScoreSubmissionFailReason.ConnectionLost
 }
