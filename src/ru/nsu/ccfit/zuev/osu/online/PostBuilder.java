@@ -16,6 +16,15 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 
 public abstract class PostBuilder {
+    private Integer lastHttpStatus;
+
+    /**
+     * The HTTP status of the last request's response, or {@code null} if it got no response.
+     */
+    public Integer getLastHttpStatus() {
+        return lastHttpStatus;
+    }
+
     public void addParam(final String key, final String value) {
         addParamInternal(key, value);
     }
@@ -64,6 +73,7 @@ public abstract class PostBuilder {
      */
     public ArrayList<String> request(final OkHttpClient client, final String scriptUrl) throws RequestException {
         ArrayList<String> response = new ArrayList<>();
+        lastHttpStatus = null;
 
         Request request = new Request.Builder()
             .url(scriptUrl)
@@ -71,6 +81,7 @@ public abstract class PostBuilder {
             .build();
 
         try (Response resp = client.newCall(request).execute()) {
+            lastHttpStatus = resp.code();
 
             if (resp.isSuccessful() && resp.body() != null) {
                 Debug.i("request url=" + scriptUrl);
