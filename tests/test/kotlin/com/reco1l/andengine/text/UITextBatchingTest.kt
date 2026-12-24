@@ -173,6 +173,29 @@ class UITextBatchingTest {
     }
 
     @Test
+    fun uiText_wrapsLinesToItsWidth() {
+        val text = UIText()
+        text.font = font
+        text.wrapText = true
+        // Room for three letters.
+        text.width = 70f
+        text.text = "AAA AAA"
+        text.onHandleInvalidations()
+        uploadGlyphs()
+        draw(text::doDraw)
+
+        assertEquals(66f, text.contentWidth, 0f)
+        assertEquals(2 * font.lineHeight, text.contentHeight, 0f)
+
+        // The space has no glyph, the fourth letter starts the second line.
+        val quads = gl.lastQuads()
+        val letter = font.getLetter('A')
+        assertEquals(6, quads.size)
+        assertEquals(letter.mOffsetX, quads[3][0], 1e-3f)
+        assertEquals(font.lineHeight + letter.mOffsetY, quads[3][1], 1e-3f)
+    }
+
+    @Test
     fun fontAwesomeIcon_usesGlyphBoundsCentered() {
         val icon = FontAwesomeIcon('A'.code)
         FontAwesomeIcon::class.java.getDeclaredField("font").apply { isAccessible = true }.set(icon, font)
