@@ -52,6 +52,18 @@ open class UIText : UIBufferedComponent<IBuffer>() {
     var alignment = Anchor.TopLeft
 
     /**
+     * Whether a line wider than the text continues on the next line instead of scrolling. The width must not
+     * depend on the content.
+     */
+    var wrapText = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate(InvalidationFlag.Content)
+            }
+        }
+
+    /**
      * Which axes to scroll the text automatically when it overflows.
      */
     var autoScrollAxes = Axes.X
@@ -74,6 +86,7 @@ open class UIText : UIBufferedComponent<IBuffer>() {
 
 
     private var linesWidth = FloatArray(0)
+    private var wrapWidth = 0f
 
     /** The letters of every line, resolved when the content changes so drawing does not look them up. */
     private var lineLetters: Array<Array<Letter>> = emptyArray()
@@ -104,14 +117,38 @@ open class UIText : UIBufferedComponent<IBuffer>() {
             return
         }
 
-        val lines = text.split('\n')
+        var lines = text.split('\n')
+
+        if (wrapText) {
+            wrapWidth = innerWidth
+            lines = lines.flatMap { line -> wrapLine(line, wrapWidth) { font.safeGetLetter(it).mAdvance } }
+        }
+
         val lineLetters = Array(lines.size) { i -> Array(lines[i].length) { c -> font.safeGetLetter(lines[i][c]) } }
 
         this.lineLetters = lineLetters
-        linesWidth = FloatArray(lines.size) { i -> lineLetters[i].fold(0f) { acc, letter -> acc + letter.mAdvance } }
+        linesWidth = FloatArray(lines.size) { i ->
+            // Spaces at the end of a wrapped line hang over the edge and do not count.
+            val length = if (wrapText) lines[i].trimEnd(' ').length else lines[i].length
+            var width = 0f
+
+            for (c in 0 until length) {
+                width += lineLetters[i][c].mAdvance
+            }
+
+            width
+        }
 
         contentWidth = linesWidth.max()
         contentHeight = lines.size.toFloat() * font.lineHeight
+    }
+
+    override fun onSizeChanged() {
+        super.onSizeChanged()
+
+        if (wrapText && innerWidth != wrapWidth) {
+            invalidate(InvalidationFlag.Content)
+        }
     }
 
     override fun doDraw(drawContext: DrawContext, pCamera: Camera) {

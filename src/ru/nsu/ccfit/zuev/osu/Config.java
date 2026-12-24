@@ -276,7 +276,7 @@ public class Config {
         boolean sendUsageData = prefs.getBoolean("sendUsageData", true);
         FirebaseCrashlytics crashlytics = FirebaseCrashlytics.getInstance();
 
-        // Reports from the time the option was off must not be uploaded later.
+        // Only deletes while collection is still off, so it must run before the new value is set.
         crashlytics.deleteUnsentReports();
         crashlytics.setCrashlyticsCollectionEnabled(sendUsageData);
         FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(sendUsageData);
