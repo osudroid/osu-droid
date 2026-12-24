@@ -420,6 +420,7 @@ class RoomChat : UILinearContainer() {
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
                         text = message.content
+                        wrapText = true
                         padding = Vec4(12f)
                         color = message.color
                         alignment = Anchor.Center
@@ -433,8 +434,6 @@ class RoomChat : UILinearContainer() {
                     flexContainer {
                         relativeSizeAxes = Axes.X
                         width = 0.25f
-                        anchor = Anchor.CenterLeft
-                        origin = Anchor.CenterLeft
                         direction = FlexDirection.Row
                         justifyContent = JustifyContent.SpaceBetween
 
@@ -458,6 +457,7 @@ class RoomChat : UILinearContainer() {
                         width = FillParent
                         applyTheme = { color = it.accentColor }
                         text = message.content
+                        wrapText = true
                     }
                 } else {
                     // Technically should never happen.
