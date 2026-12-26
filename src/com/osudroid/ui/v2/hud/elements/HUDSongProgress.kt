@@ -1,11 +1,21 @@
 package com.osudroid.ui.v2.hud.elements
 
-import com.reco1l.andengine.*
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.shape.UICircle
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.osudroid.ui.v2.hud.HUDElement
-import com.reco1l.andengine.component.*
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.game.GameScene
 import kotlin.math.roundToInt
@@ -24,18 +34,18 @@ sealed class HUDSongProgress : HUDElement() {
 
 class HUDLinearSongProgress : HUDSongProgress() {
 
-    private val backgroundRect = UIBox().apply {
+    private val backgroundRect = Box().apply {
 
         anchor = Anchor.BottomLeft
         origin = Anchor.BottomLeft
-        relativeSizeAxes = Axes.X
-        setSize(1f, BAR_HEIGHT)
+        width = fill()
+        height = BAR_HEIGHT.px
 
-        color = Color4.Black
+        color = Colors.Black
         alpha = 0.3f
     }
 
-    private val progressRect = UIBox().apply {
+    private val progressRect = Box().apply {
 
         anchor = Anchor.BottomLeft
         origin = Anchor.BottomLeft
@@ -48,8 +58,8 @@ class HUDLinearSongProgress : HUDSongProgress() {
         // Adding a 20epx padding so the user can grab the progress bar more easily.
         setSize(Config.getRES_WIDTH().toFloat(), BAR_HEIGHT + 20f)
 
-        attachChild(backgroundRect)
-        attachChild(progressRect)
+        +(backgroundRect)
+        +(progressRect)
     }
 
 
@@ -61,7 +71,7 @@ class HUDLinearSongProgress : HUDSongProgress() {
             progressRect.setColor(1f, 1f, 150f / 255f)
         }
 
-        progressRect.width = width * progress
+        progressRect.width = (bounds.width * progress).px
     }
 
 
@@ -73,65 +83,54 @@ class HUDLinearSongProgress : HUDSongProgress() {
 
 class HUDPieSongProgress : HUDSongProgress() {
 
-    private val circularProgress: UICircle
+    private val circularProgress: Circle
 
 
     init {
-        width = MatchContent
-        height = MatchContent
+        width = wrap()
+        height = wrap()
 
         // Reference: https://github.com/ppy/osu/blob/6455c0583b5e607baeca7f584410bc63515aa619/osu.Game/Skinning/LegacySongProgress.cs
 
-        UICircle().also { clear ->
+        // Upstream drew a white circle with its center cleared through the depth buffer: a ring.
+        Arc().also { ring ->
 
-            clear.setSize(30f, 30f)
-            clear.anchor = Anchor.Center
-            clear.origin = Anchor.Center
-            clear.color = Color4.Transparent
-            clear.clearInfo = ClearInfo.ClearDepthBuffer
-            clear.depthInfo = DepthInfo.Less
+            ring.setSize(33f, 33f)
+            ring.anchor = Anchor.Center
+            ring.origin = Anchor.Center
+            ring.thickness = 1.5f
+            ring.color = Colors.White
 
-            attachChild(clear)
+            +(ring)
         }
 
-        UICircle().also { background ->
-
-            background.setSize(33f, 33f)
-            background.anchor = Anchor.Center
-            background.origin = Anchor.Center
-            background.color = Color4.White
-            background.depthInfo = DepthInfo.Default
-
-            attachChild(background)
-        }
-
-        circularProgress = UICircle().also { progress ->
+        circularProgress = Circle().also { progress ->
 
             progress.setSize(30f, 30f)
             progress.anchor = Anchor.Center
             progress.origin = Anchor.Center
             progress.alpha = 0.6f
 
-            attachChild(progress)
+            +(progress)
         }
 
 
-        UICircle().also { dot ->
+        Circle().also { dot ->
 
             dot.setSize(4f, 4f)
             dot.anchor = Anchor.Center
             dot.origin = Anchor.Center
-            dot.color = Color4.White
+            dot.color = Colors.White
 
-            attachChild(dot)
+            +(dot)
         }
 
-        onContentChanged()
+        invalidateMeasure()
     }
 
 
     override fun setProgress(progress: Float, isIntro: Boolean) {
-        // Snapping the progress to fixed steps lets UICircle skip rebuilding its vertex buffer on frames where the
+        // Snapping the progress to fixed steps lets Circle skip rebuilding its vertex buffer on frames where the
         // visible arc would not change.
         val snappedProgress = (progress * PROGRESS_STEPS).roundToInt() / PROGRESS_STEPS
 

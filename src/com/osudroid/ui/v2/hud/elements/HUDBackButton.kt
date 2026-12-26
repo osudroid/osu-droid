@@ -1,14 +1,23 @@
 package com.osudroid.ui.v2.hud.elements
 
-import com.edlplan.framework.easing.Easing
-import com.reco1l.andengine.*
-import com.reco1l.andengine.shape.UICircle
-import com.reco1l.andengine.sprite.UISprite
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.Interpolation
+import com.osudroid.ui.v2.hud.GameplayHUD
 import com.osudroid.ui.v2.hud.HUDElement
-import com.reco1l.andengine.component.*
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
@@ -19,35 +28,32 @@ class HUDBackButton : HUDElement() {
 
     private val requiredPressTimeMs = Config.getBackButtonPressTime().toFloat()
 
-    private val arrow = UISprite().apply {
-        textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
+    private val arrow = Sprite().apply {
+        texture = ResourceManager.getInstance().getTexture("back-arrow")
         anchor = Anchor.Center
         origin = Anchor.Center
 
-        relativeSizeAxes = Axes.Both
-        setSize(0.6f, 0.6f)
+        setSize(SIZE * 0.6f, SIZE * 0.6f)
     }
 
-    private val backCircle = UICircle().apply {
-        setPortion(0f)
+    // Upstream drew a white circle filling with the progress behind a dark one clearing the depth buffer, leaving a
+    // ring around it.
+    private val backCircle = Arc().apply {
+        progress = 0f
         anchor = Anchor.Center
         origin = Anchor.Center
-        color = Color4.White
-        depthInfo = DepthInfo.Default
+        color = Colors.White
+        thickness = SIZE * 0.025f
 
-        relativeSizeAxes = Axes.Both
-        setSize(1f, 1f)
+        setSize(SIZE, SIZE)
     }
 
-    private val frontCircle = UICircle().apply {
+    private val frontCircle = Circle().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
-        color = Color4(0xFF002626)
-        clearInfo = ClearInfo.ClearDepthBuffer
-        depthInfo = DepthInfo.Less
+        color = Color3(0x002626)
 
-        relativeSizeAxes = Axes.Both
-        setSize(0.95f, 0.95f)
+        setSize(SIZE * 0.95f, SIZE * 0.95f)
     }
 
 
@@ -60,34 +66,35 @@ class HUDBackButton : HUDElement() {
             val scale = 1f + progress / 2f
 
             alpha = Interpolation.floatAt(holdDurationMs, 0.25f, 0.5f, 0f, requiredPressTimeMs, Easing.OutCubic)
-            backCircle.setPortion(progress)
-            backCircle.setScale(scale)
-            frontCircle.setScale(scale)
-            arrow.setScale(scale)
+            backCircle.progress = progress
+            backCircle.scale = scale
+            frontCircle.scale = scale
+            arrow.scale = scale
         }
 
 
     private var isPressed = false
+
+    private var pressPointerId = -1
 
 
     init {
         setSize(SIZE, SIZE)
         alpha = 0.25f
 
-        // The HUD layer may be attached to the beatmap's clock, which can be paused at any time. When that happens,
-        // this back button will never be pressable. For this reason, we use the engine's update clock.
-        // We will not inherit the beatmap clock's rate, but this is fine since the press duration is based on real
-        // time, not game time.
-        clock = UIEngine.current.clock
-        processCustomClock = false
+        // Components are updated with the engine's clock whatever clock paces their transforms, so the press
+        // duration is real time even while the beatmap's clock is paused.
 
-        attachChild(frontCircle)
-        attachChild(backCircle)
-        attachChild(arrow)
+        +(frontCircle)
+        +(backCircle)
+        +(arrow)
     }
 
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
+
+
+        val deltaTimeSec = clock.elapsedFrameTime
 
         if (!isInEditMode) {
             val realMsElapsed = deltaTimeSec * 1000
@@ -98,44 +105,37 @@ class HUDBackButton : HUDElement() {
                 if (holdDurationMs >= requiredPressTimeMs) {
                     isPressed = false
                     GlobalManager.getInstance().gameScene.pause()
-                    (parent as UIComponent).invalidate(InvalidationFlag.InputBindings)
                 }
             } else {
                 holdDurationMs -= realMsElapsed * 2
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
-    override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+    override fun onInputEvent(event: InputEvent): Boolean {
 
-        if (isInEditMode) {
-            return super.onAreaTouched(event, localX, localY)
+        // Shown in the element selector, or moved in the editor.
+        if (parent !is GameplayHUD || isInEditMode || event !is PointerEvent) {
+            return super.onInputEvent(event)
         }
 
-        if (event.isActionDown) {
+        if (event.action == PointerEvent.Action.Down) {
             isPressed = true
+            pressPointerId = event.pointerId
             return true
         }
 
-        if (event.isActionMove) {
-            if (isPressed) {
-                if (localX <= 0f || localY <= 0f || localX >= width || localY >= height) {
-                    isPressed = false
-                }
-                return true
-            }
+        if (!isPressed || event.pointerId != pressPointerId) {
+            return false
         }
 
-        if (event.isActionUp) {
-            if (isPressed) {
-                isPressed = false
-                return true
-            }
+        // Held only while the finger stays on it.
+        if (event.action != PointerEvent.Action.Move || !containsScenePoint(event.x, event.y)) {
+            isPressed = false
         }
-
-        return false
+        return true
     }
 
 

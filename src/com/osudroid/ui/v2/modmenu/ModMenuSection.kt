@@ -1,54 +1,59 @@
 package com.osudroid.ui.v2.modmenu
 
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.*
 import ru.nsu.ccfit.zuev.osu.*
 
 @Suppress("LeakingThis")
-open class ModMenuSection(name: String, private val toggles: List<UIButton> = listOf()) : UILinearContainer() {
+open class ModMenuSection(name: String, private val toggles: List<Button> = listOf()) : LinearContainer() {
 
-    protected val toggleContainer: UILinearContainer
+    protected val toggleContainer: LinearContainer
 
 
     init {
         orientation = Orientation.Vertical
-        width = 340f
-        height = FillParent
-        cullingMode = CullingMode.CameraBounds
+        width = 340f.px
+        height = fill()
 
-        background = UIBox().apply {
-            applyTheme = { color = it.accentColor * 0.1f }
-            cornerRadius = 16f
-        }
+        background = Background.Color(themed { palette.accent.scale(0.1f).alpha(1f) })
+        radius = CornerRadius(16f.px)
 
-        +UIText().apply {
-            width = FillParent
+        +Text().apply {
+            width = fill()
             text = name
             alignment = Anchor.Center
             font = ResourceManager.getInstance().getFont("smallFont")
-            padding = Vec4(12f)
-            applyTheme = {
-                color = it.accentColor
-                alpha = 0.75f
-            }
+            padding = Padding(12f.px)
+            color = themed { palette.accent }
+            alpha = 0.75f
         }
 
-        +UIScrollableContainer().apply {
-            scrollAxes = Axes.Y
-            width = FillParent
-            height = FillParent
-            clipToBounds = true
+        +ScrollableContainer().apply {
+            scrollAxes = Axis.Y
+            width = fill()
+            height = fill()
+            clipping = ClipMode.Bounds
 
-            +UILinearContainer().apply {
-                width = FillParent
+            +LinearContainer().apply {
+                width = fill()
                 orientation = Orientation.Vertical
-                padding = Vec4(12f, 0f, 12f, 12f)
-                spacing = 16f
+                padding = Padding(12f.px, 0f.px, 12f.px, 12f.px)
+                spacing = 16f.px
                 toggleContainer = this
 
                 toggles.forEach { +it }

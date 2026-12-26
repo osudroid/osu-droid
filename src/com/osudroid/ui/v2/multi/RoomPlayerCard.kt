@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.edlplan.ui.fragment.WebViewFragment
 import com.osudroid.multiplayer.Multiplayer
 import com.osudroid.multiplayer.api.RoomAPI
@@ -12,21 +14,21 @@ import com.osudroid.ui.v2.*
 import com.osudroid.utils.async
 import com.osudroid.utils.updateThread
 import com.osudroid.resources.R
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.sprite.ScaleType
-import com.reco1l.andengine.sprite.UIShapedSprite
-import com.reco1l.andengine.text.CompoundText
-import com.reco1l.andengine.text.FontAwesomeIcon
-import com.reco1l.andengine.text.UIText
-import com.reco1l.andengine.theme.Icon
-import com.reco1l.andengine.ui.*
-import com.reco1l.framework.*
-import com.reco1l.framework.math.*
-import javax.microedition.khronos.opengles.GL10
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.ui.dialog.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import ru.nsu.ccfit.zuev.osu.Config
@@ -35,21 +37,18 @@ import ru.nsu.ccfit.zuev.osu.helper.MD5Calculator
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager
 
-class RoomPlayerCard : UILinearContainer() {
-    private val teamColorBar: UIButton
+class RoomPlayerCard : LinearContainer() {
+    private val teamColorBar: Button
     private val playerButton: RoomPlayerButton
 
     init {
-        width = FillParent
+        width = fill()
         orientation = Orientation.Horizontal
-        padding = Vec4(12f, 8f)
-        spacing = 12f
-
-        teamColorBar = UIButton().apply {
-            applyTheme = {}
-            relativeSizeAxes = Axes.X
-            width = 0.025f
-            height = FillParent
+        padding = Padding(12f.px, 8f.px)
+        spacing = 12f.px
+        teamColorBar = Button().apply {
+            width = fill(0.025f)
+            height = fill()
         }
 
         playerButton = RoomPlayerButton()
@@ -60,15 +59,16 @@ class RoomPlayerCard : UILinearContainer() {
         playerButton.updateState(room, player)
 
         if (room.isTeamVersus) {
-            if (!teamColorBar.hasParent()) {
-                attachChild(teamColorBar, 0)
+            if (teamColorBar.parent == null) {
+                add(0, teamColorBar)
             }
 
-            teamColorBar.background?.color = when (player.team) {
-                Blue -> Color4("#1E62E8") * 0.8f
-                Red -> Color4("#E34444") * 0.8f
-                null -> Theme.current.accentColor * 0.6f
+            val teamColor = when (player.team) {
+                Blue -> Color3(0x1E62E8).scale(0.8f)
+                Red -> Color3(0xE34444).scale(0.8f)
+                null -> theme.resolved.palette.accent.scale(0.6f)
             }
+            teamColorBar.background = Background.Color(teamColor.alpha(1f))
 
             if (player.id == OnlineManager.getInstance().userId) {
                 teamColorBar.onActionUp = { showTeamDropdown() }
@@ -76,7 +76,7 @@ class RoomPlayerCard : UILinearContainer() {
                 teamColorBar.onActionUp = null
             }
         } else {
-            teamColorBar.detachSelf()
+            teamColorBar.removeSelf()
         }
     }
 
@@ -86,9 +86,8 @@ class RoomPlayerCard : UILinearContainer() {
     }
 
     private fun showTeamDropdown() {
-        UIDropdown(teamColorBar).apply dropdown@{
-            width = 100f
-
+        Dropdown(teamColorBar).apply dropdown@{
+            width = 100f.px
             addButton {
                 text = "Red"
                 onActionUp = {
@@ -107,16 +106,16 @@ class RoomPlayerCard : UILinearContainer() {
         }.show()
     }
 
-    private class RoomPlayerButton : UIButton() {
+    private class RoomPlayerButton : Button() {
 
-        private lateinit var nameText: CompoundText
-        private lateinit var rankText: UIText
+        private lateinit var nameText: Text
+        private lateinit var nameIcons: LinearContainer
+        private lateinit var rankText: Text
 
-        private lateinit var innerContainer: UILinearContainer
-        private var modDisplay: UIComponent? = null
+        private lateinit var innerContainer: LinearContainer
+        private var modDisplay: Component? = null
 
-        private val bannerSprite: UIShapedSprite
-        private val avatarSprite: UIShapedSprite
+        private val avatarSprite: Sprite
 
         var bannerJob: Job? = null
             private set
@@ -124,114 +123,90 @@ class RoomPlayerCard : UILinearContainer() {
         var avatarJob: Job? = null
             private set
 
-        private val defaultBackground = UIBox().apply {
-            cornerRadius = 12f
-            color = Theme.current.accentColor * 0.15f
-            alpha = 0.5f
-        }
+        private val defaultBackground = Background.Color(themed { palette.accent.scale(0.15f).alpha(0.5f) })
 
         private var lastPlayerId = -1L
         private val defaultAvatar = ResourceManager.getInstance().getTexture("emptyavatar")
 
-        private val hostIcon = FontAwesomeIcon(Icon.Crown).apply {
-            applyTheme = { color = it.accentColor }
-            size = Vec2(24f)
+        private val hostIcon = Icon(FAIcon.Crown).apply {
+            color = themed { palette.accent }
+            iconSize = 24f.px
         }
 
-        private val mutedIcon = FontAwesomeIcon(Icon.MicrophoneSlash).apply {
-            applyTheme = { color = OsuColors.redLight }
-            size = Vec2(24f)
+        private val mutedIcon = Icon(FAIcon.MicrophoneSlash).apply {
+            color = Color3(OsuColors.redLight.red, OsuColors.redLight.green, OsuColors.redLight.blue)
+            iconSize = 24f.px
         }
 
-        private val missingBeatmapIcon = UISprite().apply {
-            textureRegion = ResourceManager.getInstance().getTexture("missing")
-            size = Vec2(24f)
-        }
-
-        override var applyTheme: UIComponent.(Theme) -> Unit = { theme ->
-            color = theme.accentColor
-            alpha = if (isEnabled) 1f else 0.5f
+        private val missingBeatmapIcon = Sprite().apply {
+            texture = ResourceManager.getInstance().getTexture("missing")
+            width = 24f.px
+            height = 24f.px
         }
 
 
         init {
-            width = FillParent
-            orientation = Orientation.Horizontal
-            spacing = 12f
-            padding = Vec4(12f, 8f)
+            width = fill()
+            height = wrap()
+            padding = Padding(12f.px, 8f.px)
+            radius = CornerRadius(12f.px)
 
-            bannerSprite = UIShapedSprite().apply {
-                inheritAncestorsColor = false
+            // Its children have colors of their own, which its color would tint.
+            color = Colors.White
 
-                shape = object : UIBox() {
-                    init {
-                        cornerRadius = 12f
-                        color = Color4.Transparent
-                    }
-
-                    override fun beginDraw(gl: GL10) {
-                        gl.glDepthMask(true)
-                        super.beginDraw(gl)
-                    }
-                }
-
-                scaleType = ScaleType.Crop
-                setColor(0.25f, 0.25f, 0.25f)
-            }
-
-            avatarSprite = UIShapedSprite().apply {
-                inheritAncestorsColor = false
+            avatarSprite = Sprite().apply {
                 anchor = Anchor.CenterLeft
                 origin = Anchor.CenterLeft
-                size = Vec2(50f)
-
-                shape = object : UIBox() {
-                    init {
-                        cornerRadius = 8f
-                        color = Color4.Transparent
-                    }
-
-                    override fun beginDraw(gl: GL10) {
-                        gl.glDepthMask(true)
-                        super.beginDraw(gl)
-                    }
-                }
-
+                width = 50f.px
+                height = 50f.px
+                radius = CornerRadius(8f.px)
+                clipping = ClipMode.Bounds
                 scaleType = ScaleType.Crop
-                textureRegion = defaultAvatar
+                texture = defaultAvatar
             }
 
             background = defaultBackground
+            border = Border(2f.px, theme.resolved.palette.accent)
 
-            foreground = UIBox().apply {
-                cornerRadius = 12f
-                paintStyle = PaintStyle.Outline
-            }
+            // A button isn't a linear container: its content is laid out in a row of its own.
+            linearContainer {
+            width = fill()
+            orientation = Orientation.Horizontal
+            spacing = 12f.px
 
             +avatarSprite
 
             container {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
 
                 innerContainer = linearContainer {
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
                     orientation = Orientation.Vertical
-                    inheritAncestorsColor = false
 
-                    nameText = compoundText {
-                        spacing = 6f
-                        applyTheme = { color = it.accentColor }
+                    linearContainer {
+                        orientation = Orientation.Horizontal
+                        spacing = 6f.px
+
+                        nameText = text {
+                            color = themed { palette.accent }
+                        }
+
+                        nameIcons = linearContainer {
+                            orientation = Orientation.Horizontal
+                            spacing = 6f.px
+                        }
                     }
                 }
 
                 rankText = text {
                     anchor = Anchor.CenterRight
                     origin = Anchor.CenterRight
-                    applyTheme = { color = it.accentColor * 0.8f }
+                    color = themed { palette.accent.scale(0.8f) }
                     font = ResourceManager.getInstance().getFont("CaptionFont")
                 }
+            }
             }
         }
 
@@ -243,11 +218,13 @@ class RoomPlayerCard : UILinearContainer() {
         }
 
         fun updateState(room: Room, player: RoomPlayer) {
-            foreground!!.color = when (player.status) {
-                Playing -> Theme.current.accentColor
-                Ready -> Color4("#A0FFA0")
-                NotReady, MissingBeatmap -> Color4("#FFA0A0")
-            }
+            alpha = if (isEnabled) 1f else 0.5f
+
+            border = Border(2f.px, when (player.status) {
+                Playing -> theme.resolved.palette.accent
+                Ready -> Color3(0xA0FFA0)
+                NotReady, MissingBeatmap -> Color3(0xFFA0A0)
+            })
 
             if (lastPlayerId != player.id) {
                 loadAvatar(player.id)
@@ -263,25 +240,25 @@ class RoomPlayerCard : UILinearContainer() {
             missingBeatmapIcon.isVisible = player.status == MissingBeatmap
 
             if (Config.isPreferModAcronymInMultiplayer()) {
-                if (modDisplay !is UIText) {
-                    modDisplay?.detachSelf()
+                if (modDisplay !is Text) {
+                    modDisplay?.removeSelf()
 
-                    modDisplay = UIText().apply {
-                        minHeight = 24f // Force to take space even if no mods are enabled
+                    modDisplay = Text().apply {
+                        minHeight = 24f.px // Force to take space even if no mods are enabled
                         font = ResourceManager.getInstance().getFont("xs")
-                        applyTheme = { color = it.accentColor * 0.8f }
+                        color = themed { palette.accent.scale(0.8f) }
                     }
 
                     innerContainer += modDisplay!!
                 }
 
-                (modDisplay as UIText).text = player.mods.toDisplayModString()
+                (modDisplay as Text).text = player.mods.toDisplayModString()
             } else {
                 if (modDisplay !is ModsIndicator) {
-                    modDisplay?.detachSelf()
+                    modDisplay?.removeSelf()
 
                     modDisplay = ModsIndicator().apply {
-                        minHeight = 24f // Force to take space even if no mods are enabled
+                        minHeight = 24f.px // Force to take space even if no mods are enabled
                         iconSize = 24f
                     }
 
@@ -292,11 +269,10 @@ class RoomPlayerCard : UILinearContainer() {
             }
 
             onActionLongPress = {
-                UIDropdown(this@RoomPlayerButton).apply dropdown@{
-                    maxWidth = 260f
-
+                Dropdown(this@RoomPlayerButton).apply dropdown@{
+                    maxWidth = 260f.px
                     addButton {
-                        setText(R.string.multiplayer_room_player_menu_view_profile)
+                        text = StringTable.get(R.string.multiplayer_room_player_menu_view_profile)
                         onActionUp = {
                             WebViewFragment()
                                 .setURL(WebViewFragment.PROFILE_URL + player.id)
@@ -307,7 +283,7 @@ class RoomPlayerCard : UILinearContainer() {
 
                     if (player.id != Multiplayer.player!!.id) {
                         addButton {
-                            setText(if (player.isMuted) R.string.multiplayer_room_player_menu_unmute else R.string.multiplayer_room_player_menu_mute)
+                            text = StringTable.get(if (player.isMuted) R.string.multiplayer_room_player_menu_unmute else R.string.multiplayer_room_player_menu_mute)
                             onActionUp = {
                                 player.isMuted = !player.isMuted
                                 updatePlayerIcons(room, player)
@@ -317,9 +293,9 @@ class RoomPlayerCard : UILinearContainer() {
 
                         if (Multiplayer.isRoomHost) {
                             addButton {
-                                setText(R.string.multiplayer_room_player_menu_transfer_host)
+                                text = StringTable.get(R.string.multiplayer_room_player_menu_transfer_host)
                                 onActionUp = {
-                                    UIConfirmDialog().apply {
+                                    ConfirmDialog().apply {
                                         title = StringTable.format(R.string.multiplayer_room_player_transfer_dialog_title, player.name)
                                         text = StringTable.get(R.string.multiplayer_room_player_transfer_dialog_message)
                                         onConfirm = {
@@ -333,12 +309,10 @@ class RoomPlayerCard : UILinearContainer() {
                             }
 
                             addButton {
-                                setText(R.string.multiplayer_room_player_menu_kick)
-                                applyTheme = {
-                                    color = Color4("#FFBFBF")
-                                }
+                                text = StringTable.get(R.string.multiplayer_room_player_menu_kick)
+                                color = Color3(0xFFBFBF)
                                 onActionUp = {
-                                    UIConfirmDialog().apply {
+                                    ConfirmDialog().apply {
                                         title = StringTable.format(R.string.multiplayer_room_player_kick_dialog_title, player.name)
                                         text = StringTable.get(R.string.multiplayer_room_player_kick_dialog_message)
                                         onConfirm = {
@@ -368,9 +342,9 @@ class RoomPlayerCard : UILinearContainer() {
             val loadedTexture = resourceManager.getTextureIfLoaded(avatarKey)
 
             if (loadedTexture != null) {
-                avatarSprite.textureRegion = loadedTexture
+                avatarSprite.texture = loadedTexture
             } else {
-                avatarSprite.textureRegion = defaultAvatar
+                avatarSprite.texture = defaultAvatar
 
                 avatarJob = async {
                     ensureActive()
@@ -382,19 +356,23 @@ class RoomPlayerCard : UILinearContainer() {
 
                         updateThread {
                             if (lastPlayerId == userId) {
-                                avatarSprite.textureRegion = texture ?: defaultAvatar
+                                avatarSprite.texture = texture ?: defaultAvatar
                             }
                         }
                     } else {
                         updateThread {
                             if (lastPlayerId == userId) {
-                                avatarSprite.textureRegion = defaultAvatar
+                                avatarSprite.texture = defaultAvatar
                             }
                         }
                     }
                 }
             }
         }
+
+        // The banner is the button's background, darkened, in its rounded corners.
+        private fun bannerBackground(texture: TextureReference) =
+            Background.Texture(texture, ScaleType.Crop, tint = Color3(0.25f, 0.25f, 0.25f).alpha(1f))
 
         private fun loadBanner(userId: Long) {
             val resourceManager = ResourceManager.getInstance()
@@ -406,10 +384,8 @@ class RoomPlayerCard : UILinearContainer() {
             val loadedTexture = resourceManager.getProfileBannerTextureIfLoaded(bannerUrl)
 
             if (loadedTexture != null) {
-                bannerSprite.textureRegion = loadedTexture
-                background = bannerSprite
+                background = bannerBackground(loadedTexture)
             } else {
-                bannerSprite.textureRegion = null
                 background = defaultBackground
 
                 bannerJob = async {
@@ -421,11 +397,8 @@ class RoomPlayerCard : UILinearContainer() {
                         val texture = resourceManager.getProfileBannerTextureIfLoaded(bannerUrl)
 
                         updateThread {
-                            if (lastPlayerId == userId) {
-                                bannerSprite.textureRegion = texture
-                                if (texture != null) {
-                                    background = bannerSprite
-                                }
+                            if (lastPlayerId == userId && texture != null) {
+                                background = bannerBackground(texture)
                             }
                         }
                     } else {
@@ -440,25 +413,18 @@ class RoomPlayerCard : UILinearContainer() {
         }
 
         private fun updatePlayerIcons(room: Room, player: RoomPlayer) {
-            hostIcon.detachSelf()
-            mutedIcon.detachSelf()
-            missingBeatmapIcon.detachSelf()
+            nameIcons.clearChildren()
 
-            nameText.trailingIcon = UILinearContainer().apply {
-                orientation = Orientation.Horizontal
-                spacing = 6f
+            if (player.id == room.host) {
+                nameIcons += hostIcon
+            }
 
-                if (player.id == room.host) {
-                    +hostIcon
-                }
+            if (player.isMuted) {
+                nameIcons += mutedIcon
+            }
 
-                if (player.isMuted) {
-                    +mutedIcon
-                }
-
-                if (player.status == MissingBeatmap) {
-                    +missingBeatmapIcon
-                }
+            if (player.status == MissingBeatmap) {
+                nameIcons += missingBeatmapIcon
             }
         }
     }

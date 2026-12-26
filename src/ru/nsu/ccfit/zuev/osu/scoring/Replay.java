@@ -20,7 +20,7 @@ import com.osudroid.mods.ModReplayV6;
 import com.osudroid.utils.ModHashMap;
 import com.osudroid.utils.ModUtils;
 
-import org.anddev.andengine.util.Debug;
+import android.util.Log;
 
 import java.io.EOFException;
 import java.io.File;
@@ -154,9 +154,9 @@ public class Replay {
         isSaving = true;
 
         for (int i = 0; i < cursorMoves.size(); i++)
-            Debug.i("Replay contains " + cursorMoves.get(i).size + " moves for finger " + i);
-        Debug.i("Skipped " + pointsSkipped + " points");
-        Debug.i("Replay contains " + objectData.length + " objects");
+            Log.i("Replay", "Replay contains " + cursorMoves.get(i).size + " moves for finger " + i);
+        Log.i("Replay", "Skipped " + pointsSkipped + " points");
+        Log.i("Replay", "Replay contains " + objectData.length + " objects");
 
         try (var zip = new ZipOutputStream(new FileOutputStream(filename))) {
             zip.setMethod(ZipOutputStream.DEFLATED);
@@ -208,7 +208,7 @@ public class Replay {
                 }
             }
         } catch (final IOException e) {
-            Debug.e("IOException: " + e.getMessage(), e);
+            Log.e("Replay", "IOException: " + e.getMessage(), e);
         } finally {
             isSaving = false;
         }
@@ -218,7 +218,7 @@ public class Replay {
         try (var stream = new FileInputStream(replayFilePath)) {
             return load(stream, new File(replayFilePath).getName(), withGameplayData);
         } catch (final IOException e) {
-            Debug.e("Cannot load replay: " + e.getMessage(), e);
+            Log.e("Replay", "Cannot load replay: " + e.getMessage(), e);
             return false;
         }
     }
@@ -233,9 +233,9 @@ public class Replay {
 
                 String mBeatmapsetName;
                 Object firstObject = os.readObject();
-                Debug.i("Read object: " + firstObject.getClass().getName());
+                Log.i("Replay", "Read object: " + firstObject.getClass().getName());
                 if (firstObject.getClass().equals(ReplayVersion.class)) {
-                    Debug.i("Other replay version");
+                    Log.i("Replay", "Other replay version");
                     version = ((ReplayVersion) firstObject).version;
                     replayVersion = version;
                     mBeatmapsetName = (String) os.readObject();
@@ -341,20 +341,20 @@ public class Replay {
                 }
             }
         } catch (EOFException e) {
-            Debug.e("O_o eof...");
-            Debug.e(e);
+            Log.e("Replay", "O_o eof...");
+            Log.e("Replay", e.toString(), e);
             ToastLogger.showText(com.osudroid.resources.R.string.replay_corrupted, true);
             return false;
         } catch (Exception e) {
             ToastLogger.showText(com.osudroid.resources.R.string.replay_corrupted, true);
-            Debug.e("Cannot load replay: " + e.getMessage(), e);
+            Log.e("Replay", "Cannot load replay: " + e.getMessage(), e);
             return false;
         }
 
         if (withGameplayData) {
             for (int i = 0; i < cursorMoves.size(); i++)
-                Debug.i("Loaded " + cursorMoves.get(i).size + " moves for finger " + i);
-            Debug.i("Loaded " + objectData.length + " objects");
+                Log.i("Replay", "Loaded " + cursorMoves.get(i).size + " moves for finger " + i);
+            Log.i("Replay", "Loaded " + objectData.length + " objects");
         }
 
         return true;

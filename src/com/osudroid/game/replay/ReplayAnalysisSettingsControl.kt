@@ -1,16 +1,27 @@
 package com.osudroid.game.replay
 
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.resources.R
-import com.reco1l.andengine.ui.UICard
-import com.reco1l.andengine.ui.form.FormCheckbox
-import com.reco1l.andengine.ui.form.FormSlider
 import kotlin.math.roundToInt
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 
 /**
  * Controls the analysis overlay settings when replaying.
  */
-class ReplayAnalysisSettingsControl : UICard() {
+class ReplayAnalysisSettingsControl : Card() {
     private val showTapMarkersCheckbox = FormCheckbox().apply {
         label = StringTable.get(R.string.replay_analysis_show_tap_markers)
         onValueChanged = { onShowTapMarkersChanged?.invoke(it) }
@@ -31,7 +42,7 @@ class ReplayAnalysisSettingsControl : UICard() {
         onValueChanged = { onHideGameplayCursorChanged?.invoke(it) }
     }
 
-    private val displayLengthSlider = FormSlider(800f).apply {
+    private val displayLengthSlider = FormSeekBar(800f).apply {
         label = StringTable.get(R.string.replay_analysis_display_length)
         control.max = 2000f
         control.min = 200f
@@ -66,7 +77,7 @@ class ReplayAnalysisSettingsControl : UICard() {
     var onDisplayLengthChanged: ((Int) -> Unit)? = null
 
     init {
-        width = FillParent
+        width = fill()
         title = StringTable.get(R.string.replay_analysis_title)
 
         content += showTapMarkersCheckbox

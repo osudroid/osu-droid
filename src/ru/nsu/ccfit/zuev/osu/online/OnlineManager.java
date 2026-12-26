@@ -22,7 +22,7 @@ import okhttp3.OkHttpClient;
 
 import okhttp3.Request;
 import okhttp3.RequestBody;
-import org.anddev.andengine.util.Debug;
+import android.util.Log;
 
 import java.io.File;
 import java.io.IOException;
@@ -116,7 +116,7 @@ public class OnlineManager {
         try {
             response = post.requestWithAttempts(url, 3);
         } catch (RequestException e) {
-            Debug.e(e.getMessage(), e);
+            Log.e("OnlineManager", e.getMessage(), e);
             failMessage = "Cannot connect to server";
             throw new OnlineManagerException("Cannot connect to server", e);
         }
@@ -139,7 +139,7 @@ public class OnlineManager {
         try {
             response = post.request(httpClient, url);
         } catch (RequestException e) {
-            Debug.e(e.getMessage(), e);
+            Log.e("OnlineManager", e.getMessage(), e);
 
             failMessage = e.getCause() instanceof SocketTimeoutException
                 ? "Timed out waiting for a response"
@@ -156,20 +156,20 @@ public class OnlineManager {
         failHint = null;
 
         //TODO debug code
-		/*Debug.i("Received " + response.size() + " lines");
+		/*Log.i("OnlineManager", "Received " + response.size() + " lines");
 		for(String str: response)
 		{
-			Debug.i(str);
+			Log.i("OnlineManager", str);
 		}*/
 
         if (response.size() == 0 || response.get(0).length() == 0) {
             failMessage = "Got empty response";
-            Debug.i("Received empty response!");
+            Log.i("OnlineManager", "Received empty response!");
             return null;
         }
 
         if (!response.get(0).equals("SUCCESS")) {
-            Debug.i("sendRequest response code:  " + response.get(0));
+            Log.i("OnlineManager", "sendRequest response code:  " + response.get(0));
             if (response.size() >= 2) {
                 failMessage = response.get(1);
             } else
@@ -177,7 +177,7 @@ public class OnlineManager {
             if (response.size() >= 3) {
                 failHint = response.get(2);
             }
-            Debug.i("Received fail: " + failMessage);
+            Log.i("OnlineManager", "Received fail: " + failMessage);
             return null;
         }
 
@@ -326,12 +326,12 @@ public class OnlineManager {
             return false;
         }
 
-        Debug.i("Sending record...");
+        Log.i("OnlineManager", "Sending record...");
 
         File replayFile = new File(replayPath);
         if (!replayFile.exists()) {
             failMessage = "Replay file not found";
-            Debug.e("Replay file not found");
+            Log.e("OnlineManager", "Replay file not found");
             return false;
         }
 
@@ -441,11 +441,11 @@ public class OnlineManager {
                 return RankedStatus.valueOf(json.optInt("ranked"));
             }
         } catch (final IOException e) {
-            Debug.e("getBeatmapStatus IOException " + e.getMessage(), e);
+            Log.e("OnlineManager", "getBeatmapStatus IOException " + e.getMessage(), e);
         } catch (final JSONException e) {
-            Debug.e("getBeatmapStatus JSONException " + e.getMessage(), e);
+            Log.e("OnlineManager", "getBeatmapStatus JSONException " + e.getMessage(), e);
         } catch (final IllegalArgumentException e) {
-            Debug.e("getBeatmapStatus IllegalArgumentException " + e.getMessage(), e);
+            Log.e("OnlineManager", "getBeatmapStatus IllegalArgumentException " + e.getMessage(), e);
         }
 
         return null;
@@ -463,8 +463,8 @@ public class OnlineManager {
         if (avatarURL == null || avatarURL.isEmpty()) return false;
 
         String filename = MD5Calculator.getStringMD5(avatarURL);
-        Debug.i("Loading avatar from " + avatarURL);
-        Debug.i("filename = " + filename);
+        Log.i("OnlineManager", "Loading avatar from " + avatarURL);
+        Log.i("OnlineManager", "filename = " + filename);
         File picfile = new File(Config.getCachePath(), filename);
         OnlineFileOperator.downloadFile(avatarURL, picfile.getAbsolutePath(), true);
 
@@ -503,7 +503,7 @@ public class OnlineManager {
             }
         }
 
-        Debug.i("Success!");
+        Log.i("OnlineManager", "Success!");
         return false;
     }
 
@@ -515,7 +515,7 @@ public class OnlineManager {
         }
 
         String filename = MD5Calculator.getStringMD5(bannerURL);
-        Debug.i("Loading profile banner from " + bannerURL);
+        Log.i("OnlineManager", "Loading profile banner from " + bannerURL);
         File bannerFile = new File(Config.getCachePath(), filename);
         OnlineFileOperator.downloadFile(bannerURL, bannerFile.getAbsolutePath(), true);
 
@@ -621,7 +621,7 @@ public class OnlineManager {
             AttestationState.setAttestationChain(chain);
             return AttestationState.getPendingToken() != null;
         } catch (Exception e) {
-            // Debug.e() is compiled out in release builds, so record the raw cause (e.g. a
+            // The log stays on the device, so record the raw cause (e.g. a
             // Keystore/RKP failure) to Crashlytics to get visibility into why real devices
             // fail attestation key generation.
             FirebaseCrashlytics.getInstance().recordException(e);
@@ -710,11 +710,11 @@ public class OnlineManager {
 
                 return null;
             } catch (IOException e) {
-                Debug.e("fetchAttestationChallenge " + e.getMessage(), e);
+                Log.e("OnlineManager", "fetchAttestationChallenge " + e.getMessage(), e);
 
                 return null;
             } catch (Exception e) {
-                Debug.e("fetchAttestationChallenge " + e.getMessage(), e);
+                Log.e("OnlineManager", "fetchAttestationChallenge " + e.getMessage(), e);
 
                 return e.toString();
             }

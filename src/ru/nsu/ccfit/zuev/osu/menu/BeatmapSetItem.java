@@ -1,9 +1,8 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
 import com.osudroid.data.BeatmapSetInfo;
-import org.anddev.andengine.entity.Entity;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.sprite.Sprite;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.container.Container;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
@@ -36,15 +35,15 @@ public class BeatmapSetItem {
     private boolean visible = true;
     private boolean favorite;
     private boolean deleted = false;
-    private Entity layer = null;
+    private Container layer = null;
     private int beatmapId = -1;
 
     public BeatmapSetItem(final MenuItemListener listener, final BeatmapSetInfo beatmapSetInfo) {
         this.listener = new WeakReference<>(listener);
         this.beatmapSetInfo = beatmapSetInfo;
         beatmapSetDir = beatmapSetInfo.getDirectory();
-        bgHeight = ResourceManager.getInstance()
-                .getTexture("menu-button-background").getHeight()
+        bgHeight = (int) ResourceManager.getInstance()
+                .getTexture("menu-button-background").getRegion().getDisplayHeight()
                 - Utils.toRes(25);
 //        titleStr = (beatmap.getArtistUnicode() == null ? beatmap.getArtist() : beatmap.getArtistUnicode()) + " - "
 //                + (beatmap.getTitleUnicode() == null ? beatmap.getTitle() : beatmap.getTitleUnicode());
@@ -65,8 +64,8 @@ public class BeatmapSetItem {
         this.listener = new WeakReference<>(listener);
         this.beatmapSetInfo = beatmapSetInfo;
         beatmapSetDir = this.beatmapSetInfo.getDirectory();
-        bgHeight = ResourceManager.getInstance()
-                .getTexture("menu-button-background").getHeight()
+        bgHeight = (int) ResourceManager.getInstance()
+                .getTexture("menu-button-background").getRegion().getDisplayHeight()
                 - Utils.toRes(25);
 //        titleStr = (beatmap.getArtistUnicode() == null ? beatmap.getArtist() : beatmap.getArtistUnicode()) + " - "
 //                + (beatmap.getTitleUnicode() == null ? beatmap.getTitle() : beatmap.getTitleUnicode());
@@ -101,7 +100,7 @@ public class BeatmapSetItem {
         }
     }
 
-    public void attachToScene(final Scene scene, final Entity layer) {
+    public void attachToScene(final Scene scene, final Container layer) {
         this.scene = scene;
         this.layer = layer;
         // initBackground();
@@ -132,7 +131,7 @@ public class BeatmapSetItem {
     public void setPos(final float x, final float y) {
         if (background != null) {
             background.setPosition(x, y);
-            if (y > Config.getRES_HEIGHT() || y < -background.getHeight()) {
+            if (y > Config.getRES_HEIGHT() || y < -background.getBackgroundHeight()) {
                 freeBackground();
             }
         }
@@ -145,17 +144,17 @@ public class BeatmapSetItem {
             return;
         }
         float oy = 0;
-        for (final Sprite s : beatmapItems) {
+        for (final BeatmapItem s : beatmapItems) {
             if (s == null) {
                 continue;
             }
             final float cy = y + oy + Config.getRES_HEIGHT() / 2f
-                    + s.getHeight() / 2;
+                    + s.getBackgroundHeight() / 2;
             final float ox = x
                     + Utils.toRes(170 * (float) Math.abs(Math.cos(cy * Math.PI
                     / (Config.getRES_HEIGHT() * 2))));
             s.setPosition(ox - Utils.toRes(100), y + oy);
-            oy += (s.getHeight() - Utils.toRes(25)) * percentAppeared;
+            oy += (s.getBackgroundHeight() - Utils.toRes(25)) * percentAppeared;
         }
     }
 
@@ -363,9 +362,8 @@ public class BeatmapSetItem {
         background.setTitle(titleStr);
         background.setAuthor(creatorStr);
         background.setVisible(true);
-        if (!background.hasParent()) {
-            layer.attachChild(background);
-            scene.registerTouchArea(background);
+        if (background.getParent() == null) {
+            layer.plusAssign(background);
         }
     }
 
@@ -373,7 +371,6 @@ public class BeatmapSetItem {
         for (var item : beatmapItems) {
             if (item != null) {
                 item.setVisible(false);
-                scene.unregisterTouchArea(item);
                 SongMenuPool.getInstance().putBeatmapItem(item);
             }
         }
@@ -417,10 +414,9 @@ public class BeatmapSetItem {
                 var item = SongMenuPool.getInstance().newBeatmapItem();
                 item.setItem(this);
                 item.setBeatmapInfo(beatmapSetInfo.getBeatmap(i));
-                if (!item.hasParent()) {
-                    layer.attachChild(item);
+                if (item.getParent() == null) {
+                    layer.plusAssign(item);
                 }
-                scene.registerTouchArea(item);
                 item.setVisible(true);
 
                 beatmapItems[i] = item;
@@ -429,10 +425,9 @@ public class BeatmapSetItem {
             var item = SongMenuPool.getInstance().newBeatmapItem();
             item.setItem(this);
             item.setBeatmapInfo(beatmapSetInfo.getBeatmap(beatmapId));
-            if (!item.hasParent()) {
-                layer.attachChild(item);
+            if (item.getParent() == null) {
+                layer.plusAssign(item);
             }
-            scene.registerTouchArea(item);
             item.setVisible(true);
 
             beatmapItems[0] = item;
@@ -449,17 +444,6 @@ public class BeatmapSetItem {
 
     public void showPropertiesMenu() {
         listener.get().showPropertiesMenu(this);
-    }
-
-    public void update(final float dt) {
-        if (deleted) {
-            return;
-        }
-        for (final BeatmapItem tr : beatmapItems) {
-            if (tr != null) {
-                tr.update(dt);
-            }
-        }
     }
 
     public BeatmapInfo getFirstBeatmap(){

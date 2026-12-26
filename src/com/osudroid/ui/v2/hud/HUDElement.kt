@@ -2,16 +2,23 @@ package com.osudroid.ui.v2.hud
 
 import android.graphics.PointF
 import com.osudroid.ui.v2.hud.elements.*
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.shape.*
-import com.reco1l.framework.Color4
-import com.reco1l.framework.math.Vec2
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.ui.v2.hud.editor.HUDElementOverlay
-import com.reco1l.andengine.component.*
 import com.osudroid.beatmaps.constants.HitObjectType
 import com.osudroid.beatmaps.hitobjects.HitObject
-import org.anddev.andengine.input.touch.TouchEvent
 import kotlin.math.abs
 import kotlin.reflect.KClass
 import ru.nsu.ccfit.zuev.osu.Config
@@ -54,7 +61,7 @@ enum class HUDElements(val type: KClass<out HUDElement>) {
 }
 
 
-abstract class HUDElement : UIContainer(), IGameplayEvents {
+abstract class HUDElement : Container(), IGameplayEvents {
 
     /**
      * Returns the name of this element.
@@ -88,7 +95,15 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
         private set
 
 
-    private var connectionLine: UILine? = null
+    private var connectionLine: Line? = null
+
+    // The opacity of the background shown in edit mode, which upstream faded as a box of its own.
+    private val editBackgroundAlpha = animatableFloat({ editBackgroundOpacity }) {
+        editBackgroundOpacity = it
+        background = Background.Color(EDIT_BACKGROUND_COLOR.alpha(it))
+    }
+
+    private var editBackgroundOpacity = 0f
 
 
     //region Skinning
@@ -103,7 +118,10 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
 
         anchor = data.anchor
         origin = data.origin
-        setScale(data.scale)
+        // The old engine scaled and rotated components around their origin.
+        scaleOrigin = data.origin
+        rotationOrigin = data.origin
+        scale = data.scale
         setPosition(data.position.x, data.position.y)
 
         // When the element is restored it's usually selected so we need to update the connection line.
@@ -120,8 +138,8 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
         type = this::class,
         anchor = anchor,
         origin = origin,
-        scale = (mScaleX + mScaleY) / 2f,
-        position = Vec2(x, y)
+        scale = (scaleX + scaleY) / 2f,
+        position = position
     )
 
     /**
@@ -142,19 +160,16 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
         isInEditMode = value
 
         if (value) {
-            background = UIBox().apply {
-                color = Color4(0x29F27272)
-                alpha = 0.15f
-            }
+            editBackgroundAlpha.value = 0.15f
             editorOverlay = HUDElementOverlay(this)
 
-            parent!!.attachChild(editorOverlay!!)
+            parent!!.plusAssign(editorOverlay!!)
         } else {
-            connectionLine?.detachSelf()
-            editorOverlay?.detachSelf()
+            connectionLine?.removeSelf()
+            editorOverlay?.removeSelf()
 
             connectionLine = null
-            background = null
+            background = Background.None
             editorOverlay = null
         }
     }
@@ -164,10 +179,9 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
      */
     open fun onSelectionStateChange(isSelected: Boolean) {
 
-        background?.clearEntityModifiers()
-        background?.fadeTo(if (isSelected) 0.5f else 0.15f, 0.1f)
+        animate(editBackgroundAlpha, if (isSelected) 0.5f else 0.15f, 0.1f)
 
-        editorOverlay?.clearEntityModifiers()
+        editorOverlay?.clearTransforms()
         editorOverlay?.fadeTo(if (isSelected) 1f else 0f, 0.1f)
 
         if (isSelected) {
@@ -176,7 +190,7 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
             wasSelected = false
         }
 
-        connectionLine?.clearEntityModifiers()
+        connectionLine?.clearTransforms()
         connectionLine?.fadeTo(if (isSelected) 1f else 0f, 0.1f)
     }
 
@@ -204,78 +218,99 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
 
     //region Entity events
 
-    private var initialX = 0f
-    private var initialY = 0f
+    // The finger moving the element, and where it was in the HUD.
+    private var dragPointerId = -1
+    private var lastDragPosition = Vec2.Zero
 
     private var wasSelected = false
     private var wasMoved = false
 
 
-    override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-
-        if (isInEditMode) {
-            val hud = parent as GameplayHUD
-
-            val parentLocalX = absoluteX + localX
-            val parentLocalY = absoluteY + localY
-
-            val deltaX = parentLocalX - initialX
-            val deltaY = parentLocalY - initialY
-
-            if (event.isActionDown) {
-                initialX = parentLocalX
-                initialY = parentLocalY
-
-                wasMoved = false
-                wasSelected = hud.selected == this
-
-                hud.selected = this
-                return true
-            }
-
-            if (event.isActionMove) {
-                // Preventing from moving the element if it's not selected.
-                if (isSelected) {
-                    move(deltaX, deltaY)
-                    wasMoved = true
-
-                    initialX = parentLocalX
-                    initialY = parentLocalY
-                    return true
-                }
-            }
-
-            if (event.isActionUp) {
-                if (wasSelected && isSelected && !wasMoved) {
-                    hud.forEachElement { element ->
-
-                        if (element != this && element.contains(parentLocalX, parentLocalY)) {
-                            hud.selected = element
-                            return@forEachElement
-                        }
-                    }
-                }
-                return true
-            }
-        }
-
-        return false
+    override fun onInputEvent(event: InputEvent): Boolean {
+        return super.onInputEvent(event) || isInEditMode && event is PointerEvent && onEditModeInput(event)
     }
 
-    override fun onInvalidateTransformations() {
-        super.onInvalidateTransformations()
-        editorOverlay?.onInvalidateTransformations()
+    /**
+     * Selects the element with a press and moves it as it's dragged while it's selected.
+     */
+    private fun onEditModeInput(event: PointerEvent): Boolean {
+        val hud = parent as GameplayHUD
+
+        if (event.action == PointerEvent.Action.Down) {
+            dragPointerId = event.pointerId
+            lastDragPosition = hud.toLocalSpaceFromScene(event.x, event.y)
+
+            wasMoved = false
+            wasSelected = hud.selected == this
+
+            hud.selected = this
+            return true
+        }
+
+        if (event.pointerId != dragPointerId) {
+            return false
+        }
+
+        if (event.action == PointerEvent.Action.Move) {
+            // Preventing from moving the element if it's not selected.
+            if (!isSelected) {
+                return false
+            }
+
+            val dragPosition = hud.toLocalSpaceFromScene(event.x, event.y)
+            val delta = dragPosition - lastDragPosition
+
+            move(delta.x, delta.y)
+            wasMoved = true
+            lastDragPosition = dragPosition
+            return true
+        }
+
+        dragPointerId = -1
+
+        // Tapped again, the element under it is selected.
+        if (wasSelected && isSelected && !wasMoved) {
+            hud.forEachElement { element ->
+
+                if (element != this && element.containsScenePoint(event.x, event.y)) {
+                    hud.selected = element
+                    return@forEachElement
+                }
+            }
+        }
+        return true
+    }
+
+    override fun onUpdate(clock: FrameClock) {
+        super.onUpdate(clock)
+
+        // Upstream updated the line as the scale was set, Verktex's scale can't be overridden.
+        if (isSelected && connectionLine != null) {
+            updateConnectionLine()
+        }
     }
 
     //endregion
 
     //region Edit mode
 
+    /**
+     * The size of the element with its scale applied.
+     */
+    val scaledSize: Vec2
+        get() = Vec2(bounds.width * scaleX, bounds.height * scaleY)
+
+    /**
+     * Where the element's anchor is in the HUD, which its position starts from.
+     */
+    val anchorPosition: Vec2
+        get() = (parent?.let { Vec2(it.bounds.width, it.bounds.height) } ?: Vec2.Zero) * anchor
+
     private fun applyClosestAnchorOrigin() {
 
-        val drawSize = size * scale
+        val drawSize = scaledSize
         val drawPosition = anchorPosition + position - drawSize * origin
-        val parentDrawSize = (parent as UIComponent).size
+        val parentDrawSize = parent!!.let { Vec2(it.bounds.width, it.bounds.height) }
 
         val relativeTopLeft = drawPosition / parentDrawSize
         val relativeTopRight = (drawPosition + Vec2(drawSize.x, 0f)) / parentDrawSize
@@ -298,9 +333,11 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
         }
 
         if (origin != closest) {
-            val previousOriginOffset = -(size * scale * origin)
-            val originOffset = -(size * scale * closest)
+            val previousOriginOffset = -(scaledSize * origin)
+            val originOffset = -(scaledSize * closest)
             origin = closest
+            scaleOrigin = closest
+            rotationOrigin = closest
             position -= originOffset - previousOriginOffset
         }
     }
@@ -308,50 +345,29 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
     private fun updateConnectionLine() {
 
         if (connectionLine == null) {
-            connectionLine = UILine().apply {
-                color = Color4(0xFFF27272)
-                lineWidth = 10f
+            connectionLine = Line().apply {
+                color = Color3(0xF27272)
+                lineWidth = 10f.px
                 alpha = 0f
             }
-            parent!!.attachChild(connectionLine!!)
+            parent!!.plusAssign(connectionLine!!)
         }
 
         connectionLine!!.fromPoint = anchorPosition
-        connectionLine!!.toPoint = (editorOverlay?.outlinePosition ?: Vec2.Zero) + size * scale * origin
+        connectionLine!!.toPoint = (editorOverlay?.outlinePosition ?: Vec2.Zero) + scaledSize * origin
     }
 
-    override fun setScaleX(pScaleX: Float) {
-        super.setScaleX(pScaleX)
-        updateConnectionLine()
-    }
-
-    override fun setScaleY(pScaleY: Float) {
-        super.setScaleY(pScaleY)
-        updateConnectionLine()
-    }
-
-    override fun setScale(pScale: Float) {
-        super.setScale(pScale)
-        updateConnectionLine()
-    }
-
-    override fun setScale(pScaleX: Float, pScaleY: Float) {
-        super.setScale(pScaleX, pScaleY)
-        updateConnectionLine()
-    }
-
-    override fun detachSelf(): Boolean {
-        editorOverlay?.detachSelf()
-        connectionLine?.detachSelf()
-
-        return super.detachSelf()
+    override fun onDetached() {
+        super.onDetached()
+        editorOverlay?.removeSelf()
+        connectionLine?.removeSelf()
     }
 
     /**
      * Moves the element by the specified delta.
      */
     fun move(deltaX: Float, deltaY: Float) {
-        setPosition(x + deltaX, y + deltaY)
+        setPosition(position.x + deltaX, position.y + deltaY)
         applyClosestAnchorOrigin()
         updateConnectionLine()
     }
@@ -361,8 +377,12 @@ abstract class HUDElement : UIContainer(), IGameplayEvents {
      */
     fun remove() {
         setEditMode(false)
-        detachSelf()
+        removeSelf()
     }
 
     //endregion
+
+    private companion object {
+        val EDIT_BACKGROUND_COLOR = Color3(0xF27272)
+    }
 }

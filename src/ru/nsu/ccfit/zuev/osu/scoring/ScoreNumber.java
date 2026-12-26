@@ -1,17 +1,18 @@
 package ru.nsu.ccfit.zuev.osu.scoring;
 
-import com.osudroid.utils.Execution;
+import com.reco1l.verktex.texture.TextureReference;
+import static com.reco1l.verktex.ui.TransformsKt.scaleTo;
 
-import org.anddev.andengine.entity.Entity;
-import org.anddev.andengine.entity.modifier.ScaleModifier;
-import org.anddev.andengine.entity.modifier.SequenceEntityModifier;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.sprite.Sprite;
+import com.osudroid.utils.Execution;
+import com.reco1l.verktex.math.Easing;
+import com.reco1l.verktex.data.ScaleType;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.container.Container;
 
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 
-public class ScoreNumber extends Entity {
+public class ScoreNumber extends Container {
 
 
     private final float scale;
@@ -23,7 +24,7 @@ public class ScoreNumber extends Entity {
 
 
     public ScoreNumber(final float x, final float y, final String text, final float scale, final boolean center) {
-        super(x, y);
+        setPosition(x, y);
         this.scale = scale;
         this.center = center;
         setText(text);
@@ -34,14 +35,13 @@ public class ScoreNumber extends Entity {
 
         Execution.updateThread(() -> {
 
-            detachChildren();
+            clearChildren();
 
             float totalWidth = 0;
             for (int i = 0; i < text.length(); i++) {
 
                 var ch = text.charAt(i);
                 String textureName;
-                Sprite letter;
 
                 if (ch <= '9' && ch >= '0') {
                     textureName = String.valueOf(ch);
@@ -53,23 +53,30 @@ public class ScoreNumber extends Entity {
                     textureName = "x";
                 }
 
-                letter = new Sprite(totalWidth * scale, 0, ResourceManager.getInstance().getTextureWithPrefix(OsuSkin.get().getScorePrefix(), textureName));
-                letter.setSize(letter.getWidth() * scale, letter.getHeight() * scale);
+                TextureReference reference = ResourceManager.getInstance().getTextureWithPrefix(OsuSkin.get().getScorePrefix(), textureName);
+                Sprite letter = new Sprite(reference);
+                letter.setPosition(totalWidth * scale, 0);
 
-                totalWidth += letter.getWidth() * scale;
-                height = letter.getHeight() * scale;
+                float letterWidth = reference.getRegion().getDisplayWidth() * scale;
+                float letterHeight = reference.getRegion().getDisplayHeight() * scale;
+                letter.setSize(letterWidth, letterHeight);
+                letter.setScaleType(ScaleType.Stretch);
 
-                attachChild(letter);
+                totalWidth += letterWidth * scale;
+                height = letterHeight * scale;
+
+                plusAssign(letter);
             }
 
             if (center) {
                 totalWidth /= 2 * scale;
                 for (int i = 0, count = getChildCount(); i < count; i++) {
-                    var sp = getChild(i);
-                    sp.setPosition(sp.getX() - totalWidth, sp.getY());
-                    sp.registerEntityModifier(new SequenceEntityModifier(
-                            new ScaleModifier(0.2f, scale, scale * 1.5f),
-                            new ScaleModifier(0.4f, scale * 1.5f, scale)));
+                    var sp = get(i);
+                    sp.setPosition(sp.getPosition().getX() - totalWidth, sp.getPosition().getY());
+                    sp.setScale(scale);
+                    scaleTo(sp, scale * 1.5f, 0.2f)
+                            .then()
+                            .scaleTo(scale, 0.4f, Easing.None);
                 }
             }
         });
@@ -77,16 +84,16 @@ public class ScoreNumber extends Entity {
 
 
     // Leaving this to support old usages.
-    public void attachToScene(final Entity scene) {
-        scene.attachChild(this);
+    public void attachToScene(final Container scene) {
+        scene.plusAssign(this);
     }
 
     // Leaving this to support old usages.
-    public void detachFromScene(final Scene scene) {
-        scene.detachChild(this);
+    public void detachFromScene(final Container scene) {
+        scene.minusAssign(this);
     }
 
-    public float getHeight() {
+    public float getNumberHeight() {
         return height;
     }
 }

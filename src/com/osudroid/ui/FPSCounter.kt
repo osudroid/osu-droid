@@ -1,18 +1,25 @@
 package com.osudroid.ui
 
-import com.edlplan.framework.easing.Easing
 import com.reco1l.framework.Color4
 import com.osudroid.math.Interpolation
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.UIEngine
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.text.UIText
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.Vec4
 import java.util.Formatter
 import java.util.Locale
-import kotlin.math.min
 import kotlin.math.roundToInt
-import org.anddev.andengine.util.annotation.UpdateThread
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.GlobalManager.getInstance as getGlobal
@@ -20,18 +27,9 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager.getInstance as getGlobal
 /**
  * Represents an FPS counter.
  */
-class FPSCounter : UIText() {
+class FPSCounter : Text() {
     private val updateClock
-        get() = UIEngine.current.clock
-
-    private val presentedClock
-        get() = UIEngine.current.presentedClock
-
-    @UpdateThread
-    private var isTrackingPresentedFrames = false
-
-    @UpdateThread
-    private var wasUsingPresentedClock = false
+        get() = Verktex.clock
 
     //region Counting logic
 
@@ -78,24 +76,17 @@ class FPSCounter : UIText() {
 
     init {
         font = ResourceManager.getInstance().getFont("smallFont")
-        padding = Vec4(6f, 4f)
+        padding = Padding(6f.px, 4f.px)
         anchor = Anchor.BottomRight
         origin = Anchor.BottomRight
         alignment = Anchor.Center
 
-        background = UIBox().apply {
-            cornerRadius = 8f
-            applyTheme = {
-                color = it.accentColor * 0.1f
-                alpha = 0.8f
-            }
-        }
+        background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.8f) })
+        radius = CornerRadius(8f.px)
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
         isVisible = Config.isShowFPS()
-
-        updatePresentedFrameTracking()
 
         if (isVisible) {
             if (!wasVisible) {
@@ -103,7 +94,7 @@ class FPSCounter : UIText() {
             }
 
             wasVisible = true
-            timeSinceLastSignificantChange += updateClock.timeInfo.elapsed
+            timeSinceLastSignificantChange += updateClock.elapsedFrameTime
 
             updateFPS()
 
@@ -115,7 +106,7 @@ class FPSCounter : UIText() {
             wasVisible = false
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     private fun requestDisplay() {
@@ -127,19 +118,7 @@ class FPSCounter : UIText() {
         }
     }
 
-    private fun updatePresentedFrameTracking() {
-        val shouldTrack = isVisible && Config.getFrameLimiter().isVSync
-
-        if (shouldTrack != isTrackingPresentedFrames) {
-            isTrackingPresentedFrames = shouldTrack
-            getGlobal().mainActivity.setPresentedFrameTrackingEnabled(shouldTrack)
-        }
-    }
-
     private fun updateFPS() {
-        // The presented clock's window must cover exactly one update, whichever clock is displayed.
-        presentedClock.processFrame()
-
         val elapsedUpdateFrameTime = updateClock.elapsedFrameTime
 
         // If the game goes into a suspended state (i.e., debugger attached), we want to ignore really long periods of
@@ -148,25 +127,15 @@ class FPSCounter : UIText() {
             return
         }
 
-        val fpsClock = if (
-            FPSCounterRules.usesPresentedClock(
-                isTrackingPresentedFrames,
-                presentedClock.isAvailable,
-                presentedClock.framesPerSecond
-            )
-        ) presentedClock else updateClock
-
-        val isPresentedClockUsed = fpsClock === presentedClock
-        val hasSourceChanged = isPresentedClockUsed != wasUsingPresentedClock
-
-        wasUsingPresentedClock = isPresentedClockUsed
+        // The rate frames are drawn at, which Verktex measures as it draws them.
+        val drawnFramesPerSecond = PerformanceStats.fps
+        val longestDrawnFrameTime = PerformanceStats.maxFrameTime / 1000f
 
         // Handle the case where the window has become inactive (we want to show the FPS as it is changing, even if it
         // is not an outlier).
-        val aimRatesChanged = updateAimFPS() or hasSourceChanged
+        val aimRatesChanged = updateAimFPS()
         val hasUpdateSpike = FPSCounterRules.isFrameTimeSpike(displayedFrameTime, elapsedUpdateFrameTime)
-        val hasFpsSpike = isPresentedClockUsed &&
-            FPSCounterRules.isFpsSpike(displayedFpsCount, presentedClock.longestFrameTime)
+        val hasFpsSpike = FPSCounterRules.isFpsSpike(displayedFpsCount, longestDrawnFrameTime)
 
         displayedFrameTime = Interpolation.dampContinuously(
             displayedFrameTime,
@@ -178,13 +147,12 @@ class FPSCounter : UIText() {
         displayedFpsCount = when {
             // Show spike time using the raw longest gap, to account for `framesPerSecond` being so averaged spike
             // frames do not show.
-            hasFpsSpike -> 1f / presentedClock.longestFrameTime
-            !isPresentedClockUsed && hasUpdateSpike -> 1f / elapsedUpdateFrameTime
+            hasFpsSpike -> 1f / longestDrawnFrameTime
             else -> Interpolation.dampContinuously(
                 displayedFpsCount,
-                fpsClock.framesPerSecond,
+                drawnFramesPerSecond,
                 dampTime,
-                updateClock.timeInfo.elapsed
+                updateClock.elapsedFrameTime
             )
         }
 
@@ -196,7 +164,7 @@ class FPSCounter : UIText() {
             requestDisplay()
         }
 
-        timeSinceLastUpdate += updateClock.timeInfo.elapsed
+        timeSinceLastUpdate += updateClock.elapsedFrameTime
 
         if (!hasSignificantChanges && timeSinceLastUpdate < updateInterval) {
             return
@@ -236,11 +204,7 @@ class FPSCounter : UIText() {
     private fun updateAimFPS(): Boolean {
         val refreshRate = getGlobal().mainActivity.refreshRate
 
-        val newAimFPS = if (updateClock.throttling && updateClock.maximumUpdateHz > 0) {
-            min(updateClock.maximumUpdateHz, refreshRate)
-        } else {
-            refreshRate
-        }
+        val newAimFPS = refreshRate
 
         if (aimFPS != newAimFPS) {
             aimFPS = newAimFPS
@@ -277,8 +241,7 @@ class FPSCounter : UIText() {
 
     //region Reset
 
-    override fun reset() {
-        super.reset()
+    fun reset() {
 
         displayedFpsCount = 0f
         displayedFrameTime = 0f
@@ -288,7 +251,6 @@ class FPSCounter : UIText() {
         isDisplayed = false
         timeSinceLastSignificantChange = 0f
         wasVisible = false
-        wasUsingPresentedClock = false
     }
 
     //endregion

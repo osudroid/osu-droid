@@ -1,33 +1,44 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.data.*
 import com.osudroid.ui.v2.*
 import com.osudroid.ui.v2.modmenu.ModMenu.addMod
 import com.osudroid.ui.v2.modmenu.ModMenu.removeMod
 import com.osudroid.utils.deserializeMods
 import com.osudroid.utils.searchContiguously
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.sprite.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.*
+import com.reco1l.verktex.ui.dialog.MessageDialog
 
 class ModMenuPresetsSection : ModMenuSection("Presets") {
 
 
-    private val addButton: UITextButton
+    private val addButton: TextButton
 
     private var modPresets = listOf<ModPreset>()
 
 
     init {
-        width = 300f
-
-        addButton = UITextButton().apply {
-            width = FillParent
+        width = 300f.px
+        addButton = TextButton().apply {
+            width = fill()
             text = "Add preset"
-            leadingIcon = UISprite(ResourceManager.getInstance().getTexture("plus"))
+            leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("plus"))
             onActionUp = {
                 ModPresetsForm(this@ModMenuPresetsSection).show()
             }
@@ -53,7 +64,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
     }
 
     fun loadPresets() {
-        toggleContainer.detachChildren { it is ModPresetToggle }
+        toggleContainer.filterIsInstance<ModPresetToggle>().forEach { toggleContainer -= it }
 
         modPresets = DatabaseManager.modPresetTable.getAll()
 
@@ -70,7 +81,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
 
         addButton.isEnabled = enabledMods.isNotEmpty()
 
-        toggleContainer.callOnChildren { toggle ->
+        toggleContainer.forEach { toggle ->
             if (toggle is ModPresetToggle) {
                 toggle.isSelected = toggle.preset.mods == enabledMods
             }
@@ -78,20 +89,19 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
     }
 
     override fun onSearchTermUpdate(searchTerm: String) {
-        toggleContainer.callOnChildren { toggle ->
+        toggleContainer.forEach { toggle ->
             if (toggle is ModPresetToggle) {
                 toggle.isVisible = toggle.preset.name.searchContiguously(searchTerm)
             }
         }
     }
 
-    inner class ModPresetToggle(val preset: ModPreset) : UIButton() {
+    inner class ModPresetToggle(val preset: ModPreset) : Button() {
 
         init {
-            orientation = Orientation.Vertical
-            spacing = 8f
-            width = FillParent
-            cullingMode = CullingMode.CameraBounds
+            width = fill()
+            height = wrap()
+            padding = Padding(12f.px, 16f.px)
 
             onActionUp = {
                 if (isSelected) {
@@ -111,11 +121,11 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
             }
 
             onActionLongPress = {
-                UIMessageDialog().apply {
+                MessageDialog().apply {
                     title = "Delete preset"
                     text = "Delete preset \"${preset.name}\"?"
 
-                    addButton(UITextButton().apply {
+                    addButton(TextButton().apply {
                         text = "Delete"
                         isSelected = true
                         onActionUp = {
@@ -125,7 +135,7 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
                         }
                     })
 
-                    addButton(UITextButton().apply {
+                    addButton(TextButton().apply {
                         text = "Cancel"
                         onActionUp = {
                             hide()
@@ -135,14 +145,22 @@ class ModMenuPresetsSection : ModMenuSection("Presets") {
                 }
             }
 
-            text {
-                text = preset.name
-                font = ResourceManager.getInstance().getFont("smallFont")
-            }
+            // A button isn't a linear container: its content is laid out in a column of its own.
+            linearContainer {
+                orientation = Orientation.Vertical
+                spacing = 8f.px
+                width = fill()
 
-            +ModsIndicator().apply {
-                iconSize = 21f
-                mods = preset.mods.values
+                text {
+                    text = preset.name
+                    font = ResourceManager.getInstance().getFont("smallFont")
+                    color = themed { palette.accent }
+                }
+
+                +ModsIndicator().apply {
+                    iconSize = 21f
+                    mods = preset.mods.values
+                }
             }
         }
 

@@ -1,12 +1,24 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.data.Vec2
+import com.reco1l.verktex.data.Color4
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.multiplayer.Multiplayer
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
 import com.osudroid.mods.*
@@ -14,21 +26,23 @@ import com.osudroid.mods.settings.*
 import kotlin.reflect.KClass
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
-class ModCustomizationMenu : UIModal(
+class ModCustomizationMenu : Modal(
 
-    card = UIScrollableContainer().apply {
-        scrollAxes = Axes.Y
-        relativeSizeAxes = Axes.Both
-        width = 0.475f
-        height = 0.75f
-        x = 60f
-        y = 90f
-        scaleCenter = Anchor.TopCenter
-        clipToBounds = true
+    card = ScrollableContainer().apply {
+        scrollAxes = Axis.Y
+        width = fill(0.475f)
+        height = fill(0.75f)
+        x = 60f.px
+        y = 90f.px
+        scaleOrigin = Anchor.TopCenter
+        clipping = ClipMode.Bounds
+        // A modal only gives a background to its own card.
+        background = Background.Color(themed { palette.surface })
+        radius = themed { CornerRadius(radius.xl) }
         scrollPadding = Vec2(0f, 300f)
 
-        +UILinearContainer().apply {
-            width = FillParent
+        +LinearContainer().apply {
+            width = fill()
             orientation = Orientation.Vertical
         }
     }
@@ -36,7 +50,7 @@ class ModCustomizationMenu : UIModal(
 ) {
 
     private val modSettings = mutableMapOf<KClass<out Mod>, ModSettingsSection>()
-    private val modSettingsContainer: UILinearContainer = card[0]!!
+    private val modSettingsContainer = card[0] as LinearContainer
     private val modSettingComponents = mutableListOf<IModSettingComponent<*>>()
 
 
@@ -49,14 +63,14 @@ class ModCustomizationMenu : UIModal(
 
         val section = ModSettingsSection(mod)
 
-        modSettings[mod::class]?.detachSelf()
+        modSettings[mod::class]?.removeSelf()
         modSettings[mod::class] = section
 
         modSettingsContainer += section
     }
 
     fun onModRemoved(mod: Mod) {
-        modSettings[mod::class]?.detachSelf()
+        modSettings[mod::class]?.removeSelf()
         modSettings.remove(mod::class)
     }
 
@@ -125,44 +139,47 @@ class ModCustomizationMenu : UIModal(
     //endregion
 
 
-    private inner class ModSettingsSection(val mod: Mod) : UILinearContainer() {
+    private inner class ModSettingsSection(val mod: Mod) : LinearContainer() {
 
         init {
             orientation = Orientation.Vertical
-            width = FillParent
-            padding = Vec4(0f, 0f, 0f, 16f)
+            width = fill()
+            padding = Padding(0f.px, 0f.px, 0f.px, 16f.px)
 
-            +UILinearContainer().apply {
+            +LinearContainer().apply {
                 orientation = Orientation.Horizontal
-                width = FillParent
-                padding = Vec4(20f, 14f)
-                spacing = 12f
-                background = UIBox().apply {
-                    color = Color4.Black
-                    alpha = 0.05f
-                    cornerRadius = 12f
-                }
+                width = fill()
+                padding = Padding(20f.px, 14f.px)
+                spacing = 12f.px
+                background = Background.Color(Color4.Black.alpha(0.05f))
+                radius = CornerRadius(12f.px)
 
                 +ModIcon(mod).apply {
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    width = 34f
-                    height = 34f
+                    width = 34f.px
+                    height = 34f.px
                 }
 
-                +UIText().apply {
+                +Text().apply {
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = mod.name.uppercase()
-                    applyTheme = {
-                        color = it.accentColor
-                        alpha = 0.9f
-                    }
+                    color = themed { palette.accent }
+                    alpha = 0.9f
                 }
             }
 
-            mod.settings.forEach { +ModSettingComponent(mod, it) }
+            // Form controls have no padding of their own, what holds them keeps them apart.
+            +LinearContainer().apply {
+                orientation = Orientation.Vertical
+                width = fill()
+                padding = Padding(24f.px, 16f.px, 24f.px, 0f.px)
+                spacing = 16f.px
+
+                mod.settings.forEach { +ModSettingComponent(mod, it) }
+            }
         }
     }
 }

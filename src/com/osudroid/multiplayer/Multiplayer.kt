@@ -14,7 +14,20 @@ import com.osudroid.multiplayer.session.shouldAbandonReconnection
 import com.osudroid.ui.v2.hud.elements.HUDLeaderboard
 import com.osudroid.ui.v2.multi.*
 import com.osudroid.utils.async
-import com.reco1l.andengine.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.utils.updateThread
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
@@ -167,7 +180,7 @@ object Multiplayer {
                 ToastLogger.showText("Failed to connect to the room: ${e.javaClass} - ${e.message}", true)
                 Log.e("LobbyScene", "Failed to connect to room.", e)
 
-                UIEngine.current.scene = LobbyScene()
+                setScene(LobbyScene())
             }
 
         }
@@ -180,7 +193,7 @@ object Multiplayer {
 
     fun onLiveLeaderboard(array: JSONArray) {
 
-        if (GlobalManager.getInstance().engine.scene != GlobalManager.getInstance().gameScene.scene) {
+        if (Verktex.scene != GlobalManager.getInstance().gameScene.scene) {
             return
         }
 
@@ -353,7 +366,7 @@ object Multiplayer {
         // Do not interrupt an active game session; the teardown will happen naturally
         // when the player finishes (or abandons) the game.
         val gameScene = GlobalManager.getInstance().gameScene
-        if (gameScene == null || GlobalManager.getInstance().engine.scene != gameScene.scene) {
+        if (gameScene == null || Verktex.scene != gameScene.scene) {
             updateThread { roomScene?.back() }
         }
     }

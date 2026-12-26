@@ -1,17 +1,26 @@
 package com.osudroid.ui.v2.modmenu
 
-import com.edlplan.framework.easing.Easing
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+import com.reco1l.verktex.ui.TextButton
+
 import com.osudroid.GameMode
 import com.osudroid.beatmaps.BeatmapCache
 import com.osudroid.data.BeatmapInfo
 import com.osudroid.data.DatabaseManager
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.UIComponent.Companion.MatchContent
-import com.reco1l.andengine.component.UIComponent.Companion.FillParent
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.sprite.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.reco1l.framework.math.*
 import com.osudroid.multiplayer.api.RoomAPI.setPlayerMods
@@ -23,8 +32,6 @@ import com.osudroid.ui.v2.StarRatingBadge
 import com.osudroid.utils.ModHashMap
 import com.osudroid.utils.async
 import com.osudroid.utils.updateThread
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.ui.UITextButton
 import com.rian.framework.RollingFloatCounter
 import com.osudroid.difficulty.BeatmapDifficultyCalculator.calculateDroidDifficulty
 import com.osudroid.difficulty.BeatmapDifficultyCalculator.calculateStandardDifficulty
@@ -44,7 +51,10 @@ import kotlin.math.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 
-object ModMenu : UIScene() {
+object ModMenu : Scene() {
+
+    override val showsSceneBelow
+        get() = true
 
 
     /**
@@ -66,12 +76,12 @@ object ModMenu : UIScene() {
     private val modChangeQueue = LinkedList<Mod>()
     private val modPresetsSection: ModMenuPresetsSection
 
-    private val customizeButton: UITextButton
+    private val customizeButton: TextButton
     private val customizationMenu: ModCustomizationMenu
     private val selectedModsIndicator: ModsIndicator
     private val searchInput: ModMenuSearchInput
 
-    private val rankedBadge: UIBadge
+    private val rankedBadge: Badge
     private val arBadge: StatisticsBadge
     private val odBadge: StatisticsBadge
     private val csBadge: StatisticsBadge
@@ -86,7 +96,9 @@ object ModMenu : UIScene() {
 
 
     init {
-        isBackgroundEnabled = false
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
 
         ResourceManager.getInstance().loadHighQualityAsset("back-arrow", "back-arrow.png")
         ResourceManager.getInstance().loadHighQualityAsset("tune", "tune.png")
@@ -96,36 +108,25 @@ object ModMenu : UIScene() {
 
         customizationMenu = ModCustomizationMenu()
 
-        attachChild(UIFlexContainer().apply {
-            width = FillParent
-            height = FillParent
-            direction = FlexDirection.Column
-            justifyContent = JustifyContent.SpaceBetween
-            background = UIBox().apply {
-                applyTheme = {
-                    color = it.accentColor * 0.1f
-                    alpha = 0.9f
-                }
-            }
+        +(LinearContainer().apply {
+            width = fill()
+            height = fill()
+            orientation = Orientation.Vertical
+            background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.9f) })
 
-            +UIContainer().apply {
-                width = FillParent
-                height = MatchContent
-                padding = Vec4(60f, 12f)
+            +Container().apply {
+                width = fill()
+                height = wrap()
+                padding = Padding(60f.px, 12f.px)
 
-                +UILinearContainer().apply {
+                +LinearContainer().apply {
                     orientation = Orientation.Horizontal
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    spacing = 10f
-
-                    +UITextButton().apply {
+                    spacing = 10f.px
+                    +TextButton().apply {
                         text = "Back"
-                        leadingIcon = UISprite().apply {
-                            textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
-                            width = 28f
-                            height = 28f
-                        }
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("back-arrow"))
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             back()
@@ -133,14 +134,10 @@ object ModMenu : UIScene() {
                         onActionCancel = { ResourceManager.getInstance().getSound("click-short")?.play() }
                     }
 
-                    customizeButton = UITextButton().apply {
+                    customizeButton = TextButton().apply {
                         text = "Customize"
                         isEnabled = false
-                        leadingIcon = UISprite().apply {
-                            textureRegion = ResourceManager.getInstance().getTexture("tune")
-                            width = 28f
-                            height = 28f
-                        }
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("tune"))
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             if (customizationMenu.isVisible) {
@@ -154,16 +151,11 @@ object ModMenu : UIScene() {
 
                     +customizeButton
 
-                    +UITextButton().apply {
+                    +TextButton().apply {
                         text = "Clear"
-                        applyTheme = {}
-                        color = Color4(0xFFFFBFBF)
-                        background?.color = Color4(0xFF342121)
-                        leadingIcon = UISprite().apply {
-                            textureRegion = ResourceManager.getInstance().getTexture("backspace")
-                            width = 28f
-                            height = 28f
-                        }
+                        color = Color3(0xFFBFBF)
+                        background = Background.Color(Color3(0x342121).alpha(1f))
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("backspace"))
                         onActionUp = {
                             ResourceManager.getInstance().getSound("click-short-confirm")?.play()
                             clear()
@@ -171,27 +163,27 @@ object ModMenu : UIScene() {
                         onActionCancel = { ResourceManager.getInstance().getSound("click-short")?.play() }
                     }
 
-                    +UIScrollableContainer().apply {
-                        width = 340f
-                        height = MatchContent
+                    +ScrollableContainer().apply {
+                        width = 340f.px
+                        height = wrap()
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
-                        scrollAxes = Axes.X
-                        clipToBounds = true
+                        scrollAxes = Axis.X
+                        clipping = ClipMode.Bounds
 
                         selectedModsIndicator = ModsIndicator()
                         +selectedModsIndicator
                     }
                 }
 
-                +UIContainer().apply {
+                +Container().apply {
                     anchor = Anchor.CenterRight
                     origin = Anchor.CenterRight
-                    height = FillParent
+                    height = fill()
 
                     searchInput = ModMenuSearchInput().apply {
-                        width = 400f
-                        height = FillParent
+                        width = 400f.px
+                        height = fill()
                         onSearchTermUpdate = { searchTerm ->
                             modSections.forEach { it.onSearchTermUpdate(searchTerm) }
 
@@ -203,28 +195,28 @@ object ModMenu : UIScene() {
 
                     +searchInput
 
-                    +UISprite().apply {
-                        textureRegion = ResourceManager.getInstance().getTexture("search-small")
-                        size = Vec2(52f, 28f)
+                    +Sprite().apply {
+                        texture = ResourceManager.getInstance().getTexture("search-small")
+                        width = 52f.px
+                        height = 28f.px
                         anchor = Anchor.CenterRight
                         origin = Anchor.CenterRight
-                        applyTheme = { color = it.accentColor }
+                        color = themed { palette.accent }
                     }
                 }
             }
 
-            +UIScrollableContainer().apply {
-                width = FillParent
-                height = FillParent
-                scrollAxes = Axes.X
-                flexRules { grow = 1f }
+            +ScrollableContainer().apply {
+                width = fill()
+                height = fill()
+                scrollAxes = Axis.X
 
-                +UILinearContainer().apply {
+                +LinearContainer().apply {
                     orientation = Orientation.Horizontal
-                    width = MatchContent
-                    height = FillParent
-                    spacing = 16f
-                    padding = Vec4(60f, 0f)
+                    width = wrap()
+                    height = fill()
+                    spacing = 16f.px
+                    padding = Padding(60f.px, 0f.px)
 
                     modPresetsSection = ModMenuPresetsSection()
                     +modPresetsSection
@@ -249,23 +241,27 @@ object ModMenu : UIScene() {
                 }
             }
 
-            +UIContainer().apply {
-                width = FillParent
-                height = MatchContent
-                padding = Vec4(60f, 12f)
-
-                onUpdateTick = {
+            +object : Container() {
+                override fun onUpdate(clock: FrameClock) {
                     val buttonHeight = Multiplayer.roomScene?.chat?.buttonHeight ?: 0f
+                    val bottom = if (Multiplayer.isConnected) buttonHeight + 12f else 12f
 
-                    paddingBottom = if (Multiplayer.isConnected) buttonHeight + 12f else 12f
+                    if (padding.bottom.toPixels() != bottom) {
+                        padding = Padding(60f.px, 12f.px, 60f.px, bottom.px)
+                    }
+
+                    super.onUpdate(clock)
                 }
+            }.apply {
+                width = fill()
+                height = wrap()
+                padding = Padding(60f.px, 12f.px)
 
-                +UILinearContainer().apply {
+                +LinearContainer().apply {
                     orientation = Orientation.Horizontal
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    spacing = 10f
-
+                    spacing = 10f.px
                     arBadge = StatisticsBadge().apply {
                         label = "AR"
                         value = "0.00"
@@ -298,20 +294,18 @@ object ModMenu : UIScene() {
                     +bpmBadge
                 }
 
-                +UILinearContainer().apply {
+                +LinearContainer().apply {
                     orientation = Orientation.Horizontal
                     anchor = Anchor.CenterRight
                     origin = Anchor.CenterRight
-                    spacing = 10f
-
+                    spacing = 10f.px
                     starRatingBadge = StarRatingBadge()
                     +starRatingBadge
 
                     rankedBadge = badge {
                         text = "Ranked"
-                        background!!.color = Color4(0xFF83DF6B)
-                        color = Color4(0xFF161622)
-                        applyTheme = {}
+                        background = Background.Color(Color3(0x83DF6B).alpha(1f))
+                        color = Color3(0x161622)
                     }
 
                     scoreMultiplierBadge = StatisticsBadge { "%.2fx".format(it) }.apply {
@@ -325,7 +319,7 @@ object ModMenu : UIScene() {
         })
 
         // Customizations menu
-        attachChild(customizationMenu)
+        +(customizationMenu)
 
         modPresetsSection.loadPresets()
     }
@@ -425,13 +419,13 @@ object ModMenu : UIScene() {
 
     //region Visibility
 
-    override fun show() {
-        GlobalManager.getInstance().engine.scene.setChildScene(
-            this,
-            false,
-            true,
-            true
-        )
+    /**
+     * Shows the menu over the current scene.
+     */
+    fun show() {
+        if (Verktex.scene !== this) {
+            Verktex.pushScene(this)
+        }
 
         // Do not show mod presets in multiplayer.
         modPresetsSection.isVisible = !Multiplayer.isMultiplayer
@@ -448,16 +442,16 @@ object ModMenu : UIScene() {
         parseBeatmap()
     }
 
-    override fun back() {
-        back(true)
-    }
-
-    fun back(updatePlayerMods: Boolean) {
+    /**
+     * Closes the menu if it's shown, telling the room the mods in multiplayer.
+     */
+    @JvmOverloads
+    fun back(updatePlayerMods: Boolean = true) {
 
         if (Multiplayer.isConnected) {
             val gameScene = GlobalManager.getInstance().gameScene
             val isInGameplay = gameScene != null &&
-                GlobalManager.getInstance().engine.scene == gameScene.scene
+                Verktex.scene == gameScene.scene
 
             if (!isInGameplay) {
                 Multiplayer.roomScene?.chat?.show()
@@ -474,7 +468,9 @@ object ModMenu : UIScene() {
             }
         }
 
-        super.back()
+        if (Verktex.scene === this) {
+            Verktex.popScene()
+        }
     }
 
     //endregion
@@ -578,13 +574,12 @@ object ModMenu : UIScene() {
         }
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
-
+    override fun onUpdate(clock: FrameClock) {
         if (modChangeQueue.isNotEmpty()) {
             onModsChanged()
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     private fun onModsChanged() = synchronized(modChangeQueue) {
@@ -594,11 +589,10 @@ object ModMenu : UIScene() {
         rankedBadge.apply {
             text = if (isRanked) "Ranked" else "Unranked"
 
-            clearEntityModifiers()
-            colorTo(if (isRanked) Color4(0xFF161622) else Theme.current.accentColor, 0.1f)
+            val accent = theme.resolved.palette.accent
 
-            background!!.clearEntityModifiers()
-            background!!.colorTo(if (isRanked) Color4(0xFF83DF6B) else Theme.current.accentColor * 0.15f, 0.1f)
+            colorTo(if (isRanked) Color3(0x161622) else accent, 0.1f)
+            backgroundColorTo((if (isRanked) Color3(0x83DF6B) else accent.scale(0.15f)).alpha(1f), 0.1f)
         }
 
         modToggles.forEach {
@@ -675,14 +669,10 @@ object ModMenu : UIScene() {
 
     private class StatisticsBadge(
         private val formatter: (Float) -> String = { "%.2f".format(it) }
-    ) : UILabeledBadge() {
+    ) : LabeledBadge() {
         private val counter = RollingFloatCounter(0f).apply {
             rollingEasing = Easing.OutQuint
             rollingDuration = 0.3f
-        }
-
-        init {
-            registerUpdateHandler(counter)
         }
 
         fun updateValue(initialValue: Float, finalValue: Float) {
@@ -692,20 +682,21 @@ object ModMenu : UIScene() {
 
             counter.targetValue = finalValue
 
-            valueEntity.clearEntityModifiers()
-            valueEntity.colorTo(Color4(when {
-                initialValue < finalValue -> 0xFFF78383
-                initialValue > finalValue -> 0xFF40CF5D
-                else -> 0xFFFFFFFF
+            valueComponent.colorTo(Color3(when {
+                initialValue < finalValue -> 0xF78383
+                initialValue > finalValue -> 0x40CF5D
+                else -> 0xFFFFFF
             }), counter.rollingDuration, counter.rollingEasing)
         }
 
-        override fun onManagedUpdate(deltaTimeSec: Float) {
+        override fun onUpdate(clock: FrameClock) {
+            counter.onUpdate(clock.elapsedFrameTime)
+
             if (counter.isRolling) {
-                valueEntity.text = formatter(counter.currentValue)
+                valueComponent.text = formatter(counter.currentValue)
             }
 
-            super.onManagedUpdate(deltaTimeSec)
+            super.onUpdate(clock)
         }
     }
 

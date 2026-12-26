@@ -1,8 +1,20 @@
 package com.osudroid.ui.v2.game
 
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.sprite.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
+import com.reco1l.framework.Color4
 import com.osudroid.ui.v2.SpriteFont
 import com.reco1l.framework.*
 import ru.nsu.ccfit.zuev.osu.*
@@ -13,7 +25,7 @@ open class CirclePiece(
     circleTexture: String,
     overlayTexture: String
 
-) : UIContainer() {
+) : Container() {
 
 
     init {
@@ -21,22 +33,22 @@ open class CirclePiece(
     }
 
 
-    private val circle = UISprite().also {
+    private val circle = Sprite().also {
 
         it.origin = Anchor.Center
         it.anchor = Anchor.Center
-        it.textureRegion = ResourceManager.getInstance().getTexture(circleTexture)
+        it.texture = ResourceManager.getInstance().getTexture(circleTexture)
 
-        attachChild(it)
+        +(it)
     }
 
-    private val overlay = UISprite().also {
+    private val overlay = Sprite().also {
 
         it.origin = Anchor.Center
         it.anchor = Anchor.Center
-        it.textureRegion = ResourceManager.getInstance().getTexture(overlayTexture)
+        it.texture = ResourceManager.getInstance().getTexture(overlayTexture)
 
-        attachChild(it)
+        +(it)
     }
 
 
@@ -45,15 +57,15 @@ open class CirclePiece(
     }
 
     fun setCircleColor(color: Color4) {
-        circle.color = color
+        circle.color = color.toColor3()
     }
 
-    fun setCircleTextureRegion(circleTexture: String) {
-        circle.textureRegion = ResourceManager.getInstance().getTexture(circleTexture)
+    fun setCircleTexture(circleTexture: String) {
+        circle.texture = ResourceManager.getInstance().getTexture(circleTexture)
     }
 
-    fun setOverlayTextureRegion(overlayTexture: String) {
-        overlay.textureRegion = ResourceManager.getInstance().getTexture(overlayTexture)
+    fun setOverlayTexture(overlayTexture: String) {
+        overlay.texture = ResourceManager.getInstance().getTexture(overlayTexture)
     }
 }
 
@@ -66,7 +78,7 @@ class NumberedCirclePiece(circleTexture: String, overlayTexture: String) : Circl
         it.anchor = Anchor.Center
         it.spacing = -OsuSkin.get().hitCircleOverlap
 
-        attachChild(it)
+        +(it)
     }
 
 

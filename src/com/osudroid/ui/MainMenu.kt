@@ -3,13 +3,25 @@ package com.osudroid.ui
 import com.osudroid.BuildSettings
 import com.osudroid.resources.R
 import com.osudroid.ui.v1.SettingsFragment
-import com.reco1l.andengine.sprite.UISprite
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.utils.async
 import com.osudroid.beatmaplisting.BeatmapListing
 import com.osudroid.utils.mainThread
 import com.osudroid.ui.v2.multi.LobbyScene
 import com.osudroid.multiplayer.Multiplayer
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.LibraryManager
 import ru.nsu.ccfit.zuev.osu.MainScene
@@ -40,140 +52,46 @@ class MainMenu(val main: MainScene) {
     /**
      * This button will switch between `Play` and `Solo`.
      */
-    val first = object : UISprite() {
-
-        init {
-            textureRegion = playTexture
-        }
-
-        override fun onAreaTouched(touchEvent: TouchEvent, localX: Float, localY: Float): Boolean {
-
-            if (touchEvent.isActionDown) {
-                setColor(0.7f, 0.7f, 0.7f)
-                playSound?.play()
-                return true
+    val first = SpriteButton(playTexture).apply {
+        isDarkenedWhenPressed = true
+        onActionDown = { playSound?.play() }
+        onActionUp = {
+            if (texture == playTexture) {
+                showSecondMenu()
+            } else if (!main.isOnExitAnim) {
+                openSongSelect()
             }
-
-            if (touchEvent.isActionUp) {
-                setColor(1f, 1f, 1f)
-
-                if (textureRegion == playTexture) {
-                    showSecondMenu()
-                    return true
-                }
-
-                if (main.isOnExitAnim) {
-                    return true
-                }
-
-                GlobalManager.getInstance().songService.isGaming = true
-
-                async {
-                    LoadingScreen().show()
-
-                    GlobalManager.getInstance().mainActivity.checkNewSkins()
-                    GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
-
-                    if (LibraryManager.getLibrary().isEmpty()) {
-                        GlobalManager.getInstance().songService.isGaming = false
-                        GlobalManager.getInstance().engine.scene = main.scene
-
-                        BeatmapListing().show()
-                    } else {
-                        main.musicControl(MainScene.MusicOption.PLAY)
-
-                        GlobalManager.getInstance().songMenu.reload()
-                        GlobalManager.getInstance().songMenu.show()
-                        GlobalManager.getInstance().songMenu.select()
-                    }
-                }
-
-                return true
-            }
-            return false
         }
     }
 
     /**
      * This button will switch between `Settings` and `Multiplayer`
      */
-    val second = object : UISprite() {
-
-        init {
-            textureRegion = optionsTexture
-        }
-
-        override fun onAreaTouched(touchEvent: TouchEvent, localX: Float, localY: Float): Boolean {
-
-            if (touchEvent.isActionDown) {
-                setColor(0.7f, 0.7f, 0.7f)
-                return true
-            }
-
-            if (touchEvent.isActionUp) {
-                setColor(1f, 1f, 1f)
-
-                if (main.isOnExitAnim) {
-                    return true
-                }
-
-                if (textureRegion == optionsTexture) {
+    val second = SpriteButton(optionsTexture).apply {
+        isDarkenedWhenPressed = true
+        onActionUp = {
+            if (!main.isOnExitAnim) {
+                if (texture == optionsTexture) {
                     GlobalManager.getInstance().songService.isGaming = true
                     mainThread { SettingsFragment().show() }
-                    return true
+                } else {
+                    openMultiplayer()
                 }
-
-                if (!OnlineManager.getInstance().isStayOnline && !BuildSettings.MOCK_MULTIPLAYER) {
-                    ToastLogger.showText(StringTable.format(R.string.multiplayer_not_online), true)
-                    return true
-                }
-
-                GlobalManager.getInstance().songService.isGaming = true
-                Multiplayer.isMultiplayer = true
-
-                async {
-                    LoadingScreen().show()
-
-                    GlobalManager.getInstance().mainActivity.checkNewSkins()
-                    GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
-
-                    GlobalManager.getInstance().songMenu.reload()
-                    GlobalManager.getInstance().engine.scene = LobbyScene()
-                }
-                return true
             }
-            return false
         }
     }
 
     /**
      * This button will switch between `Exit` and `Back`
      */
-    val third = object : UISprite() {
-
-        init {
-            textureRegion = exitTexture
-        }
-
-        override fun onAreaTouched(touchEvent: TouchEvent, localX: Float, localY: Float): Boolean {
-
-            if (touchEvent.isActionDown) {
-                setColor(0.7f, 0.7f, 0.7f)
-                return true
+    val third = SpriteButton(exitTexture).apply {
+        isDarkenedWhenPressed = true
+        onActionUp = {
+            if (texture == exitTexture) {
+                main.showExitDialog()
+            } else {
+                showFirstMenu()
             }
-
-            if (touchEvent.isActionUp) {
-                setColor(1f, 1f, 1f)
-
-                if (textureRegion == exitTexture) {
-                    main.showExitDialog()
-                } else {
-                    showFirstMenu()
-                }
-
-                return true
-            }
-            return false
         }
     }
 
@@ -185,24 +103,70 @@ class MainMenu(val main: MainScene) {
     private var isSecondMenu = false
 
 
+    private fun openSongSelect() {
+        GlobalManager.getInstance().songService.isGaming = true
+
+        async {
+            LoadingScreen().show()
+
+            GlobalManager.getInstance().mainActivity.checkNewSkins()
+            GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
+
+            if (LibraryManager.getLibrary().isEmpty()) {
+                GlobalManager.getInstance().songService.isGaming = false
+                setScene(main.scene)
+
+                BeatmapListing().show()
+            } else {
+                main.musicControl(MainScene.MusicOption.PLAY)
+
+                GlobalManager.getInstance().songMenu.reload()
+                GlobalManager.getInstance().songMenu.show()
+                GlobalManager.getInstance().songMenu.select()
+            }
+        }
+    }
+
+    private fun openMultiplayer() {
+        if (!OnlineManager.getInstance().isStayOnline && !BuildSettings.MOCK_MULTIPLAYER) {
+            ToastLogger.showText(StringTable.format(R.string.multiplayer_not_online), true)
+            return
+        }
+
+        GlobalManager.getInstance().songService.isGaming = true
+        Multiplayer.isMultiplayer = true
+
+        async {
+            LoadingScreen().show()
+
+            GlobalManager.getInstance().mainActivity.checkNewSkins()
+            GlobalManager.getInstance().mainActivity.loadBeatmapLibrary()
+
+            GlobalManager.getInstance().songMenu.reload()
+            setScene(LobbyScene())
+        }
+    }
+
     fun attachButtons() {
-        if (!first.hasParent()) {
-            main.scene.attachChild(first, 1)
+        buttons.forEach { it.isEnabled = true }
+
+        if (first.parent == null) {
+            main.scene.add(1, first)
         }
 
-        if (!second.hasParent()) {
-            main.scene.attachChild(second, 1)
+        if (second.parent == null) {
+            main.scene.add(1, second)
         }
 
-        if (!third.hasParent()) {
-            main.scene.attachChild(third, 1)
+        if (third.parent == null) {
+            main.scene.add(1, third)
         }
     }
 
     fun detachButtons() {
-        main.scene.detachChild(first)
-        main.scene.detachChild(second)
-        main.scene.detachChild(third)
+        main.scene.minusAssign(first)
+        main.scene.minusAssign(second)
+        main.scene.minusAssign(third)
     }
 
     fun showFirstMenu() {
@@ -212,9 +176,9 @@ class MainMenu(val main: MainScene) {
         }
         isSecondMenu = false
 
-        first.textureRegion = playTexture
-        second.textureRegion = optionsTexture
-        third.textureRegion = exitTexture
+        first.texture = playTexture
+        second.texture = optionsTexture
+        third.texture = exitTexture
     }
 
     private fun showSecondMenu() {
@@ -224,8 +188,8 @@ class MainMenu(val main: MainScene) {
         }
         isSecondMenu = true
 
-        first.textureRegion = soloTexture
-        second.textureRegion = multiTexture
-        third.textureRegion = backTexture
+        first.texture = soloTexture
+        second.texture = multiTexture
+        third.texture = backTexture
     }
 }

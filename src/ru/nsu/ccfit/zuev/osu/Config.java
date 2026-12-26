@@ -1,5 +1,7 @@
 package ru.nsu.ccfit.zuev.osu;
 
+import com.reco1l.verktex.settings.Settings;
+import com.reco1l.verktex.settings.VerktexSettings;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -29,7 +31,6 @@ import com.reco1l.framework.HexComposition;
 
 import net.margaritov.preference.colorpicker.ColorPickerPreference;
 
-import org.anddev.andengine.util.Debug;
 
 import ru.nsu.ccfit.zuev.osu.helper.FileUtils;
 import ru.nsu.ccfit.zuev.osu.scoring.BeatmapLeaderboardScoringMode;
@@ -151,7 +152,7 @@ public class Config {
         useCustomSounds = prefs.getBoolean("beatmapSounds", true);
         comboburst = prefs.getBoolean("comboburst", false);
         corovans = prefs.getBoolean("images", false);
-        showFPS = prefs.getBoolean("fps", true);
+        setShowFPS(prefs.getBoolean("fps", true));
         spinnerStyle = Integer.parseInt(prefs.getString("spinnerstyle", "1"));
         showFirstApproachCircle = prefs.getBoolean("showfirstapproachcircle", false);
         metronomeSwitch = Integer.parseInt(prefs.getString("metronomeswitch", "1"));
@@ -358,6 +359,8 @@ public class Config {
 
     public static void setShowFPS(final boolean showFPS) {
         Config.showFPS = showFPS;
+        // Shown by the engine's performance overlay.
+        Settings.INSTANCE.set(VerktexSettings.ShowPerformanceOverlay, showFPS);
     }
 
     public static boolean isShowScoreboard() {
@@ -760,7 +763,7 @@ public class Config {
 
         for(File folder : folders) {
             skins.put(folder.getName(), folder.getPath());
-            Debug.i("skins: " + folder.getName() + " - " + folder.getPath());
+            Log.i("Config", "skins: " + folder.getName() + " - " + folder.getPath());
         }
     }
 
@@ -857,7 +860,7 @@ public class Config {
         try {
             return sharedPreferences.getBoolean(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }
@@ -870,7 +873,7 @@ public class Config {
         try {
             return sharedPreferences.getInt(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }
@@ -883,7 +886,7 @@ public class Config {
         try {
             return sharedPreferences.getLong(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }
@@ -896,7 +899,7 @@ public class Config {
         try {
             return sharedPreferences.getString(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }
@@ -909,7 +912,7 @@ public class Config {
         try {
             return sharedPreferences.getFloat(key, defaultValue);
         } catch (ClassCastException e) {
-            Debug.e("Config: preference \"" + key + "\" has an unexpected type, using default", e);
+            Log.e("Config", "preference \"" + key + "\" has an unexpected type, using default", e);
             return defaultValue;
         }
     }

@@ -1,6 +1,6 @@
 package com.reco1l.framework
 
-import com.edlplan.framework.easing.*
+import com.reco1l.verktex.math.Easing
 
 object Interpolation {
 

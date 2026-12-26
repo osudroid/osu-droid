@@ -1,6 +1,6 @@
 package ru.nsu.ccfit.zuev.osu.menu;
 
-import org.anddev.andengine.util.Debug;
+import android.util.Log;
 
 import java.util.LinkedList;
 import java.util.Queue;
@@ -35,7 +35,7 @@ public class SongMenuPool {
             return backgrounds.poll();
         }
         count++;
-        Debug.i("Count = " + count);
+        Log.i("SongMenuPool", "Count = " + count);
         return new MenuItemBackground();
     }
 
@@ -48,7 +48,7 @@ public class SongMenuPool {
             return beatmapItems.poll();
         }
         count++;
-        Debug.i("Count = " + count);
+        Log.i("SongMenuPool", "Count = " + count);
         return new BeatmapItem();
     }
 

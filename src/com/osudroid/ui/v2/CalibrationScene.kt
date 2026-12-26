@@ -1,57 +1,46 @@
 package com.osudroid.ui.v2
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.text.InputType
 import androidx.annotation.IdRes
-import com.edlplan.framework.easing.Easing
 import com.osudroid.ui.v1.SettingsFragment
 import com.osudroid.utils.mainThread
 import com.osudroid.utils.updateThread
 import com.osudroid.resources.R.string
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.UIEngine
-import com.reco1l.andengine.UIScene
-import com.reco1l.andengine.box
-import com.reco1l.andengine.circle
-import com.reco1l.andengine.component.UIComponent.Companion.FillParent
-import com.reco1l.andengine.component.UIComponent.Companion.MatchContent
-import com.reco1l.andengine.component.scaleCenter
-import com.reco1l.andengine.component.setText
-import com.reco1l.andengine.container.FlexDirection
-import com.reco1l.andengine.container.JustifyContent
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.flexContainer
-import com.reco1l.andengine.linearContainer
-import com.reco1l.andengine.shape.PaintStyle
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.shape.UICircle
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.text
-import com.reco1l.andengine.text.FontAwesomeIcon
-import com.reco1l.andengine.text.UIText
-import com.reco1l.andengine.textButton
-import com.reco1l.andengine.theme.Icon
-import com.reco1l.andengine.ui.UICheckbox
-import com.reco1l.andengine.ui.UITextButton
-import com.reco1l.framework.Color4
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.Vec4
 import com.reco1l.osu.ui.PromptDialog
 import com.osudroid.beatmaps.DroidHitWindow
 import com.osudroid.math.Interpolation
 import com.osudroid.utils.median
 import com.osudroid.utils.standardDeviation
-import com.rian.andengine.modifier.ModifierType
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.audio.Status
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 
-object CalibrationScene : UIScene() {
+object CalibrationScene : Scene() {
+
+    override val showsSceneBelow
+        get() = true
     internal var OFFSET_MIN = -500
     internal var OFFSET_MAX = 500
 
@@ -83,27 +72,29 @@ object CalibrationScene : UIScene() {
      */
     internal var settingsFragment: SettingsFragment? = null
 
-    private lateinit var approachCircle: UICircle
-    private lateinit var hitCircleFill: UICircle
-    private lateinit var rippleCircle: UICircle
-    private var circleContainer: UIContainer
-    private lateinit var bpmValueText: UITextButton
-    private lateinit var offsetValueText: UITextButton
-    private lateinit var tapFeedbackText: UIText
-    private lateinit var judgementText: UIText
-    private lateinit var streakText: UIText
-    private lateinit var highPrecisionToggle: UICheckbox
+    private lateinit var approachCircle: Arc
+    private lateinit var hitCircleFill: Circle
+    private lateinit var rippleCircle: Arc
+    private var circleContainer: Container
+    private lateinit var bpmValueText: TextButton
+    private lateinit var offsetValueText: TextButton
+    private lateinit var tapFeedbackText: Text
+    private lateinit var judgementText: Text
+    private lateinit var streakText: Text
+    private lateinit var highPrecisionToggle: Checkbox
 
     init {
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
         ResourceManager.getInstance().loadHighQualityAsset("back-arrow", "back-arrow.png")
 
-        isBackgroundEnabled = false
 
         // Background
         box {
-            width = FillParent
-            height = FillParent
-            applyTheme = { color = it.accentColor * 0.08f }
+            width = fill()
+            height = fill()
+            color = themed { palette.accent.scale(0.08f) }
         }
 
         val tapAreaSize = CIRCLE_DIAMETER * APPROACH_SCALE_START
@@ -111,14 +102,10 @@ object CalibrationScene : UIScene() {
         textButton {
             anchor = Anchor.TopLeft
             origin = Anchor.TopLeft
-            translationX = 60f
-            translationY = 12f
+            translationX = 60f.px
+            translationY = 12f.px
             text = "Back"
-            leadingIcon = UISprite().apply {
-                textureRegion = ResourceManager.getInstance().getTexture("back-arrow")
-                width = 28f
-                height = 28f
-            }
+            leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("back-arrow"))
             onActionUp = {
                 playShortClickConfirmSound()
                 back()
@@ -126,82 +113,82 @@ object CalibrationScene : UIScene() {
             onActionCancel = { playShortClickSound() }
         }
 
-        circleContainer = object : UIContainer() {
-            override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-                if (event.isActionDown) {
+        circleContainer = object : Container() {
+            // Tapped as the finger touches it, not as it's released.
+            override fun onInputEvent(event: InputEvent): Boolean {
+                if (event is PointerEvent && event.action == PointerEvent.Action.Down) {
+                    val local = toLocalSpaceFromScene(event.x, event.y)
                     val cx = tapAreaSize / 2f
                     val cy = tapAreaSize / 2f
-                    val dx = localX - cx
-                    val dy = localY - cy
+                    val dx = local.x - cx
+                    val dy = local.y - cy
 
                     if (dx * dx + dy * dy <= cx * cx) {
                         onPlayfieldTap()
                     }
+                    return true
                 }
 
-                return true
+                return super.onInputEvent(event)
             }
         }.apply {
-            width = CIRCLE_DIAMETER
-            height = CIRCLE_DIAMETER
+            width = CIRCLE_DIAMETER.px
+            height = CIRCLE_DIAMETER.px
             anchor = Anchor.Center
             origin = Anchor.Center
 
             circle {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                applyTheme = { color = it.accentColor * 0.35f }
+                color = themed { palette.accent.scale(0.35f) }
                 hitCircleFill = this
             }
 
-            circle {
-                width = FillParent
-                height = FillParent
+            arc {
+                width = fill()
+                height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                paintStyle = PaintStyle.Outline
-                lineWidth = 8f
-                applyTheme = { color = it.accentColor }
+                thickness = 8f
+                color = themed { palette.accent }
             }
 
-            circle {
-                width = FillParent
-                height = FillParent
+            arc {
+                width = fill()
+                height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                paintStyle = PaintStyle.Outline
-                lineWidth = 6f
-                scaleCenter = Anchor.Center
-                setScale(APPROACH_SCALE_START)
-                applyTheme = { color = it.accentColor * 0.85f }
+                thickness = 6f
+                scaleOrigin = Anchor.Center
+                scale = APPROACH_SCALE_START
+                color = themed { palette.accent.scale(0.85f) }
                 approachCircle = this
             }
 
-            circle {
-                width = FillParent
-                height = FillParent
+            arc {
+                width = fill()
+                height = fill()
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                paintStyle = PaintStyle.Outline
-                lineWidth = 6f
-                scaleCenter = Anchor.Center
+                thickness = 6f
+                scaleOrigin = Anchor.Center
                 alpha = 0f
-                applyTheme = { color = it.accentColor }
+                color = themed { palette.accent }
                 rippleCircle = this
             }
         }
 
-        attachChild(circleContainer)
+        +(circleContainer)
 
         text {
             font = ResourceManager.getInstance().getFont("smallFont")
             alignment = Anchor.Center
             anchor = Anchor.Center
             origin = Anchor.BottomCenter
-            translationY = -(CIRCLE_DIAMETER / 2 + 20f)
-            scaleCenter = Anchor.Center
+            translationY = (-(CIRCLE_DIAMETER / 2 + 20f)).px
+            scaleOrigin = Anchor.Center
             alpha = 0f
             judgementText = this
         }
@@ -211,7 +198,7 @@ object CalibrationScene : UIScene() {
             alignment = Anchor.Center
             anchor = Anchor.Center
             origin = Anchor.TopCenter
-            translationY = CIRCLE_DIAMETER / 2 + 24f
+            translationY = (CIRCLE_DIAMETER / 2 + 24f).px
             tapFeedbackText = this
         }
 
@@ -220,50 +207,47 @@ object CalibrationScene : UIScene() {
             alignment = Anchor.Center
             anchor = Anchor.Center
             origin = Anchor.TopCenter
-            translationY = CIRCLE_DIAMETER / 2 + 56f
-            scaleCenter = Anchor.Center
+            translationY = (CIRCLE_DIAMETER / 2 + 56f).px
+            scaleOrigin = Anchor.Center
             streakText = this
         }
 
         text {
-            setText(string.opt_offset_calibration_tap_hint)
+            text = StringTable.get(string.opt_offset_calibration_tap_hint)
             font = ResourceManager.getInstance().getFont("smallFont")
             alignment = Anchor.BottomCenter
             anchor = Anchor.BottomCenter
             origin = Anchor.BottomCenter
-            translationY = -28f
-            applyTheme = { color = it.accentColor * 0.45f }
+            translationY = (-28f).px
+            color = themed { palette.accent.scale(0.45f) }
         }
 
-        flexContainer {
-            width = 300f
-            height = MatchContent
+        linearContainer {
+            width = 300f.px
+            height = wrap()
             anchor = Anchor.CenterRight
             origin = Anchor.CenterRight
-            translationX = -20f
-            direction = FlexDirection.Column
-            justifyContent = JustifyContent.Center
-            gap = 20f
-            padding = Vec4(24f)
+            translationX = (-20f).px
+            orientation = Orientation.Vertical
+            spacing = 20f.px
+            padding = Padding(24f.px)
 
-            background = UIBox().apply {
-                cornerRadius = 16f
-                applyTheme = { color = it.accentColor * 0.15f }
-            }
+            background = Background.Color(themed { palette.accent.scale(0.15f).alpha(1f) })
+            radius = CornerRadius(16f.px)
 
             text {
-                setText(string.opt_offset_calibration_calibration)
+                text = StringTable.get(string.opt_offset_calibration_calibration)
                 font = ResourceManager.getInstance().getFont("smallFont")
                 alignment = Anchor.TopCenter
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                applyTheme = { color = it.accentColor }
+                color = themed { palette.accent }
             }
 
             box {
-                width = FillParent
-                height = 1f
-                applyTheme = { color = it.accentColor * 0.2f }
+                width = fill()
+                height = 1f.px
+                color = themed { palette.accent.scale(0.2f) }
             }
 
             text {
@@ -272,19 +256,16 @@ object CalibrationScene : UIScene() {
                 alignment = Anchor.TopCenter
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                applyTheme = { color = it.accentColor * 0.6f }
+                color = themed { palette.accent.scale(0.6f) }
             }
 
             linearContainer {
                 orientation = Orientation.Horizontal
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                spacing = 12f
-
+                spacing = 12f.px
                 textButton {
-                    leadingIcon = FontAwesomeIcon(Icon.CaretDown).apply {
-                        applyTheme = { color = it.accentColor }
-                    }
+                    leadingIcon = GlyphIcon(FAIcon.CaretDown, BuiltIn.Fonts.FontAwesomeIconSolid)
                     onActionUp = { changeBpm(-STEP_BPM) }
                     onActionLongPress = { changeBpm(-STEP_BPM_LONG) }
                 }
@@ -292,50 +273,43 @@ object CalibrationScene : UIScene() {
                 textButton {
                     text = currentBpm.toString()
                     alignment = Anchor.Center
-                    minWidth = 110f
-                    background = UIBox().apply {
-                        cornerRadius = 8f
-                        applyTheme = { color = it.accentColor * 0.12f }
-                    }
-                    applyTheme = { color = it.accentColor }
+                    minWidth = 110f.px
+                    background = Background.Color(themed { palette.accent.scale(0.12f).alpha(1f) })
+                    radius = CornerRadius(8f.px)
+                    color = themed { palette.accent }
                     onActionUp = { showBpmInputDialog() }
                     bpmValueText = this
                 }
 
                 textButton {
-                    leadingIcon = FontAwesomeIcon(Icon.CaretUp).apply {
-                        applyTheme = { color = it.accentColor }
-                    }
+                    leadingIcon = GlyphIcon(FAIcon.CaretUp, BuiltIn.Fonts.FontAwesomeIconSolid)
                     onActionUp = { changeBpm(STEP_BPM) }
                     onActionLongPress = { changeBpm(STEP_BPM_LONG) }
                 }
             }
 
             box {
-                width = FillParent
-                height = 1f
-                applyTheme = { color = it.accentColor * 0.2f }
+                width = fill()
+                height = 1f.px
+                color = themed { palette.accent.scale(0.2f) }
             }
 
             text {
-                setText(string.opt_offset_calibration_offset)
+                text = StringTable.get(string.opt_offset_calibration_offset)
                 font = ResourceManager.getInstance().getFont("smallFont")
                 alignment = Anchor.TopCenter
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                applyTheme = { color = it.accentColor * 0.6f }
+                color = themed { palette.accent.scale(0.6f) }
             }
 
             linearContainer {
                 orientation = Orientation.Horizontal
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                spacing = 12f
-
+                spacing = 12f.px
                 textButton {
-                    leadingIcon = FontAwesomeIcon(Icon.CaretDown).apply {
-                        applyTheme = { color = it.accentColor }
-                    }
+                    leadingIcon = GlyphIcon(FAIcon.CaretDown, BuiltIn.Fonts.FontAwesomeIconSolid)
                     onActionUp = { changeOffset(-STEP_MS) }
                     onActionLongPress = { changeOffset(-STEP_MS_LONG) }
                 }
@@ -343,27 +317,23 @@ object CalibrationScene : UIScene() {
                 textButton {
                     text = formatOffset(pendingOffset)
                     alignment = Anchor.Center
-                    minWidth = 110f
-                    background = UIBox().apply {
-                        cornerRadius = 8f
-                        applyTheme = { color = it.accentColor * 0.12f }
-                    }
-                    applyTheme = { color = it.accentColor }
+                    minWidth = 110f.px
+                    background = Background.Color(themed { palette.accent.scale(0.12f).alpha(1f) })
+                    radius = CornerRadius(8f.px)
+                    color = themed { palette.accent }
                     onActionUp = { showOffsetInputDialog() }
                     offsetValueText = this
                 }
 
                 textButton {
-                    leadingIcon = FontAwesomeIcon(Icon.CaretUp).apply {
-                        applyTheme = { color = it.accentColor }
-                    }
+                    leadingIcon = GlyphIcon(FAIcon.CaretUp, BuiltIn.Fonts.FontAwesomeIconSolid)
                     onActionUp = { changeOffset(STEP_MS) }
                     onActionLongPress = { changeOffset(STEP_MS_LONG) }
                 }
             }
 
             textButton {
-                setText(string.opt_offset_calibration_set)
+                text = StringTable.get(string.opt_offset_calibration_set)
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
                 onActionUp = {
@@ -375,12 +345,11 @@ object CalibrationScene : UIScene() {
             }
 
             textButton {
-                setText(string.opt_offset_calibration_reset)
+                text = StringTable.get(string.opt_offset_calibration_reset)
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                applyTheme = {}
-                color = Color4(0xFFFFBFBF)
-                background?.color = Color4(0xFF342121)
+                color = Color3(0xFFBFBF)
+                background = Background.Color(Color3(0x342121).alpha(1f))
                 onActionUp = {
                     playShortClickSound()
                     pendingOffset = 0
@@ -395,38 +364,35 @@ object CalibrationScene : UIScene() {
 
         }
 
-        flexContainer {
-            width = 400f
-            height = MatchContent
+        linearContainer {
+            width = 400f.px
+            height = wrap()
             anchor = Anchor.BottomLeft
             origin = Anchor.BottomLeft
-            translationX = 20f
-            translationY = -20f
-            direction = FlexDirection.Column
-            justifyContent = JustifyContent.Center
-            gap = 8f
-            padding = Vec4(14f)
+            translationX = 20f.px
+            translationY = (-20f).px
+            orientation = Orientation.Vertical
+            spacing = 8f.px
+            padding = Padding(14f.px)
 
-            background = UIBox().apply {
-                cornerRadius = 16f
-                applyTheme = { color = it.accentColor * 0.15f }
-            }
+            background = Background.Color(themed { palette.accent.scale(0.15f).alpha(1f) })
+            radius = CornerRadius(16f.px)
 
             // Header
             text {
-                setText(string.opt_offset_calibration_settings)
+                text = StringTable.get(string.opt_offset_calibration_settings)
                 font = ResourceManager.getInstance().getFont("smallFont")
                 alignment = Anchor.TopCenter
                 anchor = Anchor.TopCenter
                 origin = Anchor.TopCenter
-                applyTheme = { color = it.accentColor }
+                color = themed { palette.accent }
             }
 
             // Divider
             box {
-                width = FillParent
-                height = 1f
-                applyTheme = { color = it.accentColor * 0.2f }
+                width = fill()
+                height = 1f.px
+                color = themed { palette.accent.scale(0.2f) }
             }
 
             // Setting row: label (left) + ON/OFF toggle (right)
@@ -434,43 +400,42 @@ object CalibrationScene : UIScene() {
                 orientation = Orientation.Horizontal
                 anchor = Anchor.TopLeft
                 origin = Anchor.TopLeft
-                spacing = 8f
-                width = FillParent
+                spacing = 8f.px
+                width = fill()
 
                 text {
-                    setText(string.opt_highPrecisionInput_title)
+                    text = StringTable.get(string.opt_highPrecisionInput_title)
                     font = ResourceManager.getInstance().getFont("smallFont")
                     alignment = Anchor.CenterLeft
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    applyTheme = { color = it.accentColor * 0.9f }
+                    color = themed { palette.accent.scale(0.9f) }
                 }
 
-                highPrecisionToggle = object : UICheckbox(Config.isHighPrecisionInput()) {
-                    override fun onValueChanged() {
-                        super.onValueChanged()
-
-                        Config.setBoolean("highPrecisionInput", value)
-                    }
+                highPrecisionToggle = Checkbox(Config.isHighPrecisionInput()).apply {
+                    onValueChange = { Config.setBoolean("highPrecisionInput", it) }
                 }
                 +highPrecisionToggle
             }
 
             // Description below the row
             text {
-                setText(string.opt_highPrecisionInput_summary)
+                text = StringTable.get(string.opt_highPrecisionInput_summary)
                 font = ResourceManager.getInstance().getFont("smallFont")
-                width = FillParent
-                clipToBounds = true
+                width = fill()
+                clipping = ClipMode.Bounds
                 alignment = Anchor.TopLeft
                 anchor = Anchor.TopLeft
                 origin = Anchor.TopLeft
-                applyTheme = { color = it.accentColor * 0.5f }
+                color = themed { palette.accent.scale(0.5f) }
             }
         }
     }
 
-    override fun show() {
+    /**
+     * Shows the calibration over the current scene.
+     */
+    fun show() {
         pendingOffset = Config.getOffset().toInt()
         beatTimer = 0f
         metronomeTime = 0.0
@@ -487,10 +452,16 @@ object CalibrationScene : UIScene() {
             songService.pause()
         }
 
-        UIEngine.current.scene.setChildScene(this, false, false, true)
+        if (Verktex.scene !== this) {
+            Verktex.pushScene(this)
+        }
     }
 
-    override fun back() {
+    fun back() {
+        if (Verktex.scene !== this) {
+            return
+        }
+
         if (wasMusicPlaying) {
             GlobalManager.getInstance().songService.play()
         }
@@ -500,17 +471,19 @@ object CalibrationScene : UIScene() {
             settingsFragment = null
         }
 
-        super.back()
+        Verktex.popScene()
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
-        super.onManagedUpdate(deltaTimeSec)
+    override fun onUpdate(clock: FrameClock) {
+
+        val deltaTimeSec = clock.elapsedFrameTime
+        super.onUpdate(clock)
 
         metronomeTime += deltaTimeSec.toDouble()
         beatTimer += deltaTimeSec
 
         val progress = (beatTimer / beatInterval).coerceIn(0f, 1f)
-        approachCircle.setScale(Interpolation.linear(APPROACH_SCALE_START, 1f, progress))
+        approachCircle.scale = Interpolation.linear(APPROACH_SCALE_START, 1f, progress)
 
         while (beatTimer >= beatInterval) {
             beatTimer -= beatInterval
@@ -526,9 +499,8 @@ object CalibrationScene : UIScene() {
         ResourceManager.getInstance().getSound("drum-hitclap")?.play()
 
         hitCircleFill.apply {
-            clearModifiers(ModifierType.Alpha)
             alpha = 0.7f
-            fadeTo(0.35f, beatInterval * 0.5f, Easing.Out)
+            fadeTo(0.35f, beatInterval * 0.5f, Easing.OutQuad)
         }
     }
 
@@ -579,25 +551,24 @@ object CalibrationScene : UIScene() {
         punchCircle()
     }
 
-    private enum class Judgement(@field:IdRes val label: Int, val color: Color4) {
-        PERFECT(string.opt_offset_calibration_judgement_perfect, Color4(0xFF6ECFFF)),
-        GOOD(string.opt_offset_calibration_judgement_good, Color4(0xFF64DC28)),
-        MEH(string.opt_offset_calibration_judgement_meh, Color4(0xFFc8b46e)),
-        MISS(string.opt_offset_calibration_judgement_miss, Color4(0xFFFF4444))
+    private enum class Judgement(@field:IdRes val label: Int, val color: Color3) {
+        PERFECT(string.opt_offset_calibration_judgement_perfect, Color3(0x6ECFFF)),
+        GOOD(string.opt_offset_calibration_judgement_good, Color3(0x64DC28)),
+        MEH(string.opt_offset_calibration_judgement_meh, Color3(0xc8b46e)),
+        MISS(string.opt_offset_calibration_judgement_miss, Color3(0xFF4444))
     }
 
     /** Pop-in judgement badge above the hit circle: scale 0.7 → 1.1 → fade out. */
     private fun showJudgement(judgement: Judgement) {
         judgementText.apply {
-            clearModifiers(false, ModifierType.Alpha, ModifierType.ScaleXY)
-            setText(judgement.label)
+            text = StringTable.get(judgement.label)
             color = judgement.color
-            setScale(0.7f)
+            scale = 0.7f
             alpha = 1f
 
-            scaleTo(1.1f, 0.1f, Easing.Out).after {
+            scaleTo(1.1f, 0.1f, Easing.OutQuad).after {
                 scaleTo(1f, 0.05f)
-                fadeOut(0.45f, Easing.In)
+                fadeOut(0.45f, Easing.InQuad)
             }
         }
     }
@@ -605,9 +576,8 @@ object CalibrationScene : UIScene() {
     /** Expanding outline ring that bursts outward and fades – colored by judgement. */
     private fun triggerRipple(judgement: Judgement) {
         rippleCircle.apply {
-            clearModifiers(false, ModifierType.Alpha, ModifierType.ScaleXY)
             color = judgement.color
-            setScale(1f)
+            scale = 1f
             alpha = 0.75f
 
             scaleTo(1.5f, 0.2f)
@@ -618,11 +588,9 @@ object CalibrationScene : UIScene() {
     /** Brief scale-up of the whole circle group – the classic osu! hit punch. */
     private fun punchCircle() {
         circleContainer.apply {
-            clearModifiers(ModifierType.ScaleXY)
-            setScale(1f)
-
-            scaleTo(1.12f, 0.08f, Easing.Out).after {
-                scaleTo(1f, 0.12f, Easing.In)
+            scale = 1f
+            scaleTo(1.12f, 0.08f, Easing.OutQuad).after {
+                scaleTo(1f, 0.12f, Easing.InQuad)
             }
         }
     }
@@ -633,20 +601,19 @@ object CalibrationScene : UIScene() {
             when {
                 successfulTapStreak >= 10 -> {
                     text = StringTable.format(string.opt_offset_calibration_streak, successfulTapStreak)
-                    color = Color4(0xFFFFAA00)
+                    color = Color3(0xFFAA00)
 
                     // tiny pulse on milestone
                     if (judgement != null && successfulTapStreak % 10 == 0) {
-                        clearModifiers(ModifierType.ScaleXY)
-                        scaleTo(1.3f, 0.1f, Easing.Out).after {
-                            scaleTo(1f, 0.1f, Easing.In)
+                        scaleTo(1.3f, 0.1f, Easing.OutQuad).after {
+                            scaleTo(1f, 0.1f, Easing.InQuad)
                         }
                     }
                 }
 
                 successfulTapStreak >= 3 -> {
                     text = StringTable.format(string.opt_offset_calibration_streak_combo, successfulTapStreak)
-                    color = Color4(0xFF88FF88)
+                    color = Color3(0x88FF88)
                 }
 
                 else -> text = ""
@@ -670,13 +637,13 @@ object CalibrationScene : UIScene() {
 
             tapFeedbackText.text = "$detail  •  ${tapOffsets.size} ${StringTable.get(string.opt_offset_calibration_feedback_tap_count)}"
             tapFeedbackText.color = when {
-                absErr < judgementHitWindow.greatWindow -> Color4(0xFF88FF88)
-                absErr < judgementHitWindow.okWindow -> Color4(0xFFFFFF88)
-                else -> Color4(0xFFFF8888)
+                absErr < judgementHitWindow.greatWindow -> Color3(0x88FF88)
+                absErr < judgementHitWindow.okWindow -> Color3(0xFFFF88)
+                else -> Color3(0xFF8888)
             }
         } else {
             tapFeedbackText.text = if (tapOffsets.isNotEmpty()) "${tapOffsets.size} ${StringTable.get(string.opt_offset_calibration_feedback_tap_count)}" else ""
-            tapFeedbackText.color = Color4(0xFFAAAAAA)
+            tapFeedbackText.color = Color3(0xAAAAAA)
         }
     }
 

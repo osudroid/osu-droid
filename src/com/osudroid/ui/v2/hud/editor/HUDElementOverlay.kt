@@ -1,73 +1,77 @@
 package com.osudroid.ui.v2.hud.editor
 
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.UIConstraintContainer
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.text.*
-import com.reco1l.framework.Color4
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.utils.updateThread
-import com.reco1l.andengine.component.*
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
-class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer() {
+class HUDElementOverlay(private val element: HUDElement) : ConstraintContainer() {
 
 
     /**
      * The position of the outline box that represents the element.
      */
     val outlinePosition
-        get() = outline.absolutePosition
+        get() = outline.position
 
 
-    private val outline = UIBox().apply {
-        paintStyle = PaintStyle.Outline
-        color = Color4(0xFFF27272)
-        lineWidth = 8f
+    // Upstream an outlined box: a container with only a border here.
+    private val outline = Container().apply {
+        border = Border(8f.px, OUTLINE_COLOR)
     }
 
-    private val toolbar = UILinearContainer().apply {
+    private val toolbar = LinearContainer().apply {
         anchor = Anchor.TopCenter
         origin = Anchor.BottomCenter
         orientation = Orientation.Horizontal
-        spacing = 4f
-        y = -10f
-
+        spacing = 4f.px
+        y = (-10f).px
         // Toolbar buttons:
 
-        attachChild(Button("delete", Color4(0xFF260000)) {
+        +(Button("delete", Color3(0x260000)) {
             updateThread {
                 element.remove()
             }
         })
 
-        attachChild(Button("restore") {
+        +(Button("restore") {
             element.restore()
         })
 
     }
 
-    private val nameText = UIText().apply {
+    private val nameText = Text().apply {
         anchor = Anchor.BottomCenter
         origin = Anchor.TopCenter
         font = ResourceManager.getInstance().getFont("smallFont")
-        color = Color4(0xFFF27272)
+        color = OUTLINE_COLOR
         text = element.name
     }
 
 
     init {
         alpha = 0f
-        setSize(FillParent, FillParent)
+        width = fill()
+        height = fill()
 
-        attachChild(outline)
-        attachChild(toolbar)
-        attachChild(nameText)
+        +(outline)
+        +(toolbar)
+        +(nameText)
 
         addConstraint(toolbar, outline)
         addConstraint(nameText, outline)
@@ -77,10 +81,10 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
         val bottomLeftTip = Tip().apply { anchor = Anchor.TopLeft }
         val bottomRightTip = Tip().apply { anchor = Anchor.TopRight }
 
-        attachChild(topLeftTip)
-        attachChild(topRightTip)
-        attachChild(bottomLeftTip)
-        attachChild(bottomRightTip)
+        +(topLeftTip)
+        +(topRightTip)
+        +(bottomLeftTip)
+        +(bottomRightTip)
 
         addConstraint(topLeftTip, outline)
         addConstraint(topRightTip, outline)
@@ -93,27 +97,26 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
      * Updates the outline box to match the element's position and size.
      */
     fun updateOutline() {
-        // We need to cancel scale center
-        outline.x = element.anchorPositionX + element.x - (element.transformedWidth * element.origin.x)
-        outline.y = element.anchorPositionY + element.y - (element.transformedHeight * element.origin.y)
+        val scaledSize = element.scaledSize
 
-        outline.width = element.transformedWidth
-        outline.height = element.transformedHeight
+        // We need to cancel scale center
+        outline.position = element.anchorPosition + element.position - scaledSize * element.origin
+        outline.setSize(scaledSize.x, scaledSize.y)
     }
 
 
-    override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+    override fun onInputEvent(event: InputEvent): Boolean {
         if (alpha == 1f) {
-            return super.onAreaTouched(event, localX, localY)
+            return super.onInputEvent(event)
         }
         return false
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
         updateOutline()
 
         // Ensure that the toolbar does not go out of the screen.
-        if (outline.y - toolbar.height < 0f) {
+        if (outline.position.y - toolbar.bounds.height < 0f) {
             toolbar.anchor = Anchor.BottomCenter
             toolbar.origin = Anchor.TopCenter
         } else {
@@ -122,71 +125,72 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
         }
 
         // Show only the tips that are not at the origin.
-        mChildren?.forEach {
+        forEach {
             if (it is Tip) {
                 it.isVisible = it.anchor.x != element.origin.x && it.anchor.y != element.origin.y
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 
     /**
      * Represents a tip in the overlay toolbar.
      */
-    private inner class Tip : UIContainer() {
+    private inner class Tip : Container() {
 
         init {
             origin = Anchor.Center
             setSize(TIP_SIZE, TIP_SIZE)
 
             // The tip container is bigger than the actual tip in order to make it easier to touch.
-            attachChild(UIBox().apply {
+            +(Box().apply {
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                color = Color4(0xFFF27272)
-                cornerRadius = TIP_SIZE
-                relativeSizeAxes = Axes.Both
-                setSize(0.5f, 0.5f)
+                color = OUTLINE_COLOR
+                radius = CornerRadius(TIP_SIZE.px)
+                width = fill(0.5f)
+                height = fill(0.5f)
             })
         }
 
 
-        private var initialX = 0f
-        private var initialY = 0f
+        // The finger dragging the tip, and where it pressed it.
+        private var dragPointerId = -1
+        private var dragStart = Vec2.Zero
 
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
+        override fun onInputEvent(event: InputEvent): Boolean {
+            if (super.onInputEvent(event)) return true
+            if (event !is PointerEvent) return false
 
-            if (event.isActionDown) {
-                initialX = localX
-                initialY = localY
+            if (event.action == PointerEvent.Action.Down) {
+                dragPointerId = event.pointerId
+                dragStart = toLocalSpaceFromScene(event.x, event.y)
                 return true
             }
 
-            if (event.isActionMove) {
-                var deltaX = localX - initialX
-                var deltaY = localY - initialY
-
-                if (anchor.x == 0f) {
-                    deltaX = -deltaX
-                }
-
-                if (anchor.y == 0f) {
-                    deltaY = -deltaY
-                }
-
-                val deltaScaleX = deltaX / element.transformedWidth
-                val deltaScaleY = deltaY / element.transformedHeight
-
-                val scaleX = (element.scaleX + deltaScaleX).coerceIn(0.5f, 5f)
-                val scaleY = (element.scaleY + deltaScaleY).coerceIn(0.5f, 5f)
-
-                element.setScale((scaleX + scaleY) / 2f)
-                return true
+            if (event.pointerId != dragPointerId) {
+                return false
             }
 
-            return false
+            if (event.action != PointerEvent.Action.Move) {
+                dragPointerId = -1
+                return false
+            }
+
+            val delta = toLocalSpaceFromScene(event.x, event.y) - dragStart
+            val scaledSize = element.scaledSize
+
+            // Outwards from the element's center.
+            val deltaScaleX = (if (anchor.x == 0f) -delta.x else delta.x) / scaledSize.x
+            val deltaScaleY = (if (anchor.y == 0f) -delta.y else delta.y) / scaledSize.y
+
+            val scaleX = (element.scaleX + deltaScaleX).coerceIn(0.5f, 5f)
+            val scaleY = (element.scaleY + deltaScaleY).coerceIn(0.5f, 5f)
+
+            element.scale = (scaleX + scaleY) / 2f
+            return true
         }
     }
 
@@ -194,45 +198,36 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
     /**
      * Represents a button in the overlay toolbar.
      */
-    private inner class Button(texture: String, back: Color4 = Color4(0xFF002626), val action: () -> Unit) : UIContainer() {
+    private inner class Button(texture: String, back: Color3 = Color3(0x002626), val action: () -> Unit) : ClickableContainer() {
 
         init {
             setSize(BUTTON_SIZE, BUTTON_SIZE)
-            scaleCenter = Anchor.Center
+            scaleOrigin = Anchor.Center
 
-            attachChild(UIBox().apply {
-                cornerRadius = 12f
+            +(Box().apply {
+                radius = CornerRadius(12f.px)
                 color = back
-                relativeSizeAxes = Axes.Both
-                setSize(1f, 1f)
+                width = fill()
+                height = fill()
             })
 
-            attachChild(UISprite().apply {
-                textureRegion = ResourceManager.getInstance().getTexture(texture)
+            +(Sprite().apply {
+                this.texture = ResourceManager.getInstance().getTexture(texture)
                 anchor = Anchor.Center
                 origin = Anchor.Center
-                relativeSizeAxes = Axes.Both
-                setSize(0.8f, 0.8f)
+                width = fill(0.8f)
+                height = fill(0.8f)
             })
-        }
 
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-            if (event.isActionUp) {
+            onActionUp = {
                 action()
-                clearEntityModifiers()
-                beginModifierSequence {
+                clearTransforms()
+                transformSequence {
                     scaleTo(0.9f, 0.1f)
                     then()
                     scaleTo(1f, 0.1f)
                 }
-                return true
             }
-
-            if (event.isActionDown) {
-                return true
-            }
-
-            return false
         }
     }
 
@@ -240,6 +235,7 @@ class HUDElementOverlay(private val element: HUDElement) : UIConstraintContainer
     companion object {
         private const val TIP_SIZE = 36f
         private const val BUTTON_SIZE = 46f
+        private val OUTLINE_COLOR = Color3(0xF27272)
     }
 
 }

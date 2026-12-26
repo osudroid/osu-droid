@@ -5,7 +5,9 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.Request;
 
-import org.anddev.andengine.util.Debug;
+import android.util.Log;
+
+import ru.nsu.ccfit.zuev.osuplus.BuildConfig;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -28,10 +30,10 @@ public abstract class PostBuilder {
                 response = request(OnlineManager.client, scriptUrl);
             } catch (RequestException e) {
                 if (e.getCause() instanceof UnknownHostException) {
-                    Debug.e("Cannot resolve server name");
+                    Log.e("PostBuilder", "Cannot resolve server name");
                     break;
                 }
-                Debug.e("Received error, continuing... ", e);
+                Log.e("PostBuilder", "Received error, continuing... ", e);
                 response = null;
             }
 
@@ -73,21 +75,28 @@ public abstract class PostBuilder {
         try (Response resp = client.newCall(request).execute()) {
 
             if (resp.isSuccessful() && resp.body() != null) {
-                Debug.i("request url=" + scriptUrl);
-                Debug.i("request --------Content---------");
+                // Only in debug builds: a response can hold what identifies the player's session.
+                if (BuildConfig.DEBUG) {
+                    Log.i("PostBuilder", "request url=" + scriptUrl);
+                    Log.i("PostBuilder", "request --------Content---------");
+                }
                 String line;
                 BufferedReader reader = new BufferedReader(new StringReader(resp.body().string()));
                 while ((line = reader.readLine()) != null) {
-                    Debug.i(String.format("request [%d]: %s", response.size(), line));
+                    if (BuildConfig.DEBUG) {
+                        Log.i("PostBuilder", String.format("request [%d]: %s", response.size(), line));
+                    }
                     response.add(line);
                 }
-                Debug.i("request url=" + scriptUrl);
-                Debug.i("request -----End of content-----");
+                if (BuildConfig.DEBUG) {
+                    Log.i("PostBuilder", "request url=" + scriptUrl);
+                    Log.i("PostBuilder", "request -----End of content-----");
+                }
             }
         } catch (IOException e) {
             throw new RequestException(e);
         } catch (Exception e) {
-            Debug.e(e.getMessage(), e);
+            Log.e("PostBuilder", e.getMessage(), e);
         }
 
         if (response.isEmpty()) {

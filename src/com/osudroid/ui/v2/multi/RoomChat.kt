@@ -1,24 +1,27 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.icu.text.SimpleDateFormat
-import com.edlplan.framework.easing.Easing
 import com.osudroid.multiplayer.*
 import com.osudroid.multiplayer.api.*
 import com.osudroid.multiplayer.api.data.*
 import com.osudroid.utils.*
 import com.osudroid.resources.R
-import com.reco1l.andengine.*
-import com.reco1l.andengine.buffered.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
-import com.reco1l.framework.*
-import com.reco1l.framework.math.*
-import com.rian.andengine.modifier.ModifierType
-import org.anddev.andengine.input.touch.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import java.util.LinkedList
@@ -33,13 +36,13 @@ private val DEVELOPERS = longArrayOf(
 )
 
 
-class RoomChat : UILinearContainer() {
+class RoomChat : LinearContainer() {
 
     /**
      * Height of the chat button.
      */
     val buttonHeight
-        get() = button.height
+        get() = button.bounds.height
 
     /**
      * Whether the chat is currently expanded.
@@ -56,85 +59,70 @@ class RoomChat : UILinearContainer() {
     private val timestampFormat = SimpleDateFormat("HH:mm:ss")
 
     private val button = ChatButton()
-    private val body = UILinearContainer()
+    private val body = LinearContainer()
 
-    //region Buffers
-    private val messageTimestampBuffer = UITextCompoundBuffer(8).asSharedDynamically()
-    private val messagePlayerTagBuffer = UITextCompoundBuffer(32).asSharedDynamically()
-    private val messageTextBuffer = UITextCompoundBuffer(128).asSharedDynamically()
-    private val messageBackgroundBuffer = UIBox.BoxVBO(0f, 0, PaintStyle.Fill).asSharedDynamically()
-    //endregion
-
-    private lateinit var input: UITextInput
-    private lateinit var messageContainer: UILinearContainer
+    private lateinit var input: TextInput
+    private lateinit var messageContainer: LinearContainer
 
     private var messagesChanged = false
-
-    private val overlay
-        get() = UIEngine.current.overlay
 
     init {
 
         // Force the main container to fill the entire screen so that the chat can be closed by
-        // tapping outside of it (see onAreaTouched).
-        width = FillParent
-        height = FillParent
+        // tapping outside of it (see onInputEvent).
+        width = fill()
+        height = fill()
 
         linearContainer {
-            width = FillParent
+            width = fill()
             orientation = Orientation.Vertical
             anchor = Anchor.BottomCenter
             origin = Anchor.BottomCenter
-            background = UIBox().apply {
-                applyTheme = {
-                    color = it.accentColor * 0.1f
-                    alpha = 0.9f
-                }
-            }
+            background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.9f) })
+            // Only a press outside of it closes the chat, scrolling its messages doesn't.
+            isInterceptingInput = true
 
             +button
             +body.apply {
-                width = FillParent
-                height = 0f
+                width = fill()
+                height = 0f.px
                 orientation = Orientation.Vertical
 
                 scrollableContainer {
-                    width = FillParent
-                    height = body_height - 84f // Input height based of button height plus padding
-                    scrollAxes = Axes.Y
-                    clipToBounds = true
+                    width = fill()
+                    height = (body_height - 84f).px // Input height based of button height plus padding
+                    scrollAxes = Axis.Y
+                    clipping = ClipMode.Bounds
 
                     messageContainer = linearContainer {
-                        width = FillParent
+                        width = fill()
                         orientation = Orientation.Vertical
 
                         repeat(max_messages) {
-                            attachChild(MessageComponent())
+                            +(MessageComponent())
                         }
                     }
                 }
 
-                flexContainer {
-                    width = FillParent
-                    padding = Vec4(80f, 12f)
-                    gap = 8f
+                linearContainer {
+                    width = fill()
+                    padding = Padding(80f.px, 12f.px)
+                    spacing = 8f.px
 
-                    +UITextInput("").apply {
-                        height = FillParent
+                    +TextInput("").apply {
+                        height = fill()
                         maxCharacters = 200
                         placeholder = "Type a message..."
                         onConfirm = { sendMessage() }
-                        flexRules {
-                            grow = 1f
-                        }
+                        width = fill()
 
                         input = this
                     }
 
                     textButton {
-                        trailingIcon = UISprite(ResourceManager.getInstance().getTexture("send"))
+                        trailingIcon = TextureIcon(ResourceManager.getInstance().getTexture("send"))
                         isSelected = true
-                        setText(R.string.multiplayer_room_chat_send)
+                        text = StringTable.get(R.string.multiplayer_room_chat_send)
                         onActionUp = { sendMessage() }
                     }
                 }
@@ -164,7 +152,7 @@ class RoomChat : UILinearContainer() {
 
     private fun appendMessage(message: Message) {
 
-        if (GlobalManager.getInstance().engine.scene != GlobalManager.getInstance().gameScene.scene) {
+        if (Verktex.scene != GlobalManager.getInstance().gameScene.scene) {
             ResourceManager.getInstance().getSound("heartbeat")?.play(0.75f)
         }
 
@@ -179,22 +167,19 @@ class RoomChat : UILinearContainer() {
 
 
     fun show() {
-        if (!hasParent()) {
-            overlay.attachChild(this)
+        if (parent == null) {
+            Verktex.addOverlay(this)
         }
     }
 
     fun hide() {
-        detachSelf()
+        Verktex.removeOverlay(this)
     }
 
     fun expand() {
         if (!isExpanded) {
             isExpanded = true
-            body.apply {
-                clearModifiers(ModifierType.Height)
-                heightTo(body_height, 0.4f, Easing.OutExpo)
-            }
+            body.heightTo(body_height, 0.4f, Easing.OutExpo)
         }
     }
 
@@ -205,10 +190,9 @@ class RoomChat : UILinearContainer() {
             input.blur()
 
             body.apply {
-                clearModifiers(ModifierType.Height)
 
                 if (immediate) {
-                    height = 0f
+                    height = 0f.px
                 } else {
                     heightTo(0f, 0.4f, Easing.OutExpo)
                 }
@@ -231,42 +215,46 @@ class RoomChat : UILinearContainer() {
 
         appendMessage(
             SystemMessage(
-                color = Color4(color),
+                color = Color3(color),
                 content = message
             )
         )
     }
 
     override fun onDetached() {
+        super.onDetached()
         collapse(true)
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
 
         if (messagesChanged) {
             messagesChanged = false
 
             for (i in max_messages - 1 downTo 0) {
-                val messageComponent = messageContainer.getChild(i) as MessageComponent
+                val messageComponent = messageContainer[i] as MessageComponent
                 messageComponent.message = if (i < messages.size) messages[i] else null
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
-    override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-        if (super.onAreaTouched(event, localX, localY)) {
+    override fun onInputEvent(event: InputEvent): Boolean {
+        if (super.onInputEvent(event)) {
             return true
         }
 
-        collapse()
+        // A press outside of the chat closes it.
+        if (event is PointerEvent && event.action == PointerEvent.Action.Down) {
+            collapse()
+        }
         return false
     }
 
 
-    private fun getPlayerTagColor(player: RoomPlayer): Color4 {
-        return Color4(
+    private fun getPlayerTagColor(player: RoomPlayer): Color3 {
+        return Color3(
             when {
                 player.id in DEVELOPERS -> "#F280FF"
                 player.isHost -> "#00FFEA"
@@ -276,54 +264,56 @@ class RoomChat : UILinearContainer() {
     }
 
 
-    inner class ChatButton : UILinearContainer() {
+    inner class ChatButton : ClickableContainer() {
 
-        private lateinit var tagText: UIText
-        private lateinit var messageText: UIText
-        private var isPressed = false
+        private lateinit var tagText: Text
+        private lateinit var messageText: Text
 
 
         init {
-            width = FillParent
-            orientation = Orientation.Horizontal
-            padding = Vec4(80f, 18f)
-            spacing = 12f
-            background = UIBox().apply {
-                applyTheme = {
-                    color = it.accentColor * 0.15f
-                    alpha = 0.5f
-                }
-            }
-
-            sprite {
-                textureRegion = ResourceManager.getInstance().getTexture("chat")
-                anchor = Anchor.CenterLeft
-                origin = Anchor.CenterLeft
-                applyTheme = { color = it.accentColor }
-                size = Vec2(28f)
-            }
+            width = fill()
+            background = Background.Color(themed { palette.accent.scale(0.15f).alpha(0.5f) })
 
             linearContainer {
-                width = FillParent
-                height = FillParent
+                width = fill()
                 orientation = Orientation.Horizontal
+                padding = Padding(80f.px, 18f.px)
+                spacing = 12f.px
 
-                tagText = text {
-                    text = StringTable.get(R.string.multiplayer_room_chat)
+                sprite {
+                    texture = ResourceManager.getInstance().getTexture("chat")
                     anchor = Anchor.CenterLeft
                     origin = Anchor.CenterLeft
-                    color = Theme.current.accentColor
+                    color = themed { palette.accent }
+                    width = 28f.px
+                    height = 28f.px
                 }
 
-                messageText = text {
-                    width = FillParent
-                    height = FillParent
-                    clipToBounds = true
-                    anchor = Anchor.CenterLeft
-                    origin = Anchor.CenterLeft
-                    applyTheme = { color = it.accentColor }
+                linearContainer {
+                    width = fill()
+                    height = fill()
+                    orientation = Orientation.Horizontal
+
+                    tagText = text {
+                        text = StringTable.get(R.string.multiplayer_room_chat)
+                        anchor = Anchor.CenterLeft
+                        origin = Anchor.CenterLeft
+                        color = theme.resolved.palette.accent
+                    }
+
+                    messageText = text {
+                        width = fill()
+                        height = fill()
+                        wrapText = false
+                        clipping = ClipMode.Bounds
+                        anchor = Anchor.CenterLeft
+                        origin = Anchor.CenterLeft
+                        color = themed { palette.accent }
+                    }
                 }
             }
+
+            onActionUp = { if (isExpanded) collapse() else expand() }
         }
 
 
@@ -333,45 +323,21 @@ class RoomChat : UILinearContainer() {
             if (isExpanded || lastMessage == null) {
                 tagText.apply {
                     text = StringTable.get(R.string.multiplayer_room_chat)
-                    color = Theme.current.accentColor
+                    color = theme.resolved.palette.accent
                 }
                 messageText.text = ""
             } else {
                 tagText.apply {
                     text = "${if (lastMessage is PlayerMessage) lastMessage.player.name else StringTable.get(R.string.multiplayer_room_chat_system)}: "
-                    color = if (lastMessage is PlayerMessage) getPlayerTagColor(lastMessage.player) else Theme.current.accentColor
+                    color = if (lastMessage is PlayerMessage) getPlayerTagColor(lastMessage.player) else theme.resolved.palette.accent
                 }
                 messageText.text = lastMessage.content.substringBefore('\n')
             }
         }
-
-
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-            when {
-                event.isActionDown -> isPressed = true
-
-                event.isActionUp -> {
-                    if (localX <= width && localY <= height && isPressed) {
-                        if (!isExpanded) {
-                            expand()
-                        } else {
-                            collapse()
-                        }
-                    }
-
-                    isPressed = false
-                }
-
-                event.isActionOutside || event.isActionCancel || !event.isActionMove -> isPressed = false
-            }
-
-            return true
-        }
-
     }
 
 
-    inner class MessageComponent : UILinearContainer() {
+    inner class MessageComponent : Container() {
 
         var message: Message? = null
             set(value) {
@@ -386,42 +352,30 @@ class RoomChat : UILinearContainer() {
 
 
         init {
-            width = FillParent
-            padding = Vec4(80f, 0f)
-            spacing = 12f
-            orientation = Orientation.Horizontal
-            cullingMode = CullingMode.ParentBounds
-            background = UIBox().apply {
-                buffer = messageBackgroundBuffer
-                applyTheme = {
-                    color = it.accentColor * 0.09f
-                    alpha = 0f
-                }
-            }
+            width = fill()
+            padding = Padding(80f.px, 0f.px)
         }
 
 
-        override fun onManagedUpdate(deltaTimeSec: Float) {
+        override fun onUpdate(clock: FrameClock) {
 
             if (messageChanged) {
                 messageChanged = false
 
-                detachChildren()
+                clearChildren()
 
                 val message = message ?: return
                 val messageIndex = messages.indexOf(message)
 
-                background!!.alpha = if (messageIndex % 2 == 0) 0.5f else 0f
+                background = if (messageIndex % 2 == 0) STRIPE_BACKGROUND else Background.None
 
                 if (message is SystemMessage) {
                     text {
-                        buffer = messageTextBuffer
-                        width = FillParent
+                        width = fill()
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
                         text = message.content
-                        wrapText = true
-                        padding = Vec4(12f)
+                        padding = Padding(12f.px)
                         color = message.color
                         alignment = Anchor.Center
                     }
@@ -431,21 +385,18 @@ class RoomChat : UILinearContainer() {
                         || messages[messageIndex - 1] !is PlayerMessage
                         || (messages[messageIndex - 1] as PlayerMessage).player.id != message.player.id
 
-                    flexContainer {
-                        relativeSizeAxes = Axes.X
-                        width = 0.25f
-                        direction = FlexDirection.Row
-                        justifyContent = JustifyContent.SpaceBetween
+                    container {
+                        width = fill(0.25f)
 
                         text {
-                            buffer = messageTimestampBuffer
-                            applyTheme = { color = it.accentColor * 0.5f }
+                            color = themed { palette.accent.scale(0.5f) }
                             text = timestampFormat.format(message.time)
                         }
 
                         if (showSender) {
                             text {
-                                buffer = messagePlayerTagBuffer
+                                anchor = Anchor.TopRight
+                                origin = Anchor.TopRight
                                 color = getPlayerTagColor(message.player)
                                 text = message.player.name
                             }
@@ -453,11 +404,12 @@ class RoomChat : UILinearContainer() {
                     }
 
                     text {
-                        buffer = messageTextBuffer
-                        width = FillParent
-                        applyTheme = { color = it.accentColor }
+                        width = fill(0.75f)
+                        padding = Padding(left = 12f.px)
+                        anchor = Anchor.TopRight
+                        origin = Anchor.TopRight
+                        color = themed { palette.accent }
                         text = message.content
-                        wrapText = true
                     }
                 } else {
                     // Technically should never happen.
@@ -465,7 +417,7 @@ class RoomChat : UILinearContainer() {
                 }
             }
 
-            super.onManagedUpdate(deltaTimeSec)
+            super.onUpdate(clock)
         }
 
     }
@@ -474,6 +426,8 @@ class RoomChat : UILinearContainer() {
     companion object {
         private const val max_messages = 50
         private const val body_height = 420f
+
+        private val STRIPE_BACKGROUND = Background.Color(themed { palette.accent.scale(0.09f).alpha(0.5f) })
     }
 }
 
@@ -493,7 +447,7 @@ data class PlayerMessage(
 ) : Message
 
 data class SystemMessage(
-    val color: Color4,
+    val color: Color3,
 
     override val content: String,
     override val time: Long = System.currentTimeMillis(),

@@ -21,7 +21,8 @@ import com.edlplan.ui.EasingHelper
 import com.osudroid.utils.mainThread
 import com.reco1l.framework.android.cornerRadius
 import com.reco1l.framework.android.dp
-import org.anddev.andengine.entity.scene.Scene
+import com.reco1l.verktex.ui.Scene
+import com.osudroid.utils.updateThread
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import ru.nsu.ccfit.zuev.osu.menu.IFilterMenu
@@ -96,19 +97,21 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
     override fun showMenu(parent: SongMenu?) {
         this.menu = parent!!
         scene = Scene()
-        scene!!.isBackgroundEnabled = false
         updater = object : Updater() {
             override fun createEventRunnable(): Runnable =
                 Runnable { parent.loadFilter(this@SearchBarFragment) }
 
-            override fun postEvent(r: Runnable?) = parent.scene.postRunnable(r)
+            override fun postEvent(r: Runnable?) {
+                if (r != null) updateThread(r)
+            }
         }
         show()
     }
 
     override fun onDetach() {
         super.onDetach()
-        menu?.scene?.postRunnable { menu?.loadFilter(this) }
+        val songMenu = menu
+        if (songMenu != null) updateThread { songMenu.loadFilter(this) }
         menu = null
         scene = null
     }
@@ -209,7 +212,7 @@ class SearchBarFragment : BaseFragment(), IFilterMenu {
                     difficultyAlgorithmButton.text = "osu!droid"
                 }
 
-                getGlobal().songMenu.reloadCurrentSelection()
+                updateThread { getGlobal().songMenu.reloadCurrentSelection() }
             }
 
             if (Config.getString("difficultyAlgorithm", "0").toInt() == 0) {

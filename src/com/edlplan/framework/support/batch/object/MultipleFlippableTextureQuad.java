@@ -2,8 +2,8 @@ package com.edlplan.framework.support.batch.object;
 
 import com.edlplan.framework.math.Vec2;
 
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
 
+import com.reco1l.verktex.texture.TextureReference;
 import java.util.List;
 
 public class MultipleFlippableTextureQuad extends FlippableTextureQuad {
@@ -20,13 +20,9 @@ public class MultipleFlippableTextureQuad extends FlippableTextureQuad {
         currentEntry = textureEntries[id];
         texture = currentEntry.texture;
         size.set(currentEntry.size);
-        u1 = currentEntry.u1;
-        v1 = currentEntry.v1;
-        u2 = currentEntry.u2;
-        v2 = currentEntry.v2;
     }
 
-    public void initialWithTextureList(List<TextureRegion> textures) {
+    public void initialWithTextureList(List<TextureReference> textures) {
 
         textureEntries = new TextureEntry[textures.size()];
         if (textureEntries.length == 0) {
@@ -34,21 +30,17 @@ public class MultipleFlippableTextureQuad extends FlippableTextureQuad {
         }
 
         for (int i = 0; i < textureEntries.length; i++) {
-            TextureRegion texture = textures.get(i);
+            TextureReference texture = textures.get(i);
             TextureEntry entry = new TextureEntry();
             entry.texture = texture;
-            entry.size = new Vec2(texture.getWidth(), texture.getHeight());
-            entry.u1 = texture.getTextureCoordinateX1();
-            entry.u2 = texture.getTextureCoordinateX2();
-            entry.v1 = texture.getTextureCoordinateY1();
-            entry.v2 = texture.getTextureCoordinateY2();
+            entry.size = sizeOf(texture, 1);
             textureEntries[i] = entry;
         }
 
         switchTexture(0);
     }
 
-    public void initialWithTextureListWithScale(List<TextureRegion> textures, float globalScale) {
+    public void initialWithTextureListWithScale(List<TextureReference> textures, float globalScale) {
 
         textureEntries = new TextureEntry[textures.size()];
         if (textureEntries.length == 0) {
@@ -56,27 +48,27 @@ public class MultipleFlippableTextureQuad extends FlippableTextureQuad {
         }
 
         for (int i = 0; i < textureEntries.length; i++) {
-            TextureRegion texture = textures.get(i);
+            TextureReference texture = textures.get(i);
             TextureEntry entry = new TextureEntry();
             entry.texture = texture;
-            entry.size = new Vec2(texture.getWidth() * globalScale, texture.getHeight() * globalScale);
-            entry.u1 = texture.getTextureCoordinateX1();
-            entry.u2 = texture.getTextureCoordinateX2();
-            entry.v1 = texture.getTextureCoordinateY1();
-            entry.v2 = texture.getTextureCoordinateY2();
+            entry.size = sizeOf(texture, globalScale);
             textureEntries[i] = entry;
         }
 
         switchTexture(0);
+    }
+
+    // An image that couldn't be read has no size, it isn't drawn.
+    private static Vec2 sizeOf(TextureReference texture, float scale) {
+        var region = texture.getRegion();
+        return region != null ? new Vec2(region.getWidth() * scale, region.getHeight() * scale) : new Vec2();
     }
 
     public static class TextureEntry {
 
         public Vec2 size = new Vec2();
 
-        public TextureRegion texture;
-
-        public float u1, v1, u2, v2;
+        public TextureReference texture;
 
     }
 

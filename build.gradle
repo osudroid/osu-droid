@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 buildscript {
     ext {
         kotlin_version = '2.4.21'
-        room_version = '2.7.2'
+        room_version = '2.8.5'
     }
     repositories {
         google()
@@ -12,7 +12,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.13.2'
+        classpath 'com.android.tools.build:gradle:9.5.3'
         classpath 'com.google.gms:google-services:4.6.0'
         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
@@ -27,7 +27,7 @@ plugins {
 
 allprojects {
     repositories {
-        maven { url 'https://jitpack.io' }
+        maven { url = 'https://jitpack.io' }
         google()
         mavenCentral()
     }
@@ -52,17 +52,38 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.newDataInputStream())
 }
 
+// What the port to Verktex leaves out of the build (docs/plans/verktex-port.md, step 1.1).
+def oldEngineSources = [
+    'com/reco1l/andengine/**',
+    'com/rian/andengine/**',
+    'com/edlplan/andengine/TextureHelper.java',
+    'com/edlplan/andengine/TriangleRenderer.java',
+    // Unused, replaced by Verktex's TextButton.
+    'ru/nsu/ccfit/zuev/osu/helper/TextButton.java',
+    // Unused base of the old slider body, which is a Verktex container now.
+    'com/edlplan/osu/support/slider/AbstractSliderBody.java',
+    // AndEngine bitmap sources, replaced by Verktex's texture stores (Provider.createTextureSource).
+    'ru/nsu/ccfit/zuev/osu/helper/QualityAssetBitmapSource.java',
+    'ru/nsu/ccfit/zuev/osu/helper/QualityFileBitmapSource.java',
+]
+def oldEngineTests = [
+    'com/rian/andengine/**',
+    'org/anddev/**',
+    'com/reco1l/andengine/**',
+    // The :FFmpeg module's player, replaced by Verktex's Video.
+    'com/osudroid/ffmpeg/**',
+]
+
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
-apply plugin: 'kotlin-android'
 apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 apply plugin: 'androidx.room'
 
 android {
     namespace 'ru.nsu.ccfit.zuev.osuplus'
     compileSdk {
-        version = release(36)
+        version = release(36) { minorApiLevel = 1 }
     }
     ndkVersion '30.0.16248370'
 
@@ -142,11 +163,18 @@ android {
         main {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['src']
+            kotlin.srcDirs = ['src']
+            // The engine layers over AndEngine, replaced by Verktex. They stay in the repository until the
+            // port is done (docs/plans/verktex-port.md), but they're no longer compiled.
+            java.exclude oldEngineSources
+            kotlin.exclude oldEngineSources
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
             jniLibs.srcDirs = ['libs']
         }
         test.setRoot("$projectDir/tests/test")
+        test.java.exclude oldEngineTests
+        test.kotlin.exclude oldEngineTests
 
         // We need to add the Room schemas not as a *test* resource, but as a build asset.
         // See https://github.com/robolectric/robolectric/issues/3928#issuecomment-395309991 for more details.
@@ -168,6 +196,7 @@ android {
     }
     buildFeatures {
         buildConfig true
+        resValues true
     }
 
     testOptions {
@@ -176,10 +205,12 @@ android {
         }
     }
 
-    android.applicationVariants.configureEach { variant ->
-        variant.outputs.configureEach { output ->
-            def fileName = "osudroid-${defaultConfig.versionName}-${variant.buildType.name}.apk"
-            outputFileName = fileName
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.each { output ->
+            output.outputFileName.set("osudroid-${android.defaultConfig.versionName}-${variant.buildType}.apk")
         }
     }
 }
@@ -192,9 +223,9 @@ kotlin {
 }
 
 dependencies {
-    implementation project(':AndEngine')
-    implementation project(':LibBASS')
-    implementation project(':FFmpeg')
+    // The engine, an included build (see settings.gradle). It brings BASS, ExoPlayer and FFmpeg, which
+    // replace :LibBASS, :FFmpeg and the game's own ExoPlayer.
+    implementation 'com.reco1l.verktex:shared'
     implementation project(':LanguagePack')
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.preference:preference:1.2.1'
@@ -226,8 +257,6 @@ dependencies {
         exclude group: 'org.json', module: 'json'
     }
 
-    // Video playback
-    implementation "androidx.media3:media3-exoplayer:1.11.1"
 
     // Room
     implementation "androidx.room:room-runtime:$room_version"

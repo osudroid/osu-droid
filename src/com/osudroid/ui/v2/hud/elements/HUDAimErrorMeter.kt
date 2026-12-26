@@ -1,20 +1,23 @@
 package com.osudroid.ui.v2.hud.elements
 
 import android.graphics.PointF
-import com.edlplan.framework.easing.Easing
 import com.osudroid.math.toRadians
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.utils.*
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.box
-import com.reco1l.andengine.circle
-import com.reco1l.andengine.container
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.shape.PaintStyle
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.framework.Color4
-import org.anddev.andengine.engine.camera.Camera
-import javax.microedition.khronos.opengles.GL10
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -27,28 +30,22 @@ import kotlin.math.sin
  * shows up as a consistent offset regardless of approach angle.
  */
 class HUDAimErrorMeter : HUDElement() {
-    private val greatColor = Color4(70, 180, 220)
-    private val okColor = Color4(100, 220, 40)
-    private val mehColor = Color4(200, 180, 110)
-    private val missColor = Color4(255, 9, 9)
+    private val greatColor = Color3(70, 180, 220)
+    private val okColor = Color3(100, 220, 40)
+    private val mehColor = Color3(200, 180, 110)
+    private val missColor = Color3(255, 9, 9)
 
     private val expiredIndicators = SynchronizedPool<Indicator>(30)
     private val activeIndicators = mutableListOf<Indicator>()
 
-    // Shared shape reused to draw every "X" hit marker at different positions, colors and alpha.
-    private val markerBar = UIBox().apply {
+    // The hit markers, drawn under the average marker. Upstream drew a shared shape for every marker.
+    private val indicatorLayer = Container().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
-        setSize(HIT_MARKER_SIZE, HIT_MARKER_THICKNESS)
-        color = Color4.White
-
-        // Used to get anchor working properly.
-        parent = this@HUDAimErrorMeter
     }
 
-    // Still attached as a normal child (so its `moveTo` modifier keeps ticking via the regular update
-    // traversal), but manually re-drawn after the hit indicators in `onDrawChildren` - see there for why.
-    private val averageMarker = UIContainer().apply {
+    // Added after the hit markers, so it's drawn over them.
+    private val averageMarker = Container().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
         setSize(AVERAGE_MARKER_SIZE, AVERAGE_MARKER_SIZE)
@@ -57,15 +54,15 @@ class HUDAimErrorMeter : HUDElement() {
             anchor = Anchor.Center
             origin = Anchor.Center
             setSize(AVERAGE_MARKER_SIZE, AVERAGE_MARKER_THICKNESS)
-            color = Color4.White
+            color = Colors.White
         }
 
         box {
             anchor = Anchor.Center
             origin = Anchor.Center
             setSize(AVERAGE_MARKER_SIZE, AVERAGE_MARKER_THICKNESS)
-            rotation = 90f
-            color = Color4.White
+            rotationZ = 90f
+            color = Colors.White
         }
     }
 
@@ -89,18 +86,16 @@ class HUDAimErrorMeter : HUDElement() {
             anchor = Anchor.Center
             origin = Anchor.Center
             setSize(SIZE * INNER_PORTION, SIZE * INNER_PORTION)
-            paintStyle = PaintStyle.Fill
-            color = Color4(128, 128, 128)
+            color = Color3(128, 128, 128)
             alpha = 0.3f
         }
 
-        circle {
+        arc {
             anchor = Anchor.Center
             origin = Anchor.Center
             setSize(SIZE * INNER_PORTION, SIZE * INNER_PORTION)
-            paintStyle = PaintStyle.Outline
-            lineWidth = LINE_THICKNESS
-            color = Color4.White
+            thickness = LINE_THICKNESS
+            color = Colors.White
         }
 
         // Cross background
@@ -119,13 +114,13 @@ class HUDAimErrorMeter : HUDElement() {
             anchor = Anchor.Center
             origin = Anchor.Center
             setSize(SIZE, SIZE)
-            rotation = 45f
+            rotationZ = 45f
 
             box {
                 anchor = Anchor.Center
                 origin = Anchor.Center
                 setSize(LINE_THICKNESS, shaftLength)
-                color = Color4.White
+                color = Colors.White
                 alpha = 0.7f
             }
 
@@ -136,9 +131,9 @@ class HUDAimErrorMeter : HUDElement() {
                 anchor = Anchor.Center
                 origin = Anchor.TopCenter
                 setSize(LINE_THICKNESS, ARROW_TIP_LENGTH)
-                y = -shaftLength / 2f
-                rotation = -45f
-                color = Color4.White
+                y = (-shaftLength / 2f).px
+                rotationZ = -45f
+                color = Colors.White
                 alpha = 0.7f
             }
 
@@ -146,22 +141,23 @@ class HUDAimErrorMeter : HUDElement() {
                 anchor = Anchor.Center
                 origin = Anchor.TopCenter
                 setSize(LINE_THICKNESS, ARROW_TIP_LENGTH)
-                y = -shaftLength / 2f
-                rotation = 45f
-                color = Color4.White
+                y = (-shaftLength / 2f).px
+                rotationZ = 45f
+                color = Colors.White
                 alpha = 0.7f
             }
         }
 
+        +indicatorLayer
         +averageMarker
     }
 
-    private fun createCrossGuide(rotationDegrees: Float, thickness: Float, guideAlpha: Float) = UIBox().apply {
+    private fun createCrossGuide(rotationDegrees: Float, thickness: Float, guideAlpha: Float) = Box().apply {
         anchor = Anchor.Center
         origin = Anchor.Center
         setSize(thickness, SIZE * INNER_PORTION * 0.9f)
-        rotation = rotationDegrees
-        color = Color4.White
+        rotationZ = rotationDegrees
+        color = Colors.White
         alpha = guideAlpha
     }
 
@@ -181,12 +177,15 @@ class HUDAimErrorMeter : HUDElement() {
             else -> greatColor
         }
 
-        val indicator = expiredIndicators.acquire() ?: Indicator(0f, 0f, Color4.White, 0f)
+        val indicator = expiredIndicators.acquire() ?: Indicator()
 
-        indicator.x = hitPositionX * SIZE
-        indicator.y = hitPositionY * SIZE
+        indicator.setPosition(hitPositionX * SIZE, hitPositionY * SIZE)
         indicator.color = color
         indicator.alpha = 1f
+
+        if (indicator.parent == null) {
+            indicatorLayer += indicator
+        }
 
         activeIndicators.add(indicator)
 
@@ -199,7 +198,8 @@ class HUDAimErrorMeter : HUDElement() {
             hasAveragePosition = true
         }
 
-        averageMarker.moveTo(
+        // Verktex moves the translation, the marker's position stays at the center.
+        averageMarker.translateTo(
             averagePositionX * SIZE,
             averagePositionY * SIZE,
             AVERAGE_MARKER_MOVE_DURATION,
@@ -242,6 +242,7 @@ class HUDAimErrorMeter : HUDElement() {
         // active is possible, it is not worth the complexity.
         activeIndicators.forEach {
             if (!it.isRecycled) {
+                it.removeSelf()
                 expiredIndicators.release(it)
             }
         }
@@ -252,59 +253,52 @@ class HUDAimErrorMeter : HUDElement() {
         hasLastObjectPosition = false
 
         // Snap back to center immediately rather than animating from the pre-seek position (which is now stale).
-        averageMarker.clearEntityModifiers()
-        averageMarker.x = 0f
-        averageMarker.y = 0f
+        averageMarker.clearTransforms()
+        averageMarker.translationX = 0f.px
+        averageMarker.translationY = 0f.px
     }
 
-    //region Indicator update & draw
+    //region Indicator update
 
-    override fun onDrawChildren(gl: GL10, camera: Camera) {
-        // averageMarker is hidden for this pass and re-drawn manually below (after the hit indicators) so
-        // it always renders on top of them.
-        averageMarker.isVisible = false
-        super.onDrawChildren(gl, camera)
-        averageMarker.isVisible = true
-
-        activeIndicators.forEach {
-            markerBar.x = it.x
-            markerBar.y = it.y
-            markerBar.color = it.color
-            markerBar.alpha = it.alpha
-
-            markerBar.rotation = -45f
-            markerBar.onDraw(gl, camera)
-
-            markerBar.rotation = 45f
-            markerBar.onDraw(gl, camera)
+    override fun onUpdate(clock: FrameClock) {
+        // Expired indicators remove themselves.
+        for (i in activeIndicators.indices.reversed()) {
+            activeIndicators.getOrNull(i)?.updateIndicator()
         }
 
-        averageMarker.onDraw(gl, camera)
-    }
-
-    override fun onManagedUpdate(deltaTimeSec: Float) {
-        activeIndicators.forEach(Indicator::update)
-
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     //endregion
 
-    private inner class Indicator(var x: Float, var y: Float, var color: Color4, var alpha: Float) : IPoolable {
+    // An "X" hit marker.
+    private inner class Indicator : Container(), IPoolable {
         override var isRecycled = false
 
-        fun update() {
+        init {
+            anchor = Anchor.Center
+            origin = Anchor.Center
+
+            for (angle in arrayOf(-45f, 45f)) {
+                box {
+                    anchor = Anchor.Center
+                    origin = Anchor.Center
+                    setSize(HIT_MARKER_SIZE, HIT_MARKER_THICKNESS)
+                    rotationZ = angle
+                }
+            }
+        }
+
+        fun updateIndicator() {
             if (alpha > 0f) {
                 alpha -= ALPHA_DECAY
             }
 
             if (alpha <= 0f) {
                 alpha = 0f
+                removeSelf()
                 expiredIndicators.release(this)
-
-                updateThread {
-                    activeIndicators.remove(this)
-                }
+                activeIndicators.remove(this)
             }
         }
     }

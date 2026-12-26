@@ -1,8 +1,10 @@
 package ru.nsu.ccfit.zuev.skins;
 
+import com.reco1l.verktex.ui.Component;
 import androidx.annotation.NonNull;
 
-import com.reco1l.andengine.sprite.UISprite;
+import com.reco1l.verktex.data.LayoutConstraints;
+import com.reco1l.verktex.data.DimensionKt;
 import org.json.JSONObject;
 
 import ru.nsu.ccfit.zuev.osu.Config;
@@ -27,41 +29,44 @@ public class SkinLayout {
         return layout;
     }
 
-    public void apply(@NonNull UISprite sprite) {
-        apply(sprite, null);
+    public void apply(@NonNull Component component) {
+        apply(component, null);
     }
 
-    public void apply(@NonNull UISprite sprite, UISprite previousSprite) {
-        apply(sprite, previousSprite, 0);
+    public void apply(@NonNull Component component, Component previousComponent) {
+        apply(component, previousComponent, 0);
     }
 
     /** @param bottomInset The height to keep free at the bottom of the screen. */
-    public void apply(@NonNull UISprite sprite, UISprite previousSprite, float bottomInset) {
+    public void apply(@NonNull Component component, Component previousComponent, float bottomInset) {
         if (scale != -1) {
-            sprite.setScale(scale);
+            component.setScale(scale);
         }
         if (width != -1) {
-            sprite.setWidth(width);
+            component.setWidth(DimensionKt.getPx(width));
         }
         if (height != -1) {
-            sprite.setHeight(height);
+            component.setHeight(DimensionKt.getPx(height));
         }
+
+        // Its texture's size, unless the skin set another.
+        float scaledHeight = component.measure(LayoutConstraints.Unbounded).getY() * component.getScaleY();
 
         // The origin of the sprite that is using this class is in bottom left, but without its
         // origin being set explicitly in ExtendedSprite to bottom left as touch area does not account for
         // different origins yet. To work around this, we need to flip the position in the Y axis.
         // TODO: When ExtendedSprite supports touch area properly, this should be changed to use bottom-left origin
         float x = xPosition;
-        float y = Config.getRES_HEIGHT() - sprite.getHeightScaled() - yPosition - bottomInset;
+        float y = Config.getRES_HEIGHT() - scaledHeight - yPosition - bottomInset;
 
         if (Float.isNaN(x)) {
-            x = previousSprite != null ? previousSprite.getX() + previousSprite.getWidthScaled() : 0;
+            x = previousComponent != null ? previousComponent.getPosition().getX() + previousComponent.measure(LayoutConstraints.Unbounded).getX() * previousComponent.getScaleX() : 0;
         }
 
         if (Float.isNaN(y)) {
-            y = Config.getRES_HEIGHT() - sprite.getHeightScaled() - bottomInset;
+            y = Config.getRES_HEIGHT() - scaledHeight - bottomInset;
         }
 
-        sprite.setPosition(x, y);
+        component.setPosition(x, y);
     }
 }

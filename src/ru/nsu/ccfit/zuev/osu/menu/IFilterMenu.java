@@ -2,7 +2,7 @@ package ru.nsu.ccfit.zuev.osu.menu;
 
 import android.content.Context;
 
-import org.anddev.andengine.entity.scene.Scene;
+import com.reco1l.verktex.ui.Scene;
 
 public interface IFilterMenu {
 

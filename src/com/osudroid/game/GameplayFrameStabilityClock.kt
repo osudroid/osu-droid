@@ -1,10 +1,11 @@
 package com.osudroid.game
 
 import android.util.Log
-import com.rian.andengine.timing.FramedClock
-import com.rian.andengine.timing.IClock
-import com.rian.andengine.timing.ManualClock
-import com.rian.andengine.timing.Stopwatch
+import com.reco1l.verktex.time.Clock
+import com.reco1l.verktex.time.FrameClock
+import com.reco1l.verktex.time.FramedClock
+import com.reco1l.verktex.time.ManualClock
+import com.reco1l.verktex.time.Stopwatch
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -30,7 +31,7 @@ import kotlin.math.min
  *   per [processFrame] call until it meets BASS again. That case is bounded by the time BASS needs to catch up, not
  *   by a fixed number of frames.
  *
- * Use [seek] to seek the clock — [currentTime] reflects the new position immediately (before the next
+ * Use [seek] to seek the clock — [time] reflects the new position immediately (before the next
  * [processFrame] call), and the next frame direct-seeks without the per-frame clamp.
  */
 class GameplayFrameStabilityClock @JvmOverloads constructor(
@@ -45,7 +46,7 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
      * [System.nanoTime].
      */
     wallTimeSource: () -> Long = System::nanoTime
-) : IGameplayClock {
+) : FrameClock(), IGameplayClock {
     /**
      * A local [ManualClock] which tracks [referenceClock].
      *
@@ -73,7 +74,7 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
      */
     private var ignoredFrameCount = 0
 
-    private val wallClock = Stopwatch(wallTimeSource).also { it.start() }
+    private val wallClock = Stopwatch(wallTimeSource).also { it.startMeasuring() }
     private var wallElapsedSeconds = 0f
 
     /**
@@ -96,12 +97,11 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
     var requiresCatchUp = false
         private set
 
-    override val currentTime
-        get() = if (firstConsumption) referenceClock.currentTime else framedClock.currentTime
+    override val time
+        get() = if (firstConsumption) referenceClock.time else framedClock.time
 
+    override val lastFrameTime by framedClock::lastFrameTime
     override val elapsedFrameTime by framedClock::elapsedFrameTime
-    override val framesPerSecond by framedClock::framesPerSecond
-    override val timeInfo by framedClock::timeInfo
     override var rate by referenceClock::rate
     override val isRunning by referenceClock::isRunning
 
@@ -110,9 +110,9 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
     override val totalAppliedOffset by referenceClock::totalAppliedOffset
     override val source by referenceClock::source
 
-    override fun seek(position: Float): Boolean {
+    override fun seek(to: Float): Boolean {
         resetState()
-        return referenceClock.seek(position)
+        return referenceClock.seek(to)
     }
 
     override fun reset() {
@@ -122,11 +122,11 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
 
     override fun start() = referenceClock.start()
 
-    override fun stop() = referenceClock.stop()
+    override fun pause() = referenceClock.pause()
 
     override fun resetSpeedAdjustments() = referenceClock.resetSpeedAdjustments()
 
-    override fun changeSource(source: IClock?) = referenceClock.changeSource(source)
+    override fun changeSource(source: Clock?) = referenceClock.changeSource(source)
 
     override fun processFrame() {
         wallElapsedSeconds = wallClock.elapsedSeconds
@@ -147,10 +147,10 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
 
     private fun updateClock() {
         // Handle first consumption before any other checks so a seek done while paused takes effect
-        // immediately (i.e. gameplayClock.currentTime reflects the new position on the very next frame).
+        // immediately (i.e. gameplayClock.time reflects the new position on the very next frame).
         if (firstConsumption) {
-            val referenceTime = referenceClock.currentTime
-            manualClock.currentTime = referenceTime
+            val referenceTime = referenceClock.time
+            manualClock.time = referenceTime
 
             // The first processFrame call sets currentTime = referenceTime from a zero baseline, producing a
             // large initial elapsedFrameTime.
@@ -158,7 +158,7 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
 
             firstConsumption = false
             lastReferenceTime = referenceTime
-            manualClock.currentTime = referenceTime
+            manualClock.time = referenceTime
             manualClock.rate = referenceClock.rate
             manualClock.isRunning = referenceClock.isRunning
 
@@ -171,15 +171,15 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
         if (!referenceClock.isRunning) {
             requiresCatchUp = false
             ignoredFrameCount = 0
-            lastReferenceTime = referenceClock.currentTime
+            lastReferenceTime = referenceClock.time
             // Freeze time but still process the framed clock so elapsedFrameTime = 0.
-            manualClock.currentTime = framedClock.currentTime
+            manualClock.time = framedClock.time
             manualClock.isRunning = false
             framedClock.processFrame()
             return
         }
 
-        val referenceTime = referenceClock.currentTime
+        val referenceTime = referenceClock.time
 
         if (!frameStablePlayback) {
             ignoredFrameCount = 0
@@ -189,7 +189,7 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
             return
         }
 
-        val previousTime = framedClock.currentTime
+        val previousTime = framedClock.time
         val wallAdvance = wallElapsedSeconds * referenceClock.rate
 
         // This is a hotfix for a BASS issue (https://www.un4seen.com/forum/?topic=20482.msg145474#msg145474), where
@@ -280,13 +280,13 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
         ignoredFrameCount = 0
         lastReferenceTime = referenceTime
         val frameTime = abs(referenceClock.rate) / 60f
-        applyTime(max(referenceTime, framedClock.currentTime - frameTime), false)
+        applyTime(max(referenceTime, framedClock.time - frameTime), false)
     }
 
     private fun applyTime(time: Float, catchUp: Boolean) {
         requiresCatchUp = catchUp
 
-        manualClock.currentTime = time
+        manualClock.time = time
         manualClock.rate = referenceClock.rate
         manualClock.isRunning = referenceClock.isRunning
 
@@ -297,19 +297,19 @@ class GameplayFrameStabilityClock @JvmOverloads constructor(
         // Scale by the current rate so a normal frame at any speed never triggers the clamp.
         val frameTime = abs(referenceClock.rate) / 60f
 
-        if (manualClock.currentTime < gameplayStartTime) {
+        if (manualClock.time < gameplayStartTime) {
             // Before the first approach circle appears, advance freely up to gameplayStartTime.
             val clamped = min(gameplayStartTime, proposedTime)
-            manualClock.currentTime = clamped
+            manualClock.time = clamped
 
             return clamped
         }
 
-        if (abs(manualClock.currentTime - proposedTime) > frameTime * 1.2f) {
-            return if (proposedTime > manualClock.currentTime) {
-                min(proposedTime, manualClock.currentTime + frameTime)
+        if (abs(manualClock.time - proposedTime) > frameTime * 1.2f) {
+            return if (proposedTime > manualClock.time) {
+                min(proposedTime, manualClock.time + frameTime)
             } else {
-                max(proposedTime, manualClock.currentTime - frameTime)
+                max(proposedTime, manualClock.time - frameTime)
             }
         }
 

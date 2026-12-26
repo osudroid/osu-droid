@@ -1,26 +1,34 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.util.Log
 import com.osudroid.multiplayer.*
-import com.reco1l.andengine.sprite.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.multiplayer.api.LobbyAPI
 import com.osudroid.utils.updateThread
 import com.osudroid.resources.R.string
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.component.UIComponent.Companion.FillParent
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.ui.*
 import com.reco1l.framework.math.*
-import com.rian.andengine.modifier.ModifierType
 import kotlinx.coroutines.*
 import ru.nsu.ccfit.zuev.osu.*
 import kotlin.coroutines.cancellation.CancellationException
 import ru.nsu.ccfit.zuev.osu.helper.StringTable
 import ru.nsu.ccfit.zuev.osu.online.OnlineManager
 
-class LobbyScene : UIScene() {
+class LobbyScene : Scene() {
 
     private var isFetching = false
     private var shouldFetch = true
@@ -35,64 +43,69 @@ class LobbyScene : UIScene() {
             }
         }
 
-    private lateinit var messageContainer: UILinearContainer
-    private lateinit var roomContainer: UILinearContainer
-    private lateinit var refreshButton: UITextButton
+    private lateinit var messageContainer: LinearContainer
+    private lateinit var roomContainer: LinearContainer
+    private lateinit var refreshButton: TextButton
 
     private val fetchScope = CoroutineScope(Dispatchers.Default)
 
 
     init {
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
         ResourceManager.getInstance().loadHighQualityAsset("refresh", "refresh.png")
         ResourceManager.getInstance().loadHighQualityAsset("search-small", "search-small.png")
 
+        // Background, dimmed.
+        sprite {
+            width = fill()
+            height = fill()
+            scaleType = ScaleType.Crop
+            texture = ResourceManager.getInstance().getTexture("menu-background")
+
+            if (!Config.isSafeBeatmapBg()) {
+                texture = ResourceManager.getInstance().getTexture("::background") ?: texture
+            }
+        }
+
+        box {
+            width = fill()
+            height = fill()
+            color = themed { palette.accent.scale(0.1f) }
+            alpha = 0.9f
+        }
+
         linearContainer {
             orientation = Orientation.Vertical
-            width = FillParent
-            height = FillParent
-            padding = Vec4(80f, 0f)
-
-            background = UISprite().apply {
-                scaleType = ScaleType.Crop
-                textureRegion = ResourceManager.getInstance().getTexture("menu-background")
-
-                if (!Config.isSafeBeatmapBg()) {
-                    textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
-                }
-
-                foreground = UIBox().apply {
-                    applyTheme = {
-                        color = it.accentColor * 0.1f
-                        alpha = 0.9f
-                    }
-                }
-            }
+            width = fill()
+            height = fill()
+            padding = Padding(80f.px, 0f.px)
 
             container {
-                width = FillParent
-                padding = Vec4(0f, 20f)
+                width = fill()
+                padding = Padding(0f.px, 20f.px)
 
                 linearContainer {
                     orientation = Orientation.Horizontal
-                    spacing = 12f
-
+                    spacing = 12f.px
                     textButton {
-                        leadingIcon = UISprite(ResourceManager.getInstance().getTexture("back-arrow"))
-                        setText(string.multiplayer_lobby_back)
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("back-arrow"))
+                        text = StringTable.get(string.multiplayer_lobby_back)
                         onActionUp = { back() }
                     }
 
                     textButton {
-                        leadingIcon = UISprite(ResourceManager.getInstance().getTexture("plus"))
-                        setText(string.multiplayer_lobby_create_room)
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("plus"))
+                        text = StringTable.get(string.multiplayer_lobby_create_room)
                         onActionUp = {
                             RoomCreateDialog(this@LobbyScene).show()
                         }
                     }
 
                     refreshButton = textButton {
-                        leadingIcon = UISprite(ResourceManager.getInstance().getTexture("refresh"))
-                        setText(string.multiplayer_lobby_refresh)
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("refresh"))
+                        text = StringTable.get(string.multiplayer_lobby_refresh)
                         onActionUp = { shouldFetch = true }
                     }
                 }
@@ -100,14 +113,14 @@ class LobbyScene : UIScene() {
                 container {
                     anchor = Anchor.TopRight
                     origin = Anchor.TopRight
-                    height = FillParent
+                    height = fill()
 
-                    +object : UITextInput("") {
+                    +object : TextInput("") {
 
                         init {
                             key = "search"
-                            width = 500f
-                            height = FillParent
+                            width = 500f.px
+                            height = fill()
                             placeholder = StringTable.get(string.multiplayer_lobby_search_rooms)
                         }
 
@@ -119,37 +132,38 @@ class LobbyScene : UIScene() {
                     }
 
                     sprite {
-                        textureRegion = ResourceManager.getInstance().getTexture("search-small")
-                        size = Vec2(52f, 28f)
+                        texture = ResourceManager.getInstance().getTexture("search-small")
+                        width = 52f.px
+                        height = 28f.px
                         anchor = Anchor.CenterRight
                         origin = Anchor.CenterRight
-                        applyTheme = { color = it.accentColor }
+                        color = themed { palette.accent }
                     }
                 }
             }
 
             container {
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
 
                 messageContainer = linearContainer {
                     orientation = Orientation.Vertical
-                    spacing = 8f
+                    spacing = 8f.px
                     anchor = Anchor.Center
                     origin = Anchor.Center
                 }
 
                 scrollableContainer {
-                    scrollAxes = Axes.Y
-                    width = FillParent
-                    height = FillParent
-                    clipToBounds = true
+                    scrollAxes = Axis.Y
+                    width = fill()
+                    height = fill()
+                    clipping = ClipMode.Bounds
 
                     roomContainer = linearContainer {
                         orientation = Orientation.Vertical
-                        spacing = 8f
-                        width = FillParent
-                        scaleCenter = Anchor.Center
+                        spacing = 8f.px
+                        width = fill()
+                        scaleOrigin = Anchor.Center
                     }
                 }
             }
@@ -157,7 +171,7 @@ class LobbyScene : UIScene() {
         }
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
 
         val currentTimeMillis = System.currentTimeMillis()
 
@@ -169,7 +183,7 @@ class LobbyScene : UIScene() {
             fetchRooms()
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 
@@ -178,18 +192,16 @@ class LobbyScene : UIScene() {
     }
 
 
-    private fun switchContainers(target: UIContainer) {
+    private fun switchContainers(target: Container) {
 
         val opposite = if (target == roomContainer) messageContainer else roomContainer
 
         opposite.apply {
-            clearModifiers(false, ModifierType.ScaleXY, ModifierType.Alpha)
             scaleTo(0.95f, 0.3f)
             fadeOut(0.3f)
         }
 
         target.apply {
-            clearModifiers(false, ModifierType.ScaleXY, ModifierType.Alpha)
 
             scaleX = 0.95f
             scaleY = 0.95f
@@ -218,12 +230,12 @@ class LobbyScene : UIScene() {
 
             updateThread {
                 messageContainer.apply {
-                    detachChildren()
+                    clearChildren()
 
                     text {
                         font = ResourceManager.getInstance().getFont("smallFont")
-                        applyTheme = { color = it.accentColor }
-                        setText(string.multiplayer_lobby_fetch_error)
+                        color = themed { palette.accent }
+                        text = StringTable.get(string.multiplayer_lobby_fetch_error)
                     }
                 }
             }
@@ -232,17 +244,18 @@ class LobbyScene : UIScene() {
         }) {
             updateThread {
                 messageContainer.apply {
-                    detachChildren()
+                    clearChildren()
 
-                    +CircularProgressBar().apply {
+                    +LoadingIndicator().apply {
                         anchor = Anchor.Center
                         origin = Anchor.Center
-                        size = Vec2(48f, 48f)
+                        width = 48f.px
+                        height = 48f.px
                     }
                 }
 
                 switchContainers(messageContainer)
-                roomContainer.detachChildren()
+                roomContainer.clearChildren()
             }
 
             val list = LobbyAPI.getRooms(
@@ -254,17 +267,17 @@ class LobbyScene : UIScene() {
             updateThread {
 
                 list.forEach {
-                    roomContainer.attachChild(RoomButton(this@LobbyScene, it))
+                    roomContainer.plusAssign(RoomButton(this@LobbyScene, it))
                 }
 
                 if (list.isEmpty()) {
                     messageContainer.apply {
-                        detachChildren()
+                        clearChildren()
 
                         text {
                             font = ResourceManager.getInstance().getFont("smallFont")
-                            applyTheme = { color = it.accentColor }
-                            setText(if (searchQuery.isNullOrEmpty()) string.multiplayer_lobby_no_rooms else string.multiplayer_lobby_no_results)
+                            color = themed { palette.accent }
+                            text = StringTable.get(if (searchQuery.isNullOrEmpty()) string.multiplayer_lobby_no_rooms else string.multiplayer_lobby_no_results)
                         }
                     }
                 } else {
@@ -277,7 +290,7 @@ class LobbyScene : UIScene() {
     }
 
 
-    override fun back() {
+    fun back() {
         Multiplayer.isMultiplayer = false
         GlobalManager.getInstance().songService.isGaming = false
 

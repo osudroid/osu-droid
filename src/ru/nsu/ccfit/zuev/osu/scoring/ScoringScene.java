@@ -1,5 +1,12 @@
 package ru.nsu.ccfit.zuev.osu.scoring;
 
+import com.reco1l.verktex.texture.TextureReference;
+import kotlin.Unit;
+import com.osudroid.ui.SpriteButton;
+import com.reco1l.verktex.data.Vec2;
+import com.reco1l.verktex.data.LayoutConstraints;
+import com.reco1l.verktex.data.Padding;
+import com.osudroid.ui.Scenes;
 import android.util.Log;
 
 import com.edlplan.framework.utils.functionality.SmartIterator;
@@ -9,9 +16,6 @@ import com.osudroid.multiplayer.Multiplayer;
 import com.osudroid.multiplayer.api.data.WinCondition;
 import com.osudroid.ui.v2.modmenu.ModIcon;
 import com.osudroid.ui.v2.multi.LobbyScene;
-import com.reco1l.andengine.UIEngine;
-import com.reco1l.andengine.UIScene;
-import com.reco1l.andengine.container.UIContainer;
 import com.reco1l.osu.ui.entity.StatisticSelector;
 
 import com.osudroid.GameMode;
@@ -28,18 +32,14 @@ import com.osudroid.mods.ModFlashlight;
 import com.osudroid.mods.ModNightCore;
 import com.osudroid.mods.ModOldNightCore;
 import com.osudroid.ui.SendingPanel;
-import org.anddev.andengine.engine.Engine;
-import org.anddev.andengine.entity.modifier.FadeInModifier;
-import org.anddev.andengine.entity.modifier.ParallelEntityModifier;
-import org.anddev.andengine.entity.modifier.ScaleModifier;
-import org.anddev.andengine.entity.primitive.Rectangle;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.scene.background.SpriteBackground;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.entity.text.Text;
-import org.anddev.andengine.input.touch.TouchEvent;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
-import org.anddev.andengine.util.Debug;
+import com.reco1l.verktex.data.Anchor;
+import com.reco1l.verktex.data.ScaleType;
+import com.reco1l.verktex.ui.Scene;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.TransformsKt;
+import com.reco1l.verktex.ui.container.Container;
+import com.reco1l.verktex.ui.shape.Box;
+import com.reco1l.verktex.ui.text.Text;
 import org.apache.commons.io.FilenameUtils;
 
 import java.text.SimpleDateFormat;
@@ -62,10 +62,9 @@ import ru.nsu.ccfit.zuev.osu.online.OnlineScoring;
 import ru.nsu.ccfit.zuev.osuplus.BuildConfig;
 
 public class ScoringScene {
-    private final Engine engine;
     private final GameScene game;
     private final SongMenu menu;
-    private UIScene scene;
+    private Scene scene;
     private SongService songService;
     private StatisticV2 replayStat;
     private int replayID = -1;
@@ -77,9 +76,7 @@ public class ScoringScene {
     private StatisticSelector selector;
 
 
-    public ScoringScene(final Engine pEngine, final GameScene pGame,
-                        final SongMenu pMenu) {
-        engine = pEngine;
+    public ScoringScene(final GameScene pGame, final SongMenu pMenu) {
         game = pGame;
         menu = pMenu;
     }
@@ -87,26 +84,30 @@ public class ScoringScene {
     public void load(final StatisticV2 stat, final BeatmapInfo beatmap,
                      final SongService player, final String replayPath, final String mapMD5,
                      final BeatmapInfo beatmapToReplay) {
-        scene = new UIScene();
+        scene = new Scene();
+        // Drawn under the display's cutouts, as the old engine's scenes were.
+        scene.setPadding(Padding.Companion.getZero());
+        // The background is as wide as the screen and can be taller.
+        scene.setLimitsChildren(false);
         songService = player;
         currentStatistic = stat;
         if (replayPath != null && beatmap == null) {
             replayStat = stat;
         }
-        TextureRegion tex = ResourceManager.getInstance()
+        TextureReference tex = ResourceManager.getInstance()
                 .getTextureIfLoaded("::background");
         if (tex == null) {
             tex = ResourceManager.getInstance().getTexture("menu-background");
         }
-        float height = tex.getHeight();
-        height *= Config.getRES_WIDTH() / (float) tex.getWidth();
-        final Sprite bg = new Sprite(0, (Config.getRES_HEIGHT() - height) / 2,
-                Config.getRES_WIDTH(), height, tex);
-        scene.setBackground(new SpriteBackground(bg));
+        float height = tex.getRegion().getDisplayHeight();
+        height *= Config.getRES_WIDTH() / tex.getRegion().getDisplayWidth();
+        scene.plusAssign(stretchedSprite(tex, 0, (Config.getRES_HEIGHT() - height) / 2, Config.getRES_WIDTH(), height));
 
-        final Rectangle bgTopRect = new Rectangle(0, 0, Config.getRES_WIDTH(), Utils.toRes(100));
-        bgTopRect.setColor(0, 0, 0, 0.8f);
-        scene.attachChild(bgTopRect);
+        final Box bgTopRect = new Box();
+        bgTopRect.setSize(Config.getRES_WIDTH(), Utils.toRes(100));
+        bgTopRect.setColor(0, 0, 0);
+        bgTopRect.setAlpha(0.8f);
+        scene.plusAssign(bgTopRect);
 
         beatmapInfo = beatmapToReplay;
         if (beatmapToReplay == null && beatmap != null) {
@@ -117,60 +118,48 @@ public class ScoringScene {
                 ? Multiplayer.roomScene.getChat().getButtonHeight()
                 : 0f;
 
-        UIContainer scaledContainer = new UIContainer() {{
-            setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
-            setPosition(0f, 100f);
-            setScale((Config.getRES_HEIGHT() - paddingButtom) / Config.getRES_HEIGHT());
-        }};
-        scene.attachChild(scaledContainer);
+        Container scaledContainer = new Container();
+        scaledContainer.setSize(Config.getRES_WIDTH(), Config.getRES_HEIGHT());
+        scaledContainer.setLimitsChildren(false);
+        scaledContainer.setPosition(0f, 100f);
+        scaledContainer.setScaleOrigin(Anchor.TopLeft);
+        scaledContainer.setScale((Config.getRES_HEIGHT() - paddingButtom) / Config.getRES_HEIGHT());
+        scene.plusAssign(scaledContainer);
 
         final int x = 0, y = 0;
-        final TextureRegion panelr = ResourceManager.getInstance().getTexture(
+        final TextureReference panelr = ResourceManager.getInstance().getTexture(
                 "ranking-panel");
-        final Sprite panel = new Sprite(x, y, Utils.toRes(panelr.getWidth() * 0.9f),
-                Utils.toRes(panelr.getHeight() * 0.9f), panelr);
-        scaledContainer.attachChild(panel);
+        scaledContainer.plusAssign(stretchedSprite(panelr, x, y, Utils.toRes(panelr.getRegion().getDisplayWidth() * 0.9f),
+                Utils.toRes(panelr.getRegion().getDisplayHeight() * 0.9f)));
 
-        final TextureRegion hit300sr = ResourceManager.getInstance().getTexture("hit300");
-        final Sprite hit300s = new Sprite(Utils.toRes(10), Utils.toRes(130),
-                Utils.toRes(hit300sr.getWidth()), Utils.toRes(hit300sr.getHeight()), hit300sr);
-        hit300s.setPosition(Utils.toRes(70 - hit300s.getWidth() / 2 + x), Utils.toRes(130 - hit300s.getHeight() / 2 + y));
-        scaledContainer.attachChild(hit300s);
+        final TextureReference hit300sr = ResourceManager.getInstance().getTexture("hit300");
+        final float hit300sWidth = Utils.toRes(hit300sr.getRegion().getDisplayWidth()), hit300sHeight = Utils.toRes(hit300sr.getRegion().getDisplayHeight());
+        scaledContainer.plusAssign(stretchedSprite(hit300sr, Utils.toRes(70 - hit300sWidth / 2 + x), Utils.toRes(130 - hit300sHeight / 2 + y), hit300sWidth, hit300sHeight));
 
-        final TextureRegion hit100sr = ResourceManager.getInstance().getTexture("hit100");
-        final Sprite hit100s = new Sprite(Utils.toRes(10), Utils.toRes(130 + 92),
-                Utils.toRes(hit100sr.getWidth()), Utils.toRes(hit100sr.getHeight()), hit100sr);
-        hit100s.setPosition(Utils.toRes(70 - hit100s.getWidth() / 2 + x), Utils.toRes(130 + 92 - hit100s.getHeight() / 2 + y));
-        scaledContainer.attachChild(hit100s);
+        final TextureReference hit100sr = ResourceManager.getInstance().getTexture("hit100");
+        final float hit100sWidth = Utils.toRes(hit100sr.getRegion().getDisplayWidth()), hit100sHeight = Utils.toRes(hit100sr.getRegion().getDisplayHeight());
+        scaledContainer.plusAssign(stretchedSprite(hit100sr, Utils.toRes(70 - hit100sWidth / 2 + x), Utils.toRes(130 + 92 - hit100sHeight / 2 + y), hit100sWidth, hit100sHeight));
 
-        final TextureRegion hit50sr = ResourceManager.getInstance().getTexture("hit50");
-        final Sprite hit50s = new Sprite(0, Utils.toRes(120 + 92 * 2),
-                Utils.toRes(hit50sr.getWidth()), Utils.toRes(hit50sr.getHeight()), hit50sr);
-        hit50s.setPosition(Utils.toRes(70 - hit50s.getWidth() / 2 + x), Utils.toRes(130 + 92 * 2 - hit50s.getHeight() / 2 + y));
-        scaledContainer.attachChild(hit50s);
+        final TextureReference hit50sr = ResourceManager.getInstance().getTexture("hit50");
+        final float hit50sWidth = Utils.toRes(hit50sr.getRegion().getDisplayWidth()), hit50sHeight = Utils.toRes(hit50sr.getRegion().getDisplayHeight());
+        scaledContainer.plusAssign(stretchedSprite(hit50sr, Utils.toRes(70 - hit50sWidth / 2 + x), Utils.toRes(130 + 92 * 2 - hit50sHeight / 2 + y), hit50sWidth, hit50sHeight));
 
-        final TextureRegion hit300ksr = ResourceManager.getInstance().getTexture("hit300g");
-        final Sprite hit300ks = new Sprite(Utils.toRes(300), Utils.toRes(100),
-                Utils.toRes(hit300ksr.getWidth()), Utils.toRes(hit300ksr.getHeight()), hit300ksr);
-        hit300ks.setPosition(Utils.toRes(340 - hit300ks.getWidth() / 2 + x), Utils.toRes(130 - hit300ks.getHeight() / 2 + y));
-        scaledContainer.attachChild(hit300ks);
+        final TextureReference hit300ksr = ResourceManager.getInstance().getTexture("hit300g");
+        final float hit300ksWidth = Utils.toRes(hit300ksr.getRegion().getDisplayWidth()), hit300ksHeight = Utils.toRes(hit300ksr.getRegion().getDisplayHeight());
+        scaledContainer.plusAssign(stretchedSprite(hit300ksr, Utils.toRes(340 - hit300ksWidth / 2 + x), Utils.toRes(130 - hit300ksHeight / 2 + y), hit300ksWidth, hit300ksHeight));
 
-        final TextureRegion hit100ksr = ResourceManager.getInstance().getTexture("hit100k");
-        final Sprite hit100ks = new Sprite(Utils.toRes(300), Utils.toRes(120 + 92),
-                Utils.toRes(hit100ksr.getWidth()), Utils.toRes(hit100ksr.getHeight()), hit100ksr);
-        hit100ks.setPosition(Utils.toRes(340 - hit100ks.getWidth() / 2 + x), Utils.toRes(130 + 92 - hit100ks.getHeight() / 2 + y));
-        scaledContainer.attachChild(hit100ks);
+        final TextureReference hit100ksr = ResourceManager.getInstance().getTexture("hit100k");
+        final float hit100ksWidth = Utils.toRes(hit100ksr.getRegion().getDisplayWidth()), hit100ksHeight = Utils.toRes(hit100ksr.getRegion().getDisplayHeight());
+        scaledContainer.plusAssign(stretchedSprite(hit100ksr, Utils.toRes(340 - hit100ksWidth / 2 + x), Utils.toRes(130 + 92 - hit100ksHeight / 2 + y), hit100ksWidth, hit100ksHeight));
 
-        final TextureRegion hit0sr = ResourceManager.getInstance().getTexture("hit0");
-        final Sprite hit0s = new Sprite(Utils.toRes(300), Utils.toRes(120 + 92 * 2),
-                Utils.toRes(hit0sr.getWidth()), Utils.toRes(hit0sr.getHeight()), hit0sr);
-        hit0s.setPosition(Utils.toRes(340 - hit0s.getWidth() / 2 + x), Utils.toRes(130 + 92 * 2 - hit0s.getHeight() / 2 + y));
-        scaledContainer.attachChild(hit0s);
+        final TextureReference hit0sr = ResourceManager.getInstance().getTexture("hit0");
+        final float hit0sWidth = Utils.toRes(hit0sr.getRegion().getDisplayWidth()), hit0sHeight = Utils.toRes(hit0sr.getRegion().getDisplayHeight());
+        scaledContainer.plusAssign(stretchedSprite(hit0sr, Utils.toRes(340 - hit0sWidth / 2 + x), Utils.toRes(130 + 92 * 2 - hit0sHeight / 2 + y), hit0sWidth, hit0sHeight));
 
-        final Sprite rankingText = new Sprite(Utils.toRes(580), 0,
-                ResourceManager.getInstance().getTexture("ranking-title"));
-        rankingText.setPosition((float) (Config.getRES_WIDTH() * 5) / 6 - rankingText.getWidth() / 2, 0);
-        scene.attachChild(rankingText);
+        final TextureReference rankingTextTexture = ResourceManager.getInstance().getTexture("ranking-title");
+        final Sprite rankingText = new Sprite(rankingTextTexture);
+        rankingText.setPosition((float) (Config.getRES_WIDTH() * 5) / 6 - rankingTextTexture.getRegion().getDisplayWidth() / 2, 0);
+        scene.plusAssign(rankingText);
 
         StringBuilder scoreStr = new StringBuilder(String.valueOf(stat.getTotalScoreWithMultiplier()));
         while (scoreStr.length() < 8) {
@@ -206,140 +195,87 @@ public class ScoringScene {
                 1, false);
         hit0num.attachToScene(scaledContainer);
 
-        final Sprite maxComboText = new Sprite(Utils.toRes(20 + x),
-                Utils.toRes(332 + y), ResourceManager.getInstance().getTexture(
+        final Sprite maxComboText = new Sprite(ResourceManager.getInstance().getTexture(
                 "ranking-maxcombo"));
-        scaledContainer.attachChild(maxComboText);
-        final Sprite accText = new Sprite(Utils.toRes(260 + x), Utils.toRes(332 + y),
-                ResourceManager.getInstance().getTexture("ranking-accuracy"));
-        scaledContainer.attachChild(accText);
+        maxComboText.setPosition(Utils.toRes(20 + x), Utils.toRes(332 + y));
+        scaledContainer.plusAssign(maxComboText);
+        final Sprite accText = new Sprite(ResourceManager.getInstance().getTexture("ranking-accuracy"));
+        accText.setPosition(Utils.toRes(260 + x), Utils.toRes(332 + y));
+        scaledContainer.plusAssign(accText);
         final ScoreNumber maxCombo = new ScoreNumber(Utils.toRes(20 + x),
-                Utils.toRes(maxComboText.getY() + 38), stat.getScoreMaxCombo() + "x", 1,
+                Utils.toRes(332 + y + 38), stat.getScoreMaxCombo() + "x", 1,
                 false);
         maxCombo.attachToScene(scaledContainer);
         final String accStr = String
                 .format(Locale.ENGLISH, "%2.2f%%", stat.getAccuracy() * 100);
         final ScoreNumber accuracy = new ScoreNumber(Utils.toRes(260 + x),
-                Utils.toRes(accText.getY() + 38), accStr, 1, false);
+                Utils.toRes(332 + y + 38), accStr, 1, false);
         accuracy.attachToScene(scaledContainer);
 
-        final Sprite mark = new Sprite(Utils.toRes(610), 0, ResourceManager
-                .getInstance().getTexture("ranking-" + stat.getMark()));
+        final TextureReference markTexture = ResourceManager.getInstance().getTexture("ranking-" + stat.getMark());
+        final Sprite mark = new Sprite(markTexture);
         if (beatmap != null) {
             mark.setAlpha(0);
-            mark.setScale(1.5f);
-            mark.registerEntityModifier(new ParallelEntityModifier(
-                    new FadeInModifier(2), new ScaleModifier(2, 2, 1)));
+            mark.setScale(2);
+            TransformsKt.fadeTo(mark, 1, 2);
+            TransformsKt.scaleTo(mark, 1, 2);
         }
-        mark.setPosition((float) (Config.getRES_WIDTH() * 5) / 6 - mark.getWidth() / 2, 80);
-        scene.attachChild(mark);
+        mark.setPosition((float) (Config.getRES_WIDTH() * 5) / 6 - markTexture.getRegion().getDisplayWidth() / 2, 80);
+        scene.plusAssign(mark);
 
-        final Sprite backBtn = new Sprite(Utils.toRes(580), Utils.toRes(490),
-                ResourceManager.getInstance().getTexture("ranking-back")) {
+        final TextureReference backTexture = ResourceManager.getInstance().getTexture("ranking-back");
+        final SpriteButton backBtn = createButton(backTexture, this::back);
+        final float backY = Config.getRES_HEIGHT() - backTexture.getRegion().getDisplayHeight() - 10 - paddingButtom;
+        backBtn.setPosition(Config.getRES_WIDTH() - backTexture.getRegion().getDisplayWidth() - 10, backY);
+        scene.plusAssign(backBtn);
 
-
-            @Override
-            public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
-                                         final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                if (pSceneTouchEvent.isActionDown()) {
-                    setColor(0.7f, 0.7f, 0.7f);
-                    ResourceManager.getInstance().getSound("menuback").play();
-                    return true;
-                }
-                if (pSceneTouchEvent.isActionUp()) {
-                    back();
-                    return true;
-                }
-                return false;
-            }
-
-        };
-        backBtn.setPosition(Config.getRES_WIDTH() - backBtn.getWidth() - 10, Config.getRES_HEIGHT() - backBtn.getHeight() - 10 - paddingButtom);
-        scene.attachChild(backBtn);
-
-        Sprite retryBtn = null;
+        SpriteButton retryBtn = null;
+        final TextureReference retryTexture = ResourceManager.getInstance().getTexture("ranking-retry");
 
         if (!Multiplayer.isMultiplayer)
         {
-            retryBtn = new Sprite(Utils.toRes(580), Utils.toRes(400), ResourceManager.getInstance().getTexture("ranking-retry")) {
-
-                @Override
-                public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
-                                             final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                    if (pSceneTouchEvent.isActionDown()) {
-                        setColor(0.7f, 0.7f, 0.7f);
-                        ResourceManager.getInstance().getSound("menuback").play();
-                        return true;
-                    }
-                    if (pSceneTouchEvent.isActionUp()) {
-                        ResourceManager.getInstance().getSound("applause").stop();
-                        engine.setScene(menu.getScene());
-                        game.startGame(null, null, null);
-                        scene = null;
-                        stopMusic();
-                        return true;
-                    }
-                    return false;
-                }
-
-            };
+            retryBtn = createButton(retryTexture, () -> {
+                ResourceManager.getInstance().getSound("applause").stop();
+                Scenes.setScene(menu.getScene());
+                game.startGame(null, null, null);
+                scene = null;
+                stopMusic();
+            });
         }
 
-        Sprite replayBtn = null;
+        SpriteButton replayBtn = null;
+        final TextureReference replayTexture = ResourceManager.getInstance().getTexture("ranking-replay");
         var mods = stat.getMod();
 
         if (!Multiplayer.isMultiplayer && replayPath != null)
         {
-            replayBtn = new Sprite(Utils.toRes(580), Utils.toRes(400),
-                                                ResourceManager.getInstance().getTexture("ranking-replay")) {
+            replayBtn = createButton(replayTexture, () -> {
+                ResourceManager.getInstance().getSound("applause").stop();
+                SongMenu.stopMusicStatic();
+                Scenes.setScene(menu.getScene());
+                game.startGame(beatmapToReplay, replayPath, mods);
 
-                @Override
-                public boolean onAreaTouched(final TouchEvent pSceneTouchEvent,
-                                             final float pTouchAreaLocalX, final float pTouchAreaLocalY) {
-                    if (pSceneTouchEvent.isActionDown()) {
-                        setColor(0.7f, 0.7f, 0.7f);
-                        ResourceManager.getInstance().getSound("menuback").play();
-                        return true;
-                    }
-                    if (pSceneTouchEvent.isActionUp()) {
-                        ResourceManager.getInstance().getSound("applause").stop();
-                        SongMenu.stopMusicStatic();
-                        engine.setScene(menu.getScene());
-                        game.startGame(beatmapToReplay, replayPath, mods);
-
-                        scene = null;
-                        stopMusic();
-                        return true;
-                    }
-                    return false;
-                }
-
-            };
+                scene = null;
+                stopMusic();
+            });
         }
 
         if (stat.isPerfect()) {
-            final Sprite perfect = new Sprite(0, 0, ResourceManager.getInstance().getTexture("ranking-perfect"));
-            perfect.setPosition(0, accuracy.getY() + accuracy.getHeight() + 10);
-            scaledContainer.attachChild(perfect);
+            final Sprite perfect = new Sprite(ResourceManager.getInstance().getTexture("ranking-perfect"));
+            perfect.setPosition(0, accuracy.getPosition().getY() + accuracy.getNumberHeight() + 10);
+            scaledContainer.plusAssign(perfect);
         }
 
         if (beatmap != null && retryBtn != null) {
-            scene.registerTouchArea(retryBtn);
+            retryBtn.setPosition(Config.getRES_WIDTH() - backTexture.getRegion().getDisplayWidth() - 10, backY - retryTexture.getRegion().getDisplayHeight() - 10);
+            scene.plusAssign(retryBtn);
         } else if (replayPath != null && replayBtn != null) {
-            scene.registerTouchArea(replayBtn);
-        }
-        scene.registerTouchArea(backBtn);
-
-        if (beatmap != null && retryBtn != null) {
-            retryBtn.setPosition(Config.getRES_WIDTH() - backBtn.getWidth() - 10, backBtn.getY() - retryBtn.getHeight() - 10);
-            scene.attachChild(retryBtn);
-        } else if (replayPath != null && replayBtn != null) {
-            replayBtn.setPosition(Config.getRES_WIDTH() - backBtn.getWidth() - 10, backBtn.getY() - replayBtn.getHeight() - 10);
-            scene.attachChild(replayBtn);
+            replayBtn.setPosition(Config.getRES_WIDTH() - backTexture.getRegion().getDisplayWidth() - 10, backY - replayTexture.getRegion().getDisplayHeight() - 10);
+            scene.plusAssign(replayBtn);
         }
 
-        var modX = mark.getX() - 30;
-        var modY = mark.getY() + mark.getHeight() * 2 / 3;
+        var modX = (float) (Config.getRES_WIDTH() * 5) / 6 - markTexture.getRegion().getDisplayWidth() / 2 - 30;
+        var modY = 80 + markTexture.getRegion().getDisplayHeight() * 2 / 3;
         for (var mod : mods.values()) {
             if (!mod.isUserPlayable()) {
                 continue;
@@ -349,7 +285,7 @@ public class ScoringScene {
             modIcon.setPosition(modX, modY);
             modIcon.setSize(68, 66);
             modX -= 30;
-            scene.attachChild(modIcon);
+            scene.plusAssign(modIcon);
         }
 
         String infoStr = beatmapInfo.getArtistText() + " - " + beatmapInfo.getTitleText() + " [" + beatmapInfo.getVersion() + "]";
@@ -405,13 +341,13 @@ public class ScoringScene {
 
             mapperStr += "]";
         }
-        Debug.i("playedtime " + stat.getTime());
-        final Text beatmapInfoText = new Text(Utils.toRes(4), Utils.toRes(2),
-                ResourceManager.getInstance().getFont("font"), infoStr);
-        final Text mapperInfo = new Text(Utils.toRes(4), beatmapInfoText.getY() + beatmapInfoText.getHeight() + Utils.toRes(2),
-                ResourceManager.getInstance().getFont("smallFont"), mapperStr);
-        final Text playerInfo = new Text(Utils.toRes(4), mapperInfo.getY() + mapperInfo.getHeight() + Utils.toRes(2),
-                ResourceManager.getInstance().getFont("smallFont"), playerStr);
+        Log.i("ScoringScene", "playedtime " + stat.getTime());
+        final Text beatmapInfoText = ResourceManager.getInstance().getFont("font").createText(infoStr);
+        beatmapInfoText.setPosition(Utils.toRes(4), Utils.toRes(2));
+        final Text mapperInfo = ResourceManager.getInstance().getFont("smallFont").createText(mapperStr);
+        mapperInfo.setPosition(Utils.toRes(4), Utils.toRes(2) + beatmapInfoText.measure(LayoutConstraints.Unbounded).getY() + Utils.toRes(2));
+        final Text playerInfo = ResourceManager.getInstance().getFont("smallFont").createText(playerStr);
+        playerInfo.setPosition(Utils.toRes(4), mapperInfo.getPosition().getY() + mapperInfo.measure(LayoutConstraints.Unbounded).getY() + Utils.toRes(2));
 
         if (Config.isDisplayScoreStatistics() && !currentStatistic.isTeamStatistic()) {
 
@@ -531,17 +467,21 @@ public class ScoringScene {
                 ppinfo.append(String.format(Locale.ENGLISH, "Unstable Rate: %.2f", stat.getUnstableRate()));
             }
 
-            final Text ppInfo = new Text(Utils.toRes(4), Config.getRES_HEIGHT() - playerInfo.getHeight() - Utils.toRes(2),
-                    ResourceManager.getInstance().getFont("smallFont"), ppinfo.toString());
-            ppInfo.setPosition(Utils.toRes(244), Config.getRES_HEIGHT() - ppInfo.getHeight() - Utils.toRes(2) - paddingButtom);
-            final Rectangle statisticRectangle = new Rectangle(Utils.toRes(240), Config.getRES_HEIGHT() - ppInfo.getHeight() - Utils.toRes(4) - paddingButtom, ppInfo.getWidth() + Utils.toRes(12), ppInfo.getHeight() + Utils.toRes(4));
-            statisticRectangle.setColor(0, 0, 0, 0.5f);
-            scene.attachChild(statisticRectangle);
-            scene.attachChild(ppInfo);
+            final Text ppInfo = ResourceManager.getInstance().getFont("smallFont").createText(ppinfo.toString());
+            final Vec2 ppInfoSize = ppInfo.measure(LayoutConstraints.Unbounded);
+            final float ppInfoWidth = ppInfoSize.getX(), ppInfoHeight = ppInfoSize.getY();
+            ppInfo.setPosition(Utils.toRes(244), Config.getRES_HEIGHT() - ppInfoHeight - Utils.toRes(2) - paddingButtom);
+            final Box statisticRectangle = new Box();
+            statisticRectangle.setPosition(Utils.toRes(240), Config.getRES_HEIGHT() - ppInfoHeight - Utils.toRes(4) - paddingButtom);
+            statisticRectangle.setSize(ppInfoWidth + Utils.toRes(12), ppInfoHeight + Utils.toRes(4));
+            statisticRectangle.setColor(0, 0, 0);
+            statisticRectangle.setAlpha(0.5f);
+            scene.plusAssign(statisticRectangle);
+            scene.plusAssign(ppInfo);
         }
-        scene.attachChild(beatmapInfoText);
-        scene.attachChild(mapperInfo);
-        scene.attachChild(playerInfo);
+        scene.plusAssign(beatmapInfoText);
+        scene.plusAssign(mapperInfo);
+        scene.plusAssign(playerInfo);
 
         // In case the scene was reloaded
         if (Multiplayer.isMultiplayer) {
@@ -592,8 +532,7 @@ public class ScoringScene {
                     OnlineManager.getInstance().getScore(), OnlineManager.getInstance().getAccuracy(),
                     OnlineManager.getInstance().getPP());
 
-            scene.registerTouchArea(sendingPanel.getDismissTouchArea());
-            scene.attachChild(sendingPanel);
+            scene.plusAssign(sendingPanel);
 
             OnlineScoring.getInstance().sendRecord(beatmap, stat, sendingPanel, replayPath);
         }
@@ -609,8 +548,8 @@ public class ScoringScene {
         if (Multiplayer.finalData != null) {
 
             if (selector != null) {
-                selector.detachSelf();
-                selector.detachChildren();
+                selector.removeSelf();
+                selector.clearChildren();
             }
 
             // The room is gone if the player was disconnected while on the results screen.
@@ -619,7 +558,7 @@ public class ScoringScene {
             selector = new StatisticSelector(Multiplayer.finalData, winCondition);
 
             if (scene != null) {
-                scene.attachChild(selector);
+                scene.plusAssign(selector);
             }
         }
     }
@@ -635,14 +574,14 @@ public class ScoringScene {
 
             // Preventing NPEs when player gets disconnected while playing
             if (!Multiplayer.isConnected()) {
-                UIEngine.getCurrent().setScene(new LobbyScene());
+                Scenes.setScene(new LobbyScene());
             } else {
                 Multiplayer.roomScene.show();
             }
             return;
         }
         replayMusic();
-        GlobalManager.getInstance().getEngine().setScene(GlobalManager.getInstance().getSongMenu().getScene());
+        Scenes.setScene(GlobalManager.getInstance().getSongMenu().getScene());
         GlobalManager.getInstance().getSongMenu().updateScore();
         setReplayID(-1);
     }
@@ -665,6 +604,28 @@ public class ScoringScene {
             menu.updateMusicEffects();
             songService.play();
         }
+    }
+
+    private static SpriteButton createButton(TextureReference texture, Runnable onClick) {
+        var button = new SpriteButton(texture);
+        button.setDarkenedWhenPressed(true);
+        button.setOnActionDown(() -> {
+            ResourceManager.getInstance().getSound("menuback").play();
+            return Unit.INSTANCE;
+        });
+        button.setOnActionUp(() -> {
+            onClick.run();
+            return Unit.INSTANCE;
+        });
+        return button;
+    }
+
+    private static Sprite stretchedSprite(TextureReference texture, float x, float y, float width, float height) {
+        var sprite = new Sprite(texture);
+        sprite.setPosition(x, y);
+        sprite.setSize(width, height);
+        sprite.setScaleType(ScaleType.Stretch);
+        return sprite;
     }
 
     public StatisticV2 getReplayStat() {

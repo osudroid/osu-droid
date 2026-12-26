@@ -1,11 +1,15 @@
 package com.edlplan.framework.support.batch.object;
 
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.reco1l.verktex.graphics.Texture;
+import com.reco1l.verktex.texture.TextureReference;
 
 public abstract class ATextureQuad {
 
-    public TextureRegion texture;
+    public TextureReference texture;
 
-    public abstract void write(float[] ary, int offset);
+    /**
+     * Writes the vertices of this quad, drawing [region], where its texture is now.
+     */
+    public abstract void write(Texture.Region region, float[] ary, int offset);
 
 }

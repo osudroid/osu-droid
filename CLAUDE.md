@@ -24,7 +24,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew lint
 ```
 
-Requires **Java 17**, **Android NDK 30.0.16248370** and **CMake 4.1.2**. The project has three Gradle modules: the main app, `:AndEngine` (modified GLES2 engine), and `:LibBASS` (native audio). Tests live under `tests/test/kotlin/` (not the standard `src/test/`).
+Requires **Java 17**, the **android-36.1** SDK platform (`compileSdk`; `targetSdk` stays 29), **Android NDK 22.1.7171670** with **CMake 3.22.1** for Verktex's natives. The old engine's modules (`:AndEngine`, `:LibBASS`, `:FFmpeg`), out of the build, needed **Android NDK 30.0.16248370** and **CMake 4.1.2**. The build runs on Gradle 9.9.2 with AGP 9.5.3, which compiles Kotlin itself (no `kotlin-android` plugin: the Kotlin sources in `src/` are listed in `kotlin.srcDirs`, and the compiler options are in the `kotlin { compilerOptions }` block), and Kotlin 2.4.10 with KSP 2.3.14.
+
+The game runs on Verktex: the main app and its translations (`:LanguagePack`) are the only Gradle modules, and the old engine's modules (`:AndEngine`, `:LibBASS`, `:FFmpeg`) are kept in the repository but no longer built. The old engine's sources in `src/` (`com/reco1l/andengine/`, `com/rian/andengine/` and a few helpers) are kept too, excluded from the build by `oldEngineSources` in `build.gradle`, their tests by `oldEngineTests`. Tests live under `tests/test/kotlin/` (not the standard `src/test/`).
+
+The game is being ported to Verktex (https://github.com/Reco1I/verktex), see `docs/plans/verktex-port.md`. Verktex is its own repository, checked out as a git submodule in `verktex/` and included with `includeBuild('verktex')`: clone with `--recurse-submodules`, or run `git submodule update --init` after cloning. Its tasks run from here as `:verktex:<project>:<task>`, and it needs its own `verktex/local.properties`, which `settings.gradle` copies from the game's when it's missing. A change to the engine is committed and pushed in `verktex/` first, then the game commits the submodule's new commit.
 
 ## Architecture Overview
 
@@ -40,17 +44,17 @@ The codebase is split across multiple main package roots:
 - **`com/edlplan/replay/`** — Replay imports and exports.
 - **`com/edlplan/ui/`** — Fragments and utilities to manage their lifecycle (`ActivityOverlay`, `BaseFragment`, `BeatmapPropertiesFragment`, etc.).
 - **`com/osudroid/`** — Modern Kotlin code. Contains beatmap parsing, difficulty calculation, the mod system, multiplayer, Room database, and newer UI scenes.
-- **`com/reco1l/andengine/`** — Kotlin extensions on top of AndEngine for layout, sprites, animations, and UI components (`UISprite`, `UIScene`, `UIEngine`, etc.).
+- **`com/reco1l/andengine/`** — (Excluded from the build, replaced by Verktex.) Kotlin extensions on top of AndEngine for layout, sprites, animations, and UI components (`UISprite`, `UIScene`, `UIEngine`, etc.).
 - **`com/reco1l/framework/`** — Kotlin extensions for some Android classes and existing classes, such as bitmaps and easing. 
 - **`com/reco1l/osu/ui`** — New UI components, primarily dialogs and settings preferences.
-- **`com/rian/andengine/`** — Kotlin extensions on top of AndEngine for modifiers and clock-based timing (`FramedClock`, `ThrottledFrameClock`, `UniversalModifier`, etc.).
+- **`com/rian/andengine/`** — (Excluded from the build, replaced by Verktex.) Kotlin extensions on top of AndEngine for modifiers and clock-based timing (`FramedClock`, `ThrottledFrameClock`, `UniversalModifier`, etc.).
 - **`com/rian/framework/`** — A couple of utility classes such as `RollingNumber`.
 - **`tests/test/kotlin/`** — Unit tests for beatmap parsing, difficulty calculation, and other core logic.
 - **`tests/test/resources/`** — Resources for unit tests, such as beatmap and storyboard files.
 
 ### Game Loop
 
-`MainActivity` (extends AndEngine's `BaseGameActivity`) owns the `Engine` and scene lifecycle. The scene flow for singleplayer is:
+`MainActivity` (extends Verktex's `AndroidGameHost`) starts the engine and owns the scene lifecycle; scenes are Verktex `Scene`s, laid out in the game's fixed resolution through `Verktex.resolutionPolicy`. The scene flow for singleplayer is:
 
 ```
 SplashScene → LoadingScreen → MainScene (menu hub)
@@ -70,7 +74,7 @@ SplashScene → LoadingScreen → MainScene (menu hub) → LobbyScene
 
 ### Rendering
 
-AndEngine (GLES1) handles all rendering. The modern UI layer wraps it via `UIEngine`/`UIScene` and a custom entity hierarchy (`Entity` → `UIComponent` → `UIBufferedComponent`/`UIContainer`/etc.).
+Verktex handles all rendering: the game's UI is a tree of Verktex `Component`s (`Container`, `Sprite`, `Text`…), animated with Verktex's transforms. Use Verktex's own API rather than helpers over it, and add what other games would need too to the engine. Menus over a scene (the mod menu, the calibration) are scenes pushed over it with `Verktex.pushScene`; `Scenes.setScene` changes the current one.
 
 ### Asset / Resource Loading
 
@@ -78,7 +82,7 @@ AndEngine (GLES1) handles all rendering. The modern UI layer wraps it via `UIEng
 
 ### Audio
 
-BASS native library, wrapped in `LibBASS`. Access is through `BassSoundProvider`, `SongService`, and the `com/reco1l/framework/bass/` wrappers.
+BASS native library, Verktex's copy (`com.un4seen.bass`), started by Verktex's audio driver. Access is through `BassSoundProvider`, `SongService`, and the `com/reco1l/framework/bass/` wrappers.
 
 ### Beatmaps & Difficulty
 
@@ -99,7 +103,7 @@ Socket.IO for real-time lobby/room events. REST calls use OkHttp3. Firebase Mess
 ## Key Conventions
 
 - New gameplay/beatmap/difficulty code goes in `com/osudroid/` (Kotlin).
-- UI components that extend AndEngine belong in `com/reco1l/andengine/` or `com/rian/andengine/` (Kotlin).
+- UI components are Verktex components; the game's own go in `com/osudroid/ui/` (Kotlin). Don't change the excluded old engine sources.
 - Legacy Java files in `ru/nsu/ccfit/zuev/osu/` are modified in-place; avoid moving them.
 
 @CLAUDE.local.md

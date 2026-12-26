@@ -2,24 +2,29 @@ package ru.nsu.ccfit.zuev.osu.game;
 
 import android.graphics.PointF;
 
+import static com.reco1l.verktex.ui.TransformsKt.clearTransforms;
+import static com.reco1l.verktex.ui.TransformsKt.delay;
+import static com.reco1l.verktex.ui.TransformsKt.getTransformTime;
+import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
+import static com.reco1l.verktex.ui.TransformsKt.transformsEndTime;
 
 import com.osudroid.utils.Execution;
-import com.reco1l.andengine.Anchor;
-import com.reco1l.andengine.UIScene;
-import com.reco1l.andengine.component.ComponentsKt;
-import com.reco1l.andengine.sprite.UIAnimatedSprite;
-import com.reco1l.andengine.sprite.UISprite;
 import com.reco1l.framework.Color4;
-import com.rian.andengine.modifier.UniversalModifierSequence;
-
-import org.anddev.andengine.entity.shape.Shape;
+import com.reco1l.verktex.data.Anchor;
+import com.reco1l.verktex.graphics.BlendMode;
+import com.reco1l.verktex.ui.AnimatedSprite;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.TransformSequence;
+import com.reco1l.verktex.ui.container.Container;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
+import javax.microedition.khronos.opengles.GL10;
 
+import kotlin.Unit;
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 
@@ -28,21 +33,18 @@ public class GameEffect extends GameObject {
             "hit0", "hit50", "hit100", "hit100k", "hit300", "hit300k", "hit300g"
     ));
 
-    UISprite hit;
+    Sprite hit;
     String texname;
-
-    private float duration;
 
     public GameEffect(final String texname) {
         this.texname = texname;
 
         if (isAnimationEffect(texname) && ResourceManager.getInstance().isTextureLoaded(texname + "-0")) {
-            var hit = new UIAnimatedSprite(texname, true, OsuSkin.get().getAnimationFramerate());
+            var hit = new AnimatedSprite(ResourceManager.getInstance().getFrames(texname, true), OsuSkin.get().getAnimationFramerate());
             hit.setLoop(false);
             this.hit = hit;
         } else {
-            hit = new UISprite();
-            hit.setTextureRegion(ResourceManager.getInstance().getTexture(texname));
+            hit = new Sprite(ResourceManager.getInstance().getTexture(texname));
         }
     }
 
@@ -54,44 +56,50 @@ public class GameEffect extends GameObject {
         if (color == null) {
             hit.setColor(1f, 1f, 1f);
         } else {
-            ComponentsKt.setColor4(hit, color);
+            hit.setColor(color.toColor3());
+            hit.setAlpha(color.getAlpha());
         }
     }
 
     @SafeVarargs
-    public final void init(final UIScene scene, final PointF pos, final float scale,
-                           final Consumer<UniversalModifierSequence>... sequenceConsumers) {
-        if (hit instanceof UIAnimatedSprite animatedHit) {
-            animatedHit.reset();
+    public final void init(final Container scene, final PointF pos, final float scale,
+                           final Consumer<TransformSequence>... sequenceConsumers) {
+        if (hit instanceof AnimatedSprite animatedHit) {
+            animatedHit.stop();
+            animatedHit.play();
         }
         hit.setPosition(pos.x, pos.y);
         hit.setOrigin(Anchor.Center);
         hit.setScale(scale);
         hit.setAlpha(1);
-        hit.detachSelf();
-        hit.setBlendFunction(Shape.BLENDFUNCTION_SOURCE_DEFAULT, Shape.BLENDFUNCTION_DESTINATION_DEFAULT);
-        scene.attachChild(hit);
+        hit.removeSelf();
+        hit.setBlendMode(BlendMode.Alpha.INSTANCE);
+        scene.plusAssign(hit);
 
-        duration = 0;
-
-        for (int i = 0; i < sequenceConsumers.length; ++i) {
-            var consumer = sequenceConsumers[i];
-
-            hit.beginModifierSequence(sequence -> {
+        for (var consumer : sequenceConsumers) {
+            transformSequence(hit, 0f, sequence -> {
                 consumer.accept(sequence);
-                duration = Math.max(duration, sequence.getDuration());
+                return Unit.INSTANCE;
             });
         }
 
-        hit.beginDelayedSequence(duration, sequence -> sequence.after(e -> Execution.updateThread(() -> {
-            hit.detachSelf();
-            hit.clearEntityModifiers();
+        // Back to the pool once every sequence ended.
+        float duration = Math.max(0f, transformsEndTime(hit) - getTransformTime(hit));
+
+        delay(hit, duration).after(c -> Execution.updateThread(() -> {
+            hit.removeSelf();
+            clearTransforms(hit);
             GameObjectPool.getInstance().putEffect(GameEffect.this);
-        })));
+        }));
     }
 
+    /**
+     * The old engine's blend functions: those adding to the destination are Verktex's additive blending.
+     */
     public void setBlendFunction(int sourceBlend, int destBlend) {
-        hit.setBlendFunction(sourceBlend, destBlend);
+        hit.setBlendMode(destBlend == GL10.GL_ONE || destBlend == GL10.GL_DST_ALPHA
+                ? BlendMode.Additive.INSTANCE
+                : BlendMode.Alpha.INSTANCE);
     }
 
     public String getTexname() {

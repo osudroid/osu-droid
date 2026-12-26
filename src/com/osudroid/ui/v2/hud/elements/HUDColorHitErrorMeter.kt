@@ -1,24 +1,37 @@
 package com.osudroid.ui.v2.hud.elements
 
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.shape.UIBox
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.osudroid.beatmaps.constants.HitObjectType
-import javax.microedition.khronos.opengles.GL10
-import org.anddev.andengine.engine.camera.Camera
 
 class HUDColorHitErrorMeter : HUDHitErrorMeter() {
-    private val indicators = MutableList(20) { Indicator(it, 0f, Color4.Black) }
-    private var currentIndicatorIndex = 0
 
-    private val indicatorBox = UIBox().apply {
-        anchor = Anchor.CenterLeft
-        origin = Anchor.CenterLeft
-        setSize(INDICATOR_SIZE, INDICATOR_SIZE)
-
-        // Used to get anchor working properly.
-        parent = this@HUDColorHitErrorMeter
+    // Upstream drew one shared box for every indicator, each is a box of its own here.
+    private val indicators = List(20) { index ->
+        Box().apply {
+            anchor = Anchor.CenterLeft
+            origin = Anchor.CenterLeft
+            setSize(INDICATOR_SIZE, INDICATOR_SIZE)
+            x = (INDICATOR_SPACING + index * (INDICATOR_SIZE + INDICATOR_SPACING)).px
+            color = Colors.Black
+            alpha = 0f
+        }
     }
+
+    private var currentIndicatorIndex = 0
 
     init {
         // Extra 2 to indicator spacing for left and right padding.
@@ -26,15 +39,12 @@ class HUDColorHitErrorMeter : HUDHitErrorMeter() {
 
         setSize(width, INDICATOR_SIZE)
 
-        background = UIBox().apply {
-            applyTheme = {
-                color = Color4.Black
-                alpha = 0.6f
-            }
-        }
+        background = Background.Color(Colors.Black.alpha(0.6f))
+
+        indicators.forEach { +it }
     }
 
-    override fun addResult(type: HitObjectType, accuracy: Float, color: Color4) {
+    override fun addResult(type: HitObjectType, accuracy: Float, color: Color3) {
         indicators.forEach { it.alpha = (it.alpha - ALPHA_RAMP).coerceAtLeast(0f) }
 
         val indicator = indicators[currentIndicatorIndex]
@@ -50,19 +60,6 @@ class HUDColorHitErrorMeter : HUDHitErrorMeter() {
         // active is possible, it is not worth the complexity.
         indicators.forEach { it.alpha = 0f }
     }
-
-    override fun onDrawChildren(gl: GL10, camera: Camera) {
-        super.onDrawChildren(gl, camera)
-
-        indicators.forEach {
-            indicatorBox.x = INDICATOR_SPACING + it.index * (INDICATOR_SIZE + INDICATOR_SPACING)
-            indicatorBox.color = it.color
-            indicatorBox.alpha = it.alpha
-            indicatorBox.onDraw(gl, camera)
-        }
-    }
-
-    private data class Indicator(val index: Int, var alpha: Float, var color: Color4)
 
     companion object {
         private const val INDICATOR_SIZE = 30f

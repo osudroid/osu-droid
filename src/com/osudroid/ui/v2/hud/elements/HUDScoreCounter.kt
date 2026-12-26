@@ -1,5 +1,18 @@
 package com.osudroid.ui.v2.hud.elements
 
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
+import com.reco1l.verktex.time.FrameClock
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.ui.v2.SpriteFont
 import com.rian.framework.RollingLongCounter
@@ -28,23 +41,22 @@ class HUDScoreCounter : HUDElement() {
         sprite.spacing = -OsuSkin.get().scoreOverlap
 
         val digitRange = '0'..'9'
-        val maxDigitWidth = digitRange.maxOfOrNull { sprite.characters[it]?.width?.toFloat() ?: 0f } ?: 0f
+        val maxDigitWidth = digitRange.maxOfOrNull { sprite.characters[it]?.region?.displayWidth ?: 0f } ?: 0f
 
         sprite.fixedCharWidths = digitRange.associateWith { maxDigitWidth }
         sprite.text = format.format(0)
-
-        registerUpdateHandler(counter)
-        attachChild(sprite)
-        onContentChanged()
+        +(sprite)
+        invalidateMeasure()
     }
 
     override fun onGameplayUpdate(game: GameScene, secondsElapsed: Float) {
         counter.targetValue = game.stat.totalScoreWithMultiplier
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
+        counter.onUpdate(clock.elapsedFrameTime)
         value = counter.currentValue
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 }

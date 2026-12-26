@@ -2,9 +2,6 @@ package ru.nsu.ccfit.zuev.osu;
 
 import com.osudroid.data.BeatmapInfo;
 import com.osudroid.data.DatabaseManager;
-import com.reco1l.andengine.UIEngine;
-
-import org.anddev.andengine.engine.camera.Camera;
 
 import ru.nsu.ccfit.zuev.audio.serviceAudio.SaveServiceObject;
 import ru.nsu.ccfit.zuev.audio.serviceAudio.SongService;
@@ -17,8 +14,6 @@ import ru.nsu.ccfit.zuev.osu.scoring.ScoringScene;
  */
 public class GlobalManager {
     private static GlobalManager instance;
-    private UIEngine engine;
-    private Camera camera;
     private GameScene gameScene;
     private MainScene mainScene;
     private ScoringScene scoring;
@@ -56,34 +51,18 @@ public class GlobalManager {
         setInfo("Loading skin...");
         ResourceManager.getInstance().loadSkin(Config.getSkinPath());
         setLoadingProgress(30);
-        setGameScene(new GameScene(getEngine()));
+        setGameScene(new GameScene());
         setSongMenu(new SongMenu());
         setLoadingProgress(40);
-        getSongMenu().init(mainActivity, getEngine(), getGameScene());
+        getSongMenu().init(mainActivity, getGameScene());
         getSongMenu().load();
-        setScoring(new ScoringScene(getEngine(), getGameScene(), getSongMenu()));
+        setScoring(new ScoringScene(getGameScene(), getSongMenu()));
         getSongMenu().setScoringScene(getScoring());
         getGameScene().setScoringScene(getScoring());
         getGameScene().setOldScene(getSongMenu().getScene());
         if (songService != null) {
             songService.stop();
         }
-    }
-
-    public UIEngine getEngine() {
-        return engine;
-    }
-
-    public void setEngine(UIEngine engine) {
-        this.engine = engine;
-    }
-
-    public Camera getCamera() {
-        return camera;
-    }
-
-    public void setCamera(Camera camera) {
-        this.camera = camera;
     }
 
     public GameScene getGameScene() {

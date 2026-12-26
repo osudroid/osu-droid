@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.util.Log
 import com.osudroid.GameMode
 import com.osudroid.beatmaps.BeatmapCache
@@ -8,11 +10,20 @@ import com.osudroid.multiplayer.api.data.*
 import com.osudroid.ui.v2.modmenu.*
 import com.osudroid.utils.async
 import com.osudroid.utils.updateThread
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.sprite.*
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.Vec4
 import com.reco1l.framework.math.roundBy
 import com.osudroid.utils.applyMods
@@ -25,75 +36,72 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 
-class BeatmapInfoLayout : UILinearContainer() {
+class BeatmapInfoLayout : LinearContainer() {
 
 
-    private lateinit var titleText: UIText
-    private lateinit var artistText: UIText
-    private lateinit var creatorText: UIText
+    private lateinit var titleText: Text
+    private lateinit var artistText: Text
+    private lateinit var creatorText: Text
 
-    private lateinit var lengthBadge: UIBadge
-    private lateinit var bpmBadge: UIBadge
+    private lateinit var lengthBadge: Badge
+    private lateinit var bpmBadge: Badge
 
-    private lateinit var arText: UILabeledBadge
-    private lateinit var csText: UILabeledBadge
-    private lateinit var odText: UILabeledBadge
-    private lateinit var hpText: UILabeledBadge
+    private lateinit var arText: LabeledBadge
+    private lateinit var csText: LabeledBadge
+    private lateinit var odText: LabeledBadge
+    private lateinit var hpText: LabeledBadge
 
-    private lateinit var circlesBadge: UILabeledBadge
-    private lateinit var slidersBadge: UILabeledBadge
-    private lateinit var spinnersBadge: UILabeledBadge
+    private lateinit var circlesBadge: LabeledBadge
+    private lateinit var slidersBadge: LabeledBadge
+    private lateinit var spinnersBadge: LabeledBadge
 
     private lateinit var starRatingBadge: StarRatingBadge
-    private lateinit var versionText: UIText
+    private lateinit var versionText: Text
 
     private var calculationJob: Job? = null
     private var displayedBeatmap: BeatmapInfo? = null
 
 
     init {
-        width = FillParent
+        width = fill()
         orientation = Orientation.Vertical
-        spacing = 6f
-
-        flexContainer {
-            width = FillParent
+        spacing = 6f.px
+        linearContainer {
+            width = fill()
 
             linearContainer {
-                flexRules {
-                    grow = 1f
-                }
+                width = fill()
                 orientation = Orientation.Vertical
-                padding = Vec4(0f, 0f, 12f, 0f)
+                padding = Padding(0f.px, 0f.px, 12f.px, 0f.px)
 
                 artistText = text {
-                    width = FillParent
+                    width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
-                    applyTheme = { color = it.accentColor * 0.9f }
-                    clipToBounds = true
+                    color = themed { palette.accent.scale(0.9f) }
+                    clipping = ClipMode.Bounds
                 }
 
                 titleText = text {
-                    width = FillParent
+                    width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "No selected beatmap"
-                    applyTheme = { color = it.accentColor }
-                    clipToBounds = true
+                    color = themed { palette.accent }
+                    clipping = ClipMode.Bounds
                 }
 
                 versionText = text {
-                    width = FillParent
+                    width = fill()
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
-                    applyTheme = { color = it.accentColor * 0.8f }
-                    clipToBounds = true
+                    color = themed { palette.accent.scale(0.8f) }
+                    clipping = ClipMode.Bounds
                 }
 
                 creatorText = text {
                     font = ResourceManager.getInstance().getFont("smallFont")
                     text = "Unknown"
-                    applyTheme = { color = it.accentColor * 0.8f }
+                    color = themed { palette.accent.scale(0.8f) }
                 }
             }
 
@@ -103,63 +111,60 @@ class BeatmapInfoLayout : UILinearContainer() {
 
         linearContainer {
             orientation = Orientation.Vertical
-            spacing = 4f
-
+            spacing = 4f.px
             linearContainer {
                 orientation = Orientation.Horizontal
-                spacing = 4f
-
+                spacing = 4f.px
                 circlesBadge = labeledBadge {
                     label = "Circles"
                     value = "0"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 slidersBadge = labeledBadge {
                     label = "Sliders"
                     value = "0"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 spinnersBadge = labeledBadge {
                     label = "Spinners"
                     value = "0"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 lengthBadge = badge {
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("clock"))
+                    leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("clock"))
                     text = "00:00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
             }
 
             linearContainer {
                 orientation = Orientation.Horizontal
-                spacing = 4f
-
+                spacing = 4f.px
                 arText = labeledBadge {
                     label = "AR"
                     value = "0.00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 odText = labeledBadge {
                     label = "OD"
                     value = "0.00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 csText = labeledBadge {
                     label = "CS"
                     value = "0.00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 hpText = labeledBadge {
                     label = "HP"
                     value = "0.00"
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
                 bpmBadge = badge {
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("bpm"))
+                    leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("bpm"))
                     text = "0"
                     font = ResourceManager.getInstance().getFont("xs")
-                    sizeVariant = SizeVariant.Small
+                    density = Badge.Density.Small
                 }
             }
         }

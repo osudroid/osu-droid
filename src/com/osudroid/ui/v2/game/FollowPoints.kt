@@ -1,15 +1,23 @@
 package com.osudroid.ui.v2.game
 
-import com.edlplan.framework.easing.*
 import com.osudroid.beatmaps.hitobjects.HitObject
 import com.osudroid.utils.IPoolable
 import com.osudroid.utils.SynchronizedPool
 import com.osudroid.utils.updateThread
-import com.reco1l.andengine.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.sprite.*
-import com.rian.andengine.modifier.OnModifierFinished
-import org.anddev.andengine.opengl.texture.region.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.skins.OsuSkin
 import kotlin.math.*
@@ -23,29 +31,27 @@ object FollowPointConnection {
 
     private val pool = SynchronizedPool<IPoolable>(20)
 
-    private fun obtainFollowPoint(): UISprite {
+    private fun obtainFollowPoint(): Sprite {
         val sprite = pool.acquire()
 
         if (sprite != null) {
-            return sprite as UISprite
+            return sprite as Sprite
         }
 
         return if (ResourceManager.getInstance().isTextureLoaded("followpoint-0")) {
-            PoolableAnimatedFollowPoint("followpoint", true, OsuSkin.get().animationFramerate).also { sprite ->
-                sprite.frames.forEach { it?.applyFollowPointMaxSize() }
-
-                sprite.invalidate(InvalidationFlag.Content)
-                sprite.isLoop = false
+            PoolableAnimatedFollowPoint(
+                ResourceManager.getInstance().getFrames("followpoint", true).value,
+                OsuSkin.get().animationFramerate
+            ).also {
+                it.isLoop = false
+                it.applyMaxSize()
             }
         } else {
-            PoolableFollowPoint(ResourceManager.getInstance().getTexture("followpoint")).also {
-                it.textureRegion?.applyFollowPointMaxSize()
-                it.invalidate(InvalidationFlag.Content)
-            }
+            PoolableFollowPoint(ResourceManager.getInstance().getTexture("followpoint")).also { it.applyMaxSize() }
         }
     }
 
-    private val expire = OnModifierFinished { fp ->
+    private val expire = OnTransformFinished { fp ->
         updateThread {
             val poolable = fp as IPoolable
 
@@ -55,37 +61,30 @@ object FollowPointConnection {
                 return@updateThread
             }
 
-            fp.detachSelf()
-            fp.reset()
+            fp.removeSelf()
+            (fp as FollowPoint).reset()
             pool.release(poolable)
         }
     }
 
 
-    private fun TextureRegion.applyFollowPointMaxSize() {
+    private fun Sprite.applyMaxSize() {
         // Reference: https://github.com/ppy/osu/blob/0811de728e4205a45e485d53ccdaf19a937c6033/osu.Game.Rulesets.Osu/Skinning/Legacy/OsuLegacySkinTransformer.cs#L95-L97
-        val newWidth = min(width, HitObject.OBJECT_RADIUS.toInt() * 2)
-        val newHeight = min(height, HitObject.OBJECT_RADIUS.toInt())
-
-        if (width != newWidth || height != newHeight) {
-
-            // Crop the texture from the center.
-            setTexturePosition(width / 2 - newWidth / 2, height / 2 - newHeight / 2)
-
-            width = newWidth
-            height = newHeight
-        }
+        // Cropped from the center.
+        scaleType = ScaleType.None
+        maxWidth = (HitObject.OBJECT_RADIUS.toInt() * 2).toFloat().px
+        maxHeight = HitObject.OBJECT_RADIUS.toInt().toFloat().px
     }
 
     @JvmStatic
-    fun clearAll(scene: UIScene) {
+    fun clearAll(scene: Container) {
         for (i in scene.childCount - 1 downTo 0) {
-            val child = scene.getChild(i)
+            val child = scene[i]
 
             if (child is PoolableFollowPoint || child is PoolableAnimatedFollowPoint) {
-                child.clearEntityModifiers()
-                child.detachSelf()
-                child.reset()
+                child.clearTransforms()
+                child.removeSelf()
+                (child as FollowPoint).reset()
                 pool.release(child as IPoolable)
             }
         }
@@ -98,14 +97,14 @@ object FollowPointConnection {
 
         repeat(size) {
             pool.release(
-                if (isAnimated) PoolableAnimatedFollowPoint("followpoint", true, OsuSkin.get().animationFramerate)
+                if (isAnimated) PoolableAnimatedFollowPoint(ResourceManager.getInstance().getFrames("followpoint", true).value, OsuSkin.get().animationFramerate)
                 else PoolableFollowPoint(ResourceManager.getInstance().getTexture("followpoint"))
             )
         }
     }
 
     @JvmStatic
-    fun addConnection(scene: UIScene, start: HitObject, end: HitObject) {
+    fun addConnection(scene: Container, start: HitObject, end: HitObject) {
 
         // Reference: https://github.com/ppy/osu/blob/7bc8908ca9c026fed1d831eb6e58df7624a8d614/osu.Game.Rulesets.Osu/Objects/Drawables/Connections/FollowPointConnection.cs
 
@@ -152,19 +151,20 @@ object FollowPointConnection {
 
             val fp = obtainFollowPoint()
 
-            fp.clearEntityModifiers()
+            fp.clearTransforms()
             fp.setPosition(pointStartX, pointStartY)
-            fp.setScale(1.5f * scale)
+            fp.scale = 1.5f * scale
             fp.origin = Anchor.Center
-            fp.rotation = rotation
+            fp.rotationZ = rotation
             fp.alpha = 0f
 
-            scene.attachChild(fp, 0)
+            scene.add(0, fp)
 
-            fp.beginAbsoluteSequence(fadeInTime) {
+            fp.transformsAt(fadeInTime) {
                 fadeIn(endFadeInTime)
-                scaleTo(scale, endFadeInTime, Easing.Out)
-                moveTo(pointEndX, pointEndY, endFadeInTime, Easing.Out)
+                scaleTo(scale, endFadeInTime, Easing.OutQuad)
+                // Verktex moves the translation: from the start position to the end one.
+                translateTo(pointEndX - pointStartX, pointEndY - pointStartY, endFadeInTime, Easing.OutQuad)
 
                 delay(fadeOutTime - fadeInTime)
                 fadeOut(endFadeInTime)
@@ -175,15 +175,29 @@ object FollowPointConnection {
         }
     }
 
-    private class PoolableFollowPoint(textureRegion: TextureRegion? = null) : UISprite(textureRegion), IPoolable {
+    // Upstream reset the entity as it's released to the pool; the properties set again when it's obtained are reset here.
+    private interface FollowPoint : IPoolable {
+        fun reset()
+    }
+
+    private class PoolableFollowPoint(texture: TextureReference? = null) : Sprite(texture), FollowPoint {
         override var isRecycled = false
+
+        override fun reset() {
+            resetAnimatedState()
+        }
     }
 
     private class PoolableAnimatedFollowPoint(
-        textureName: String,
-        withHyphen: Boolean,
+        frames: List<TextureReference>,
         framePerSecond: Float
-    ) : UIAnimatedSprite(textureName, withHyphen, framePerSecond), IPoolable {
+    ) : AnimatedSprite(frames, framePerSecond), FollowPoint {
         override var isRecycled = false
+
+        override fun reset() {
+            resetAnimatedState()
+            stop()
+            play()
+        }
     }
 }

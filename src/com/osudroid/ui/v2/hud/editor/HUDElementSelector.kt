@@ -1,56 +1,61 @@
 package com.osudroid.ui.v2.hud.editor
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import android.graphics.PointF
-import com.reco1l.andengine.*
-import com.reco1l.andengine.container.UIContainer
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UIScrollableContainer
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.text.UIText
-import com.reco1l.framework.Color4
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.Vec4
 import com.osudroid.ui.v2.hud.GameplayHUD
 import com.osudroid.ui.v2.hud.HUDElements
 import com.osudroid.ui.v2.hud.IGameplayEvents
 import com.osudroid.beatmaps.constants.HitObjectType
 import com.osudroid.beatmaps.hitobjects.HitObject
-import org.anddev.andengine.input.touch.TouchEvent
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.game.GameScene
 import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2
 import kotlin.reflect.full.primaryConstructor
 
-class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGameplayEvents {
+class HUDElementSelector(private val hud: GameplayHUD) : Container(), IGameplayEvents {
 
 
     /**
      * Whether the element selector is expanded.
      */
     val isExpanded
-        get() = x >= 0f
+        get() = translationX.resolve(0f) >= 0f
 
 
     private val elements = HUDElements.entries.map { it.type.primaryConstructor!!.call() }
 
-    private val elementList = UIScrollableContainer().apply {
+    private val elementList = ScrollableContainer().apply {
 
-        scrollAxes = Axes.Y
-        height = FillParent
-        width = SELECTOR_WIDTH
+        scrollAxes = Axis.Y
+        height = fill()
+        width = SELECTOR_WIDTH.px
 
-        background = UIBox().apply {
-            color = Color4(0xFF1E1E2E)
-        }
+        background = Background.Color(Color3(0x1E1E2E).alpha(1f))
 
-        attachChild(UILinearContainer().apply {
-            width = FillParent
-            padding = Vec4(16f)
-            spacing = 12f
+        +(LinearContainer().apply {
+            width = fill()
+            padding = Padding(16f.px)
+            spacing = 12f.px
             orientation = Orientation.Vertical
 
             elements.forEach { element ->
-                attachChild(HUDElementPreview(element, hud))
+                +(HUDElementPreview(element, hud))
             }
         })
 
@@ -58,56 +63,37 @@ class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGamepla
 
 
     init {
-        height = FillParent
+        height = fill()
+        padding = coverParentPadding()
 
-        x = -SELECTOR_WIDTH
+        // Moved by its translation, which Verktex's translateToX animates.
+        translationX = (-SELECTOR_WIDTH).px
 
         // The button to show/hide the element selector
-        attachChild(object : UIContainer() {
+        +(ClickableContainer().apply {
+            background = Background.Color(Color3(0x181825).alpha(1f))
+            radius = CornerRadius(BUTTON_RADIUS.px)
 
-            init {
-                background = UIBox().apply {
-                    cornerRadius = BUTTON_RADIUS
-                    color = Color4(0xFF181825)
-                }
+            setSize(BUTTON_WIDTH, 150f)
+            x = (SELECTOR_WIDTH - BUTTON_RADIUS).px
 
-                setSize(BUTTON_WIDTH, 150f)
-                x = SELECTOR_WIDTH - BUTTON_RADIUS
+            anchor = Anchor.CenterLeft
+            origin = Anchor.CenterLeft
 
-                anchor = Anchor.CenterLeft
-                origin = Anchor.CenterLeft
+            +(Text().apply {
+                rotationZ = -90f
+                anchor = Anchor.Center
+                origin = Anchor.Center
+                font = ResourceManager.getInstance().getFont("smallFont")
+                text = "Elements"
 
-                attachChild(UIText().apply {
-                    rotation = -90f
-                    anchor = Anchor.Center
-                    origin = Anchor.Center
-                    font = ResourceManager.getInstance().getFont("smallFont")
-                    text = "Elements"
+                x = (BUTTON_RADIUS / 2).px
+            })
 
-                    x = BUTTON_RADIUS / 2
-                })
-            }
-
-            override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-
-                if (event.isActionDown) {
-                    return true
-                }
-
-                if (event.isActionUp) {
-                    if (isExpanded) {
-                        collapse()
-                    } else {
-                        expand()
-                    }
-                    return false
-                }
-                return false
-            }
-
+            onActionUp = { if (isExpanded) collapse() else expand() }
         })
 
-        attachChild(elementList)
+        +(elementList)
     }
 
 
@@ -118,17 +104,17 @@ class HUDElementSelector(private val hud: GameplayHUD) : UIContainer(), IGamepla
 
         hud.selected = null
 
-        clearEntityModifiers()
+        clearTransforms()
         elementList.isVisible = true
-        moveToX(0f, 0.2f)
+        translateToX(0f, 0.2f)
     }
 
     fun collapse() {
         if (!isExpanded) {
             return
         }
-        clearEntityModifiers()
-        moveToX(-SELECTOR_WIDTH, 0.2f).after { elementList.isVisible = false }
+        clearTransforms()
+        translateToX(-SELECTOR_WIDTH, 0.2f).after { elementList.isVisible = false }
     }
 
 

@@ -1,5 +1,18 @@
 package com.osudroid.ui.v2.hud.elements
 
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
+import com.reco1l.verktex.time.FrameClock
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.ui.v2.SpriteFont
 import com.rian.framework.RollingDoubleCounter
@@ -26,10 +39,9 @@ class HUDPPCounter : HUDElement() {
     private val counter = RollingDoubleCounter(0.0).apply { rollingDuration = 1f }
 
     init {
-        registerUpdateHandler(counter)
-        attachChild(sprite)
+        +(sprite)
         updateText()
-        onContentChanged()
+        invalidateMeasure()
     }
 
     override fun onGameplayUpdate(game: GameScene, secondsElapsed: Float) {
@@ -39,10 +51,11 @@ class HUDPPCounter : HUDElement() {
         counter.targetValue = game.stat.pp.takeIf { !it.isNaN() } ?: 0.0
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
+        counter.onUpdate(clock.elapsedFrameTime)
         value = counter.currentValue.roundToInt()
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
     private fun updateText() {

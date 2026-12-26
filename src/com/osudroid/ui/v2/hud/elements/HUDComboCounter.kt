@@ -1,7 +1,19 @@
 package com.osudroid.ui.v2.hud.elements
 
-import com.edlplan.framework.easing.*
-import com.rian.andengine.modifier.OnModifierFinished
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.osudroid.ui.v2.hud.HUDElement
 import com.osudroid.ui.v2.SpriteFont
 import ru.nsu.ccfit.zuev.osu.*
@@ -18,7 +30,7 @@ class HUDComboCounter : HUDElement() {
         it.text = "0x"
         it.spacing = -OsuSkin.get().comboOverlap
 
-        attachChild(it)
+        +(it)
 
     } else null
 
@@ -27,10 +39,10 @@ class HUDComboCounter : HUDElement() {
         it.text = "0x"
         it.spacing = -OsuSkin.get().comboOverlap
 
-        attachChild(it, 0)
+        add(0, it)
     }
 
-    private val updateDisplayedCount = OnModifierFinished {
+    private val updateDisplayedCount = OnTransformFinished {
         displayedCountTextSprite.text = "${current}x"
     }
 
@@ -39,7 +51,7 @@ class HUDComboCounter : HUDElement() {
 
 
     init {
-        onContentChanged()
+        invalidateMeasure()
     }
 
 
@@ -56,8 +68,8 @@ class HUDComboCounter : HUDElement() {
             return
         }
 
-        popOutCount.clearEntityModifiers()
-        displayedCountTextSprite.clearEntityModifiers()
+        popOutCount.clearTransforms()
+        displayedCountTextSprite.clearTransforms()
 
         // Force update the text to the current combo if the previous
         // modifier haven't finished yet.
@@ -66,17 +78,17 @@ class HUDComboCounter : HUDElement() {
 
         popOutCount.text = "${current}x"
         popOutCount.alpha = 0.6f
-        popOutCount.setScale(1.56f)
+        popOutCount.scale = 1.56f
 
         popOutCount.scaleTo(1f, BIG_POP_OUT_DURATION)
         popOutCount.fadeOut(BIG_POP_OUT_DURATION).after(updateDisplayedCount)
 
-        displayedCountTextSprite.setScale(1f)
+        displayedCountTextSprite.scale = 1f
 
-        displayedCountTextSprite.beginModifierSequence {
-            scaleTo(1.1f, SMALL_POP_OUT_DURATION / 2f, Easing.In)
+        displayedCountTextSprite.transformSequence {
+            scaleTo(1.1f, SMALL_POP_OUT_DURATION / 2f, Easing.InQuad)
             then()
-            scaleTo(1f, SMALL_POP_OUT_DURATION / 2f, Easing.Out)
+            scaleTo(1f, SMALL_POP_OUT_DURATION / 2f, Easing.OutQuad)
         }
     }
 
@@ -85,14 +97,12 @@ class HUDComboCounter : HUDElement() {
         setCombo(game.stat.combo)
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
 
-        popOutCount?.scaleCenterX = anchor.x
-        popOutCount?.scaleCenterY = anchor.y
-        displayedCountTextSprite.scaleCenterX = anchor.x
-        displayedCountTextSprite.scaleCenterY = anchor.y
+        popOutCount?.scaleOrigin = anchor
+        displayedCountTextSprite.scaleOrigin = anchor
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 

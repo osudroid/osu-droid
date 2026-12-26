@@ -1,6 +1,7 @@
 package ru.nsu.ccfit.zuev.osu.game.cursor.main;
 
-import com.edlplan.framework.easing.Easing;
+import com.reco1l.verktex.ui.TransformsKt;
+import com.reco1l.verktex.math.Easing;
 
 import ru.nsu.ccfit.zuev.osu.Config;
 import ru.nsu.ccfit.zuev.osu.game.GameObject;
@@ -21,8 +22,8 @@ public class AutoCursor extends CursorEntity implements ISliderListener {
     }
 
     private void doEasingAutoMove(float pX, float pY, float durationS) {
-        clearEntityModifiers();
-        moveTo(pX, pY, durationS, Easing.Out);
+        // The new transform replaces the running one.
+        TransformsKt.moveTo(this, pX, pY, durationS, Easing.OutQuad);
     }
 
     private void doAutoMove(float pX, float pY, float durationS, GameObjectListener listener) {

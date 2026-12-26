@@ -1,11 +1,13 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
-import com.edlplan.framework.easing.Easing;
+import com.reco1l.verktex.data.DimensionKt;
+import com.reco1l.verktex.ui.TransformsKt;
+import com.reco1l.verktex.math.Easing;
 import com.edlplan.framework.math.FMath;
 import com.osudroid.utils.Execution;
-import com.reco1l.andengine.UIScene;
-import com.reco1l.andengine.sprite.UISprite;
-import com.reco1l.andengine.Anchor;
+import com.reco1l.verktex.ui.container.Container;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.data.Anchor;
 import com.osudroid.ui.v2.game.NumberedCirclePiece;
 import com.reco1l.framework.Color4;
 import com.osudroid.beatmaps.HitWindow;
@@ -25,10 +27,10 @@ import ru.nsu.ccfit.zuev.skins.OsuSkin;
 
 public class GameplayHitCircle extends GameObject {
 
-    private final UISprite approachCircle;
+    private final Sprite approachCircle;
     private Color4 comboColor = new Color4();
     private GameObjectListener listener;
-    private UIScene scene;
+    private Container scene;
     private HitCircle beatmapCircle;
     private float passedTime;
     private float timePreempt;
@@ -45,11 +47,11 @@ public class GameplayHitCircle extends GameObject {
 
     public GameplayHitCircle() {
         circlePiece = new NumberedCirclePiece("hitcircle", "hitcircleoverlay");
-        approachCircle = new UISprite();
+        approachCircle = new Sprite();
         approachCircle.setOrigin(Anchor.Center);
     }
 
-    public void init(final GameObjectListener listener, final UIScene pScene, final HitCircle beatmapCircle,
+    public void init(final GameObjectListener listener, final Container pScene, final HitCircle beatmapCircle,
                      final Color4 comboColor) {
         // Storing parameters into fields
         this.beatmapCircle = beatmapCircle;
@@ -93,35 +95,32 @@ public class GameplayHitCircle extends GameObject {
         circlePiece.setVisible(!GameHelper.isTraceable() ||
                 (Config.isShowFirstApproachCircle() && GameHelper.getTraceable().getFirstObject() == beatmapCircle));
 
-        approachCircle.setColor(comboColor);
+        approachCircle.setColor(comboColor.toColor3());
         approachCircle.setScale(scale * 3 * (float) (beatmapCircle.timePreempt / GameHelper.getOriginalTimePreempt()));
         approachCircle.setAlpha(0);
         approachCircle.setPosition(this.position.x, this.position.y);
         approachCircle.setVisible(!GameHelper.isHidden() ||
                 (Config.isShowFirstApproachCircle() && GameHelper.getHidden().getFirstObject() == beatmapCircle));
 
-        approachCircle.setTextureRegion(ResourceManager.getInstance().getTexture(
+        approachCircle.setTexture(ResourceManager.getInstance().getTexture(
                 GameHelper.isTraceable() ? "defaultapproachcircle" : "approachcircle"));
 
-        scene.attachChild(circlePiece, 0);
-        scene.attachChild(approachCircle);
+        scene.add(0, circlePiece);
+        scene.plusAssign(approachCircle);
 
         boolean fadeOutCircle = GameHelper.isHidden() && !GameHelper.getHidden().isOnlyFadeApproachCircles();
 
-        circlePiece.beginAbsoluteSequence(initialModifierTime, sequence -> {
-            sequence.fadeIn(fadeInDuration);
+        var fadeSequence = TransformsKt.newAbsoluteSequence(circlePiece, initialModifierTime).fadeIn(fadeInDuration);
 
-            if (fadeOutCircle) {
-                float fadeOutDuration = timePreempt * (float) ModHidden.FADE_OUT_DURATION_MULTIPLIER;
-                sequence.then().fadeOut(fadeOutDuration);
-            }
-        });
+        if (fadeOutCircle) {
+            float fadeOutDuration = timePreempt * (float) ModHidden.FADE_OUT_DURATION_MULTIPLIER;
+            fadeSequence.then().fadeOut(fadeOutDuration);
+        }
 
         if (!fadeOutCircle && circlePiece.isVisible()) {
             float okWindow = (float) beatmapCircle.hitWindow.getOkWindow() / 1000;
 
-            circlePiece.beginAbsoluteSequence(hitTime + okWindow,
-                    sequence -> sequence.fadeOut(mehWindow - okWindow));
+            TransformsKt.newAbsoluteSequence(circlePiece, hitTime + okWindow).fadeOut(mehWindow - okWindow);
         }
 
         if (approachCircle.isVisible()) {
@@ -135,10 +134,10 @@ public class GameplayHitCircle extends GameObject {
                 easing = Easing.None;
             }
 
-            approachCircle.beginAbsoluteSequence(initialModifierTime, sequence -> sequence
+            TransformsKt.newAbsoluteSequence(approachCircle, initialModifierTime)
                     .fadeTo(0.9f, Math.min(fadeInDuration * 2, timePreempt))
                     .scaleTo(scale, timePreempt, easing)
-                    .after(e -> e.setAlpha(0)));
+                    .after(e -> e.setAlpha(0));
         }
 
         if (Config.isDimHitObjects() && circlePiece.isVisible()) {
@@ -146,8 +145,7 @@ public class GameplayHitCircle extends GameObject {
             var colorDim = 195f / 255f;
 
             circlePiece.setColor(colorDim, colorDim, colorDim);
-            circlePiece.beginAbsoluteSequence(hitTime - (float) HitWindow.MISS_WINDOW / 1000,
-                    sequence -> sequence.colorTo(1, 1, 1, 0.1f));
+            TransformsKt.newAbsoluteSequence(circlePiece, hitTime - (float) HitWindow.MISS_WINDOW / 1000).colorTo(1, 1, 1, 0.1f);
         }
 
         // Initialize samples
@@ -180,16 +178,17 @@ public class GameplayHitCircle extends GameObject {
         }
 
         hitSamples.clear();
-        circlePiece.clearEntityModifiers();
-        approachCircle.clearEntityModifiers();
-        circlePiece.setTranslationX(0f);
-        approachCircle.setTranslationX(0f);
-        approachCircle.detachSelf();
+        TransformsKt.clearTransforms(circlePiece);
+        TransformsKt.clearTransforms(approachCircle);
+        circlePiece.setTranslationX(DimensionKt.getPx(0f));
+        approachCircle.setTranslationX(DimensionKt.getPx(0f));
+        approachCircle.removeSelf();
 
         if (successfulHit || !circlePiece.isVisible() || circlePiece.getAlpha() == 0) {
-            circlePiece.detachSelf();
+            circlePiece.removeSelf();
         } else {
-            extendLifetime(circlePiece.fadeOut(0.1f).after(e -> Execution.updateThread(e::detachSelf)));
+            TransformsKt.fadeOut(circlePiece, 0.1f).after(e -> Execution.updateThread(e::removeSelf));
+            extendLifetime(circlePiece);
         }
 
         scene = null;
@@ -293,7 +292,7 @@ public class GameplayHitCircle extends GameObject {
             }
             removeFromScene();
         } else {
-            approachCircle.clearEntityModifiers();
+            TransformsKt.clearTransforms(approachCircle);
             approachCircle.setAlpha(1 - FMath.clamp(passedTime / 0.05f, 0, 1));
 
             // If passed too much time, counting it as miss
@@ -310,15 +309,15 @@ public class GameplayHitCircle extends GameObject {
 
     @Override
     public void onExpire() {
-        circlePiece.clearEntityModifiers();
-        approachCircle.clearEntityModifiers();
+        TransformsKt.clearTransforms(circlePiece);
+        TransformsKt.clearTransforms(approachCircle);
 
         // Clearing modifiers may interrupt a shake. Reset its translation so it does not leak into the next use.
-        circlePiece.setTranslationX(0f);
-        approachCircle.setTranslationX(0f);
+        circlePiece.setTranslationX(DimensionKt.getPx(0f));
+        approachCircle.setTranslationX(DimensionKt.getPx(0f));
 
-        circlePiece.detachSelf();
-        approachCircle.detachSelf();
+        circlePiece.removeSelf();
+        approachCircle.removeSelf();
 
         for (int i = hitSamples.size() - 1; i >= 0; --i) {
             hitSamples.get(i).release();

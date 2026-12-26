@@ -1,8 +1,20 @@
 package com.osudroid.ui.v2.hud.elements
 
 import com.osudroid.ui.v2.SpriteFont
-import com.reco1l.andengine.*
-import com.reco1l.andengine.text.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.*
 import com.osudroid.ui.v2.hud.HUDElement
 import ru.nsu.ccfit.zuev.osu.ResourceManager
@@ -13,7 +25,7 @@ import ru.nsu.ccfit.zuev.skins.*
 @Suppress("LeakingThis")
 sealed class HUDStatisticCounter(label: String) : HUDElement() {
 
-    protected val labelText = UIText().apply {
+    protected val labelText = Text().apply {
         font = ResourceManager.getInstance().getFont("smallFont")
         text = label
     }
@@ -34,12 +46,12 @@ sealed class HUDStatisticCounter(label: String) : HUDElement() {
         }
 
     init {
-        attachChild(labelText)
-        attachChild(valueText)
+        +(labelText)
+        +(valueText)
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
-        valueText.y = labelText.height
+    override fun onUpdate(clock: FrameClock) {
+        valueText.y = labelText.bounds.height.px
 
         val innerAnchor = when (anchor.x) {
             0f -> Anchor.TopLeft
@@ -52,11 +64,11 @@ sealed class HUDStatisticCounter(label: String) : HUDElement() {
         valueText.anchor = innerAnchor
         valueText.origin = innerAnchor
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 }
 
-sealed class HUDHitStatisticCounter(label: String, tint: Color4) : HUDStatisticCounter(label) {
+sealed class HUDHitStatisticCounter(label: String, tint: Color3) : HUDStatisticCounter(label) {
 
     init {
         labelText.color = tint
@@ -75,18 +87,18 @@ sealed class HUDHitStatisticCounter(label: String, tint: Color4) : HUDStatisticC
     }
 }
 
-class HUDGreatCounter : HUDHitStatisticCounter("Great", Color4(0xFF46b4dc)) {
+class HUDGreatCounter : HUDHitStatisticCounter("Great", Color3(0x46b4dc)) {
     override fun getValue(statistics: StatisticV2) = statistics.hit300
 }
 
-class HUDOkCounter : HUDHitStatisticCounter("Ok", Color4(0xFF64DC28)) {
+class HUDOkCounter : HUDHitStatisticCounter("Ok", Color3(0x64DC28)) {
     override fun getValue(statistics: StatisticV2) = statistics.hit100
 }
 
-class HUDMehCounter : HUDHitStatisticCounter("Meh", Color4(0xFFc8b46e)) {
+class HUDMehCounter : HUDHitStatisticCounter("Meh", Color3(0xc8b46e)) {
     override fun getValue(statistics: StatisticV2) = statistics.hit50
 }
 
-class HUDMissCounter : HUDHitStatisticCounter("Miss", Color4.Red) {
+class HUDMissCounter : HUDHitStatisticCounter("Miss", Color3(0xFF0000)) {
     override fun getValue(statistics: StatisticV2) = statistics.misses
 }

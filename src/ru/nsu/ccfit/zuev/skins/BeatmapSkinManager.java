@@ -29,6 +29,7 @@ public class BeatmapSkinManager {
 
     public static void setSkinEnabled(final boolean skinEnabled) {
         BeatmapSkinManager.skinEnabled = skinEnabled;
+        ResourceManager.getInstance().onTexturesChanged();
     }
 
     public Color4 getSliderColor() {
@@ -40,7 +41,7 @@ public class BeatmapSkinManager {
             clearSkin();
             return;
         }
-        skinEnabled = true;
+        setSkinEnabled(true);
         if (skinname.equals(beatmapFolder)) {
             return;
         }

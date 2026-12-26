@@ -12,7 +12,7 @@ import okhttp3.Request;
 import okio.BufferedSink;
 import okio.Okio;
 
-import org.anddev.andengine.util.Debug;
+import android.util.Log;
 
 public class OnlineFileOperator {
     public static boolean downloadFile(String urlstr, String filename) {
@@ -20,15 +20,15 @@ public class OnlineFileOperator {
     }
 
     public static boolean downloadFile(String urlstr, String filename, boolean checkModificationDate) {
-        Debug.i("Starting download " + urlstr);
+        Log.i("OnlineFileOperator", "Starting download " + urlstr);
         File file = new File(filename);
         try {
             if (!checkModificationDate && file.exists()) {
-                Debug.i(file.getName() + " already exists");
+                Log.i("OnlineFileOperator", file.getName() + " already exists");
                 return true;
             }
             // Cheching for errors
-            Debug.i("Connected to " + urlstr);
+            Log.i("OnlineFileOperator", "Connected to " + urlstr);
 
             var builder = new Request.Builder().url(urlstr);
 
@@ -51,10 +51,10 @@ public class OnlineFileOperator {
 
             return true;
         } catch (final IOException e) {
-            Debug.e("downloadFile IOException " + e.getMessage(), e);
+            Log.e("OnlineFileOperator", "downloadFile IOException " + e.getMessage(), e);
             return false;
         } catch (final Exception e) {
-            Debug.e("downloadFile Exception " + e.getMessage(), e);
+            Log.e("OnlineFileOperator", "downloadFile Exception " + e.getMessage(), e);
             return false;
         }
     }

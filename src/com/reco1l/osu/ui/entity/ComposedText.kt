@@ -1,31 +1,34 @@
 package com.reco1l.osu.ui.entity
 
-import org.anddev.andengine.entity.Entity
-import org.anddev.andengine.entity.text.ChangeableText
-import org.anddev.andengine.opengl.font.Font
+import com.osudroid.ui.GameFont
+import com.osudroid.ui.font
+import com.reco1l.verktex.data.LayoutConstraints
+import com.reco1l.verktex.data.px
+import com.reco1l.verktex.ui.container.Container
+import com.reco1l.verktex.ui.text.Text
 
-class ComposedText(x: Float, y: Float, font: Font, max: Int) : Entity(x, y) {
+class ComposedText(x: Float, y: Float, font: GameFont, @Suppress("UNUSED_PARAMETER") max: Int) : Container() {
 
-    val tag = ChangeableText(x, y, font, "", 16)
+    val tag = Text().also { it.font = font }
 
-    val content = ChangeableText(x, y, font, "", max)
+    val content = Text().also { it.font = font }
 
     init {
-        attachChild(tag)
-        attachChild(content)
+        setPosition(x, y)
+        +tag
+        +content
 
-        // Somehow alpha for Text in AndEngine modifies its brightness :skull:
         tag.alpha = 0f
         content.alpha = 0f
     }
 
     fun setTagText(text: String) {
         tag.text = text
-        content.setPosition(tag.width, tag.y)
+        content.x = tag.measure(LayoutConstraints.Unbounded).x.px
     }
 
     fun setContentText(text: String) {
         content.text = text
-        content.setPosition(tag.width, tag.y)
+        content.x = tag.measure(LayoutConstraints.Unbounded).x.px
     }
 }

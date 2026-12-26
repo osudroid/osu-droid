@@ -1,5 +1,7 @@
 package com.osudroid.ui.v2.multi
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.BuildSettings
 import java.util.concurrent.atomic.AtomicBoolean
 import com.osudroid.beatmaplisting.BeatmapDownloader
@@ -33,34 +35,21 @@ import com.osudroid.utils.mainThread
 import com.osudroid.utils.runSafe
 import com.osudroid.utils.updateThread
 import com.osudroid.resources.R
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.Axes
-import com.reco1l.andengine.UIEngine
-import com.reco1l.andengine.UIScene
-import com.reco1l.andengine.badge
-import com.reco1l.andengine.component.UIComponent.Companion.FillParent
-import com.reco1l.andengine.component.forEach
-import com.reco1l.andengine.component.setText
-import com.reco1l.andengine.container
-import com.reco1l.andengine.container.JustifyContent
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UIFlexContainer
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.flexContainer
-import com.reco1l.andengine.labeledBadge
-import com.reco1l.andengine.linearContainer
-import com.reco1l.andengine.scrollableContainer
-import com.reco1l.andengine.shape.UIBox
-import com.reco1l.andengine.sprite.ScaleType
-import com.reco1l.andengine.sprite.UISprite
-import com.reco1l.andengine.text
-import com.reco1l.andengine.text.UIText
-import com.reco1l.andengine.textButton
-import com.reco1l.andengine.ui.SizeVariant
-import com.reco1l.andengine.ui.UIBadge
-import com.reco1l.andengine.ui.UILabeledBadge
-import com.reco1l.andengine.ui.UIMessageDialog
-import com.reco1l.andengine.ui.UITextButton
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.dialog.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.Color4
 import com.reco1l.framework.math.Vec4
 import com.reco1l.osu.ui.MessageDialog
@@ -80,7 +69,7 @@ class RoomScene(
      * be reused and update its current state accordingly.
      */
     var room: Room
-) : UIScene(), IRoomEventListener, IPlayerEventListener {
+) : Scene(), IRoomEventListener, IPlayerEventListener {
     /**
      * Indicates that the host can change beatmap. **This must be `false` when waiting for a beatmap change request**.
      *
@@ -126,21 +115,21 @@ class RoomScene(
     }
 
 
-    private lateinit var backgroundSprite: UISprite
+    private lateinit var backgroundSprite: Sprite
     private lateinit var beatmapInfoLayout: BeatmapInfoLayout
-    private lateinit var beatmapInfoAlert: UIText
-    private lateinit var modsButton: UITextButton
-    private lateinit var startButton: UITextButton
-    private lateinit var statusButton: UITextButton
-    private lateinit var nameText: UIText
-    private lateinit var teamModeBadge: UIBadge
-    private lateinit var freeModsBadge: UIBadge
-    private lateinit var winConditionBadge: UIBadge
-    private lateinit var playersBadge: UILabeledBadge
+    private lateinit var beatmapInfoAlert: Text
+    private lateinit var modsButton: TextButton
+    private lateinit var startButton: TextButton
+    private lateinit var statusButton: TextButton
+    private lateinit var nameText: Text
+    private lateinit var teamModeBadge: Badge
+    private lateinit var freeModsBadge: Badge
+    private lateinit var winConditionBadge: Badge
+    private lateinit var playersBadge: LabeledBadge
     private lateinit var modsIndicator: ModsIndicator
-    private lateinit var playersContainer: UILinearContainer
-    private lateinit var changeBeatmapButton: UITextButton
-    private lateinit var downloadBeatmapButton: UITextButton
+    private lateinit var playersContainer: LinearContainer
+    private lateinit var changeBeatmapButton: TextButton
+    private lateinit var downloadBeatmapButton: TextButton
 
 
     private var currentPlayers = LongArray(0)
@@ -148,6 +137,9 @@ class RoomScene(
 
 
     init {
+        // Drawn under the display's cutouts.
+        padding = Padding.Zero
+
         ResourceManager.getInstance().loadHighQualityAsset("mods", "mods.png")
         ResourceManager.getInstance().loadHighQualityAsset("logout", "logout.png")
         ResourceManager.getInstance().loadHighQualityAsset("swap", "swap.png")
@@ -155,6 +147,7 @@ class RoomScene(
         ResourceManager.getInstance().loadHighQualityAsset("bpm", "bpm.png")
         ResourceManager.getInstance().loadHighQualityAsset("chat", "chat.png")
         ResourceManager.getInstance().loadHighQualityAsset("download", "download.png")
+        ResourceManager.getInstance().loadHighQualityAsset("download_off", "download_off.png")
         ResourceManager.getInstance().loadHighQualityAsset("send", "send.png")
         ResourceManager.getInstance().loadHighQualityAsset("settings-icon", "settings-icon.png")
         ResourceManager.getInstance().loadHighQualityAsset("missing", "missing.png")
@@ -163,78 +156,81 @@ class RoomScene(
         RoomAPI.roomEventListener = this
         chat = RoomChat()
 
-        container {
-            width = FillParent
-            height = FillParent
-            padding = Vec4(80f, 0f)
+        // Background, dimmed.
+        sprite {
+            width = fill()
+            height = fill()
+            scaleType = ScaleType.Crop
+            texture = ResourceManager.getInstance().getTexture("menu-background")
+            backgroundSprite = this
 
-            onUpdateTick = {
-                if (padding.bottom != chat.buttonHeight) {
-                    padding = Vec4(80f, 0f, 80f, chat.buttonHeight + 12f)
-                }
+            if (!Config.isSafeBeatmapBg()) {
+                texture = ResourceManager.getInstance().getTexture("::background") ?: texture
             }
+        }
 
-            background = UISprite().apply {
-                scaleType = ScaleType.Crop
-                textureRegion = ResourceManager.getInstance().getTexture("menu-background")
-                backgroundSprite = this
+        box {
+            width = fill()
+            height = fill()
+            color = themed { palette.accent.scale(0.1f) }
+            alpha = 0.9f
+        }
 
-                if (!Config.isSafeBeatmapBg()) {
-                    textureRegion = ResourceManager.getInstance().getTexture("::background") ?: textureRegion
+        +object : Container() {
+            override fun onUpdate(clock: FrameClock) {
+                val bottom = chat.buttonHeight + 12f
+
+                if (padding.bottom.toPixels() != bottom) {
+                    padding = Padding(80f.px, 0f.px, 80f.px, bottom.px)
                 }
 
-                foreground = UIBox().apply {
-                    applyTheme = {
-                        color = it.accentColor * 0.1f
-                        alpha = 0.9f
-                    }
-                }
+                super.onUpdate(clock)
             }
+        }.apply {
+            width = fill()
+            height = fill()
+            padding = Padding(80f.px, 0f.px)
 
             linearContainer {
                 orientation = Orientation.Vertical
-                width = FillParent
-                height = FillParent
+                width = fill()
+                height = fill()
 
-                flexContainer {
-                    width = FillParent
-                    justifyContent = JustifyContent.SpaceBetween
+                linearContainer {
+                    width = fill()
 
                     linearContainer {
                         orientation = Orientation.Vertical
-                        spacing = 8f
-                        padding = Vec4(0f, 18f)
+                        spacing = 8f.px
+                        padding = Padding(0f.px, 18f.px)
 
                         nameText = text {
                             text = room.name
                             font = ResourceManager.getInstance().getFont("font")
-                            applyTheme = { color = it.accentColor }
+                            color = themed { palette.accent }
                         }
 
                         linearContainer {
-                            spacing = 8f
-
+                            spacing = 8f.px
                             teamModeBadge = badge {
-                                sizeVariant = SizeVariant.Small
+                                density = Badge.Density.Small
                             }
 
                             winConditionBadge = badge {
-                                sizeVariant = SizeVariant.Small
+                                density = Badge.Density.Small
                             }
 
                             playersBadge = labeledBadge {
-                                sizeVariant = SizeVariant.Small
+                                density = Badge.Density.Small
                                 label = StringTable.get(R.string.multiplayer_room_players)
                                 value = "0/${room.maxPlayers}"
                             }
 
                             freeModsBadge = badge {
-                                sizeVariant = SizeVariant.Small
-                                applyTheme = {
-                                    color = it.accentColor * 0.1f
-                                    background?.color = it.accentColor
-                                }
-                                setText(R.string.multiplayer_room_free_mods)
+                                density = Badge.Density.Small
+                                color = themed { palette.accent.scale(0.1f) }
+                                background = Background.Color(themed { palette.accent.alpha(1f) })
+                                text = StringTable.get(R.string.multiplayer_room_free_mods)
                                 isVisible = false
                             }
 
@@ -246,36 +242,32 @@ class RoomScene(
                     }
 
                     textButton {
-                        leadingIcon = UISprite(ResourceManager.getInstance().getTexture("settings-icon"))
+                        leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("settings-icon"))
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
                         onActionUp = {
                             SettingsFragment().show()
                         }
-                        setText(R.string.multiplayer_room_settings)
+                        text = StringTable.get(R.string.multiplayer_room_settings)
                     }
                 }
 
-                flexContainer {
-                    width = FillParent
-                    height = FillParent
-                    gap = 24f
-                    padding = Vec4(0f, 12f)
+                linearContainer {
+                    width = fill()
+                    height = fill()
+                    spacing = 24f.px
+                    padding = Padding(0f.px, 12f.px)
 
-                    fun UIFlexContainer.Section(title: Int, block: UILinearContainer.() -> Unit) {
+                    fun LinearContainer.Section(title: Int, block: LinearContainer.() -> Unit) {
                         linearContainer {
                             orientation = Orientation.Vertical
-                            height = FillParent
-                            spacing = 8f
-
-                            flexRules {
-                                grow = 1f
-                                basis = 0f
-                            }
+                            height = fill()
+                            spacing = 8f.px
+                            width = fill()
 
                             text {
                                 text = StringTable.get(title).uppercase()
-                                applyTheme = { color = it.accentColor * 0.7f }
+                                color = themed { palette.accent.scale(0.7f) }
                             }
 
                             block()
@@ -285,17 +277,16 @@ class RoomScene(
                     Section(R.string.multiplayer_room_players) {
 
                         scrollableContainer {
-                            width = FillParent
-                            relativeSizeAxes = Axes.Y
-                            height = 0.75f
-                            scrollAxes = Axes.Y
-                            clipToBounds = true
+                            width = fill()
+                            height = fill(0.75f)
+                            scrollAxes = Axis.Y
+                            clipping = ClipMode.Bounds
 
                             linearContainer {
                                 orientation = Orientation.Vertical
-                                width = FillParent
-                                spacing = 4f
-                                padding = Vec4.One
+                                width = fill()
+                                spacing = 4f.px
+                                padding = Padding(1f.px)
                                 playersContainer = this
                             }
                         }
@@ -304,39 +295,28 @@ class RoomScene(
                     Section(R.string.multiplayer_room_beatmap) {
 
                         +BeatmapInfoLayout().apply {
-                            padding = Vec4(16f)
-                            background = UIBox().apply {
-                                cornerRadius = 12f
-                                applyTheme = {
-                                    color = it.accentColor * 0.1f
-                                    alpha = 0.6f
-                                }
-                            }
+                            padding = Padding(16f.px)
+                            background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.6f) })
+                            radius = CornerRadius(12f.px)
                             isVisible = false
                             beatmapInfoLayout = this
                         }
 
                         beatmapInfoAlert = text {
-                            width = FillParent
-                            padding = Vec4(16f)
+                            width = fill()
+                            padding = Padding(16f.px)
                             alignment = Anchor.Center
-                            background = UIBox().apply {
-                                cornerRadius = 12f
-                                applyTheme = {
-                                    color = it.accentColor * 0.1f
-                                    alpha = 0.6f
-                                }
-                            }
+                            background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.6f) })
+                            radius = CornerRadius(12f.px)
                         }
 
                         linearContainer {
-                            width = FillParent
-                            spacing = 8f
-
+                            width = fill()
+                            spacing = 8f.px
                             changeBeatmapButton = textButton {
-                                leadingIcon = UISprite(ResourceManager.getInstance().getTexture("swap"))
+                                leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("swap"))
                                 alignment = Anchor.CenterLeft
-                                setText(R.string.multiplayer_room_change_beatmap)
+                                text = StringTable.get(R.string.multiplayer_room_change_beatmap)
                                 onActionUp = {
                                     if (Multiplayer.isRoomHost) {
                                         if (LibraryManager.getLibrary().isEmpty()) {
@@ -355,7 +335,7 @@ class RoomScene(
                             }
 
                             downloadBeatmapButton = textButton {
-                                leadingIcon = UISprite(ResourceManager.getInstance().getTexture("download"))
+                                leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("download"))
                                 alignment = Anchor.CenterLeft
                                 isVisible = false
                             }
@@ -368,35 +348,33 @@ class RoomScene(
             linearContainer {
                 origin = Anchor.BottomLeft
                 anchor = Anchor.BottomLeft
-                spacing = 8f
-
+                spacing = 8f.px
                 textButton {
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("logout"))
-                    setText(R.string.multiplayer_room_leave)
-                    color = Color4(0xFFFFBFBF)
-                    background?.color = Color4(0xFF342121)
-                    applyTheme = {}
+                    leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("logout"))
+                    text = StringTable.get(R.string.multiplayer_room_leave)
+                    color = Color3(0xFFBFBF)
+                    background = Background.Color(Color3(0x342121).alpha(1f))
                     onActionUp = { leaveDialog.show() }
                 }
 
                 modsButton = textButton {
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("mods"))
-                    setText(R.string.multiplayer_room_mods)
+                    leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("mods"))
+                    text = StringTable.get(R.string.multiplayer_room_mods)
                     onActionUp = { ModMenu.show() }
                 }
             }
 
             linearContainer {
-                width = 300f
+                width = 300f.px
                 orientation = Orientation.Vertical
                 origin = Anchor.BottomRight
                 anchor = Anchor.BottomRight
-                spacing = 8f
-                padding = Vec4(0f, 12f)
+                spacing = 8f.px
+                padding = Padding(0f.px, 12f.px)
 
                 textButton {
-                    width = FillParent
-                    setText(R.string.multiplayer_room_start_game)
+                    width = fill()
+                    text = StringTable.get(R.string.multiplayer_room_start_game)
                     isSelected = true
                     onActionUp = callback@{
 
@@ -434,8 +412,8 @@ class RoomScene(
                 }
 
                 textButton {
-                    width = FillParent
-                    setText(R.string.multiplayer_room_not_ready)
+                    width = fill()
+                    text = StringTable.get(R.string.multiplayer_room_not_ready)
                     onActionUp = callback@{
 
                         // Atomic guard: only the first tap wins even if two ACTION_UP events
@@ -491,12 +469,12 @@ class RoomScene(
     // Update events
 
     private fun updateBackground(path: String?) {
-        val textureRegion = ResourceManager.getInstance().loadBackground(path)
+        val texture = ResourceManager.getInstance().loadBackground(path)
 
-        if (textureRegion != null) {
-            backgroundSprite.textureRegion = textureRegion
+        if (texture != null) {
+            backgroundSprite.texture = texture
         } else {
-            backgroundSprite.textureRegion = ResourceManager.getInstance().getTexture("menu-background")
+            backgroundSprite.texture = ResourceManager.getInstance().getTexture("menu-background")
         }
     }
 
@@ -506,7 +484,7 @@ class RoomScene(
 
         playersBadge.value = "${room.activePlayers.size}/${room.maxPlayers}"
 
-        winConditionBadge.setText(
+        winConditionBadge.text = StringTable.get(
             when (room.winCondition) {
                 WinCondition.ScoreV1 -> R.string.multiplayer_room_score_v1
                 WinCondition.ScoreV2 -> R.string.multiplayer_room_score_v2
@@ -515,7 +493,7 @@ class RoomScene(
             }
         )
 
-        teamModeBadge.setText(
+        teamModeBadge.text = StringTable.get(
             when (room.teamMode) {
                 TeamMode.HeadToHead -> R.string.multiplayer_room_head_to_head
                 TeamMode.TeamVS -> R.string.multiplayer_room_team_versus
@@ -542,7 +520,7 @@ class RoomScene(
         playersContainer.apply {
 
             if (shouldReload) {
-                detachChildren()
+                clearChildren()
 
                 players.forEach {
                     +RoomPlayerCard().apply {
@@ -552,7 +530,7 @@ class RoomScene(
                 currentPlayers = LongArray(players.size) { players[it].id }
             } else {
                 players.forEachIndexed { index, player ->
-                    val card = getChild(index) as RoomPlayerCard
+                    val card = get(index) as RoomPlayerCard
                     card.updateState(room, player)
                 }
             }
@@ -565,7 +543,7 @@ class RoomScene(
         val player = Multiplayer.player ?: return
 
         statusButton.apply {
-            setText(
+            text = StringTable.get(
                 when (player.status) {
                     PlayerStatus.NotReady -> R.string.multiplayer_room_ready
                     PlayerStatus.Ready -> R.string.multiplayer_room_not_ready
@@ -614,7 +592,7 @@ class RoomScene(
                 onActionUp = null
             }
 
-            beatmapInfoAlert.setText(
+            beatmapInfoAlert.text = StringTable.get(
                 if (Multiplayer.isRoomHost) {
                     R.string.multiplayer_room_no_beatmap_selected
                 } else {
@@ -637,14 +615,14 @@ class RoomScene(
 
                 if (roomBeatmap.parentSetID == null) {
                     isEnabled = false
-                    leadingIcon = UISprite(ResourceManager.getInstance().getTexture("download_off"))
-                    setText(R.string.multiplayer_room_not_available_beatmap)
+                    leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("download_off"))
+                    text = StringTable.get(R.string.multiplayer_room_not_available_beatmap)
                     return@apply
                 }
 
                 isEnabled = true
-                leadingIcon = UISprite(ResourceManager.getInstance().getTexture("download"))
-                setText(R.string.multiplayer_room_download_beatmap)
+                leadingIcon = TextureIcon(ResourceManager.getInstance().getTexture("download"))
+                text = StringTable.get(R.string.multiplayer_room_download_beatmap)
                 onActionUp = {
                     val url = BeatmapListing.mirror.download.request(
                         roomBeatmap.parentSetID!!,
@@ -741,21 +719,21 @@ class RoomScene(
         chat.hide()
     }
 
-    override fun back() {
+    fun back() {
         teardownSession()
-        UIEngine.current.scene = LobbyScene()
+        setScene(LobbyScene())
     }
 
-    override fun show() {
+    fun show() {
         if (!Multiplayer.isConnected) {
             back()
             return
         }
 
-        GlobalManager.getInstance().engine.scene = this
+        setScene(this)
 
         if (!isWaitingForBeatmapChange.get()) {
-            // onRoomBeatmapChange sets engine.scene = this just above, so it will always
+            // onRoomBeatmapChange sets setScene(this just above, so it will always)
             // find the scene active and call invalidateStatus() internally.  Do NOT call
             // invalidateStatus() again afterwards — that would emit a redundant
             // setPlayerStatus to the server (SI-4).
@@ -769,7 +747,7 @@ class RoomScene(
         allowAutomaticPlaybackRestart = true
     }
 
-    override fun onManagedUpdate(deltaTimeSec: Float) {
+    override fun onUpdate(clock: FrameClock) {
         if (Config.isPlayMusicPreview() && allowAutomaticPlaybackRestart) {
             val selectedBeatmap = GlobalManager.getInstance().selectedBeatmap
 
@@ -783,7 +761,7 @@ class RoomScene(
             }
         }
 
-        super.onManagedUpdate(deltaTimeSec)
+        super.onUpdate(clock)
     }
 
 
@@ -1047,7 +1025,7 @@ class RoomScene(
 
         GlobalManager.getInstance().selectedBeatmap = LibraryManager.findBeatmapByMD5(beatmap?.md5)
 
-        if (GlobalManager.getInstance().engine.scene != this) {
+        if (!Verktex.isShown(this)) {
             updateThread { updateBeatmapInfo() }
             isWaitingForBeatmapChange.set(false)
             return
@@ -1228,7 +1206,7 @@ class RoomScene(
         updateThread {
             val global = GlobalManager.getInstance()
 
-            if (player.status != PlayerStatus.MissingBeatmap && global.engine.scene != global.gameScene.scene) {
+            if (player.status != PlayerStatus.MissingBeatmap && Verktex.scene != global.gameScene.scene) {
 
                 if (global.selectedBeatmap == null) {
                     Multiplayer.log("WARNING: Attempt to start match with null track.")
@@ -1250,7 +1228,7 @@ class RoomScene(
         Multiplayer.session.enterPlaying()
 
         updateThread {
-            if (GlobalManager.getInstance().engine.scene is GameLoaderScene) {
+            if (Verktex.scene is GameLoaderScene) {
                 GlobalManager.getInstance().gameScene.isReadyToStart = true
             }
         }
@@ -1261,7 +1239,7 @@ class RoomScene(
     override fun onRoomMatchSkip() {
 
         updateThread {
-            if (GlobalManager.getInstance().engine.scene != GlobalManager.getInstance().gameScene.scene) {
+            if (Verktex.scene != GlobalManager.getInstance().gameScene.scene) {
                 // The beatmap has not started yet, e.g. the loading screen is still up, so skip once it does.
                 Multiplayer.session.holdSkip()
                 return@updateThread
@@ -1316,7 +1294,7 @@ class RoomScene(
             Multiplayer.log("Kicked from room.")
 
             updateThread {
-                if (GlobalManager.getInstance().engine.scene == GlobalManager.getInstance().gameScene.scene) {
+                if (Verktex.scene == GlobalManager.getInstance().gameScene.scene) {
                     // Kicked while a game is in progress. We cannot navigate away from the
                     // game scene immediately — doing so would abruptly interrupt gameplay.
                     // Instead:
@@ -1336,12 +1314,12 @@ class RoomScene(
 
                 back()
 
-                UIMessageDialog().apply dialog@{
-                    title = StringTable.get(R.string.multiplayer_room_kicked_title)
-                    text = StringTable.get(R.string.multiplayer_room_kicked_message)
+                com.reco1l.verktex.ui.dialog.MessageDialog().apply dialog@{
+                    this@dialog.title = StringTable.get(R.string.multiplayer_room_kicked_title)
+                    this@dialog.text = StringTable.get(R.string.multiplayer_room_kicked_message)
 
-                    addButton {
-                        setText(R.string.multiplayer_room_kicked_close)
+                    this@dialog.addButton {
+                        text = StringTable.get(R.string.multiplayer_room_kicked_close)
                         onActionUp = { this@dialog.hide() }
                     }
                 }.show()

@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Map;
 
-import org.anddev.andengine.util.Debug;
+import android.util.Log;
 
 public class ConfigBackup {
 
@@ -32,7 +32,7 @@ public class ConfigBackup {
                     try{
                         json.put(entry.getKey(), entry.getValue());
                     }catch(JSONException e){
-                        Debug.e("ConfigBackup: " + e.getMessage(), e);
+                        Log.e("ConfigBackup", "" + e.getMessage(), e);
                     }
                 });
             
@@ -42,7 +42,7 @@ public class ConfigBackup {
                 return true;
             }
         }catch(JSONException | IOException e) {
-            Debug.e("ConfigBackup: " + e.getMessage(), e);
+            Log.e("ConfigBackup", "" + e.getMessage(), e);
             return false;
         }
     }
@@ -104,7 +104,7 @@ public class ConfigBackup {
                         // Keys inside PREFERENCE_BOUNDS are expected to be numeric. Writing a String would make every
                         // later Config.getInt() read on it crash, so skip it instead.
                         if (Config.PREFERENCE_BOUNDS.containsKey(key)) {
-                            Debug.e("ConfigBackup: skipping \"" + key + "\", expected a number but got " + value.getClass().getSimpleName());
+                            Log.e("ConfigBackup", "skipping \"" + key + "\", expected a number but got " + value.getClass().getSimpleName());
                             break;
                         }
                         editor.putString(key, value.toString());
@@ -114,7 +114,7 @@ public class ConfigBackup {
             
             return editor.commit();
         }catch(JSONException | IOException e) {
-            Debug.e("ConfigBackup: " + e.getMessage(), e);
+            Log.e("ConfigBackup", "" + e.getMessage(), e);
             return false;
         }
     }

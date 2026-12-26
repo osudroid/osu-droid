@@ -1,14 +1,17 @@
 package ru.nsu.ccfit.zuev.osu.game;
 
 import com.osudroid.ui.v2.hud.GameplayHUD;
-import com.reco1l.andengine.sprite.UISprite;
-import com.reco1l.andengine.Anchor;
+import com.reco1l.verktex.texture.TextureReference;
+import static com.reco1l.verktex.ui.TransformsKt.transformSequence;
+
 import com.osudroid.multiplayer.Multiplayer;
-import org.anddev.andengine.entity.modifier.*;
-import org.anddev.andengine.entity.primitive.Rectangle;
-import org.anddev.andengine.entity.scene.Scene;
-import org.anddev.andengine.entity.sprite.Sprite;
-import org.anddev.andengine.opengl.texture.region.TextureRegion;
+import com.reco1l.verktex.data.Anchor;
+import com.reco1l.verktex.math.Easing;
+import com.reco1l.verktex.ui.Component;
+import com.reco1l.verktex.ui.Sprite;
+import com.reco1l.verktex.ui.container.Container;
+
+import kotlin.Unit;
 
 import ru.nsu.ccfit.zuev.osu.Config;
 import ru.nsu.ccfit.zuev.osu.ResourceManager;
@@ -17,51 +20,51 @@ import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2;
 import ru.nsu.ccfit.zuev.skins.OsuSkin;
 
 public class BreakAnimator extends GameObject {
-    private final Scene scene;
+    private final Container scene;
     private final StatisticV2 stat;
     private final Sprite[] arrows = new Sprite[4];
-    private Rectangle dimRectangle;
+    private Component dimRectangle;
+    // The time the warning arrows flash with, see updateArrows().
+    private float arrowTime;
     private final GameplayHUD hud;
     private float length;
     private float time;
-    private UISprite passfail;
+    private Sprite passfail;
     private String ending;
-    private UISprite mark = null;
+    private Sprite mark = null;
     private boolean isbreak = false;
     private boolean over = false;
     private float dimBrightness = Config.getBackgroundBrightness();
 
-    public BreakAnimator(final Scene scene, final StatisticV2 stat, GameplayHUD hud) {
+    public BreakAnimator(final Container scene, final StatisticV2 stat, GameplayHUD hud) {
         length = 0;
         this.scene = scene;
         this.stat = stat;
         this.hud = hud;
 
         for (int i = 0; i < 4; i++) {
-            arrows[i] = new Sprite(0, 0, ResourceManager.getInstance()
-                    .getTexture("play-warningarrow").deepCopy());
-            arrows[i]
-                    .registerEntityModifier(new LoopEntityModifier(
-                            new SequenceEntityModifier(
-                                    new FadeInModifier(0.05f),
-                                    new DelayModifier(0.1f),
-                                    new FadeOutModifier(0.1f))));
+            arrows[i] = new Sprite(ResourceManager.getInstance()
+                    .getTexture("play-warningarrow"));
+            arrows[i].setAlpha(0f);
             if (i > 1) {
                 arrows[i].setFlippedHorizontal(true);
             }
         }
+        TextureReference arrowTexture = ResourceManager.getInstance().getTexture("play-warningarrow");
+        float arrowWidth = arrowTexture.getRegion().getDisplayWidth();
+        float arrowHeight = arrowTexture.getRegion().getDisplayHeight();
         arrows[0].setPosition(Utils.toRes(64), Utils.toRes(72));
         arrows[1].setPosition(Utils.toRes(64), Config.getRES_HEIGHT()
-                - arrows[1].getHeight());
-        arrows[2].setPosition(Config.getRES_WIDTH() - arrows[1].getWidth()
+                - arrowHeight);
+        arrows[2].setPosition(Config.getRES_WIDTH() - arrowWidth
                 - Utils.toRes(64), Utils.toRes(72));
-        arrows[3].setPosition(Config.getRES_WIDTH() - arrows[1].getWidth()
+        arrows[3].setPosition(Config.getRES_WIDTH() - arrowWidth
                         - Utils.toRes(64),
-                Config.getRES_HEIGHT() - arrows[1].getHeight());
+                Config.getRES_HEIGHT() - arrowHeight);
 
     }
 
-    public void setDimRectangle(Rectangle dimRectangle) {
+    public void setDimRectangle(Component dimRectangle) {
         this.dimRectangle = dimRectangle;
     }
 
@@ -86,17 +89,17 @@ public class BreakAnimator extends GameObject {
         time = 0;
 
         if (mark != null) {
-            mark.detachSelf();
+            mark.removeSelf();
             mark = null;
         }
 
         if (passfail != null) {
-            passfail.detachSelf();
+            passfail.removeSelf();
             passfail = null;
         }
 
         for (final Sprite sp : arrows) {
-            sp.detachSelf();
+            sp.removeSelf();
         }
 
         resumeBgFade();
@@ -116,12 +119,11 @@ public class BreakAnimator extends GameObject {
         time = initialTime;
         ending = stat.getHp() > 0.5f ? "pass" : "fail";
 
-        passfail = new UISprite();
+        passfail = new Sprite(ResourceManager.getInstance().getTexture("section-" + ending));
         passfail.setOrigin(Anchor.Center);
         passfail.setPosition(Config.getRES_WIDTH() / 2f, Config.getRES_HEIGHT() / 2f);
-        passfail.setTextureRegion(ResourceManager.getInstance().getTexture("section-" + ending));
 
-        hud.attachChild(passfail, 0);
+        hud.add(0, passfail);
         passfail.setVisible(false);
 
         for (int i = 0; i < 4; i++) {
@@ -129,17 +131,18 @@ public class BreakAnimator extends GameObject {
             // the warning arrows should be visible immediately.
             boolean arrowsVisible = length - initialTime <= 1;
             arrows[i].setVisible(arrowsVisible);
-            arrows[i].setIgnoreUpdate(!arrowsVisible);
-            scene.attachChild(arrows[i], 0);
+            scene.add(0, arrows[i]);
         }
 
-        final TextureRegion zeroRect = ResourceManager.getInstance()
+        arrowTime = 0;
+
+        final TextureReference zeroRect = ResourceManager.getInstance()
                 .getTextureWithPrefix(OsuSkin.get().getScorePrefix(), "0");
 
-        mark = new UISprite(getRankingTexture());
-        mark.setPosition(Config.getRES_WIDTH() - zeroRect.getWidth() * 11, 5);
+        mark = new Sprite(getRankingTexture());
+        mark.setPosition(Config.getRES_WIDTH() - zeroRect.getRegion().getDisplayWidth() * 11, 5);
         mark.setScale(1.2f);
-        hud.attachChild(mark, 0);
+        hud.add(0, mark);
 
         // Apply the background brightness that matches the current position within the break.
         // The update() loop only uses crossing-event checks to set this, so we must prime it
@@ -167,8 +170,26 @@ public class BreakAnimator extends GameObject {
         }
     }
 
-    private TextureRegion getRankingTexture() {
+    private TextureReference getRankingTexture() {
         return ResourceManager.getInstance().getTexture("ranking-" + stat.getMark() + "-small");
+    }
+
+    /**
+     * Flashes the visible warning arrows: a fade in of 0.05 seconds, 0.1 seconds shown and a fade out of 0.1 seconds,
+     * looped, as the old engine's looped sequence of modifiers.
+     */
+    private void updateArrows(float dt) {
+        if (!arrows[0].isVisible()) {
+            return;
+        }
+
+        arrowTime += dt;
+        float phase = arrowTime % 0.25f;
+        float alpha = phase < 0.05f ? phase / 0.05f : phase < 0.15f ? 1f : Math.max(0f, 1f - (phase - 0.15f) / 0.1f);
+
+        for (final Sprite sp : arrows) {
+            sp.setAlpha(alpha);
+        }
     }
 
     @Override
@@ -177,14 +198,17 @@ public class BreakAnimator extends GameObject {
             return;
         }
         time += dt;
+        updateArrows(dt);
 
         if (length > 3 && time > (length - 1) / 2
                 && time - dt < (length - 1) / 2) {
             passfail.setVisible(true);
-            passfail.registerEntityModifier(new SequenceEntityModifier(
-                    new DelayModifier(0.25f), new FadeOutModifier(0.025f),
-                    new DelayModifier(0.025f), new FadeInModifier(0.025f),
-                    new DelayModifier(0.6725f), new FadeOutModifier(0.3f)));
+            transformSequence(passfail, 0f, sequence -> {
+                sequence.then(0.25f).fadeOut(0.025f, Easing.None)
+                        .then(0.025f).fadeIn(0.025f, Easing.None)
+                        .then(0.6725f).fadeOut(0.3f, Easing.None);
+                return Unit.INSTANCE;
+            });
 
             var sound = ResourceManager.getInstance().getCustomSound("section" + ending, 1);
             if (sound != null)
@@ -193,7 +217,6 @@ public class BreakAnimator extends GameObject {
         if (length - time <= 1 && length - time + dt > 1) {
             for (final Sprite sp : arrows) {
                 sp.setVisible(true);
-                sp.setIgnoreUpdate(false);
             }
 
             if (Multiplayer.isMultiplayer) {
@@ -209,19 +232,19 @@ public class BreakAnimator extends GameObject {
                 setBgFade(1);
         }
 
-        mark.setTextureRegion(getRankingTexture());
+        mark.setTexture(getRankingTexture());
 
         if (time >= length) {
             isbreak = false;
             over = true;
             resumeBgFade();
             if (mark != null) {
-                mark.detachSelf();
+                mark.removeSelf();
             }
             for (final Sprite sp : arrows) {
-                sp.detachSelf();
+                sp.removeSelf();
             }
-            passfail.detachSelf();
+            passfail.removeSelf();
         }
     }
 

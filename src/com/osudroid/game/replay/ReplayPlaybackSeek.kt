@@ -1,18 +1,27 @@
 package com.osudroid.game.replay
 
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.container.Orientation
-import com.reco1l.andengine.container.UILinearContainer
-import com.reco1l.andengine.iconButton
-import com.reco1l.andengine.linearContainer
-import com.reco1l.andengine.textButton
-import com.reco1l.andengine.ui.form.FormSlider
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.math.Vec4
 import java.text.DecimalFormat
 import kotlin.math.abs
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 
-class ReplayPlaybackSeek : UILinearContainer() {
+class ReplayPlaybackSeek : LinearContainer() {
     /**
      * Called when the user seeks to a position. The argument is the target time in seconds.
      */
@@ -36,7 +45,7 @@ class ReplayPlaybackSeek : UILinearContainer() {
 
     private val secondsFormatter = DecimalFormat("00")
 
-    private val seekBar = FormSlider().apply {
+    private val seekBar = FormSeekBar().apply {
         label = "Seek"
         control.min = 0f
         control.max = 0f
@@ -68,20 +77,20 @@ class ReplayPlaybackSeek : UILinearContainer() {
 
     init {
         orientation = Orientation.Vertical
-        width = FillParent
+        width = fill()
 
         +seekBar
 
         linearContainer {
-            spacing = 10f
-            padding = Vec4(0f, 16f)
+            spacing = 10f.px
+            padding = Padding(0f.px, 16f.px)
             anchor = Anchor.TopCenter
             origin = Anchor.TopCenter
 
             fun addSeekButton(delta: Float) = textButton {
                 text = "%+d s".format(delta.toInt())
-                height = 42f
-                padding = Vec4(12f, 0f)
+                height = 42f.px
+                padding = Padding(12f.px, 0f.px)
                 onActionUp = { onSeek?.invoke((seekBar.value + delta).coerceIn(minDuration, totalDuration)) }
             }
 
@@ -89,15 +98,14 @@ class ReplayPlaybackSeek : UILinearContainer() {
             addSeekButton(-1f)
 
             iconButton {
-                val resourceManager = ResourceManager.getInstance()
 
-                height = 42f
-                padding = Vec4(12f, 0f)
-                icon = resourceManager.getTexture("music_pause")
+                height = 42f.px
+                padding = Padding(12f.px, 0f.px)
+                icon = FAIcon.Pause
 
                 onActionUp = {
                     isPlaybackPaused = !isPlaybackPaused
-                    icon = resourceManager.getTexture(if (isPlaybackPaused) "music_play" else "music_pause")
+                    icon = if (isPlaybackPaused) FAIcon.Play else FAIcon.Pause
                     onPauseToggle?.invoke(isPlaybackPaused)
                 }
             }

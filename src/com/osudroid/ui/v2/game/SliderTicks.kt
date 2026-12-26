@@ -1,24 +1,34 @@
 package com.osudroid.ui.v2.game
 
-import com.edlplan.framework.easing.Easing
 import com.osudroid.beatmaps.hitobjects.Slider
 import com.osudroid.beatmaps.hitobjects.sliderobject.SliderTick
 import com.osudroid.utils.IPoolable
 import com.osudroid.utils.SynchronizedPool
-import com.reco1l.andengine.Anchor
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.sprite.*
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import kotlin.math.min
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.game.GameHelper
 
-class SliderTickContainer : UIContainer() {
+class SliderTickContainer : Container() {
     private var slider: Slider? = null
 
     fun init(beatmapSlider: Slider) {
         slider = beatmapSlider
 
-        detachChildren()
+        clearChildren()
 
         val position = beatmapSlider.screenSpaceGameplayStackedPosition
 
@@ -34,7 +44,7 @@ class SliderTickContainer : UIContainer() {
             // We're subtracting the position of the slider because the tick container is
             // already at the position of the slider since it's a child of the slider's body.
             sprite.setPosition(tickPosition.x - position.x, tickPosition.y - position.y)
-            attachChild(sprite)
+            +(sprite)
 
             sprite.init(tick)
         }
@@ -57,7 +67,7 @@ class SliderTickContainer : UIContainer() {
             val tick = slider!!.nestedHitObjects[i] as? SliderTick ?: break
 
             // For reverse sliders, the ticks are in the opposite order.
-            val sprite = getChild(
+            val sprite = get(
                 if (newSpanIndex % 2 != 0) childCount - (i - spanStartIndex) - 1 else i - spanStartIndex
             ) as? SliderTickSprite ?: break
 
@@ -67,18 +77,18 @@ class SliderTickContainer : UIContainer() {
 
     override fun onDetached() {
         super.onDetached()
-        detachChildren()
+        clearChildren()
     }
 
 }
 
 
-class SliderTickSprite : UISprite(), IPoolable {
+class SliderTickSprite : Sprite(), IPoolable {
     override var isRecycled = false
     private var tick: SliderTick? = null
 
     init {
-        textureRegion = ResourceManager.getInstance().getTexture("sliderscorepoint")
+        texture = ResourceManager.getInstance().getTexture("sliderscorepoint")
         origin = Anchor.Center
     }
 
@@ -94,12 +104,12 @@ class SliderTickSprite : UISprite(), IPoolable {
         val timePreempt = (tick.timePreempt / 1000).toFloat()
         val fadeInStartTime = startTime - timePreempt
 
-        clearEntityModifiers()
+        clearTransforms()
 
         alpha = 0f
-        setScale(0.5f)
+        scale = 0.5f
 
-        beginAbsoluteSequence(fadeInStartTime) {
+        transformsAt(fadeInStartTime) {
             scaleTo(1f, ANIM_DURATION * 4, Easing.OutElasticHalf)
             fadeIn(ANIM_DURATION)
         }
@@ -108,7 +118,7 @@ class SliderTickSprite : UISprite(), IPoolable {
             val fadeOutDuration = min(timePreempt - ANIM_DURATION, 1f)
             val fadeOutStartTime = startTime - fadeOutDuration
 
-            beginAbsoluteSequence(fadeOutStartTime) {
+            transformsAt(fadeOutStartTime) {
                 fadeOut(fadeOutDuration)
             }
         }
@@ -122,13 +132,13 @@ class SliderTickSprite : UISprite(), IPoolable {
     fun onHit(isSuccessful: Boolean) {
         val tick = tick ?: return
 
-        clearEntityModifiers()
+        clearTransforms()
 
-        beginAbsoluteSequence(tick.startTime.toFloat() / 1000) {
+        transformsAt(tick.startTime.toFloat() / 1000) {
             fadeOut(ANIM_DURATION, Easing.OutQuint)
 
             if (isSuccessful) {
-                scaleTo(1.5f, ANIM_DURATION, Easing.Out)
+                scaleTo(1.5f, ANIM_DURATION, Easing.OutQuad)
             }
         }
 
@@ -137,7 +147,7 @@ class SliderTickSprite : UISprite(), IPoolable {
 
     override fun onDetached() {
         super.onDetached()
-        clearEntityModifiers()
+        clearTransforms()
         pool.release(this)
     }
 
@@ -162,7 +172,7 @@ class SliderTickSprite : UISprite(), IPoolable {
         @JvmStatic
         fun obtain(): SliderTickSprite {
             val sprite = pool.acquire() ?: return SliderTickSprite()
-            sprite.textureRegion = ResourceManager.getInstance().getTexture("sliderscorepoint")
+            sprite.texture = ResourceManager.getInstance().getTexture("sliderscorepoint")
             return sprite
         }
     }

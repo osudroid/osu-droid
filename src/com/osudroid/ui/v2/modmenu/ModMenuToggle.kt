@@ -1,19 +1,27 @@
 package com.osudroid.ui.v2.modmenu
 
+import com.reco1l.verktex.ui.container.LinearContainer.Orientation
+
 import com.osudroid.mods.*
 import com.osudroid.multiplayer.*
 import com.osudroid.utils.searchContiguously
-import com.reco1l.andengine.*
-import com.reco1l.andengine.buffered.*
-import com.reco1l.andengine.component.*
-import com.reco1l.andengine.container.*
-import com.reco1l.andengine.shape.*
-import com.reco1l.andengine.text.*
-import com.reco1l.andengine.ui.*
-import com.rian.andengine.modifier.ModifierType
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import ru.nsu.ccfit.zuev.osu.*
 
-class ModMenuToggle(var mod: Mod): UIButton() {
+class ModMenuToggle(var mod: Mod): Button() {
 
     /**
      * Whether the [Mod] represented by this [ModMenuToggle] is incompatible with one or more enabled [Mod]s.
@@ -27,44 +35,48 @@ class ModMenuToggle(var mod: Mod): UIButton() {
         }
 
     init {
-        orientation = Orientation.Horizontal
-        width = FillParent
-        spacing = 8f
-        cullingMode = CullingMode.CameraBounds
+        width = fill()
+        height = wrap()
+        padding = Padding(12f.px, 16f.px)
+        radius = CornerRadius(12f.px)
 
-        background = UIBox().apply {
-            cornerRadius = 12f
-            // Sharing the same VBO across all toggles to reduce memory usage.
-            buffer = sharedButtonVBO
-        }
+        // A button isn't a linear container: its content is laid out in a row of its own.
+        +LinearContainer().apply {
+        orientation = Orientation.Horizontal
+        width = fill()
+        spacing = 8f.px
 
         +ModIcon(mod).apply {
-            width = 38f
-            height = 38f
+            width = 38f.px
+            height = 38f.px
             anchor = Anchor.CenterLeft
             origin = Anchor.CenterLeft
         }
 
         linearContainer {
             orientation = Orientation.Vertical
-            width = FillParent
+            width = fill()
             anchor = Anchor.CenterLeft
             origin = Anchor.CenterLeft
 
             text {
                 text = mod.name
                 font = ResourceManager.getInstance().getFont("smallFont")
-                buffer = sharedTextCB
+                color = themed { palette.accent }
             }
 
             text {
-                width = FillParent
+                width = fill()
                 font = ResourceManager.getInstance().getFont("xs")
+                color = themed { palette.accent }
                 text = mod.description
-                clipToBounds = true
+                // One line, which scrolls when it doesn't fit.
+                wrapText = false
+                autoScrollAxes = Axis.X
+                clipping = ClipMode.Bounds
                 alpha = 0.75f
-                buffer = sharedTextCB
             }
+        }
         }
 
         onActionUp = {
@@ -100,15 +112,7 @@ class ModMenuToggle(var mod: Mod): UIButton() {
 
     fun applyCompatibilityState() {
         // Intentionally not using isEnabled here, otherwise the button will not be clickable.
-        clearModifiers(ModifierType.Alpha)
         fadeTo(if (hasIncompatibility) 0.5f else 1f, 0.2f)
-    }
-
-    companion object {
-
-        private val sharedButtonVBO = UIBox.BoxVBO(12f, UICircle.approximateSegments(12f, 12f, 90f), PaintStyle.Fill)
-        private val sharedTextCB = UITextCompoundBuffer(256).asSharedDynamically()
-
     }
 
 }

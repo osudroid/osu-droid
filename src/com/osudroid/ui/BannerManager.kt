@@ -3,12 +3,22 @@ package com.osudroid.ui
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import com.reco1l.andengine.sprite.UISprite
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.ui.control.*
+import com.reco1l.verktex.ui.form.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
 import com.reco1l.framework.net.JsonArrayRequest
 import com.reco1l.framework.net.WebRequest
-import com.rian.andengine.modifier.ModifierType
-import org.anddev.andengine.input.touch.TouchEvent
-import org.anddev.andengine.opengl.texture.region.TextureRegion
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.GlobalManager
 import ru.nsu.ccfit.zuev.osu.ResourceManager
@@ -80,10 +90,10 @@ object BannerManager {
 
     data class Banner(
         val url: String,
-        val image: TextureRegion,
+        val image: TextureReference,
     )
 
-    class BannerSprite(private val banners: List<Banner>) : UISprite() {
+    class BannerSprite(private val banners: List<Banner>) : SpriteButton(banners.first().image) {
 
 
         private var currentBannerIndex = 0
@@ -92,17 +102,30 @@ object BannerManager {
 
 
         init {
-            textureRegion = banners[currentBannerIndex].image
             alpha = 0f
+
+            onActionDown = {
+                elapsedTimeSinceLastChange = 0f
+                scaleTo(0.95f, 0.1f)
+            }
+            onActionCancel = { scaleTo(1f, 0.1f) }
+            onActionUp = {
+                scaleTo(1f, 0.1f)
+                openBanner(banners[currentBannerIndex])
+            }
         }
 
 
-        override fun onLoadComplete() {
+        override fun onAttached() {
+            super.onAttached()
             fadeIn(0.75f)
         }
 
 
-        override fun onManagedUpdate(deltaTimeSec: Float) {
+        override fun onUpdate(clock: FrameClock) {
+
+
+            val deltaTimeSec = clock.elapsedFrameTime
             if (banners.size > 1) {
 
                 if (elapsedTimeSinceLastChange > BANNER_DURATION) {
@@ -114,37 +137,20 @@ object BannerManager {
                     val banner = banners[currentBannerIndex]
 
                     fadeOut(0.5f).after {
-                        textureRegion = banner.image
+                        texture = banner.image
                         fadeIn(0.5f)
                     }
                 }
                 elapsedTimeSinceLastChange += deltaTimeSec
             }
-            super.onManagedUpdate(deltaTimeSec)
+            super.onUpdate(clock)
         }
 
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-
-            elapsedTimeSinceLastChange = 0f
-
-            if (event.isActionDown) {
-                clearModifiers(ModifierType.ScaleXY)
-                scaleTo(0.95f, 0.1f)
+        private fun openBanner(banner: Banner) {
+            if (banner.url.isNotBlank()) {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(banner.url))
+                GlobalManager.getInstance().mainActivity.startActivity(intent)
             }
-
-            if (event.isActionUp || event.isActionCancel || event.isActionOutside) {
-                clearModifiers(ModifierType.ScaleXY)
-                scaleTo(1f, 0.1f)
-
-                val banner = banners[currentBannerIndex]
-
-                if (event.isActionUp && banner.url.isNotBlank()) {
-                    val uri = Uri.parse(banner.url)
-                    val intent = Intent(Intent.ACTION_VIEW, uri)
-                    GlobalManager.getInstance().mainActivity.startActivity(intent)
-                }
-            }
-            return true
         }
     }
 

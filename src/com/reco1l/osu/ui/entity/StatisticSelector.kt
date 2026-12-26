@@ -1,13 +1,20 @@
 package com.reco1l.osu.ui.entity
 
-import android.opengl.GLES20
+import com.reco1l.verktex.*
+import com.reco1l.verktex.data.*
+import com.reco1l.verktex.math.*
+import com.reco1l.verktex.ui.*
+import com.reco1l.verktex.ui.container.*
+import com.reco1l.verktex.ui.shape.*
+import com.reco1l.verktex.ui.text.*
+import com.reco1l.verktex.graphics.*
+import com.reco1l.verktex.texture.*
+import com.reco1l.verktex.time.*
+import com.reco1l.verktex.input.*
+import com.osudroid.ui.*
+import com.osudroid.ui.setScene
 import com.osudroid.multiplayer.api.data.WinCondition
 import com.osudroid.multiplayer.api.data.WinCondition.Accuracy
-import org.anddev.andengine.entity.scene.Scene.ITouchArea
-import org.anddev.andengine.entity.sprite.Sprite
-import org.anddev.andengine.entity.text.ChangeableText
-import org.anddev.andengine.input.touch.TouchEvent
-import org.anddev.andengine.util.MathUtils
 import ru.nsu.ccfit.zuev.osu.ResourceManager
 import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2
 import java.text.NumberFormat.getNumberInstance
@@ -21,7 +28,7 @@ import ru.nsu.ccfit.zuev.osu.GlobalManager.getInstance as getGlobal
  * @param stats The scores to list.
  * @param winCondition The win condition of the room.
  */
-class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: WinCondition) : ScrollableList(), ITouchArea {
+class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: WinCondition) : ScrollableList() {
 
 
     private var selected: StatisticV2? = getGlobal().scoring.currentStatistic
@@ -30,7 +37,7 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
                 field = value
 
                 getGlobal().scoring.load(value, getGlobal().scoring.beatmapInfo, getGlobal().songService, null, null, null)
-                getGlobal().engine.scene = getGlobal().scoring.scene
+                setScene(getGlobal().scoring.scene)
             }
         }
 
@@ -49,7 +56,8 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
         if (stats.isAlive) {
 
             item.text.setColor(0.9f, 0.9f, 0.9f)
-            item.rank.setColor(0.6f, 0.6f, 0.6f, 0.9f)
+            item.rank.setColor(0.6f, 0.6f, 0.6f)
+            item.rank.alpha = 0.9f
 
             if (isSelected) {
                 item.setColor(0.5f, 0.5f, 1f, 0.9f)
@@ -60,7 +68,8 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
         } else {
 
             item.text.setColor(1f, 0.8f, 0.8f)
-            item.rank.setColor(1f, 0.6f, 0.6f, 0.9f)
+            item.rank.setColor(1f, 0.6f, 0.6f)
+            item.rank.alpha = 0.9f
 
             if (isSelected) {
                 item.setColor(1f, 0.4f, 0.4f, 0.9f)
@@ -70,29 +79,44 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
 
         }
 
-        attachChild(item)
+        +item
 
         itemHeight = 100f
     }
 
 
-    inner class BoardItem(val index: Int, private val stats: StatisticV2) : Sprite(570f, 0f, ResourceManager.getInstance().getTexture("menu-button-background")) {
-
-        private var moved = false
-        private var dx = 0f
-        private var dy = 0f
+    inner class BoardItem(val index: Int, private val stats: StatisticV2) : ClickableContainer() {
 
 
-        val text = ChangeableText(10f, 15f, ResourceManager.getInstance().getFont("font"), "", 100)
+        val text = Text().apply {
+            x = 10f.px
+            y = 15f.px
+            font = ResourceManager.getInstance().getFont("font")
+        }
 
-        val rank = ChangeableText(10f, 15f, ResourceManager.getInstance().getFont("CaptionFont"), "", 5)
+        val rank = Text().apply {
+            x = 10f.px
+            y = 15f.px
+            font = ResourceManager.getInstance().getFont("CaptionFont")
+        }
+
+        // The button's sprite, which its color tints, as the old sprite's color didn't tint the texts on it.
+        private val backgroundSprite = Sprite().apply {
+            texture = ResourceManager.getInstance().getTexture("menu-button-background")
+            width = fill()
+            height = fill()
+        }
+
+        fun setColor(red: Float, green: Float, blue: Float, alpha: Float) {
+            backgroundSprite.color = Color3(red, green, blue)
+            backgroundSprite.alpha = alpha
+        }
 
 
         init {
-            setBlendFunction(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-            width = 140f
-            height = 100f
-
+            setPosition(570f, 0f)
+            width = 140f.px
+            height = 100f.px
             text.text = """
                 ${stats.playerName}
                 ${getNumberInstance(US).format(stats.totalScoreWithMultiplier)}
@@ -103,51 +127,21 @@ class StatisticSelector(stats: Array<StatisticV2>?, private val winCondition: Wi
                 }
             }
             """.trimIndent()
-            text.setScaleCenter(0f, 0f)
-            text.setScale(0.65f)
+            text.scaleOrigin = Anchor.TopLeft
+            text.scale = 0.65f
 
-            rank.setBlendFunction(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
             rank.text = "#${index + 1}"
-            rank.setScaleCenter(0f, 0f)
-            rank.setScale(1.7f)
-            rank.setPosition(100 - rank.width, 30f)
+            rank.scaleOrigin = Anchor.TopLeft
+            rank.scale = 1.7f
+            rank.setPosition(100 - rank.measure(LayoutConstraints.Unbounded).x, 30f)
 
-            this.attachChild(rank)
-            this.attachChild(text)
+            +backgroundSprite
+            +rank
+            +text
+
+            // Dragged farther, it scrolls the list.
+            dragTolerance = 10f.px
+            onActionUp = { selected = stats }
         }
-
-
-        override fun onAreaTouched(event: TouchEvent, localX: Float, localY: Float): Boolean {
-
-            handleScrolling(event)
-
-            if (event.isActionDown) {
-                moved = false
-                dx = localX
-                dy = localY
-
-                return true
-            }
-
-            if (event.isActionUp) {
-                velocityY = 0f
-
-                if (moved || isScroll)
-                    return false
-
-                selected = stats
-            }
-
-            if (event.isActionOutside || event.isActionMove && MathUtils.distance(dx, dy, localX, localY) > 10) {
-                moved = true
-            }
-
-            return false
-        }
-    }
-
-
-    override fun contains(pX: Float, pY: Float): Boolean {
-        return pX in 570f..570f + 140f
     }
 }
