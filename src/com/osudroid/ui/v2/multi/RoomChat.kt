@@ -79,6 +79,8 @@ class RoomChat : LinearContainer() {
             anchor = Anchor.BottomCenter
             origin = Anchor.BottomCenter
             background = Background.Color(themed { palette.accent.scale(0.1f).alpha(0.9f) })
+            // Only a press outside of it closes the chat, scrolling its messages doesn't.
+            isInterceptingInput = true
 
             +button
             +body.apply {
@@ -302,6 +304,7 @@ class RoomChat : LinearContainer() {
                     messageText = text {
                         width = fill()
                         height = fill()
+                        wrapText = false
                         clipping = ClipMode.Bounds
                         anchor = Anchor.CenterLeft
                         origin = Anchor.CenterLeft
@@ -334,7 +337,7 @@ class RoomChat : LinearContainer() {
     }
 
 
-    inner class MessageComponent : LinearContainer() {
+    inner class MessageComponent : Container() {
 
         var message: Message? = null
             set(value) {
@@ -351,9 +354,6 @@ class RoomChat : LinearContainer() {
         init {
             width = fill()
             padding = Padding(80f.px, 0f.px)
-            spacing = 12f.px
-            orientation = Orientation.Horizontal
-
         }
 
 
@@ -385,11 +385,8 @@ class RoomChat : LinearContainer() {
                         || messages[messageIndex - 1] !is PlayerMessage
                         || (messages[messageIndex - 1] as PlayerMessage).player.id != message.player.id
 
-                    linearContainer {
+                    container {
                         width = fill(0.25f)
-                        anchor = Anchor.CenterLeft
-                        origin = Anchor.CenterLeft
-                        orientation = Orientation.Horizontal
 
                         text {
                             color = themed { palette.accent.scale(0.5f) }
@@ -398,6 +395,8 @@ class RoomChat : LinearContainer() {
 
                         if (showSender) {
                             text {
+                                anchor = Anchor.TopRight
+                                origin = Anchor.TopRight
                                 color = getPlayerTagColor(message.player)
                                 text = message.player.name
                             }
@@ -405,7 +404,10 @@ class RoomChat : LinearContainer() {
                     }
 
                     text {
-                        width = fill()
+                        width = fill(0.75f)
+                        padding = Padding(left = 12f.px)
+                        anchor = Anchor.TopRight
+                        origin = Anchor.TopRight
                         color = themed { palette.accent }
                         text = message.content
                     }

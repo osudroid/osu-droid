@@ -61,6 +61,18 @@ open class UIText : UIBufferedComponent<CompoundBuffer>() {
         }
 
     /**
+     * Whether a line wider than the text continues on the next line instead of scrolling. The width must not
+     * depend on the content.
+     */
+    var wrapText = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate(InvalidationFlag.Content)
+            }
+        }
+
+    /**
      * Which axes to scroll the text automatically when it overflows.
      */
     var autoScrollAxes = Axes.X
@@ -86,6 +98,7 @@ open class UIText : UIBufferedComponent<CompoundBuffer>() {
 
     private var lines: List<String>? = null
     private var linesWidth: IntArray? = null
+    private var wrapWidth = 0f
 
 
     init {
@@ -113,17 +126,33 @@ open class UIText : UIBufferedComponent<CompoundBuffer>() {
             return
         }
 
-        lines = text.split('\n')
-        linesWidth = IntArray(lines!!.size) { i -> lines!![i].sumOf { char -> font.getLetter(char).mAdvance } }
+        var lines = text.split('\n')
+
+        if (wrapText) {
+            wrapWidth = innerWidth
+            lines = lines.flatMap { line -> wrapLine(line, wrapWidth) { font.getLetter(it).mAdvance.toFloat() } }
+        }
+
+        this.lines = lines
+        linesWidth = IntArray(lines.size) { i ->
+            // Spaces at the end of a wrapped line hang over the edge and do not count.
+            val line = if (wrapText) lines[i].trimEnd(' ') else lines[i]
+            line.sumOf { char -> font.getLetter(char).mAdvance }
+        }
 
         contentWidth = linesWidth!!.max().toFloat()
-        contentHeight = (lines!!.size * font.lineHeight + (lines!!.size - 1) * font.lineGap).toFloat()
+        contentHeight = (lines.size * font.lineHeight + (lines.size - 1) * font.lineGap).toFloat()
 
         requestBufferUpdate()
     }
 
     override fun onSizeChanged() {
         super.onSizeChanged()
+
+        if (wrapText && innerWidth != wrapWidth) {
+            invalidate(InvalidationFlag.Content)
+        }
+
         requestBufferUpdate()
     }
 
