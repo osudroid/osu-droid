@@ -146,9 +146,13 @@ public class OnlineManager {
         } catch (RequestException e) {
             Debug.e(e.getMessage(), e);
 
-            failMessage = e.getCause() instanceof SocketTimeoutException
-                ? "Timed out waiting for a response"
-                : "Cannot connect to server";
+            if (!(e.getCause() instanceof SocketTimeoutException)) {
+                failMessage = "Cannot connect to server";
+            } else if (e.wasNotSent()) {
+                failMessage = "Timed out reaching the server";
+            } else {
+                failMessage = "Timed out waiting for a response";
+            }
 
             throw new OnlineManagerException(failMessage, e);
         }

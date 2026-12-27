@@ -3,7 +3,6 @@ package com.osudroid.analytics
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.RequestBody
@@ -75,12 +74,13 @@ class ScoreSubmissionReasonsTest {
 
     @Test
     fun `Test request failures give their fail reason`() {
-        fun resolveFor(cause: Throwable) = resolveScoreSubmissionFailReason(PostBuilder.RequestException(cause))
+        fun resolveFor(cause: Throwable, wasNotSent: Boolean) =
+            resolveScoreSubmissionFailReason(PostBuilder.RequestException(cause, wasNotSent))
 
-        Assert.assertEquals(ScoreSubmissionFailReason.NotSent, resolveFor(UnknownHostException()))
-        Assert.assertEquals(ScoreSubmissionFailReason.NotSent, resolveFor(ConnectException()))
-        Assert.assertEquals(ScoreSubmissionFailReason.TimedOut, resolveFor(SocketTimeoutException()))
-        Assert.assertEquals(ScoreSubmissionFailReason.ConnectionLost, resolveFor(IOException()))
+        Assert.assertEquals(ScoreSubmissionFailReason.NotSent, resolveFor(ConnectException(), true))
+        Assert.assertEquals(ScoreSubmissionFailReason.NotSent, resolveFor(SocketTimeoutException(), true))
+        Assert.assertEquals(ScoreSubmissionFailReason.TimedOut, resolveFor(SocketTimeoutException(), false))
+        Assert.assertEquals(ScoreSubmissionFailReason.ConnectionLost, resolveFor(IOException(), false))
     }
 
     @Test
