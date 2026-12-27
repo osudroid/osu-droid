@@ -2,8 +2,12 @@ package ru.nsu.ccfit.zuev.osu.online;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.os.SystemClock;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.osudroid.analytics.FirebaseScoreSubmissionEventLogger;
+import com.osudroid.analytics.IScoreSubmissionFirebaseEvents;
+import com.osudroid.analytics.ScoreSubmissionFailReason;
 import com.osudroid.data.BeatmapInfo;
 import com.osudroid.utils.Execution;
 import com.osudroid.ui.SendingPanel;
@@ -20,8 +24,17 @@ import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2;
 
 public class OnlineScoring {
     private static final int attemptCount = 5;
+
+    /**
+     * The minimum time between the starts of two submission attempts, in milliseconds.
+     * <p>
+     * Gives the connection time to come back when attempts fail right away.
+     */
+    private static final long minimumAttemptInterval = 3000;
+
     private static OnlineScoring instance = null;
     private final Boolean onlineMutex = Boolean.FALSE;
+    private final IScoreSubmissionFirebaseEvents events = new FirebaseScoreSubmissionEventLogger();
     private OnlinePanel panel = null;
     private OnlinePanel secondPanel = null;
     private boolean avatarLoaded = false;
@@ -154,9 +167,27 @@ public class OnlineScoring {
         Execution.async(() -> {
             boolean success = false;
             synchronized (onlineMutex) {
+                // Of the last failed attempt, as only the final outcome is logged.
+                ScoreSubmissionFailReason failReason = null;
+                Integer httpStatus = null;
+
+                long lastAttemptTime = 0;
+
                 for (int i = 0; i < attemptCount; i++) {
+                    if (i > 0) {
+                        long remainingTime = lastAttemptTime + minimumAttemptInterval - SystemClock.elapsedRealtime();
+
+                        if (remainingTime > 0) {
+                            SystemClock.sleep(remainingTime);
+                        }
+                    }
+
+                    lastAttemptTime = SystemClock.elapsedRealtime();
+
                     if (!record.isScoreValid()) {
                         Debug.e("Detected illegal actions.");
+                        failReason = ScoreSubmissionFailReason.InvalidScore;
+                        httpStatus = null;
                         break;
                     }
 
@@ -171,14 +202,23 @@ public class OnlineScoring {
                         success = false;
                         canRetry = e.getCause() instanceof PostBuilder.RequestException requestException
                             && requestException.wasNotSent();
+
+                        if (OnlineManager.getInstance().getSubmissionFailReason() == ScoreSubmissionFailReason.SigningFailed) {
+                            events.recordSubmissionException(e);
+                        }
                     }
 
                     if (success) {
+                        // Log before showing the panel so that an error there does not discard the event.
+                        events.logSubmissionSucceeded();
                         Execution.updateThread(this::updatePanels);
                         OnlineManager mgr = OnlineManager.getInstance();
                         panel.show(mgr.getMapRank(), mgr.getRank(), mgr.getScore(), mgr.getAccuracy(), mgr.getPP());
                         break;
                     }
+
+                    failReason = OnlineManager.getInstance().getSubmissionFailReason();
+                    httpStatus = OnlineManager.getInstance().getSubmissionHttpStatus();
 
                     if (!OnlineManager.getInstance().getFailMessage().isEmpty()) {
                         ToastLogger.showText(OnlineManager.getInstance().getFailMessage(), true);
@@ -187,14 +227,13 @@ public class OnlineScoring {
                     if (!canRetry) {
                         break;
                     }
-
-                    try {
-                        Thread.sleep(5000);
-                    } catch (InterruptedException ignored) {
-                    }
                 }
 
                 if (!success) {
+                    if (failReason != null) {
+                        events.logSubmissionFailed(failReason, httpStatus);
+                    }
+
                     panel.setFail();
                 }
             }

@@ -1,9 +1,15 @@
 package ru.nsu.ccfit.zuev.osu.online;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.Request;
+
+import okio.BufferedSink;
 
 import org.andengine.util.debug.Debug;
 
@@ -11,11 +17,19 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Serial;
 import java.io.StringReader;
-import java.net.ConnectException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 
 public abstract class PostBuilder {
+    private Integer lastHttpStatus;
+
+    /**
+     * The HTTP status of the last request's response, or {@code null} if it got no response.
+     */
+    public Integer getLastHttpStatus() {
+        return lastHttpStatus;
+    }
+
     public void addParam(final String key, final String value) {
         addParamInternal(key, value);
     }
@@ -64,13 +78,16 @@ public abstract class PostBuilder {
      */
     public ArrayList<String> request(final OkHttpClient client, final String scriptUrl) throws RequestException {
         ArrayList<String> response = new ArrayList<>();
+        lastHttpStatus = null;
+        var body = new TrackedRequestBody(getRequestBody());
 
         Request request = new Request.Builder()
             .url(scriptUrl)
-            .post(getRequestBody())
+            .post(body)
             .build();
 
         try (Response resp = client.newCall(request).execute()) {
+            lastHttpStatus = resp.code();
 
             if (resp.isSuccessful() && resp.body() != null) {
                 Debug.i("request url=" + scriptUrl);
@@ -85,7 +102,7 @@ public abstract class PostBuilder {
                 Debug.i("request -----End of content-----");
             }
         } catch (IOException e) {
-            throw new RequestException(e);
+            throw new RequestException(e, !body.wasWritten);
         } catch (Exception e) {
             Debug.e(e.getMessage(), e);
         }
@@ -100,19 +117,58 @@ public abstract class PostBuilder {
 
     protected abstract RequestBody getRequestBody();
 
+    /**
+     * A request body that remembers whether it was ever written completely.
+     */
+    private static class TrackedRequestBody extends RequestBody {
+        private final RequestBody body;
+
+        // Stays true if the client sends the request again by itself, since the first one may have arrived.
+        private volatile boolean wasWritten = false;
+
+        private TrackedRequestBody(final RequestBody body) {
+            this.body = body;
+        }
+
+        @Nullable
+        @Override
+        public MediaType contentType() {
+            return body.contentType();
+        }
+
+        @Override
+        public long contentLength() throws IOException {
+            return body.contentLength();
+        }
+
+        @Override
+        public boolean isOneShot() {
+            return body.isOneShot();
+        }
+
+        @Override
+        public void writeTo(@NonNull final BufferedSink sink) throws IOException {
+            body.writeTo(sink);
+            wasWritten = true;
+        }
+    }
+
     public static class RequestException extends Exception {
         @Serial
         private static final long serialVersionUID = 671773899432746143L;
 
-        public RequestException(final Throwable cause) {
+        private final boolean wasNotSent;
+
+        public RequestException(final Throwable cause, final boolean wasNotSent) {
             super(cause);
+            this.wasNotSent = wasNotSent;
         }
 
         /**
-         * Whether the request failed before it could be sent, so sending it again cannot repeat it.
+         * Whether the request failed before it could be sent completely, so sending it again cannot repeat it.
          */
         public boolean wasNotSent() {
-            return getCause() instanceof UnknownHostException || getCause() instanceof ConnectException;
+            return wasNotSent;
         }
     }
 }
