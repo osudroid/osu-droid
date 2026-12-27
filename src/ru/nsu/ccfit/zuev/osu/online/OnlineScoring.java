@@ -2,6 +2,7 @@ package ru.nsu.ccfit.zuev.osu.online;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.os.SystemClock;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.osudroid.analytics.FirebaseScoreSubmissionEventLogger;
@@ -23,6 +24,14 @@ import ru.nsu.ccfit.zuev.osu.scoring.StatisticV2;
 
 public class OnlineScoring {
     private static final int attemptCount = 5;
+
+    /**
+     * The minimum time between the starts of two submission attempts, in milliseconds.
+     * <p>
+     * Gives the connection time to come back when attempts fail right away.
+     */
+    private static final long minimumAttemptInterval = 3000;
+
     private static OnlineScoring instance = null;
     private final Boolean onlineMutex = Boolean.FALSE;
     private final IScoreSubmissionFirebaseEvents events = new FirebaseScoreSubmissionEventLogger();
@@ -157,7 +166,19 @@ public class OnlineScoring {
                 ScoreSubmissionFailReason failReason = null;
                 Integer httpStatus = null;
 
+                long lastAttemptTime = 0;
+
                 for (int i = 0; i < attemptCount; i++) {
+                    if (i > 0) {
+                        long remainingTime = lastAttemptTime + minimumAttemptInterval - SystemClock.elapsedRealtime();
+
+                        if (remainingTime > 0) {
+                            SystemClock.sleep(remainingTime);
+                        }
+                    }
+
+                    lastAttemptTime = SystemClock.elapsedRealtime();
+
                     if (!record.isScoreValid()) {
                         Debug.e("Detected illegal actions.");
                         failReason = ScoreSubmissionFailReason.InvalidScore;
@@ -200,11 +221,6 @@ public class OnlineScoring {
 
                     if (!canRetry) {
                         break;
-                    }
-
-                    try {
-                        Thread.sleep(5000);
-                    } catch (InterruptedException ignored) {
                     }
                 }
 
