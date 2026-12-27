@@ -391,9 +391,8 @@ object SongSelect : UIScene() {
             }
 
             val sorted = filtered.sortedWith(sortOrder.comparator)
-            // Sets can share a directory.
             val listedSets = if (sortOrder.isPerDifficulty)
-                filtered.distinctBy { it.beatmapSetInfo.directory to it.beatmapSetInfo.id }.size
+                filtered.distinctBy { it.beatmapSetInfo.directory }.size
             else
                 filtered.size
 
