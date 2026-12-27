@@ -7,14 +7,10 @@ import ru.nsu.ccfit.zuev.osu.Config
 /**
  * Defines a beatmap set, they're virtually created by the database using DISTINCT operation. This means it doesn't have
  * a table.
+ *
+ * A beatmap set is identified only by its [directory], as its beatmaps may have differing [BeatmapInfo.setId]s.
  */
 data class BeatmapSetInfo(
-
-    /**
-     * The ID.
-     */
-    @ColumnInfo(name = "setId")
-    val id: Int?,
 
     /**
      * The directory name.
