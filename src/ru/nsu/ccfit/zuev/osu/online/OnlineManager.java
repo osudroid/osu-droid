@@ -10,6 +10,8 @@ import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import com.osudroid.BuildSettings;
+import com.osudroid.analytics.ScoreSubmissionFailReason;
+import com.osudroid.analytics.ScoreSubmissionReasonsKt;
 import com.osudroid.data.BeatmapInfo;
 import com.osudroid.online.AttestationDiagnostics;
 import com.osudroid.online.AttestationState;
@@ -66,6 +68,9 @@ public class OnlineManager {
      * The third line of the last refused response, which may be a login retry hint, or {@code null} if there was none.
      */
     private String failHint = null;
+
+    private ScoreSubmissionFailReason submissionFailReason = null;
+    private Integer submissionHttpStatus = null;
 
     private boolean stayOnline = true;
     private String ssid = "";
@@ -322,7 +327,11 @@ public class OnlineManager {
     }
 
     public boolean sendRecord(BeatmapInfo beatmap, String scoreData, String replayPath) throws OnlineManagerException {
+        submissionFailReason = null;
+        submissionHttpStatus = null;
+
         if (!ensureAttestationReady()) {
+            submissionFailReason = ScoreSubmissionFailReason.AttestationNotReady;
             return false;
         }
 
@@ -332,6 +341,7 @@ public class OnlineManager {
         if (!replayFile.exists()) {
             failMessage = "Replay file not found";
             Debug.e("Replay file not found");
+            submissionFailReason = ScoreSubmissionFailReason.ReplayMissing;
             return false;
         }
 
@@ -367,35 +377,75 @@ public class OnlineManager {
             cs, ar, od, hp, replayFileChecksum
         );
 
-        if (!attachAttestationSignature(post, signPayload)) {
-            return false;
+        try {
+            if (!attachAttestationSignature(post, signPayload)) {
+                submissionFailReason = ScoreSubmissionFailReason.SigningFailed;
+                return false;
+            }
+        } catch (OnlineManagerException e) {
+            submissionFailReason = ScoreSubmissionFailReason.SigningFailed;
+            throw e;
         }
 
-        ArrayList<String> response = sendRequestOnce(post, endpoint + "submit.php", submissionClient);
+        ArrayList<String> response;
+
+        try {
+            response = sendRequestOnce(post, endpoint + "submit.php", submissionClient);
+        } catch (OnlineManagerException e) {
+            if (e.getCause() instanceof RequestException requestException) {
+                submissionFailReason = ScoreSubmissionReasonsKt.resolveScoreSubmissionFailReason(requestException);
+            }
+
+            submissionHttpStatus = post.getLastHttpStatus();
+            throw e;
+        }
+
+        submissionHttpStatus = post.getLastHttpStatus();
 
         if (response == null) {
+            submissionFailReason = failMessage.equals("Got empty response")
+                ? ScoreSubmissionFailReason.EmptyResponse
+                : ScoreSubmissionFailReason.Rejected;
+
             return false;
         }
 
-        if (failMessage.equals("Invalid record data"))
+        if (failMessage.equals("Invalid record data")) {
+            submissionFailReason = ScoreSubmissionFailReason.Rejected;
             return false;
+        }
 
         if (response.size() < 2) {
             failMessage = "Invalid server response";
+            submissionFailReason = ScoreSubmissionFailReason.InvalidResponse;
             return false;
         }
 
         String[] resp = response.get(1).split("\\s+");
         if (resp.length < 5) {
             failMessage = "Invalid server response";
+            submissionFailReason = ScoreSubmissionFailReason.InvalidResponse;
             return false;
         }
 
-        rank = Integer.parseInt(resp[0]);
-        score = Long.parseLong(resp[1]);
-        accuracy = Float.parseFloat(resp[2]);
-        mapRank = Integer.parseInt(resp[3]);
-        pp = Float.parseFloat(resp[4]);
+        try {
+            // Parse everything before assigning, so that an unreadable value leaves no partial update.
+            var newRank = Integer.parseInt(resp[0]);
+            var newScore = Long.parseLong(resp[1]);
+            var newAccuracy = Float.parseFloat(resp[2]);
+            var newMapRank = Integer.parseInt(resp[3]);
+            var newPP = Float.parseFloat(resp[4]);
+
+            rank = newRank;
+            score = newScore;
+            accuracy = newAccuracy;
+            mapRank = newMapRank;
+            pp = newPP;
+        } catch (NumberFormatException e) {
+            failMessage = "Invalid server response";
+            submissionFailReason = ScoreSubmissionFailReason.InvalidResponse;
+            return false;
+        }
 
         return true;
     }
@@ -753,6 +803,20 @@ public class OnlineManager {
             failMessage = "Hardware signing failed";
             throw new OnlineManagerException("Hardware signing failed", e);
         }
+    }
+
+    /**
+     * Why the last {@link #sendRecord} call failed, or {@code null} if it did not.
+     */
+    public ScoreSubmissionFailReason getSubmissionFailReason() {
+        return submissionFailReason;
+    }
+
+    /**
+     * The HTTP status of the response to the last {@link #sendRecord} call, or {@code null} if there was none.
+     */
+    public Integer getSubmissionHttpStatus() {
+        return submissionHttpStatus;
     }
 
     public String getFailMessage() {
