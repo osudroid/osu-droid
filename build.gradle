@@ -52,7 +52,7 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.newDataInputStream())
 }
 
-// What the port to Verktex leaves out of the build (docs/plans/verktex-port.md, step 1.1).
+// What the port to Verktex leaves out of the build.
 def oldEngineSources = [
     'com/reco1l/andengine/**',
     'com/rian/andengine/**',
@@ -165,7 +165,7 @@ android {
             java.srcDirs = ['src']
             kotlin.srcDirs = ['src']
             // The engine layers over AndEngine, replaced by Verktex. They stay in the repository until the
-            // port is done (docs/plans/verktex-port.md), but they're no longer compiled.
+            // port is done, but they're no longer compiled.
             java.exclude oldEngineSources
             kotlin.exclude oldEngineSources
             res.srcDirs = ['res']

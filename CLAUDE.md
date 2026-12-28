@@ -28,7 +28,7 @@ Requires **Java 17**, the **android-36.1** SDK platform (`compileSdk`; `targetSd
 
 The game runs on Verktex: the main app and its translations (`:LanguagePack`) are the only Gradle modules, and the old engine's modules (`:AndEngine`, `:LibBASS`, `:FFmpeg`) are kept in the repository but no longer built. The old engine's sources in `src/` (`com/reco1l/andengine/`, `com/rian/andengine/` and a few helpers) are kept too, excluded from the build by `oldEngineSources` in `build.gradle`, their tests by `oldEngineTests`. Tests live under `tests/test/kotlin/` (not the standard `src/test/`).
 
-The game is being ported to Verktex (https://github.com/Reco1I/verktex), see `docs/plans/verktex-port.md`. Verktex is its own repository, checked out as a git submodule in `verktex/` and included with `includeBuild('verktex')`: clone with `--recurse-submodules`, or run `git submodule update --init` after cloning. Its tasks run from here as `:verktex:<project>:<task>`, and it needs its own `verktex/local.properties`, which `settings.gradle` copies from the game's when it's missing. A change to the engine is committed and pushed in `verktex/` first, then the game commits the submodule's new commit.
+Verktex (https://github.com/Reco1I/verktex) is its own repository, checked out as a git submodule in `verktex/` and included with `includeBuild('verktex')`: clone with `--recurse-submodules`, or run `git submodule update --init` after cloning. Its tasks run from here as `:verktex:<project>:<task>`, and it needs its own `verktex/local.properties`, which `settings.gradle` copies from the game's when it's missing. A change to the engine is committed and pushed in `verktex/` first, then the game commits the submodule's new commit.
 
 ## Architecture Overview
 
