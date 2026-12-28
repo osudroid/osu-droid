@@ -121,8 +121,8 @@ public abstract class GameObject {
         }
 
         // For Relax, we need to check two cases:
-        // 1. If a cursor flows over the object when it is hittable.
-        // 2. If a cursor is pressed while it is over the object when it is hittable.
+        // 1. If a cursor is pressed while it is over the object when it is hittable.
+        // 2. If a cursor flows over the object when it is hittable.
         if (GameHelper.isRelax()) {
             for (int i = 0; i < cursorCount; i++) {
                 var cursor = listener.getCursor(i);

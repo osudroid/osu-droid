@@ -10,6 +10,10 @@ import com.osudroid.ui.Scenes;
 import android.util.Log;
 
 import com.edlplan.framework.utils.functionality.SmartIterator;
+import com.osudroid.analytics.FirebaseScoreSubmissionEventLogger;
+import com.osudroid.analytics.IScoreSubmissionFirebaseEvents;
+import com.osudroid.analytics.ScoreSubmissionReasonsKt;
+import com.osudroid.analytics.ScoreSubmissionSkipReason;
 import com.osudroid.beatmaps.BeatmapCache;
 import com.osudroid.data.DatabaseManager;
 import com.osudroid.multiplayer.Multiplayer;
@@ -64,6 +68,7 @@ import ru.nsu.ccfit.zuev.osuplus.BuildConfig;
 public class ScoringScene {
     private final GameScene game;
     private final SongMenu menu;
+    private final IScoreSubmissionFirebaseEvents events = new FirebaseScoreSubmissionEventLogger();
     private Scene scene;
     private SongService songService;
     private StatisticV2 replayStat;
@@ -504,6 +509,11 @@ public class ScoringScene {
             // (potentially from bugging the gameplay by any unnecessary means).
             if (totalNotes != beatmap.getTotalHitObjectCount()) {
                 ToastLogger.showText(com.osudroid.resources.R.string.replay_corrupted, true);
+
+                if (Config.isStayOnline() || OnlineManager.getInstance().isStayOnline()) {
+                    events.logSubmissionSkipped(ScoreSubmissionSkipReason.NoteCountMismatch);
+                }
+
                 return;
             }
 
@@ -517,14 +527,14 @@ public class ScoringScene {
             }
 
             // Upload score
-            if (!OnlineManager.getInstance().isStayOnline() ||
-                    (Multiplayer.isMultiplayer && !Config.isSubmitScoreOnMultiplayer())) {
-                return;
-            }
-
             boolean hasUnrankedMod = SmartIterator.wrap(mods.values().iterator()).applyFilter(m -> !m.isRanked()).hasNext();
 
-            if (hasUnrankedMod || Config.isRemoveSliderLock()) {
+            var skipReason = ScoreSubmissionReasonsKt.resolveScoreSubmissionSkipReason(
+                    Config.isStayOnline(), OnlineManager.getInstance().isStayOnline(), Multiplayer.isMultiplayer,
+                    Config.isSubmitScoreOnMultiplayer(), hasUnrankedMod, Config.isRemoveSliderLock());
+
+            if (skipReason != null) {
+                events.logSubmissionSkipped(skipReason);
                 return;
             }
 

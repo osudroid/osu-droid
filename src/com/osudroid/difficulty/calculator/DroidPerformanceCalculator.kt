@@ -189,6 +189,10 @@ class DroidPerformanceCalculator(
     }
 
     private fun calculateTapValue(): Double {
+        if (tapDeviation == Double.POSITIVE_INFINITY) {
+            return 0.0
+        }
+
         var tapValue = HarmonicSkill.difficultyToPerformance(attributes.tapDifficulty)
 
         if (effectiveMissCount > 0) {

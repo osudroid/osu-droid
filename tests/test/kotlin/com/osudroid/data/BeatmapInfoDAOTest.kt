@@ -89,15 +89,37 @@ class BeatmapInfoDAOTest {
         assertEquals(beatmaps.map { it.setDirectory }.sorted(), dao.getBeatmapSetPaths().sorted())
     }
 
-    private fun createBeatmapInfo(setDirectory: String) = BeatmapInfo(
-        filename = "map.osu",
+    @Test
+    fun `Test getBeatmapSetList returns one set for a directory with differing set IDs`() {
+        val beatmaps = listOf(123, 456, -1, null).mapIndexed { i, setId ->
+            createBeatmapInfo("mixed", filename = "map-$i.osu", setId = setId)
+        }
+
+        dao.insertAll(beatmaps + createBeatmapInfo("other"))
+
+        val sets = dao.getBeatmapSetList()
+
+        assertEquals(listOf("mixed", "other"), sets.map { it.directory }.sorted())
+
+        assertEquals(
+            beatmaps.map { it.filename },
+            sets.single { it.directory == "mixed" }.beatmaps.map { it.filename }.sorted()
+        )
+    }
+
+    private fun createBeatmapInfo(
+        setDirectory: String,
+        filename: String = "map.osu",
+        setId: Int? = null
+    ) = BeatmapInfo(
+        filename = filename,
         md5 = "md5-$setDirectory",
         id = null,
         audioFilename = "audio.mp3",
         backgroundFilename = null,
         status = null,
         setDirectory = setDirectory,
-        setId = null,
+        setId = setId,
         title = "",
         titleUnicode = "",
         artist = "",

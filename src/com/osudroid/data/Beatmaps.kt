@@ -546,7 +546,7 @@ private const val DELETE_BEATMAP_SET_CHUNK_SIZE = 500
     fun deleteBeatmapSetChunk(directories: List<String>)
 
     @Transaction
-    @Query("SELECT DISTINCT setDirectory, setId FROM BeatmapInfo")
+    @Query("SELECT DISTINCT setDirectory FROM BeatmapInfo")
     fun getBeatmapSetList() : List<BeatmapSetInfo>
 
     @Query("SELECT DISTINCT setDirectory FROM BeatmapInfo")
