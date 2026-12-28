@@ -113,7 +113,11 @@ class GameReleaseFetcherTest {
                             val reader = client.getInputStream().bufferedReader()
 
                             requests += reader.readLine()
-                            while (reader.readLine().isNotEmpty()) Unit
+
+                            // Skip the headers.
+                            do {
+                                val line = reader.readLine()
+                            } while (!line.isNullOrEmpty())
 
                             val bytes = body.toByteArray()
                             client.getOutputStream().run {
