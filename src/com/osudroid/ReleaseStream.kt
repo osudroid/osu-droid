@@ -27,6 +27,13 @@ enum class ReleaseStream(
     val changelogUrl: String,
 
     /**
+     * The application ID that identifies this stream in the update endpoint.
+     *
+     * This is not necessarily the actual application ID, which is the same in all streams.
+     */
+    val endpointApplicationId: String,
+
+    /**
      * The minimum OpenGL ES version required to run releases of this stream, encoded as `major << 16 | minor`.
      */
     val minimumGlEsVersion: Int
@@ -35,6 +42,7 @@ enum class ReleaseStream(
         "osudroid",
         R.string.release_stream_standard,
         "https://osudroid.moe/changelog/latest",
+        "ru.nsu.ccfit.zuev.osuplus",
         0x00010000
     ),
 
@@ -42,6 +50,7 @@ enum class ReleaseStream(
         "osudroid-gles",
         R.string.release_stream_gles,
         "https://osudroid.moe/changelog/gles/latest",
+        "ru.nsu.ccfit.zuev.osuplus.gles",
         0x00030000
     );
 

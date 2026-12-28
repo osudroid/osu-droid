@@ -1,11 +1,27 @@
 package com.osudroid
 
+import java.util.GregorianCalendar
+import java.util.TimeZone
 import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * The version of a game release, in the format of `year.monthday.revision` (e.g. `2026.1227.0`).
  */
 data class GameVersion(val year: Int, val monthDay: Int, val revision: Int) : Comparable<GameVersion> {
+
+    /**
+     * The version code of the APKs of this version. Must match `getReleaseVersionCode` in `build.gradle`.
+     */
+    val versionCode: Long
+        get() {
+            val date = GregorianCalendar(TimeZone.getTimeZone("UTC")).apply {
+                clear()
+                set(year, monthDay / 100 - 1, monthDay % 100)
+            }
+
+            return date.timeInMillis / 1000 + revision
+        }
 
     override fun compareTo(other: GameVersion) =
         compareValuesBy(this, other, GameVersion::year, GameVersion::monthDay, GameVersion::revision)
@@ -35,7 +51,16 @@ data class GameVersion(val year: Int, val monthDay: Int, val revision: Int) : Co
  */
 data class GameRelease(
     val stream: ReleaseStream,
-    val version: GameVersion,
+
+    /**
+     * The version code, used to compare this release against the installed one.
+     */
+    val versionCode: Long,
+
+    /**
+     * The version of this release, or `null` if it is not known.
+     */
+    val version: GameVersion?,
 
     /**
      * The URL to download the APK from.
@@ -43,7 +68,7 @@ data class GameRelease(
     val downloadUrl: String,
 
     /**
-     * The SHA-256 digest of the APK in lowercase hexadecimal, or `null` if GitHub did not provide one.
+     * The SHA-256 digest of the APK in lowercase hexadecimal, or `null` if it is not known.
      */
     val sha256: String?
 ) {
@@ -73,6 +98,7 @@ data class GameRelease(
 
                     GameRelease(
                         stream,
+                        version.versionCode,
                         version,
                         asset.getString("browser_download_url"),
                         asset.optString("digest")
@@ -81,6 +107,16 @@ data class GameRelease(
                             ?.lowercase()
                     )
                 }
-                .maxByOrNull { it.version }
+                .maxByOrNull { it.versionCode }
+
+        /**
+         * Parses the response of the update endpoint.
+         *
+         * @param response The response of the update endpoint.
+         * @param stream The [ReleaseStream] that was requested.
+         */
+        @JvmStatic
+        fun fromEndpoint(response: JSONObject, stream: ReleaseStream) =
+            GameRelease(stream, response.getLong("version_code"), null, response.getString("link"), null)
     }
 }

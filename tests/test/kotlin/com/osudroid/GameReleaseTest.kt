@@ -1,10 +1,12 @@
 package com.osudroid
 
 import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import ru.nsu.ccfit.zuev.osuplus.BuildConfig
 
 @RunWith(RobolectricTestRunner::class)
 class GameReleaseTest {
@@ -23,6 +25,26 @@ class GameReleaseTest {
             .map { GameVersion.parse(it)!! }
 
         Assert.assertEquals(versions, versions.shuffled().sorted())
+    }
+
+    @Test
+    fun `Version codes match those of builds`() {
+        Assert.assertEquals(1798416000L, GameVersion(2026, 1228, 0).versionCode)
+        Assert.assertEquals(1798416002L, GameVersion(2026, 1228, 2).versionCode)
+        Assert.assertEquals(
+            BuildConfig.VERSION_CODE.toLong(),
+            GameVersion.parse(BuildConfig.VERSION_NAME)!!.versionCode
+        )
+    }
+
+    @Test
+    fun `Update endpoint responses are parsed`() {
+        val response = JSONObject("""{"version_code": "1798383552", "link": "https://example.com/a.apk", "changelog": ""}""")
+
+        Assert.assertEquals(
+            GameRelease(ReleaseStream.GLES, 1798383552, null, "https://example.com/a.apk", null),
+            GameRelease.fromEndpoint(response, ReleaseStream.GLES)
+        )
     }
 
     @Test
