@@ -161,7 +161,6 @@ android {
     productFlavors {
         gles {
             dimension "renderer"
-            applicationId "ru.nsu.ccfit.zuev.osuplus.gles"
         }
     }
 
