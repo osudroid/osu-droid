@@ -46,6 +46,7 @@ import ru.nsu.ccfit.zuev.osu.scoring.BeatmapLeaderboardScoringMode;
 public class OnlineManager {
     public static final String hostname = "osudroid.moe";
     public static final String endpoint = "https://" + hostname + "/api/";
+    public static final String updateEndpoint = endpoint + "update.php?lang=";
     public static final String attestationChallengeEndpoint = endpoint + "attestation_challenge.php";
     public static final String defaultAvatarURL = getAvatarURL(0);
     public static final String profileBannerEndpoint = "https://" + hostname + "/user/banner/";
