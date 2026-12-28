@@ -85,7 +85,7 @@
 
     <!-- Release streams -->
     <string name="release_stream_standard">Standard</string>
-    <string name="release_stream_gles">OpenGL ES 3</string>
+    <string name="release_stream_gles">GLES</string>
     <string name="release_stream_unsupported">Your device does not support the graphics version required by the %s stream.</string>
     <string name="release_stream_no_release">There are no releases in the %s stream yet.</string>
     <string name="release_stream_switch_message">The game will be replaced with version %2$s of the %1$s stream. Your scores, settings, and beatmaps will be kept.</string>
