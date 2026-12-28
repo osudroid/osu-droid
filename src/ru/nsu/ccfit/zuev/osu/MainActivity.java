@@ -222,6 +222,7 @@ public class MainActivity extends AndroidGameHost {
             com.reco1l.verktex.data.DimensionKt.getDip(64f),
             null,
             null,
+            null,
             permissionsGranted
                 ? new ResolutionPolicy.Fit(Config.getRES_WIDTH(), Config.getRES_HEIGHT(), PIXELS_PER_DIP)
                 : ResolutionPolicy.Window.INSTANCE
