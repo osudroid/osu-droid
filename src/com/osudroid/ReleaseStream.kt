@@ -1,6 +1,9 @@
 package com.osudroid
 
+import android.app.ActivityManager
+import android.content.Context
 import androidx.annotation.StringRes
+import androidx.core.content.getSystemService
 import com.osudroid.resources.R
 import ru.nsu.ccfit.zuev.osuplus.BuildConfig
 
@@ -31,27 +34,20 @@ enum class ReleaseStream(
      *
      * This is not necessarily the actual application ID, which is the same in all streams.
      */
-    val endpointApplicationId: String,
-
-    /**
-     * The minimum OpenGL ES version required to run releases of this stream, encoded as `major << 16 | minor`.
-     */
-    val minimumGlEsVersion: Int
+    val endpointApplicationId: String
 ) {
     Standard(
         "osudroid",
         R.string.release_stream_standard,
         "https://osudroid.moe/changelog/latest",
-        "ru.nsu.ccfit.zuev.osuplus",
-        0x00010000
+        "ru.nsu.ccfit.zuev.osuplus"
     ),
 
     GLES(
         "osudroid-gles",
         R.string.release_stream_gles,
         "https://osudroid.moe/changelog/gles/latest",
-        "ru.nsu.ccfit.zuev.osuplus.gles",
-        0x00030000
+        "ru.nsu.ccfit.zuev.osuplus.gles"
     );
 
     // The version must directly follow the prefix, as the prefix of one stream may start with that of another.
@@ -68,5 +64,19 @@ enum class ReleaseStream(
          */
         @JvmStatic
         val current = entries.first { it.assetPrefix == BuildConfig.RELEASE_STREAM }
+    }
+}
+
+/**
+ * Whether the device meets the requirements to run releases of this [ReleaseStream].
+ */
+fun ReleaseStream.isSupportedByDevice(context: Context) = when (this) {
+    ReleaseStream.Standard -> true
+
+    ReleaseStream.GLES -> {
+        val configuration = context.getSystemService<ActivityManager>()?.deviceConfigurationInfo
+
+        // Encoded as (major << 16 | minor). OpenGL ES 3.0 is the lowest version that the renderer can use.
+        configuration == null || configuration.reqGlEsVersion >= 0x00030000
     }
 }
