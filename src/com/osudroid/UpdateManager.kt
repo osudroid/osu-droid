@@ -4,6 +4,7 @@ import android.content.*
 import android.net.*
 import android.util.*
 import androidx.core.content.*
+import androidx.core.content.pm.PackageInfoCompat
 import com.osudroid.resources.R
 import com.osudroid.utils.*
 import com.reco1l.framework.net.*
@@ -11,17 +12,21 @@ import com.reco1l.osu.ui.*
 import ru.nsu.ccfit.zuev.osu.*
 import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.helper.*
-import ru.nsu.ccfit.zuev.osu.online.*
 import ru.nsu.ccfit.zuev.osuplus.BuildConfig
 import java.io.*
+import java.security.MessageDigest
 
-object UpdateManager: IFileRequestObserver
+/**
+ * Updates the game to its latest release, and switches it between [ReleaseStream]s.
+ *
+ * Releases are always installed over the current installation, which keeps user data. Android only allows this
+ * when the APK has the same package name and signature, and a version code that is not lower.
+ */
+object UpdateManager
 {
+    private val releaseFetcher = GameReleaseFetcher()
 
     private val apksDirectory = File(Config.getCachePath(), "updates").apply(File::mkdirs)
-
-
-    private var progressDialog: ProgressDialog? = null
 
 
     @JvmStatic
@@ -41,7 +46,7 @@ object UpdateManager: IFileRequestObserver
                 .addButton("Yes") {
                     it.dismiss()
 
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://osudroid.moe/changelog/gles/latest"))
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(ReleaseStream.current.changelogUrl))
                     GlobalManager.getInstance().mainActivity.startActivity(intent)
                 }
                 .addButton("No", clickListener = MessageDialog::dismiss)
@@ -49,11 +54,15 @@ object UpdateManager: IFileRequestObserver
         }
 
         Config.setLong("version", activity.versionCode)
-        checkNewUpdates(true)
+
+        // Published releases cannot be installed over a debug build, as its package name is different.
+        if (!BuildConfig.DEBUG) {
+            checkNewUpdates(true)
+        }
     }
 
     /**
-     * Check for new game updates.
+     * Check for new game updates in the current [ReleaseStream].
      *
      * @param silently If `true`, no prompts will be shown unless there's new updates.
      */
@@ -65,59 +74,29 @@ object UpdateManager: IFileRequestObserver
         }
 
         async {
-            // Cleaning up old updates.
-            apksDirectory.listFiles()?.forEach { it.delete() }
-
             try {
-                JsonObjectRequest(OnlineManager.updateEndpoint).use { request ->
-                    request.buildUrl {
-                        addQueryParameter("applicationId", BuildConfig.APPLICATION_ID)
-                        addQueryParameter("buildType", BuildConfig.BUILD_TYPE)
+                val release = releaseFetcher.fetchLatest(ReleaseStream.current)
+
+                if (release == null || !canReplaceInstalled(release)) {
+                    if (!silently) {
+                        ToastLogger.showText(R.string.update_info_latest, false)
                     }
+                    return@async
+                }
 
-                    val response = request.execute().json
+                val versionSuffix = release.version?.let { " ($it)" }.orEmpty()
 
-                    val newVersion = response.getLong("version_code")
-                    val link = response.getString("link")
-
-                    if (newVersion <= GlobalManager.getInstance().mainActivity.versionCode) {
-                        if (!silently) {
-                            ToastLogger.showText(R.string.update_info_latest, false)
-                        }
-                        return@use
-                    }
-
+                mainThread {
                     MessageDialog()
                         .setTitle("New update available!")
-                        .setMessage(StringTable.get(R.string.update_dialog_message))
-                        .addButton(StringTable.get(R.string.update_dialog_button_update)) { dialog ->
-                            dialog.dismiss()
-
-                            progressDialog = ProgressDialog().apply {
-                                indeterminate = true
-                                setAllowDismiss(false)
-                                max = 100
-                                title = "Downloading update"
-                                message = StringTable.format(R.string.update_info_downloading, 0)
-                                show()
-                            }
-
-                            async {
-                                val file = File(apksDirectory, "${newVersion}.apk")
-                                if (file.exists()) {
-                                    file.delete()
-                                }
-                                file.createNewFile()
-
-                                val fileRequest = FileRequest(file, link)
-                                fileRequest.observer = this@UpdateManager
-                                fileRequest.execute()
-                            }
+                        .setMessage(StringTable.get(R.string.update_dialog_message) + versionSuffix)
+                        .addButton(StringTable.get(R.string.update_dialog_button_update)) {
+                            it.dismiss()
+                            download(release)
                         }
                         .addButton("Update later") { it.dismiss() }
                         .show()
                 }
-
             } catch (e: Exception) {
                 Log.e("UpdateManager", "Failed to check for updates.", e)
 
@@ -128,20 +107,172 @@ object UpdateManager: IFileRequestObserver
         }
     }
 
+    /**
+     * Replaces the game with the latest release of another [ReleaseStream], after asking for confirmation.
+     *
+     * @param stream The [ReleaseStream] to switch to. Nothing happens if this is the current one.
+     */
+    @JvmStatic
+    fun switchStream(stream: ReleaseStream) {
 
-    override fun onDownloadUpdate(request: FileRequest) = mainThread {
-        val progress = request.progress.toInt()
+        if (stream == ReleaseStream.current) {
+            return
+        }
 
-        progressDialog?.indeterminate = false
-        progressDialog?.progress = progress
-        progressDialog?.setMessage(StringTable.format(R.string.update_info_downloading, progress))
+        val streamName = StringTable.get(stream.nameResId)
+
+        // The game would crash at launch, leaving no way to switch back.
+        if (!stream.isSupportedByDevice(GlobalManager.getInstance().mainActivity)) {
+            showError(StringTable.format(R.string.release_stream_unsupported, streamName))
+            return
+        }
+
+        ToastLogger.showText(R.string.update_info_checking, false)
+
+        async {
+            try {
+                val release = releaseFetcher.fetchLatest(stream)
+
+                if (release == null) {
+                    showError(StringTable.format(R.string.release_stream_no_release, streamName))
+                    return@async
+                }
+
+                if (!canReplaceInstalled(release)) {
+                    showError(StringTable.get(R.string.update_info_older_release))
+                    return@async
+                }
+
+                mainThread {
+                    MessageDialog()
+                        .setTitle(StringTable.get(R.string.opt_release_stream_title))
+                        .setMessage(StringTable.format(R.string.release_stream_switch_message, streamName))
+                        .addButton(StringTable.get(R.string.release_stream_switch_button)) {
+                            it.dismiss()
+                            download(release)
+                        }
+                        .addButton(StringTable.get(R.string.release_stream_cancel_button)) { it.dismiss() }
+                        .show()
+                }
+            } catch (e: Exception) {
+                Log.e("UpdateManager", "Failed to find the latest release of $stream.", e)
+                ToastLogger.showText(R.string.update_info_check_failed, false)
+            }
+        }
     }
 
-    override fun onDownloadEnd(request: FileRequest) {
-        mainThread { progressDialog?.dismiss() }
+
+    /**
+     * Whether a release can be installed over the current installation and is not already installed, according to its
+     * version code.
+     */
+    private fun canReplaceInstalled(release: GameRelease): Boolean {
+        val installedVersionCode = GlobalManager.getInstance().mainActivity.versionCode
+
+        // A release has the same version code in all streams. In the current stream, an equal version code means that the
+        // release is already installed, but in another stream it is a different build of the installed version, which must
+        // be allowed to switch streams while on the latest version.
+        return if (release.stream == ReleaseStream.current) release.versionCode > installedVersionCode
+        else release.versionCode >= installedVersionCode
+    }
+
+
+    /**
+     * Downloads a release and opens the system's installer. Must be called on the main thread.
+     */
+    private fun download(release: GameRelease) {
+
+        val progressDialog = ProgressDialog().apply {
+            indeterminate = true
+            setAllowDismiss(false)
+            max = 100
+            title = "Downloading update"
+            message = StringTable.format(R.string.update_info_downloading, 0)
+            show()
+        }
+
+        async {
+            try {
+                // Cleaning up old updates.
+                apksDirectory.mkdirs()
+                apksDirectory.listFiles()?.forEach { it.delete() }
+
+                val file = try {
+                    downloadApk(release, progressDialog)
+                } catch (e: Exception) {
+                    // The server may be able to provide the release, but not its APK.
+                    val fallback = releaseFetcher.fetchFallback(release)?.takeIf(::canReplaceInstalled) ?: throw e
+
+                    Log.w("UpdateManager", "Failed to download from ${release.downloadUrl}, using GitHub instead.", e)
+                    downloadApk(fallback, progressDialog)
+                }
+
+                install(file)
+            } catch (e: Exception) {
+                Log.e("UpdateManager", "Failed to download update.", e)
+                ToastLogger.showText(R.string.update_info_download_failed, false)
+            } finally {
+                mainThread { progressDialog.dismiss() }
+            }
+        }
+    }
+
+    /**
+     * Downloads and verifies the APK of a release.
+     */
+    private fun downloadApk(release: GameRelease, progressDialog: ProgressDialog): File {
+        val file = File(apksDirectory, "${release.stream.assetPrefix}-${release.versionCode}.apk")
+
+        try {
+            FileRequest(file, release.downloadUrl).use {
+                it.observer = DownloadObserver(progressDialog)
+                it.execute()
+            }
+
+            if (release.sha256 != null && calculateSha256(file) != release.sha256) {
+                throw IOException("The digest of the downloaded APK does not match that of the release.")
+            }
+        } catch (e: Exception) {
+            file.delete()
+            throw e
+        }
+
+        return file
+    }
+
+    /**
+     * Opens the system's installer for a downloaded release, provided that it can replace the current installation.
+     */
+    private fun install(file: File) {
 
         val activity = GlobalManager.getInstance().mainActivity
-        val uri = FileProvider.getUriForFile(activity, "${BuildConfig.APPLICATION_ID}.fileProvider", request.file)
+
+        val packageInfo = activity.packageManager.getPackageArchiveInfo(file.path, 0)
+            ?: throw IOException("The downloaded file is not a valid APK.")
+
+        val error = when {
+            // This would add a second app rather than replace this one.
+            packageInfo.packageName != BuildConfig.APPLICATION_ID -> R.string.update_info_different_package
+
+            // Android refuses to install this.
+            PackageInfoCompat.getLongVersionCode(packageInfo) < activity.versionCode -> R.string.update_info_older_release
+
+            else -> null
+        }
+
+        if (error != null) {
+            Log.w(
+                "UpdateManager",
+                "Cannot install ${packageInfo.packageName} (${PackageInfoCompat.getLongVersionCode(packageInfo)}) over " +
+                    "${BuildConfig.APPLICATION_ID} (${activity.versionCode})."
+            )
+
+            file.delete()
+            showError(StringTable.get(error))
+            return
+        }
+
+        val uri = FileProvider.getUriForFile(activity, "${BuildConfig.APPLICATION_ID}.fileProvider", file)
 
         val intent = Intent(Intent.ACTION_VIEW)
         intent.setDataAndType(uri, "application/vnd.android.package-archive")
@@ -150,18 +281,44 @@ object UpdateManager: IFileRequestObserver
         activity.startActivity(intent)
     }
 
-    override fun onDownloadFail(request: FileRequest, exception: Exception) {
-        Log.e("UpdateManager", "Failed to download update.", exception)
-        ToastLogger.showText(R.string.update_info_download_failed, false)
+    private fun calculateSha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
 
-        mainThread { progressDialog?.dismiss() }
-        request.file.delete()
+        file.forEachBlock { buffer, bytesRead -> digest.update(buffer, 0, bytesRead) }
+
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    override fun onDownloadCancel(request: FileRequest) {
-        ToastLogger.showText(R.string.update_info_download_canceled, false)
+    private fun showError(message: String) = mainThread {
+        MessageDialog()
+            .setTitle(StringTable.get(R.string.opt_category_updates))
+            .setMessage(message)
+            .addButton("OK", clickListener = MessageDialog::dismiss)
+            .show()
+    }
 
-        mainThread { progressDialog?.dismiss() }
-        request.file.delete()
+
+    private class DownloadObserver(private val progressDialog: ProgressDialog) : IFileRequestObserver {
+
+        private var lastProgress = -1
+
+        override fun onDownloadUpdate(request: FileRequest) {
+            val progress = request.progress.toInt()
+
+            // This is called for every chunk, so only update the dialog when there is something to show.
+            if (progress == lastProgress) {
+                return
+            }
+            lastProgress = progress
+
+            mainThread {
+                progressDialog.indeterminate = false
+                progressDialog.progress = progress
+                progressDialog.setMessage(StringTable.format(R.string.update_info_downloading, progress))
+            }
+        }
+
+        // Let the caller of FileRequest.execute() handle it.
+        override fun onDownloadFail(request: FileRequest, exception: Exception) = throw exception
     }
 }
