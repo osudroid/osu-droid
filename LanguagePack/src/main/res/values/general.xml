@@ -92,4 +92,12 @@
     <string name="release_stream_switch_button">Switch</string>
     <string name="release_stream_cancel_button">Cancel</string>
 
+    <!-- Advice for players that still have the GLES version with the old application ID -->
+    <string name="old_package_title">You still have the old GLES version</string>
+    <string name="old_package_message">GLES is now installed as this app, and the old one will no longer be updated. Your scores and beatmaps are already here, but your options are not.\n\n1. In the old version, go to Settings > General > Backup and select \"Export options file\".\n2. In this version, go to the same place and select \"Import options file\".\n3. Log in to your account again.\n4. Uninstall the old version.</string>
+    <string name="old_package_button_open">Open old version</string>
+    <string name="old_package_button_uninstall">Uninstall old version</string>
+    <string name="old_package_button_later">Later</string>
+    <string name="old_package_button_dismiss">Don\'t show again</string>
+
 </resources>
