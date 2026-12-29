@@ -45,6 +45,7 @@ import com.edlplan.ui.fragment.LoadingFragment
 import com.edlplan.ui.fragment.SettingsFragment
 import com.google.android.material.snackbar.Snackbar
 import com.osudroid.FrameLimiterMode
+import com.osudroid.ReleaseStream
 import com.osudroid.UpdateManager
 import com.osudroid.data.DatabaseManager
 import com.osudroid.multiplayer.api.LobbyAPI
@@ -60,6 +61,7 @@ import com.osudroid.multiplayer.Multiplayer
 import com.osudroid.ui.v2.CalibrationScene
 import com.reco1l.osu.ui.InputPreference
 import com.reco1l.osu.ui.Option
+import com.reco1l.osu.ui.SelectDialog
 import com.reco1l.osu.ui.SelectPreference
 import com.reco1l.framework.android.cornerRadius
 import com.reco1l.framework.android.dp
@@ -556,6 +558,21 @@ class SettingsFragment : SettingsFragment() {
         findPreference<Preference>("update")!!.setOnPreferenceClickListener {
             UpdateManager.checkNewUpdates(false)
             true
+        }
+
+        findPreference<Preference>("releaseStream")!!.apply {
+            summary = getString(string.opt_release_stream_summary, getString(ReleaseStream.current.nameResId))
+
+            // The stream is a property of the installed build rather than a setting, so it is not persisted.
+            setOnPreferenceClickListener {
+                SelectDialog()
+                    .setOptions(ReleaseStream.entries.map { Option(getString(it.nameResId), it) })
+                    .setSelected(ReleaseStream.current)
+                    .setOnSelectListener { UpdateManager.switchStream(it as ReleaseStream) }
+                    .setTitle(getString(string.opt_release_stream_title))
+                    .show()
+                true
+            }
         }
 
         findPreference<Preference>("backup")!!.setOnPreferenceClickListener {

@@ -64,6 +64,7 @@ import com.osudroid.multiplayer.api.RoomAPI;
 import com.osudroid.utils.AccessibilityDetector;
 import com.osudroid.beatmaps.DifficultyCalculationManager;
 import com.osudroid.multiplayer.Multiplayer;
+import com.osudroid.OldPackageAdvice;
 import com.osudroid.UpdateManager;
 import com.osudroid.ui.v2.multi.LobbyScene;
 
@@ -454,6 +455,7 @@ public class MainActivity extends BaseGameActivity implements
 
                     UpdateManager.onActivityStart();
                     DatabaseManager.notifyIfResetDueToDowngrade();
+                    OldPackageAdvice.showIfNeeded();
                     GlobalManager.getInstance().setInfo("");
                     GlobalManager.getInstance().setLoadingProgress(100);
                     ResourceManager.getInstance().loadFont("font", null, 28, Color.WHITE);

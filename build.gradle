@@ -1,6 +1,9 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
 buildscript {
     ext {
         kotlin_version = '2.4.21'
@@ -33,15 +36,27 @@ allprojects {
     }
 }
 
-def getReleaseVersionCode() {
-    def versionCode = (int) (new Date().getTime() / 1000)
+// The release stream that this branch is published to. This is the prefix of the APK's file name, which the game uses
+// to find releases on GitHub. Must match one of the streams in ReleaseStream.kt.
+//
+// All streams must use the same application ID and signing key, otherwise the game cannot switch between them.
+def releaseStream = 'osudroid-gles'
+
+def releaseDate = LocalDate.now()
+
+// Increment this when publishing more than one release in a day.
+def releaseRevision = 0
+
+def getReleaseVersionCode(LocalDate date, int revision) {
+    // Only depends on the version name, so that a release has the same version code in all streams. Android does not
+    // allow installing an APK with a lower version code, which would prevent switching to a stream that was built earlier.
+    def versionCode = (int) (date.toEpochDay() * 86400 + revision)
     println('versionCode: ' + versionCode)
     return versionCode
 }
 
-def getReleaseVersionName() {
-    def subVersion = '0'
-    def versionName = new Date().format('yyyy.Mdd') + '.' + subVersion
+def getReleaseVersionName(LocalDate date, int revision) {
+    def versionName = date.format(DateTimeFormatter.ofPattern('yyyy.Mdd')) + '.' + revision
     println('versionName: ' + versionName)
     return versionName
 }
@@ -69,8 +84,9 @@ android {
     defaultConfig {
         minSdkVersion 24
         targetSdkVersion 29
-        versionCode getReleaseVersionCode()
-        versionName getReleaseVersionName()
+        versionCode getReleaseVersionCode(releaseDate, releaseRevision)
+        versionName getReleaseVersionName(releaseDate, releaseRevision)
+        buildConfigField "String", "RELEASE_STREAM", "\"${releaseStream}\""
         multiDexEnabled = true
         ndk {
             abiFilters 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a'
@@ -145,7 +161,6 @@ android {
     productFlavors {
         gles {
             dimension "renderer"
-            applicationId "ru.nsu.ccfit.zuev.osuplus.gles"
         }
     }
 
@@ -189,7 +204,7 @@ android {
 
     android.applicationVariants.configureEach { variant ->
         variant.outputs.configureEach { output ->
-            def fileName = "osudroid-gles-${defaultConfig.versionName}-${variant.buildType.name}.apk"
+            def fileName = "${releaseStream}-${defaultConfig.versionName}-${variant.buildType.name}.apk"
             outputFileName = fileName
         }
     }

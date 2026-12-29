@@ -80,5 +80,24 @@
     <string name="update_info_download_failed">Download failed, check your internet connection.</string>
     <string name="update_info_updated">Update successfully installed!</string>
     <string name="update_info_latest">No new updates available</string>
+    <string name="update_info_older_release">The latest release is older than the installed version, so it cannot be installed without losing your data.</string>
+    <string name="update_info_different_package">This release would be installed as a separate app instead of replacing the current one, so it was not installed. Please try again with a later release.</string>
+
+    <!-- Release streams -->
+    <string name="release_stream_standard">Standard</string>
+    <string name="release_stream_gles">GLES</string>
+    <string name="release_stream_unsupported">Your device does not support the graphics version required by the %s stream.</string>
+    <string name="release_stream_no_release">There are no releases in the %s stream yet.</string>
+    <string name="release_stream_switch_message">The game will be replaced with the latest release of the %s stream. Your scores, settings, and beatmaps will be kept.</string>
+    <string name="release_stream_switch_button">Switch</string>
+    <string name="release_stream_cancel_button">Cancel</string>
+
+    <!-- Advice for players that still have the GLES version with the old application ID -->
+    <string name="old_package_title">You still have the old GLES version</string>
+    <string name="old_package_message">GLES is now installed as this app, and the old one will no longer be updated. Your scores and beatmaps are already here, but your options are not.\n\n1. In the old version, go to Settings > General > Backup and select \"Export options file\".\n2. In this version, go to the same place and select \"Import options file\".\n3. Log in to your account again.\n4. Uninstall the old version.</string>
+    <string name="old_package_button_open">Open old version</string>
+    <string name="old_package_button_uninstall">Uninstall old version</string>
+    <string name="old_package_button_later">Later</string>
+    <string name="old_package_button_dismiss">Don\'t show again</string>
 
 </resources>
