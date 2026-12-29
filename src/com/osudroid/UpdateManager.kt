@@ -1,6 +1,5 @@
 package com.osudroid
 
-import android.app.ActivityManager
 import android.content.*
 import android.net.*
 import android.util.*
@@ -15,7 +14,6 @@ import ru.nsu.ccfit.zuev.osu.Config
 import ru.nsu.ccfit.zuev.osu.helper.*
 import ru.nsu.ccfit.zuev.osuplus.BuildConfig
 import java.io.*
-import java.security.DigestInputStream
 import java.security.MessageDigest
 
 /**
@@ -124,7 +122,7 @@ object UpdateManager
         val streamName = StringTable.get(stream.nameResId)
 
         // The game would crash at launch, leaving no way to switch back.
-        if (!isSupported(stream)) {
+        if (!stream.isSupportedByDevice(GlobalManager.getInstance().mainActivity)) {
             showError(StringTable.format(R.string.release_stream_unsupported, streamName))
             return
         }
@@ -165,20 +163,17 @@ object UpdateManager
 
 
     /**
-     * Whether installing a release is both possible and useful, according to its version code.
+     * Whether a release can be installed over the current installation and is not already installed, according to its
+     * version code.
      */
     private fun canReplaceInstalled(release: GameRelease): Boolean {
         val installedVersionCode = GlobalManager.getInstance().mainActivity.versionCode
 
+        // A release has the same version code in all streams. In the current stream, an equal version code means that the
+        // release is already installed, but in another stream it is a different build of the installed version, which must
+        // be allowed to switch streams while on the latest version.
         return if (release.stream == ReleaseStream.current) release.versionCode > installedVersionCode
         else release.versionCode >= installedVersionCode
-    }
-
-    private fun isSupported(stream: ReleaseStream): Boolean {
-        val activityManager = GlobalManager.getInstance().mainActivity.getSystemService<ActivityManager>()
-            ?: return true
-
-        return activityManager.deviceConfigurationInfo.reqGlEsVersion >= stream.minimumGlEsVersion
     }
 
 
@@ -205,10 +200,10 @@ object UpdateManager
                 val file = try {
                     downloadApk(release, progressDialog)
                 } catch (e: Exception) {
-                    // GitHub serves downloads from other hosts than its API, so they may be blocked separately.
+                    // The server may be able to provide the release, but not its APK.
                     val fallback = releaseFetcher.fetchFallback(release)?.takeIf(::canReplaceInstalled) ?: throw e
 
-                    Log.w("UpdateManager", "Failed to download from GitHub, using the update endpoint instead.", e)
+                    Log.w("UpdateManager", "Failed to download from ${release.downloadUrl}, using GitHub instead.", e)
                     downloadApk(fallback, progressDialog)
                 }
 
@@ -289,10 +284,7 @@ object UpdateManager
     private fun calculateSha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
 
-        DigestInputStream(file.inputStream(), digest).use { stream ->
-            val buffer = ByteArray(64 * 1024)
-            while (stream.read(buffer) != -1) Unit
-        }
+        file.forEachBlock { buffer, bytesRead -> digest.update(buffer, 0, bytesRead) }
 
         return digest.digest().joinToString("") { "%02x".format(it) }
     }

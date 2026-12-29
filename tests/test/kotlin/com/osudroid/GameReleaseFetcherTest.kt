@@ -4,6 +4,8 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.thread
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert
 import org.junit.Test
@@ -12,53 +14,53 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class GameReleaseFetcherTest {
-    private val gitHub = Server()
     private val endpoint = Server()
-    private val fetcher = GameReleaseFetcher(gitHub.url, "${endpoint.url}?lang=")
+    private val gitHub = Server()
+    private val fetcher = GameReleaseFetcher("${endpoint.url}?lang=", gitHub.url)
 
     @After
     fun tearDown() {
-        gitHub.close()
         endpoint.close()
+        gitHub.close()
     }
 
     @Test
-    fun `GitHub is used when it is available`() {
+    fun `Server is used when it is available`() {
+        endpoint.body = ENDPOINT_RESPONSE
         gitHub.body = GITHUB_RESPONSE
 
         val release = fetcher.fetchLatest(ReleaseStream.Standard)!!
 
-        Assert.assertEquals(GameVersion(2026, 1227, 0), release.version)
-        Assert.assertTrue(endpoint.requests.isEmpty())
+        Assert.assertEquals("https://example.com/endpoint.apk", release.downloadUrl)
+        Assert.assertTrue(gitHub.requests.isEmpty())
     }
 
     @Test
-    fun `Update endpoint is used when GitHub cannot be reached`() {
-        gitHub.close()
-        endpoint.body = ENDPOINT_RESPONSE
+    fun `GitHub is used when the server cannot be reached`() {
+        endpoint.close()
+        gitHub.body = GITHUB_RESPONSE
 
         val release = fetcher.fetchLatest(ReleaseStream.Standard)!!
 
-        Assert.assertEquals("https://example.com/endpoint.apk", release.downloadUrl)
-        Assert.assertEquals(1798383552, release.versionCode)
+        Assert.assertEquals("https://example.com/github.apk", release.downloadUrl)
+        Assert.assertEquals(GameVersion(2026, 1227, 0), release.version)
     }
 
     @Test
-    fun `Update endpoint is used when GitHub responds with an error or a block page`() {
-        endpoint.body = ENDPOINT_RESPONSE
+    fun `GitHub is used when the server responds with an error or a block page`() {
+        gitHub.body = GITHUB_RESPONSE
 
-        gitHub.status = "403 Forbidden"
-        gitHub.body = """{"message": "API rate limit exceeded"}"""
-        Assert.assertEquals("https://example.com/endpoint.apk", fetcher.fetchLatest(ReleaseStream.Standard)!!.downloadUrl)
+        endpoint.status = "500 Internal Server Error"
+        endpoint.body = "{}"
+        Assert.assertEquals("https://example.com/github.apk", fetcher.fetchLatest(ReleaseStream.Standard)!!.downloadUrl)
 
-        gitHub.status = "200 OK"
-        gitHub.body = "<html>This site is blocked</html>"
-        Assert.assertEquals("https://example.com/endpoint.apk", fetcher.fetchLatest(ReleaseStream.Standard)!!.downloadUrl)
+        endpoint.status = "200 OK"
+        endpoint.body = "<html>This site is blocked</html>"
+        Assert.assertEquals("https://example.com/github.apk", fetcher.fetchLatest(ReleaseStream.Standard)!!.downloadUrl)
     }
 
     @Test
-    fun `Update endpoint is asked for the requested stream`() {
-        gitHub.close()
+    fun `Server is asked for the requested stream`() {
         endpoint.body = ENDPOINT_RESPONSE
 
         fetcher.fetchLatest(ReleaseStream.Standard)
@@ -70,24 +72,77 @@ class GameReleaseFetcherTest {
 
     @Test
     fun `Fetching fails when nothing is available`() {
-        gitHub.close()
         endpoint.close()
+        gitHub.close()
 
         Assert.assertThrows(Exception::class.java) { fetcher.fetchLatest(ReleaseStream.Standard) }
     }
 
     @Test
     fun `Fallback is only provided when it is in another place`() {
-        gitHub.body = GITHUB_RESPONSE
         endpoint.body = ENDPOINT_RESPONSE
+        gitHub.body = GITHUB_RESPONSE
 
-        val fallback = fetcher.fetchFallback(fetcher.fetchLatest(ReleaseStream.Standard)!!)!!
+        val release = fetcher.fetchLatest(ReleaseStream.Standard)!!
+        val fallback = fetcher.fetchFallback(release)!!
 
-        Assert.assertEquals("https://example.com/endpoint.apk", fallback.downloadUrl)
+        Assert.assertEquals("https://example.com/github.apk", fallback.downloadUrl)
         Assert.assertNull(fetcher.fetchFallback(fallback))
 
-        endpoint.close()
-        Assert.assertNull(fetcher.fetchFallback(fallback))
+        gitHub.close()
+        Assert.assertNull(fetcher.fetchFallback(release))
+    }
+
+    @Test
+    fun `Update endpoint responses are parsed`() {
+        val response = JSONObject("""{"version_code": "1798383552", "link": "https://example.com/a.apk", "changelog": ""}""")
+
+        Assert.assertEquals(
+            GameRelease(ReleaseStream.GLES, 1798383552, null, "https://example.com/a.apk", null),
+            GameReleaseFetcher.parseEndpointResponse(response, ReleaseStream.GLES)
+        )
+    }
+
+    @Test
+    fun `GitHub responses are parsed`() {
+        val asset = """{
+            "name": "osudroid-2026.1227.0-release.apk",
+            "browser_download_url": "https://example.com/a.apk",
+            "digest": "sha256:ABCDEF"
+        }"""
+
+        val releases = GameReleaseFetcher.parseGitHubResponse(
+            JSONArray("""[{"tag_name": "2026.1227.0", "assets": [$asset]}]"""),
+            ReleaseStream.Standard
+        )
+
+        val version = GameVersion(2026, 1227, 0)
+
+        Assert.assertEquals(
+            listOf(GameRelease(ReleaseStream.Standard, version.versionCode, version, "https://example.com/a.apk", "abcdef")),
+            releases
+        )
+    }
+
+    @Test
+    fun `GitHub releases that cannot be used are ignored`() {
+        fun release(tag: String, assetPrefix: String, flags: String = "") =
+            """{"tag_name": "$tag", $flags "assets": [
+                {"name": "$assetPrefix-2026.1227.0-release.apk", "browser_download_url": "", "digest": null}
+            ]}"""
+
+        val response = listOf(
+            release("2026.1229.0", "osudroid-gles", """"draft": true,"""),
+            release("2026.1228.0", "osudroid-gles", """"prerelease": true,"""),
+            release("2026.1227.0", "osudroid"),
+            release("nightly", "osudroid-gles"),
+            release("2026.606.0", "osudroid-gles")
+        ).joinToString(",", "[", "]")
+
+        val release = GameReleaseFetcher.parseGitHubResponse(JSONArray(response), ReleaseStream.GLES).single()
+
+        Assert.assertEquals(GameVersion(2026, 606, 0), release.version)
+        Assert.assertNull(release.sha256)
     }
 
     /**
