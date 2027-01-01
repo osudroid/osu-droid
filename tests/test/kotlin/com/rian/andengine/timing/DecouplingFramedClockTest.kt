@@ -314,6 +314,28 @@ class DecouplingFramedClockDecouplingTest : BaseDecouplingFramedClockTest() {
         assertTrue(decouplingClock.isRunning)
     }
 
+    @Test
+    fun `Test source is not restarted at its end after seeking from negative to positive while decoupling`() {
+        decouplingClock.allowDecoupling = true
+        decouplingClock.start()
+
+        decouplingClock.seek(-1f)
+        decouplingClock.processFrame()
+
+        decouplingClock.seek(5f)
+        decouplingClock.processFrame()
+        assertTrue(source.isRunning)
+
+        // Emulate a track reaching its end.
+        source.stop()
+        realTimeClock.currentTime += 0.1f
+        decouplingClock.processFrame()
+
+        assertFalse(source.isRunning)
+        assertTrue(decouplingClock.isRunning)
+        assertEquals(5.1f, decouplingClock.currentTime, 0.001f)
+    }
+
     // In decoupled operation, seeking the source while it is not playing is undefined behavior.
     @Test
     fun `Test seek from source while decoupling`() {

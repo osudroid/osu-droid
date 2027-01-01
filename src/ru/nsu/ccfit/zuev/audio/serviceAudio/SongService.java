@@ -100,8 +100,18 @@ public class SongService extends Service {
     }
 
     public void play() {
+        play(true);
+    }
+
+    /**
+     * Plays the song, resuming it if it is paused.
+     *
+     * @param restart Whether to play from the beginning if the song is not paused. If {@code false},
+     * the song plays from its current position, such as one set by {@link #seekTo(int)}.
+     */
+    public void play(boolean restart) {
         if (audioFunc == null) return;
-        audioFunc.play();
+        audioFunc.play(restart);
     }
 
     public void pause() {

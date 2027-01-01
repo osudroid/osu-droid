@@ -26,7 +26,8 @@ class SongServiceClock(private val songService: SongService) : IAdjustableClock 
     }
 
     override fun start() {
-        songService.play()
+        // Do not restart, as that would discard the position of a seek done before the song starts playing.
+        songService.play(false)
     }
 
     override fun stop() {
