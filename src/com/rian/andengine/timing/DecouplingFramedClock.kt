@@ -210,6 +210,10 @@ class DecouplingFramedClock @JvmOverloads constructor(
         lastSeekFailed = !adjustableSourceClock.seek(position)
 
         if (!lastSeekFailed) {
+            // The source can track time from here, so a restart requested by an earlier negative seek is obsolete.
+            // Leaving it pending would restart the source once it stops at its end.
+            pendingSourceRestartAfterNegativeSeek = false
+
             // Transfer attempt to transfer decoupled running state to source in the case we succeeded.
             if (shouldBeRunning && !source.isRunning) {
                 adjustableSourceClock.start()

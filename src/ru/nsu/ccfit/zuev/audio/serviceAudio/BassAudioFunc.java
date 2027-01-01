@@ -82,11 +82,22 @@ public class BassAudioFunc {
     }
 
     public synchronized boolean play() {
+        return play(true);
+    }
+
+    /**
+     * Plays the channel, resuming it if it is paused.
+     *
+     * @param restart Whether to play from the beginning if the channel is not paused. If {@code false},
+     * the channel plays from its current position, such as one set by {@link #jump(int)}.
+     * @return Whether the channel is playing.
+     */
+    public synchronized boolean play(boolean restart) {
         if (channel != 0 && BASS.BASS_ChannelIsActive(channel) == BASS.BASS_ACTIVE_PAUSED) {
             return resume();
         } else if (channel != 0) {
             setEndSync();
-            if (BASS.BASS_ChannelPlay(channel, true))
+            if (BASS.BASS_ChannelPlay(channel, restart))
             {
                 setVolume(Config.getBgmVolume());
                 return true;
