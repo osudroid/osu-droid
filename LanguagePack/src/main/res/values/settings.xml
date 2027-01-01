@@ -65,6 +65,8 @@
     <string name="opt_category_updates">Updates</string>
     <string name="opt_update_title">Check for updates</string>
     <string name="opt_update_summary">Check for available updates</string>
+    <string name="opt_release_stream_title">Release stream</string>
+    <string name="opt_release_stream_summary">Switch to another version of the game. Current: %s</string>
 
     <!-- Config Backup -->
     <string name="opt_category_config_backup">Backup</string>

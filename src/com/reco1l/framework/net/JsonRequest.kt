@@ -25,7 +25,7 @@ sealed class JsonRequest<T : Any>(url: HttpUrl) : WebRequest(url) {
 
 
     override fun onResponse(response: Response) {
-        json = onCreateResponseJson(responseBody.string())
+        json = onCreateResponseJson(responseBody.string().trim())
     }
 
 
