@@ -23,9 +23,12 @@ class SliderPath @JvmOverloads constructor(
     val controlPoints: List<Vector2>,
 
     /**
-     * The distance that is expected when calculating [SliderPath].
+     * The user-set distance of this [SliderPath].
+     *
+     * If non-`null`, [distance] will match this value, and this [SliderPath]
+     * will be shortened/lengthened to match this length.
      */
-    val expectedDistance: Double,
+    val expectedDistance: Double?,
 
     /**
      * The format version of the beatmap that this [SliderPath] belongs to.
@@ -173,7 +176,7 @@ class SliderPath @JvmOverloads constructor(
             cumulativeLength.add(calculatedLength)
         }
 
-        if (calculatedLength != expectedDistance) {
+        if (expectedDistance != null && calculatedLength != expectedDistance) {
             // In osu!stable, if the last two path points of a slider are equal, extension is not performed.
             if (calculatedPath.size >= 2 &&
                 calculatedPath.last() == calculatedPath[calculatedPath.size - 2] &&

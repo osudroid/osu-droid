@@ -42,6 +42,27 @@ class BeatmapHitObjectsParserTest {
     }
 
     @Test
+    fun `Test slider with zero length uses the length of its anchor points`() {
+        val slider = parseSlider("100,100,0,2,0,L|200:100,1,0")
+
+        Assert.assertEquals(100.0, slider.distance, 1e-2)
+        Assert.assertEquals(100f, slider.path.positionAt(1.0).x, 1e-2f)
+    }
+
+    @Test
+    fun `Test slider without distance has its repeats removed`() {
+        val slider = parseSlider("100,100,0,2,0,L|100:100,5,50,2|0|0|0|0|8")
+
+        Assert.assertEquals(0.0, slider.distance, 1e-2)
+        Assert.assertEquals(0, slider.repeatCount)
+
+        // The samples of the head and tail should be kept.
+        Assert.assertEquals(2, slider.nodeSamples.size)
+        Assert.assertEquals(BankHitSampleInfo.HIT_WHISTLE, (slider.nodeSamples[0][1] as BankHitSampleInfo).name)
+        Assert.assertEquals(BankHitSampleInfo.HIT_CLAP, (slider.nodeSamples[1][1] as BankHitSampleInfo).name)
+    }
+
+    @Test
     fun `Test Catmull slider with equal middle anchor points is only split in osu!lazer beatmap format`() {
         val line = "0,0,0,2,0,C|300:0|300:0|600:0,1,600"
 
