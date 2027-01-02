@@ -43,14 +43,14 @@ class SliderPath @JvmOverloads constructor(
     /**
      * The calculated path of this [SliderPath].
      */
-    var calculatedPath = mutableListOf<Vector2>()
-        private set
+    val calculatedPath: List<Vector2>
+        field = mutableListOf<Vector2>()
 
     /**
      * The cumulative length of this [SliderPath].
      */
-    var cumulativeLength = mutableListOf<Double>()
-        private set
+    val cumulativeLength: List<Double>
+        field = mutableListOf<Double>()
 
     /**
      * The distance of this [SliderPath] after lengthening/shortening to account for [expectedDistance].
