@@ -1,5 +1,6 @@
 package com.osudroid.beatmaps.hitobjects
 
+import com.osudroid.beatmaps.parser.sections.BeatmapSectionParser.Companion.FIRST_LAZER_VERSION
 import com.osudroid.math.Precision.almostEquals
 import com.osudroid.math.Vector2
 import com.osudroid.utils.PathApproximation
@@ -22,9 +23,17 @@ class SliderPath @JvmOverloads constructor(
     val controlPoints: List<Vector2>,
 
     /**
-     * The distance that is expected when calculating [SliderPath].
+     * The user-set distance of this [SliderPath].
+     *
+     * If non-`null`, [distance] will match this value, and this [SliderPath]
+     * will be shortened/lengthened to match this length.
      */
-    val expectedDistance: Double,
+    val expectedDistance: Double?,
+
+    /**
+     * The format version of the beatmap that this [SliderPath] belongs to.
+     */
+    val formatVersion: Int = 14,
 
     /**
      * The [CoroutineScope] to use for job cancellation.
@@ -34,18 +43,32 @@ class SliderPath @JvmOverloads constructor(
     /**
      * The calculated path of this [SliderPath].
      */
-    var calculatedPath = mutableListOf<Vector2>()
-        private set
+    val calculatedPath: List<Vector2>
+        field = mutableListOf<Vector2>()
 
     /**
      * The cumulative length of this [SliderPath].
      */
-    var cumulativeLength = mutableListOf<Double>()
-        private set
+    val cumulativeLength: List<Double>
+        field = mutableListOf<Double>()
+
+    /**
+     * The distance of this [SliderPath] after lengthening/shortening to account for [expectedDistance].
+     */
+    val distance
+        get() = cumulativeLength.lastOrNull() ?: 0.0
+
+    /**
+     * Any additional length of the path which was optimized out during piecewise approximation,
+     * but should still be considered as part of [calculateLength].
+     *
+     * This is a hack for Catmull paths.
+     */
+    private var optimizedLength = 0.0
 
     init {
         calculatePath(scope)
-        calculateCumulativeLength(scope)
+        calculateLength(scope)
     }
 
     /**
@@ -115,13 +138,20 @@ class SliderPath @JvmOverloads constructor(
         for (i in controlPoints.indices) {
             scope?.ensureActive()
 
-            if (i == controlPoints.size - 1 || controlPoints[i] == controlPoints[i + 1]) {
+            if (isSegmentEnd(i)) {
                 val spanEnd = i + 1
                 val cpSpan = controlPoints.subList(spanStart, spanEnd)
 
-                for (t in calculateSubPath(cpSpan, scope)) {
-                    if (calculatedPath.isEmpty() || calculatedPath[calculatedPath.size - 1] != t) {
-                        calculatedPath.add(t)
+                // A segment with only 1 control point comes from more than 2 equal consecutive control points.
+                // That point is already in the path.
+                if (cpSpan.size > 1) {
+                    val subPath = calculateSubPath(cpSpan, scope)
+
+                    // Skip the first point if it is the same as the last point of the previous segment.
+                    val skipFirst = subPath.isNotEmpty() && calculatedPath.last() == subPath[0]
+
+                    for (j in (if (skipFirst) 1 else 0) until subPath.size) {
+                        calculatedPath.add(subPath[j])
                     }
                 }
 
@@ -131,13 +161,13 @@ class SliderPath @JvmOverloads constructor(
     }
 
     /**
-     * Calculates the cumulative length of this [SliderPath].
+     * Calculates the cumulative length and distance of this [SliderPath].
      */
-    private fun calculateCumulativeLength(scope: CoroutineScope?) {
+    private fun calculateLength(scope: CoroutineScope?) {
         cumulativeLength.clear()
         cumulativeLength.add(0.0)
 
-        var calculatedLength = 0.0
+        var calculatedLength = optimizedLength
 
         for (i in 0 until calculatedPath.size - 1) {
             scope?.ensureActive()
@@ -146,11 +176,10 @@ class SliderPath @JvmOverloads constructor(
             cumulativeLength.add(calculatedLength)
         }
 
-        if (calculatedLength != expectedDistance) {
-            // In osu-stable, if the last two control points of a slider are equal, extension is not performed.
-            if (
-                controlPoints.size >= 2 &&
-                controlPoints[controlPoints.size - 1] == controlPoints[controlPoints.size - 2] &&
+        if (expectedDistance != null && calculatedLength != expectedDistance) {
+            // In osu!stable, if the last two path points of a slider are equal, extension is not performed.
+            if (calculatedPath.size >= 2 &&
+                calculatedPath.last() == calculatedPath[calculatedPath.size - 2] &&
                 expectedDistance > calculatedLength
             ) {
                 return
@@ -162,7 +191,7 @@ class SliderPath @JvmOverloads constructor(
 
             if (calculatedLength > expectedDistance) {
                 // The path will be shortened further, in which case we should trim any more unnecessary lengths and their associated path segments
-                while (cumulativeLength.isNotEmpty() && cumulativeLength[cumulativeLength.size - 1] >= expectedDistance) {
+                while (cumulativeLength.isNotEmpty() && cumulativeLength.last() >= expectedDistance) {
                     scope?.ensureActive()
                     cumulativeLength.removeAt(cumulativeLength.size - 1)
                     calculatedPath.removeAt(pathEndIndex--)
@@ -182,7 +211,7 @@ class SliderPath @JvmOverloads constructor(
 
             val lengthSquared = endPoint.getDistanceSquared(previousPoint)
             val inverseLength = if (lengthSquared == 0f) 0f else 1f / sqrt(lengthSquared)
-            val extension = (expectedDistance - cumulativeLength[cumulativeLength.size - 1]).toFloat()
+            val extension = (expectedDistance - cumulativeLength.last()).toFloat()
 
             calculatedPath[pathEndIndex] = Vector2(
                 previousPoint.x + (endPoint.x - previousPoint.x) * inverseLength * extension,
@@ -201,15 +230,59 @@ class SliderPath @JvmOverloads constructor(
                 if (subControlPoints.size == 3) PathApproximation.approximateCircularArc(subControlPoints, scope)
                 else PathApproximation.approximateBezier(subControlPoints, scope)
 
-            SliderPathType.Catmull -> PathApproximation.approximateCatmull(subControlPoints, scope)
+            SliderPathType.Catmull ->
+                optimizeCatmullPath(PathApproximation.approximateCatmull(subControlPoints, scope), scope)
 
             else -> PathApproximation.approximateBezier(subControlPoints, scope)
         }
 
     /**
-     * Returns the progress of reaching expected distance.
+     * Simplifies a Catmull path by only keeping points that are more than 6 osu!pixels apart.
+     *
+     * osu!stable does this to all paths when drawing them, but it only matters for Catmull paths, which form
+     * "bulbs" around equal consecutive control points. The removed length is added to [optimizedLength] so
+     * that the simplification does not cause the path to be lengthened.
      */
-    private fun progressToDistance(progress: Double) = progress.coerceIn(0.0, 1.0) * expectedDistance
+    private fun optimizeCatmullPath(subPath: List<Vector2>, scope: CoroutineScope?): List<Vector2> {
+        // Each control point pair is approximated to this many points.
+        val pointsPerKnot = PathApproximation.CATMULL_DETAIL * 2
+        val optimizedPath = ArrayList<Vector2>(subPath.size)
+
+        var lastStart: Vector2? = null
+        var lengthSinceStart = 0.0
+
+        for (i in subPath.indices) {
+            scope?.ensureActive()
+
+            val point = subPath[i]
+            val start = lastStart
+
+            if (start == null) {
+                optimizedPath.add(point)
+                lastStart = point
+                continue
+            }
+
+            val distanceFromStart = start.getDistance(point)
+            lengthSinceStart += subPath[i - 1].getDistance(point)
+
+            // Keep the point if it is far enough from the start, or if it is the last point of a knot or the path.
+            if (distanceFromStart > 6 || (i + 1) % pointsPerKnot == 0 || i == subPath.size - 1) {
+                optimizedPath.add(point)
+                optimizedLength += lengthSinceStart - distanceFromStart
+
+                lastStart = null
+                lengthSinceStart = 0.0
+            }
+        }
+
+        return optimizedPath
+    }
+
+    /**
+     * Converts a progress value that ranges from 0 (beginning of the path) to 1 (end of the path) to a distance along the path.
+     */
+    private fun progressToDistance(progress: Double) = progress.coerceIn(0.0, 1.0) * distance
 
     /**
      * Interpolates vertices of the [SliderPath] at a certain point.
@@ -277,5 +350,23 @@ class SliderPath @JvmOverloads constructor(
         }
 
         return l
+    }
+
+    /**
+     * Determines whether the control point at an index ends a segment of this [SliderPath].
+     */
+    private fun isSegmentEnd(index: Int) = when {
+        index == controlPoints.size - 1 -> true
+
+        // The last control point of each segment is not allowed to start a new implicit segment.
+        index == controlPoints.size - 2 -> false
+
+        // Legacy Catmull sliders don't support multiple segments, so adjacent Catmull segments should be treated as one.
+        // More importantly, this is not applied to the first control point, which may duplicate the slider path's
+        // position resulting in a duplicate (0,0) control point in the resultant list.
+        pathType == SliderPathType.Catmull && formatVersion < FIRST_LAZER_VERSION -> false
+
+        // Keep progressing while an implicit segment doesn't need to be started.
+        else -> controlPoints[index] == controlPoints[index + 1]
     }
 }

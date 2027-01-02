@@ -69,7 +69,7 @@ class Slider(
     var nodeSamples: MutableList<MutableList<HitSampleInfo>>
 ) : HitObject(startTime, position, isNewCombo, comboOffset) {
     override val endTime
-        get() = startTime + spanCount * path.expectedDistance / velocity
+        get() = startTime + spanCount * path.distance / velocity
 
     /**
      * The path of this [Slider].
@@ -104,7 +104,7 @@ class Slider(
      * The distance of this [Slider].
      */
     val distance
-        get() = path.expectedDistance
+        get() = path.distance
 
     /**
      * The amount of times this [Slider] repeats.
@@ -382,7 +382,7 @@ class Slider(
         // A very lenient maximum length of a slider for ticks to be generated.
         // This exists for edge cases such as /b/1573664 where the beatmap has been edited by the user, and should never be reached in normal usage.
         val maxLength = 100000.0
-        val length = min(maxLength, path.expectedDistance)
+        val length = min(maxLength, path.distance)
         val tickDistance = tickDistance.coerceIn(0.0, length)
         val minDistanceFromEnd = velocity * 10
 

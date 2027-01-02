@@ -90,7 +90,8 @@ object BeatmapHitObjectsParser : BeatmapSectionParser() {
         }
 
         var repeatCount = parseInt(pars[6])
-        val rawLength = max(0.0, parseDouble(pars[7]))
+        // A length of 0 means that the slider uses the length of its anchor points.
+        val rawLength = max(0.0, parseDouble(pars[7])).takeIf { it != 0.0 }
 
         if (repeatCount > 9000) {
             throw UnsupportedOperationException("Repeat count is way too high")
@@ -150,7 +151,7 @@ object BeatmapHitObjectsParser : BeatmapSectionParser() {
 
         scope?.ensureActive()
 
-        val path = SliderPath(sliderType, curvePoints, rawLength, scope)
+        val path = SliderPath(sliderType, curvePoints, rawLength, beatmap.formatVersion, scope)
 
         readCustomSampleBanks(bankInfo, pars.getOrNull(10), true, scope)
 
@@ -189,10 +190,17 @@ object BeatmapHitObjectsParser : BeatmapSectionParser() {
         }
 
         // Generate the final per-node samples
-        val nodeSamples = MutableList(nodes) {
+        var nodeSamples = MutableList(nodes) {
             scope?.ensureActive()
 
             convertSoundType(nodeSoundTypes[it], nodeBankInfo[it])
+        }
+
+        // Some beatmaps contain sliders without distance that have repeats (e.g. /b/1258033),
+        // which would otherwise give combo for nothing.
+        if (almostEquals(path.distance, 0.0)) {
+            repeatCount = 0
+            nodeSamples = mutableListOf(nodeSamples.first(), nodeSamples.last())
         }
 
         val difficultyControlPoint = beatmap.controlPoints.difficulty.controlPointAt(time)

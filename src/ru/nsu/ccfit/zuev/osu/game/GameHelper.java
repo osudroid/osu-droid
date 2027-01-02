@@ -13,7 +13,6 @@ import com.osudroid.beatmaps.hitobjects.SliderPathType;
 import com.osudroid.math.Interpolation;
 import com.osudroid.math.Precision;
 import com.osudroid.mods.*;
-import com.osudroid.utils.PathApproximation;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -91,7 +90,8 @@ public class GameHelper {
 
         int distanceThreshold = 0;
 
-        if (!Config.isSnakingOutSliders()) {
+        // Catmull paths were already simplified when they were calculated.
+        if (!Config.isSnakingOutSliders() && sliderPath.pathType != SliderPathType.Catmull) {
             // osu!stable optimizes gameplay path rendering by only including points that are 6 osu!pixels apart.
             // In linear paths, the distance threshold is further extended to 32 osu!pixels.
             // However, we exclude this optimization if snaking out sliders is enabled as slider velocity may not be
@@ -106,10 +106,6 @@ public class GameHelper {
             (float) Constants.MAP_WIDTH / Constants.MAP_ACTUAL_WIDTH,
             (float) Constants.MAP_HEIGHT / Constants.MAP_ACTUAL_HEIGHT
         );
-
-        // Additional consideration for Catmull sliders that form "bulbs" around points with identical positions.
-        boolean isCatmull = sliderPath.pathType == SliderPathType.Catmull;
-        int catmullSegmentLength = PathApproximation.CATMULL_DETAIL * 2;
 
         for (int i = 0; i < sliderPath.anchorCount; ++i) {
             if (scope != null) {
@@ -130,8 +126,10 @@ public class GameHelper {
             float dy = (vec.y - last.y) * invertedScale.y;
             float distanceFromLastSquared = dx * dx + dy * dy;
 
-            if (distanceFromLastSquared > distanceThresholdSquared || i == sliderPath.anchorCount - 1 ||
-                    (isCatmull && (i + 1) % catmullSegmentLength == 0)) {
+            // Equal consecutive points are not added, as a segment without a length
+            // has no direction to render.
+            if (distanceFromLastSquared > distanceThresholdSquared ||
+                    (i == sliderPath.anchorCount - 1 && !vec.equals(last))) {
                 renderPath.add(vec);
             }
         }
