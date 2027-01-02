@@ -43,9 +43,15 @@ class SliderPath @JvmOverloads constructor(
     var cumulativeLength = mutableListOf<Double>()
         private set
 
+    /**
+     * The distance of this [SliderPath] after lengthening/shortening to account for [expectedDistance].
+     */
+    val distance
+        get() = cumulativeLength.lastOrNull() ?: 0.0
+
     init {
         calculatePath(scope)
-        calculateCumulativeLength(scope)
+        calculateLength(scope)
     }
 
     /**
@@ -125,7 +131,7 @@ class SliderPath @JvmOverloads constructor(
                     val subPath = calculateSubPath(cpSpan, scope)
 
                     // Skip the first point if it is the same as the last point of the previous segment.
-                    val skipFirst = subPath.isNotEmpty() && calculatedPath[calculatedPath.size - 1] == subPath[0]
+                    val skipFirst = subPath.isNotEmpty() && calculatedPath.last() == subPath[0]
 
                     for (j in (if (skipFirst) 1 else 0) until subPath.size) {
                         calculatedPath.add(subPath[j])
@@ -138,9 +144,9 @@ class SliderPath @JvmOverloads constructor(
     }
 
     /**
-     * Calculates the cumulative length of this [SliderPath].
+     * Calculates the cumulative length and distance of this [SliderPath].
      */
-    private fun calculateCumulativeLength(scope: CoroutineScope?) {
+    private fun calculateLength(scope: CoroutineScope?) {
         cumulativeLength.clear()
         cumulativeLength.add(0.0)
 
@@ -156,7 +162,7 @@ class SliderPath @JvmOverloads constructor(
         if (calculatedLength != expectedDistance) {
             // In osu!stable, if the last two path points of a slider are equal, extension is not performed.
             if (calculatedPath.size >= 2 &&
-                calculatedPath[calculatedPath.size - 1] == calculatedPath[calculatedPath.size - 2] &&
+                calculatedPath.last() == calculatedPath[calculatedPath.size - 2] &&
                 expectedDistance > calculatedLength
             ) {
                 return
@@ -168,7 +174,7 @@ class SliderPath @JvmOverloads constructor(
 
             if (calculatedLength > expectedDistance) {
                 // The path will be shortened further, in which case we should trim any more unnecessary lengths and their associated path segments
-                while (cumulativeLength.isNotEmpty() && cumulativeLength[cumulativeLength.size - 1] >= expectedDistance) {
+                while (cumulativeLength.isNotEmpty() && cumulativeLength.last() >= expectedDistance) {
                     scope?.ensureActive()
                     cumulativeLength.removeAt(cumulativeLength.size - 1)
                     calculatedPath.removeAt(pathEndIndex--)
@@ -188,7 +194,7 @@ class SliderPath @JvmOverloads constructor(
 
             val lengthSquared = endPoint.getDistanceSquared(previousPoint)
             val inverseLength = if (lengthSquared == 0f) 0f else 1f / sqrt(lengthSquared)
-            val extension = (expectedDistance - cumulativeLength[cumulativeLength.size - 1]).toFloat()
+            val extension = (expectedDistance - cumulativeLength.last()).toFloat()
 
             calculatedPath[pathEndIndex] = Vector2(
                 previousPoint.x + (endPoint.x - previousPoint.x) * inverseLength * extension,
@@ -213,9 +219,9 @@ class SliderPath @JvmOverloads constructor(
         }
 
     /**
-     * Returns the progress of reaching expected distance.
+     * Converts a progress value that ranges from 0 (beginning of the path) to 1 (end of the path) to a distance along the path.
      */
-    private fun progressToDistance(progress: Double) = progress.coerceIn(0.0, 1.0) * expectedDistance
+    private fun progressToDistance(progress: Double) = progress.coerceIn(0.0, 1.0) * distance
 
     /**
      * Interpolates vertices of the [SliderPath] at a certain point.

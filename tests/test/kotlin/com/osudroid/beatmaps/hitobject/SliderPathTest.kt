@@ -101,6 +101,14 @@ class SliderPathTest {
     }
 
     @Test
+    fun `Test positionAt in linear path with two equal last anchor points`() {
+        SliderPath(SliderPathType.Linear, listOf(Vector2(0), Vector2(100, 0), Vector2(100, 0)), 200.0).apply {
+            Assert.assertEquals(50f, positionAt(0.5).x, 1e-2f)
+            Assert.assertEquals(100f, positionAt(1.0).x, 1e-2f)
+        }
+    }
+
+    @Test
     fun `Test bezier path with two equal last anchor points is extended`() {
         SliderPath(SliderPathType.Bezier, listOf(Vector2(0), Vector2(100, 0), Vector2(100, 0)), 150.0).apply {
             Assert.assertEquals(150.0, cumulativeLength.last(), 1e-2)
@@ -175,7 +183,7 @@ class SliderPathTest {
 
     private fun SliderPath.testPathValidity() {
         Assert.assertEquals(cumulativeLength.size, calculatedPath.size)
-        Assert.assertFalse(expectedDistance.isNaN())
+        Assert.assertFalse(distance.isNaN())
 
         for (i in calculatedPath.indices) {
             val point = calculatedPath[i]
