@@ -20,6 +20,16 @@ class GameHelperTest {
     }
 
     @Test
+    fun `Test render path of Catmull path only removes equal points`() {
+        // Points that are close to each other are intentionally kept when the path is calculated.
+        val points = FloatArray(150) { (it / 2).toFloat() }
+        val renderPath = createRenderPath(SliderPathType.Catmull, *points)
+
+        Assert.assertEquals(75, renderPath.size())
+        assertVerticesAreValid(renderPath)
+    }
+
+    @Test
     fun `Test render path with a single distinct point`() {
         val renderPath = createRenderPath(SliderPathType.Linear, 50f, 50f)
 

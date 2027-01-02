@@ -65,6 +65,8 @@ class SliderPathTest {
     fun `Test catmull path with two equal last anchor points`() {
         parsePath("416,320,11119,6,0,C|416:320|128:320|128:320,1,300").apply {
             Assert.assertEquals(300.0, cumulativeLength.last(), 1e-2)
+            // Slightly less than 300 as the length removed when simplifying the path still counts towards its distance.
+            Assert.assertEquals(-299.682f, calculatedPath.last().x, 1e-2f)
             testPathValidity()
         }
     }

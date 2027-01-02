@@ -49,6 +49,14 @@ class SliderPath @JvmOverloads constructor(
     val distance
         get() = cumulativeLength.lastOrNull() ?: 0.0
 
+    /**
+     * Any additional length of the path which was optimized out during piecewise approximation,
+     * but should still be considered as part of [calculateLength].
+     *
+     * This is a hack for Catmull paths.
+     */
+    private var optimizedLength = 0.0
+
     init {
         calculatePath(scope)
         calculateLength(scope)
@@ -150,7 +158,7 @@ class SliderPath @JvmOverloads constructor(
         cumulativeLength.clear()
         cumulativeLength.add(0.0)
 
-        var calculatedLength = 0.0
+        var calculatedLength = optimizedLength
 
         for (i in 0 until calculatedPath.size - 1) {
             scope?.ensureActive()
@@ -213,10 +221,54 @@ class SliderPath @JvmOverloads constructor(
                 if (subControlPoints.size == 3) PathApproximation.approximateCircularArc(subControlPoints, scope)
                 else PathApproximation.approximateBezier(subControlPoints, scope)
 
-            SliderPathType.Catmull -> PathApproximation.approximateCatmull(subControlPoints, scope)
+            SliderPathType.Catmull ->
+                optimizeCatmullPath(PathApproximation.approximateCatmull(subControlPoints, scope), scope)
 
             else -> PathApproximation.approximateBezier(subControlPoints, scope)
         }
+
+    /**
+     * Simplifies a Catmull path by only keeping points that are more than 6 osu!pixels apart.
+     *
+     * osu!stable does this to all paths when drawing them, but it only matters for Catmull paths, which form
+     * "bulbs" around equal consecutive control points. The removed length is added to [optimizedLength] so
+     * that the simplification does not cause the path to be lengthened.
+     */
+    private fun optimizeCatmullPath(subPath: List<Vector2>, scope: CoroutineScope?): List<Vector2> {
+        // Each control point pair is approximated to this many points.
+        val pointsPerKnot = PathApproximation.CATMULL_DETAIL * 2
+        val optimizedPath = ArrayList<Vector2>(subPath.size)
+
+        var lastStart: Vector2? = null
+        var lengthSinceStart = 0.0
+
+        for (i in subPath.indices) {
+            scope?.ensureActive()
+
+            val point = subPath[i]
+            val start = lastStart
+
+            if (start == null) {
+                optimizedPath.add(point)
+                lastStart = point
+                continue
+            }
+
+            val distanceFromStart = start.getDistance(point)
+            lengthSinceStart += subPath[i - 1].getDistance(point)
+
+            // Keep the point if it is far enough from the start, or if it is the last point of a knot or the path.
+            if (distanceFromStart > 6 || (i + 1) % pointsPerKnot == 0 || i == subPath.size - 1) {
+                optimizedPath.add(point)
+                optimizedLength += lengthSinceStart - distanceFromStart
+
+                lastStart = null
+                lengthSinceStart = 0.0
+            }
+        }
+
+        return optimizedPath
+    }
 
     /**
      * Converts a progress value that ranges from 0 (beginning of the path) to 1 (end of the path) to a distance along the path.
