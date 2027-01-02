@@ -157,6 +157,7 @@ object HitObjectGenerationUtils {
             slider.path.pathType,
             slider.path.controlPoints.map { it.modifyControlPoint() },
             slider.path.expectedDistance,
+            slider.path.formatVersion,
             scope
         )
     }

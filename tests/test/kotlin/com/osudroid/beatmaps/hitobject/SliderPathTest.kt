@@ -140,6 +140,15 @@ class SliderPathTest {
     }
 
     @Test
+    fun `Test catmull path with equal middle anchor points is not split`() {
+        SliderPath(SliderPathType.Catmull, listOf(Vector2(0), Vector2(300, 0), Vector2(300, 0), Vector2(600, 0)), 600.0).apply {
+            // A spline overshoots the repeated anchor point before moving back towards it.
+            Assert.assertTrue(calculatedPath.zipWithNext().any { (a, b) -> b.x < a.x })
+            testPathValidity()
+        }
+    }
+
+    @Test
     fun `Test negative length path`() {
         SliderPath(SliderPathType.Linear, listOf(Vector2(0), Vector2(0)), -1.0).apply {
             Assert.assertEquals(1, calculatedPath.size)

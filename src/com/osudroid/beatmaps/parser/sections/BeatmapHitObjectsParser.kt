@@ -150,7 +150,7 @@ object BeatmapHitObjectsParser : BeatmapSectionParser() {
 
         scope?.ensureActive()
 
-        val path = SliderPath(sliderType, curvePoints, rawLength, scope)
+        val path = SliderPath(sliderType, curvePoints, rawLength, beatmap.formatVersion, scope)
 
         readCustomSampleBanks(bankInfo, pars.getOrNull(10), true, scope)
 

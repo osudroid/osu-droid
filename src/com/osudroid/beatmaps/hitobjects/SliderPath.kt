@@ -1,5 +1,6 @@
 package com.osudroid.beatmaps.hitobjects
 
+import com.osudroid.beatmaps.parser.sections.BeatmapSectionParser.Companion.FIRST_LAZER_VERSION
 import com.osudroid.math.Precision.almostEquals
 import com.osudroid.math.Vector2
 import com.osudroid.utils.PathApproximation
@@ -25,6 +26,11 @@ class SliderPath @JvmOverloads constructor(
      * The distance that is expected when calculating [SliderPath].
      */
     val expectedDistance: Double,
+
+    /**
+     * The format version of the beatmap that this [SliderPath] belongs to.
+     */
+    val formatVersion: Int = 14,
 
     /**
      * The [CoroutineScope] to use for job cancellation.
@@ -346,11 +352,16 @@ class SliderPath @JvmOverloads constructor(
     /**
      * Determines whether the control point at an index ends a segment of this [SliderPath].
      */
-    private fun isSegmentEnd(index: Int) = when (index) {
-        controlPoints.size - 1 -> true
+    private fun isSegmentEnd(index: Int) = when {
+        index == controlPoints.size - 1 -> true
 
         // The last control point of each segment is not allowed to start a new implicit segment.
-        controlPoints.size - 2 -> false
+        index == controlPoints.size - 2 -> false
+
+        // Legacy Catmull sliders don't support multiple segments, so adjacent Catmull segments should be treated as one.
+        // More importantly, this is not applied to the first control point, which may duplicate the slider path's
+        // position resulting in a duplicate (0,0) control point in the resultant list.
+        pathType == SliderPathType.Catmull && formatVersion < FIRST_LAZER_VERSION -> false
 
         // Keep progressing while an implicit segment doesn't need to be started.
         else -> controlPoints[index] == controlPoints[index + 1]
