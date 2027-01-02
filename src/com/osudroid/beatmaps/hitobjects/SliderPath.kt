@@ -115,13 +115,20 @@ class SliderPath @JvmOverloads constructor(
         for (i in controlPoints.indices) {
             scope?.ensureActive()
 
-            if (i == controlPoints.size - 1 || controlPoints[i] == controlPoints[i + 1]) {
+            if (isSegmentEnd(i)) {
                 val spanEnd = i + 1
                 val cpSpan = controlPoints.subList(spanStart, spanEnd)
 
-                for (t in calculateSubPath(cpSpan, scope)) {
-                    if (calculatedPath.isEmpty() || calculatedPath[calculatedPath.size - 1] != t) {
-                        calculatedPath.add(t)
+                // A segment with only 1 control point comes from more than 2 equal consecutive control points.
+                // That point is already in the path.
+                if (cpSpan.size > 1) {
+                    val subPath = calculateSubPath(cpSpan, scope)
+
+                    // Skip the first point if it is the same as the last point of the previous segment.
+                    val skipFirst = subPath.isNotEmpty() && calculatedPath[calculatedPath.size - 1] == subPath[0]
+
+                    for (j in (if (skipFirst) 1 else 0) until subPath.size) {
+                        calculatedPath.add(subPath[j])
                     }
                 }
 
@@ -147,10 +154,9 @@ class SliderPath @JvmOverloads constructor(
         }
 
         if (calculatedLength != expectedDistance) {
-            // In osu-stable, if the last two control points of a slider are equal, extension is not performed.
-            if (
-                controlPoints.size >= 2 &&
-                controlPoints[controlPoints.size - 1] == controlPoints[controlPoints.size - 2] &&
+            // In osu!stable, if the last two path points of a slider are equal, extension is not performed.
+            if (calculatedPath.size >= 2 &&
+                calculatedPath[calculatedPath.size - 1] == calculatedPath[calculatedPath.size - 2] &&
                 expectedDistance > calculatedLength
             ) {
                 return
@@ -277,5 +283,18 @@ class SliderPath @JvmOverloads constructor(
         }
 
         return l
+    }
+
+    /**
+     * Determines whether the control point at an index ends a segment of this [SliderPath].
+     */
+    private fun isSegmentEnd(index: Int) = when (index) {
+        controlPoints.size - 1 -> true
+
+        // The last control point of each segment is not allowed to start a new implicit segment.
+        controlPoints.size - 2 -> false
+
+        // Keep progressing while an implicit segment doesn't need to be started.
+        else -> controlPoints[index] == controlPoints[index + 1]
     }
 }
