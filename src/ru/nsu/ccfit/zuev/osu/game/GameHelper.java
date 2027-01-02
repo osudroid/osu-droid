@@ -130,8 +130,8 @@ public class GameHelper {
             float dy = (vec.y - last.y) * invertedScale.y;
             float distanceFromLastSquared = dx * dx + dy * dy;
 
-            if (distanceFromLastSquared > distanceThresholdSquared || i == sliderPath.anchorCount - 1 ||
-                    (isCatmull && (i + 1) % catmullSegmentLength == 0)) {
+            if (distanceFromLastSquared > distanceThresholdSquared || (!vec.equals(last) &&
+                    (i == sliderPath.anchorCount - 1 || (isCatmull && (i + 1) % catmullSegmentLength == 0)))) {
                 renderPath.add(vec);
             }
         }
